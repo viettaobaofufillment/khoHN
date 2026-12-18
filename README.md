@@ -2,14 +2,26 @@
 
 Trang lịch công, xếp lịch tuần, lỗi nhân viên và thành tích của Kho HN. Trang chạy trên **Cloudflare Pages**, dữ liệu lưu ở **Cloudflare D1**.
 
+Mỗi tầng kho có **code và dữ liệu riêng**. Hiện có tầng 2 (`hn2`, ZYVN-HN2); tầng 1 (`hn1`) sẽ thêm sau. Đổi tầng bằng ô chọn ở góc trên bên phải trang.
+
 | Thư mục / file | Nội dung |
 |---|---|
-| `public/index.html` | Trang web (chép từ artifact trên claude.ai) |
-| `public/kho-runtime.js` | Lớp chuyển đổi để trang chạy ngoài claude.ai: lưu dữ liệu, đọc ảnh, tải Excel |
-| `functions/api/[[path]].js` | Máy chủ nhỏ (API) chạy trên Cloudflare |
-| `schema.sql` | Cấu trúc bảng dữ liệu D1 |
-| `data/*.json` | Dữ liệu cũ xuất từ claude.ai |
-| `scripts/make-seed.py` | Tạo `seed.sql` từ `data/` để nạp vào D1 |
+| `public/index.html` | Trang gốc: tự mở tầng đã chọn lần trước (hoặc tầng mặc định) |
+| `public/tang.json` | Danh sách tầng hiện trong ô chọn và tầng mặc định |
+| `public/hn2/index.html` | Trang của tầng 2 (chép từ artifact trên claude.ai) |
+| `public/kho-runtime.js` | Dùng chung mọi tầng: lưu dữ liệu theo tầng, đọc ảnh, tải Excel, ô chọn tầng |
+| `functions/api/[[path]].js` | Máy chủ nhỏ (API) chạy trên Cloudflare, dữ liệu tách theo tầng |
+| `functions/[[path]].js` | Phục vụ file trong `public/` |
+| `schema.sql` | Cấu trúc bảng dữ liệu D1 (cột `site` = tầng) |
+| `data/hn2/*.json` | Dữ liệu tầng 2 xuất từ claude.ai |
+| `scripts/make-seed.py` | Tạo `seed.sql` từ `data/<tầng>/` để nạp vào D1 |
+
+## Thêm một tầng (ví dụ tầng 1)
+
+1. Đặt trang của tầng vào `public/hn1/index.html`, dòng đầu trong `<head>` phải có `<script src="/kho-runtime.js"></script>`.
+2. Thêm tầng vào `public/tang.json`, ví dụ `{ "id": "hn1", "name": "ZYVN-HN1" }`.
+3. Nếu có dữ liệu cũ: đặt vào `data/hn1/<bảng>.json` rồi chạy `python3 scripts/make-seed.py hn1 > seed-hn1.sql` và nạp vào D1.
+4. Đẩy lên GitHub. Tầng `hn1` đã có sẵn trong máy chủ; tầng khác thì thêm tên vào `SITES` trong `functions/api/[[path]].js` và đăng lại.
 
 ## Đang chạy ở đâu
 
@@ -20,7 +32,7 @@ Trang lịch công, xếp lịch tuần, lỗi nhân viên và thành tích củ
 
 ### Sửa trang thế nào
 
-Phần máy chủ trên Cloudflare (`functions/`) lấy `public/index.html` và `public/kho-runtime.js` thẳng từ repo này (nhánh `claude/adoring-pascal-k6jx2b`), lưu đệm 5 phút. Vì vậy:
+Phần máy chủ trên Cloudflare (`functions/`) lấy các file trong `public/` thẳng từ repo này (nhánh `claude/adoring-pascal-k6jx2b`), lưu đệm 5 phút. Vì vậy:
 
 - Sửa giao diện (`public/`): đẩy lên GitHub là xong, khoảng 5 phút sau trang tự cập nhật.
 - Sửa máy chủ (`functions/`): phải đăng lại lên Cloudflare, ví dụ `npx wrangler pages deploy` (cần `npx wrangler login`).

@@ -1,9 +1,12 @@
 /* Lớp chuyển đổi: cung cấp window.claude.use("db" | "sample" | "downloads" | "user")
    giống môi trường claude.ai, nhưng dữ liệu lưu trên máy chủ Cloudflare (/api).
-   Trang chính không phải sửa logic. */
+   Trang chính không phải sửa logic.
+   Tầng lấy từ đường dẫn: /hn2/ → dữ liệu tầng hn2. Ô chọn tầng hiện ở đầu trang (danh sách trong /tang.json). */
 (() => {
   const KEY_STORE = "kho-hn-key";
   const POLL_MS = 4000;
+  const SITE = (location.pathname.split("/")[1] || "").toLowerCase();
+  if (SITE) localStorage.setItem("kho-tang", SITE);
   let key = localStorage.getItem(KEY_STORE) || "";
 
   const apiErr = async res => {
@@ -12,8 +15,10 @@
     e.code = j?.error?.code || (res.status === 401 ? "permission_denied" : "server_error");
     return e;
   };
+  // đường dẫn API của tầng hiện tại (config/login dùng chung)
   async function api(path, opt = {}) {
-    const res = await fetch("/api/" + path, { ...opt, headers: { "content-type": "application/json", "x-kho-key": key, ...(opt.headers || {}) } });
+    const full = /^(config|login)$/.test(path) ? path : SITE + "/" + path;
+    const res = await fetch("/api/" + full, { ...opt, headers: { "content-type": "application/json", "x-kho-key": key, ...(opt.headers || {}) } });
     if (res.status === 401) { localStorage.removeItem(KEY_STORE); askKey(true); }
     if (!res.ok) throw await apiErr(res);
     return res.json();
@@ -138,6 +143,47 @@
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     },
   };
+
+  /* ---------- Ô chọn tầng ---------- */
+  function floorPicker() {
+    fetch("/tang.json", { cache: "no-store" }).then(r => r.json()).then(cfg => {
+      const floors = cfg.floors || [];
+      const cur = floors.find(f => f.id === SITE) || { id: SITE, name: SITE.toUpperCase() };
+      const css = document.createElement("style");
+      css.textContent = `
+.kho-fl{max-width:1040px;margin:0 auto 12px;display:flex;justify-content:flex-end;position:relative;z-index:40;font-family:var(--f-body,system-ui,sans-serif)}
+.kho-fl .b{display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:200px;padding:7px 12px;border:1px solid #d5dbe2;border-radius:6px;background:var(--paper,#fff);color:var(--ink,#18202a);font:500 14px/1.3 inherit;cursor:pointer}
+.kho-fl .b:hover,.kho-fl .b[aria-expanded=true]{border-color:#2f6fed}
+.kho-fl .b svg{width:14px;height:14px;transition:transform .15s;color:#8a94a1}
+.kho-fl .b[aria-expanded=true] svg{transform:rotate(180deg)}
+.kho-fl ul{position:absolute;top:calc(100% + 6px);right:0;min-width:200px;margin:0;padding:6px 0;list-style:none;background:var(--paper,#fff);border-radius:8px;box-shadow:0 6px 24px rgba(20,30,40,.18)}
+.kho-fl li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;font-size:14px;color:var(--ink,#18202a);cursor:pointer}
+.kho-fl li:hover,.kho-fl li.f{background:var(--paper-2,#f1f4f7)}
+.kho-fl li[aria-selected=true]{color:#2f6fed;font-weight:500}
+.kho-fl li .ck{visibility:hidden}.kho-fl li[aria-selected=true] .ck{visibility:visible}`;
+      document.head.appendChild(css);
+      const box = document.createElement("div");
+      box.className = "kho-fl";
+      box.innerHTML = `<button type="button" class="b" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn tầng, đang chọn ${cur.name}">
+        <span>${cur.name}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg></button>
+        <ul role="listbox" hidden>${floors.map(f => `<li role="option" data-id="${f.id}" aria-selected="${f.id === cur.id}"><span>${f.name}</span><span class="ck" aria-hidden="true">✓</span></li>`).join("")}</ul>`;
+      document.body.insertBefore(box, document.body.firstChild);
+      const btn = box.querySelector(".b"), list = box.querySelector("ul"), items = [...list.children];
+      let fi = Math.max(0, items.findIndex(li => li.dataset.id === cur.id));
+      const focus = i => { fi = (i + items.length) % items.length; items.forEach((li, k) => li.classList.toggle("f", k === fi)); };
+      const open = v => { list.hidden = !v; btn.setAttribute("aria-expanded", v); if (v) focus(fi); };
+      const pick = id => { open(false); if (id && id !== cur.id) { localStorage.setItem("kho-tang", id); location.href = "/" + id + "/"; } };
+      btn.onclick = () => open(list.hidden);
+      list.onclick = e => { const li = e.target.closest("li"); if (li) pick(li.dataset.id); };
+      btn.onkeydown = e => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (list.hidden) open(true); else focus(fi + (e.key === "ArrowDown" ? 1 : -1)); }
+        else if (e.key === "Enter" && !list.hidden) { e.preventDefault(); pick(items[fi]?.dataset.id); }
+        else if (e.key === "Escape") open(false);
+      };
+      document.addEventListener("click", e => { if (!box.contains(e.target)) open(false); });
+    }).catch(() => {});
+  }
+  if (SITE) document.body ? floorPicker() : document.addEventListener("DOMContentLoaded", floorPicker);
 
   const user = { can: () => true };
 

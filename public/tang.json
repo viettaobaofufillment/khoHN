@@ -1,0 +1,6 @@
+{
+  "default": "hn2",
+  "floors": [
+    { "id": "hn2", "name": "ZYVN-HN2" }
+  ]
+}

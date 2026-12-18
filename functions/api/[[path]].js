@@ -1,12 +1,14 @@
 // API cho trang Lịch công Kho HN — chạy trên Cloudflare Pages Functions.
 //   GET  /api/config                 → { auth, ai } (không cần mật khẩu)
 //   POST /api/login                  → kiểm tra mật khẩu nhóm
-//   GET  /api/version                → số phiên bản dữ liệu (tăng mỗi lần ghi)
-//   GET  /api/db/:col?w=[[f,op,v]]   → danh sách tài liệu theo điều kiện
-//   GET|PUT|PATCH|DELETE /api/db/:col/:id
-//   POST /api/ai                     → đọc ảnh bằng Claude, trả JSON
+//   GET  /api/:tầng/version                → số phiên bản dữ liệu của tầng (tăng mỗi lần ghi)
+//   GET  /api/:tầng/db/:col?w=[[f,op,v]]   → danh sách tài liệu theo điều kiện
+//   GET|PUT|PATCH|DELETE /api/:tầng/db/:col/:id
+//   POST /api/:tầng/ai                     → đọc ảnh bằng Claude, trả JSON
+// Mỗi tầng (hn1, hn2, ...) có dữ liệu riêng, không đọc/ghi lẫn nhau.
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn), ANTHROPIC_API_KEY (tuỳ chọn).
 
+const SITES = new Set(["hn1", "hn2"]);   // thêm tầng mới vào đây
 const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
@@ -23,26 +25,26 @@ function authed(request, env) {
   return d === 0;
 }
 
-const bump = env => env.DB.prepare("UPDATE meta SET v = v + 1 WHERE k = 'version'");
-const getDoc = async (env, col, id) => {
-  const r = await env.DB.prepare("SELECT data FROM docs WHERE col = ? AND id = ?").bind(col, id).first();
+const bump = (env, site) => env.DB.prepare("INSERT INTO meta (k, v) VALUES (?, 1) ON CONFLICT (k) DO UPDATE SET v = v + 1").bind("version:" + site);
+const getDoc = async (env, site, col, id) => {
+  const r = await env.DB.prepare("SELECT data FROM docs WHERE site = ? AND col = ? AND id = ?").bind(site, col, id).first();
   return r ? JSON.parse(r.data) : null;
 };
-const putDoc = (env, col, id, data) =>
+const putDoc = (env, site, col, id, data) =>
   env.DB.batch([
-    env.DB.prepare("INSERT INTO docs (col, id, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (col, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
-      .bind(col, id, JSON.stringify(data), new Date().toISOString()),
-    bump(env),
+    env.DB.prepare("INSERT INTO docs (site, col, id, data, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (site, col, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
+      .bind(site, col, id, JSON.stringify(data), new Date().toISOString()),
+    bump(env, site),
   ]);
 
-async function handleDb(request, env, col, id) {
+async function handleDb(request, env, site, col, id) {
   if (!COLS.has(col)) return fail(404, "not_found", "Không có bảng dữ liệu này");
   const m = request.method;
   if (!id) {
     if (m !== "GET") return fail(405, "method", "Chỉ hỗ trợ GET");
     let where = [];
     try { where = JSON.parse(new URL(request.url).searchParams.get("w") || "[]"); } catch { return fail(400, "bad_query", "Điều kiện lọc sai"); }
-    let sql = "SELECT id, data FROM docs WHERE col = ?"; const args = [col];
+    let sql = "SELECT id, data FROM docs WHERE site = ? AND col = ?"; const args = [site, col];
     for (const [f, op, v] of where) {
       if (!/^[A-Za-z0-9_]+$/.test(String(f)) || !OPS[op]) return fail(400, "bad_query", "Điều kiện lọc sai");
       sql += ` AND json_extract(data, '$.${f}') ${OPS[op]} ?`; args.push(v);
@@ -50,18 +52,18 @@ async function handleDb(request, env, col, id) {
     const { results } = await env.DB.prepare(sql + " ORDER BY id").bind(...args).all();
     return json({ docs: results.map(r => ({ id: r.id, data: JSON.parse(r.data) })) });
   }
-  if (m === "GET") { const data = await getDoc(env, col, id); return json({ id, exists: !!data, data }); }
+  if (m === "GET") { const data = await getDoc(env, site, col, id); return json({ id, exists: !!data, data }); }
   if (m === "DELETE") {
-    await env.DB.batch([env.DB.prepare("DELETE FROM docs WHERE col = ? AND id = ?").bind(col, id), bump(env)]);
+    await env.DB.batch([env.DB.prepare("DELETE FROM docs WHERE site = ? AND col = ? AND id = ?").bind(site, col, id), bump(env, site)]);
     return json({ ok: true });
   }
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "bad_body", "Dữ liệu gửi lên không hợp lệ");
-  if (m === "PUT") { await putDoc(env, col, id, body); return json({ ok: true }); }
+  if (m === "PUT") { await putDoc(env, site, col, id, body); return json({ ok: true }); }
   if (m === "PATCH") {
-    const cur = await getDoc(env, col, id);
+    const cur = await getDoc(env, site, col, id);
     if (!cur) return fail(404, "not_found", "Bản ghi không còn tồn tại");
-    await putDoc(env, col, id, { ...cur, ...body });
+    await putDoc(env, site, col, id, { ...cur, ...body });
     return json({ ok: true });
   }
   return fail(405, "method", "Phương thức không hỗ trợ");
@@ -116,17 +118,20 @@ async function handleAi(request, env) {
 
 export async function onRequest({ request, env, params }) {
   const parts = [].concat(params.path || []).map(decodeURIComponent);
-  const [head, a] = parts;
+  const [first, area, col] = parts;
   try {
-    if (head === "config") return json({ auth: !!env.TEAM_PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
+    if (first === "config") return json({ auth: !!env.TEAM_PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
     if (!authed(request, env)) return fail(401, "permission_denied", "Sai mật khẩu nhóm");
-    if (head === "login") return json({ ok: true });
-    if (head === "version") {
-      const r = await env.DB.prepare("SELECT v FROM meta WHERE k = 'version'").first();
+    if (first === "login") return json({ ok: true });
+    // còn lại: /api/:tầng/version | /api/:tầng/db/... | /api/:tầng/ai
+    const site = first;
+    if (!SITES.has(site)) return fail(404, "not_found", "Không có tầng này");
+    if (area === "version") {
+      const r = await env.DB.prepare("SELECT v FROM meta WHERE k = ?").bind("version:" + site).first();
       return json({ v: r?.v ?? 0 });
     }
-    if (head === "db") return await handleDb(request, env, a, parts.length > 2 ? parts.slice(2).join("/") : undefined);
-    if (head === "ai" && request.method === "POST") return await handleAi(request, env);
+    if (area === "db") return await handleDb(request, env, site, col, parts.length > 3 ? parts.slice(3).join("/") : undefined);
+    if (area === "ai" && request.method === "POST") return await handleAi(request, env);
     return fail(404, "not_found", "Không có đường dẫn này");
   } catch (err) {
     return fail(500, "server_error", String(err?.message || err));
