@@ -10,7 +10,7 @@ Hai tầng **dùng chung một trang** (`public/app/index.html`) và cùng cách
 | Xếp lịch tuần | — | có |
 | Vị trí Tầng 1 (bàn, máy, nhặt, quấn bỉm + thống kê) | có | — |
 | Lỗi nhân viên | có | có |
-| Đóng góp (hỗ trợ bộ phận khác, góp ý cải tiến) | có | có |
+| Đóng góp (hỗ trợ bộ phận khác, góp ý cải tiến, nhập file hiệu suất của công ty) | có | có |
 
 Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-floor="hn2"` trong trang. So sánh hai tầng trước khi gộp: `docs/bao-cao-so-sanh-tang1-tang2.md`.
 
