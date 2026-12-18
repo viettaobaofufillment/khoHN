@@ -59,3 +59,8 @@
   - Thử với file đó: tầng 1 ra 24 lượt / 15 người; tầng 2 ra 33 lượt / 18 người (nhiều lượt tầng 2 đã ghi tay nên tự bỏ tick).
   - Chưa lưu gì lên web; người dùng tự chọn file và lưu.
   - Lưu ý: người tầng 2 (Lê Thị Thương, Lê Thị Bảo Thy) làm Nhập xuất trên BEST sẽ hiện ở trang tầng 1. Việc Vận đơn khác tầng (người tầng 2 làm Vận đơn BEST) chưa được tính là hỗ trợ vì cùng bộ phận.
+- **18/12 ~10:30** (chỉ ghi chú): lưu thẳng lên web tầng 1, bảng hotro, 9 lượt từ file hiệu suất đầy đủ, theo danh sách người dùng chọn. id dạng `hs_<ngày>_<tên>-<hash>_<bộ phận>`, src "hieu-suat".
+  - Hỗ trợ "Nhập Xuất": Ngô Tiến Anh 05/12 1,94h; Thùy Dương 04/12 1,06h; Minh Phương 04/12 0,73h; Tố Như 04/12 0,25h.
+  - Hỗ trợ "Nhập Xuất- Trả hàng hoàn": Duy Hiếu 12/12 2,05h; Ngọc Huyền 12/12 1,77h; Huyền Trang 12/12 1,5h; Tố Như 03/12 0,73h và 04/12 0,34h.
+  - Tạo cauhinh/hotro của tầng 1 với 2 bộ phận trên.
+  - Chưa lưu (người dùng không chọn): 6 người Nhập Xuất → Vận Đơn Tầng 1 (Trang, Kiên, Thắng, Khiêm, Chính, Hoài Nam); Lê Thị Thương, Lê Thị Bảo Thy (người tầng 2); Tiến Anh 04/12 (0 giờ).
