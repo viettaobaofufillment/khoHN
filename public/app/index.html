@@ -421,6 +421,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .pdform input[type=text],.pdform select{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--paper);color:var(--ink);min-width:0}
 .pdform label{display:flex;gap:6px;align-items:center;color:var(--muted)}
 .pdbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#app:not([data-tab="cong"]) #dbCard{display:none!important}
+.dbdet td{background:var(--paper2,#faf7ff);font-size:12px}.dbdet .tg{margin:2px 4px 2px 0}
 #app[data-tab="pos"] #calView,#app[data-tab="pos"] #monthCard,#app[data-tab="pos"] #dayView,#app[data-tab="pos"] #wkScan{display:none!important}
 #app:not([data-tab="pos"]) #posView{display:none!important}
 </style>
@@ -492,6 +494,18 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <div class="tblwrap"><table>
       <thead><tr><th>Nhân viên</th><th class="r">Ngày công</th><th class="r">Tổng giờ</th><th class="r">TB giờ/ngày</th><th>Vị trí làm nhiều nhất</th></tr></thead>
       <tbody id="sumBody"></tbody>
+    </table></div>
+  </section>
+  <section class="card" id="dbCard" data-floor="hn2" aria-label="Tổng hợp đóng đơn đôi, đơn nhiều">
+    <div class="row"><h2>Tổng hợp đóng đơn đôi / đơn nhiều</h2><span class="spacer"></span>
+      <label class="efl">Từ ngày <input type="date" id="dbFrom"></label>
+      <label class="efl">Đến ngày <input type="date" id="dbTo"></label>
+      <button class="btn sm" id="dbMonth">Tháng đang xem</button></div>
+    <div class="muted" style="font-size:13px">Đếm theo <b>buổi</b> (sáng / chiều) trong bảng phân công ở tab Xếp lịch tuần: ô <span class="tg sub-dbl">Đóng đơn đôi</span> và ô <span class="tg sub-mul">Đóng đơn nhiều</span>, kể cả ô đã sửa tay. Buổi nghỉ không tính. Bấm vào tên để xem từng buổi.</div>
+    <div class="status" id="dbSt" role="status"></div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Nhân viên</th><th class="r">Đóng đơn đôi</th><th class="r">Đóng đơn nhiều</th><th class="r">Tổng</th><th>Lần gần nhất</th></tr></thead>
+      <tbody id="dbBody"></tbody><tfoot id="dbFoot"></tfoot>
     </table></div>
   </section>
 
@@ -1095,7 +1109,7 @@ function renderDay(){
 }
 
 function render(){
-  $("calView").hidden = S.view!=="cal"; $("monthCard").hidden = S.view!=="cal"; $("wkScan").hidden = S.view!=="cal"; $("dayView").hidden = S.view!=="day";
+  $("calView").hidden = S.view!=="cal"; $("monthCard").hidden = S.view!=="cal"; if ($("dbCard")) $("dbCard").hidden = S.view!=="cal"; $("wkScan").hidden = S.view!=="cal"; $("dayView").hidden = S.view!=="day";
   if (S.view==="cal") renderCal(); else renderDay();
 }
 
@@ -3322,5 +3336,73 @@ if (window.claude?.use){
 }
 })();
 
+</script>
+<script>
+/* ================= Tầng 2: tổng hợp số buổi đóng đơn đôi / đơn nhiều (từ Xếp lịch tuần) ================= */
+(() => {
+if (!document.getElementById("dbCard")) return;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const mondayIso = s => { const x = fromIso(s); x.setDate(x.getDate() - (x.getDay()+6)%7); return isoOf(x); };
+const vn = s => s.split("-").reverse().join("/");
+const DOW = ["CN","T2","T3","T4","T5","T6","T7"];
+const SES = { am:"Sáng", pm:"Chiều" };
+const D = { db:null, unsub:null, weeks:[], from:"", to:"", open:new Set() };
+
+function monthRange(y, m){ D.from = isoOf(new Date(y,m,1)); D.to = isoOf(new Date(y,m+1,0)); $("dbFrom").value = D.from; $("dbTo").value = D.to; }
+function calMonth(){   // tháng đang xem trên lịch công
+  const m = Number(($("mName")?.textContent||"").replace(/\D+/g,"")), y = Number($("yName")?.textContent);
+  return m>=1 && m<=12 && y ? [y, m-1] : [new Date().getFullYear(), new Date().getMonth()];
+}
+
+function render(){
+  const per = new Map();   // tên → {d, m, list:[{iso,s,sub}]}
+  for (const w of D.weeks){
+    const byId = new Map((w.staff||[]).map(p=>[p.id, p]));
+    for (const [id, dmap] of Object.entries(w.plan||{})){
+      const p = byId.get(id); const name = String(p?.name||"").trim(); if (!name) continue;
+      for (const [iso, ss] of Object.entries(dmap||{})){
+        if (iso < D.from || iso > D.to) continue;
+        const off = p.offs?.[iso];
+        for (const s of ["am","pm"]){ const c = ss?.[s];
+          if (!c || c.task!=="Đóng gói" || (c.sub!=="đôi" && c.sub!=="nhiều")) continue;
+          if (off==="full" || off===s) continue;
+          const r = per.get(name) || per.set(name, { d:0, m:0, list:[] }).get(name);
+          if (c.sub==="đôi") r.d++; else r.m++;
+          r.list.push({ iso, s, sub:c.sub, tables:c.tables||[] }); } } } }
+  const rows = [...per.entries()].sort((a,b)=> (b[1].d+b[1].m)-(a[1].d+a[1].m) || a[0].localeCompare(b[0],"vi"));
+  let td = 0, tm = 0;
+  $("dbBody").innerHTML = rows.length ? rows.map(([n, r])=>{ td += r.d; tm += r.m;
+    r.list.sort((a,b)=> a.iso.localeCompare(b.iso) || (a.s==="am"?-1:1));
+    const last = r.list[r.list.length-1], op = D.open.has(n);
+    return `<tr><td><button class="btn sm ghost" data-n="${esc(n)}" aria-expanded="${op}">${op?"▾":"▸"} ${esc(n)}</button></td>
+      <td class="r num">${r.d}</td><td class="r num">${r.m}</td><td class="r num"><b>${r.d+r.m}</b></td>
+      <td>${last ? `${DOW[fromIso(last.iso).getDay()]} ${vn(last.iso)} · ${SES[last.s]}` : ""}</td></tr>` +
+      (op ? `<tr class="dbdet"><td colspan="5">${r.list.map(x=>`<span class="tg ${x.sub==="đôi"?"sub-dbl":"sub-mul"}" title="${x.tables.length?"Bàn "+esc(x.tables.join(", ")):""}">${DOW[fromIso(x.iso).getDay()]} ${vn(x.iso).slice(0,5)} ${SES[x.s]} · ${x.sub}</span>`).join("")}</td></tr>` : "");
+  }).join("") : `<tr><td colspan="5" class="empty">Không có buổi đóng đơn đôi / đơn nhiều nào từ ${vn(D.from)} đến ${vn(D.to)}.</td></tr>`;
+  $("dbFoot").innerHTML = rows.length ? `<tr><td>Cộng (${rows.length} người)</td><td class="r num">${td}</td><td class="r num">${tm}</td><td class="r num"><b>${td+tm}</b></td><td></td></tr>` : "";
+}
+function subscribe(){
+  if (D.unsub){ D.unsub(); D.unsub = null; }
+  if (!D.db || !D.from || !D.to || D.from > D.to){ D.weeks = []; render(); return; }
+  $("dbSt").textContent = "";
+  D.unsub = D.db.collection("lichtuan").where("weekStart",">=",mondayIso(D.from)).where("weekStart","<=",D.to).onSnapshot(s => {
+    D.weeks = s.docs.map(d => d.data()||{}); render();
+  }, e => { $("dbSt").className = "status err"; $("dbSt").textContent = "Không tải được lịch tuần: " + (e?.message||e?.code||"lỗi"); });
+}
+
+$("dbBody").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return;
+  const n = b.dataset.n; if (D.open.has(n)) D.open.delete(n); else D.open.add(n); render(); });
+for (const id of ["dbFrom","dbTo"]) $(id).addEventListener("change", () => { D.from = $("dbFrom").value; D.to = $("dbTo").value; subscribe(); });
+$("dbMonth").onclick = () => { monthRange(...calMonth()); subscribe(); };
+// đổi tháng trên lịch → bảng theo tháng đó
+for (const id of ["prevM","nextM"]) $(id)?.addEventListener("click", () => setTimeout(() => { monthRange(...calMonth()); subscribe(); }, 0));
+
+monthRange(...calMonth()); render();
+if (window.claude?.use) claude.use("db").then(db => { if (!db) return; D.db = db; subscribe(); });
+})();
 </script>
 </body></html>
