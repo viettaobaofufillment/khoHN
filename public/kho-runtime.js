@@ -108,7 +108,7 @@
     doc: path => { const i = path.indexOf("/"); return new DocRef(path.slice(0, i), path.slice(i + 1)); },
   };
 
-  /* ---------- Đọc ảnh bằng Claude (qua máy chủ) ---------- */
+  /* ---------- Đọc ảnh (máy chủ dùng Claude nếu có key, không thì Workers AI miễn phí) ---------- */
   const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
   async function toB64(file) {
     // thu nhỏ ảnh lớn để gửi nhanh hơn (cạnh dài tối đa 2000px)

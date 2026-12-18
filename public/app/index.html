@@ -1106,7 +1106,7 @@ ${known.size?`Tên nhân viên đã có trong tháng (dùng đúng cách viết 
 Chỉ trả về JSON đúng dạng: {"date": string|null, "rows":[{"name":string,"hours":number|null,"posAM":string|null,"posPM":string|null}]}`;
   try {
     const out = await sample.json(prompt, { images: S.images, modelTier: "default", cache: false,
-      onText: () => setStatus("Đang đọc ảnh… Claude đang xử lý") });
+      onText: () => setStatus("Đang đọc ảnh… AI đang xử lý") });
     const rows = Array.isArray(out?.rows) ? out.rows.filter(r=>r && String(r.name||"").trim()) : [];
     if (!rows.length){ setStatus("Không tìm thấy tên nhân viên nào trong ảnh. Thử ảnh rõ hơn hoặc chụp thẳng bảng.","err"); $("scanBtn").disabled=false; return; }
     S.preview = rows.map(r=>({ on:true, name:cleanName(r.name), hours: r.hours==null?"":Number(r.hours), posAM:r.posAM||"", posPM:r.posPM||"" }));
@@ -1226,7 +1226,7 @@ Không bịa thêm người, không lặp tên.
 ${known.size?`Tên nhân viên đã có (dùng đúng cách viết này nếu trùng người): ${[...known].join("; ")}.`:""}
 Chỉ trả về JSON: {"weekStart":string|null,"dayNumbers":number[]|null,"rows":[{"name":string,"tv":boolean,"shift":string|null,"days":{"T2":string,"T3":string,"T4":string,"T5":string,"T6":string,"T7":string,"CN":string}}]}`;
   try {
-    const out = await sample.json(prompt, { images: K.imgs, modelTier:"default", cache:false, onText: () => kSt("Đang đọc ảnh… Claude đang xử lý") });
+    const out = await sample.json(prompt, { images: K.imgs, modelTier:"default", cache:false, onText: () => kSt("Đang đọc ảnh… AI đang xử lý") });
     if (out?.weekStart && /^\d{4}-\d{2}-\d{2}$/.test(out.weekStart)){ const [y,m,d] = out.weekStart.split("-").map(Number); $("kMon").value = isoD(monOf(new Date(y,m-1,d))); }
     const seen = new Set();
     K.rows = (Array.isArray(out?.rows) ? out.rows : []).map(r=>{ const tv = !!r?.tv || /\bTV\b/i.test(String(r?.name||""));

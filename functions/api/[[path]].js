@@ -4,15 +4,20 @@
 //   GET  /api/:tầng/version                → số phiên bản dữ liệu của tầng (tăng mỗi lần ghi)
 //   GET  /api/:tầng/db/:col?w=[[f,op,v]]   → danh sách tài liệu theo điều kiện
 //   GET|PUT|PATCH|DELETE /api/:tầng/db/:col/:id
-//   POST /api/:tầng/ai                     → đọc ảnh bằng Claude, trả JSON
+//   POST /api/:tầng/ai                     → đọc ảnh, trả JSON
 // Mỗi tầng (hn1, hn2, ...) có dữ liệu riêng, không đọc/ghi lẫn nhau.
-// Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn), ANTHROPIC_API_KEY (tuỳ chọn).
+// Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn),
+//   ANTHROPIC_API_KEY (tuỳ chọn: có thì đọc ảnh bằng Claude, tính phí theo tài khoản Anthropic),
+//   AI (binding Workers AI: dùng khi không có key Anthropic, miễn phí trong hạn mức ngày của Cloudflare),
+//   AI_MODEL (tuỳ chọn: đổi mô hình Workers AI, mặc định WAI_MODEL bên dưới),
+//   AI_THINKING (tuỳ chọn: "1" để mô hình Workers AI suy nghĩ trước khi trả lời; chậm và tốn hạn mức hơn).
 
 const SITES = new Set(["hn1", "hn2"]);   // thêm tầng mới vào đây
 // Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1.
 const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
+const WAI_MODEL = "@cf/google/gemma-4-26b-a4b-it";   // mô hình đọc ảnh miễn phí trên Cloudflare
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -70,7 +75,7 @@ async function handleDb(request, env, site, col, id) {
   return fail(405, "method", "Phương thức không hỗ trợ");
 }
 
-// Lấy khối JSON đầu tiên trong câu trả lời của Claude
+// Lấy khối JSON đầu tiên trong câu trả lời của AI
 function extractJson(text) {
   const s = String(text || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
   try { return JSON.parse(s); } catch {}
@@ -79,17 +84,55 @@ function extractJson(text) {
   return null;
 }
 
-async function handleAi(request, env) {
-  if (!env.ANTHROPIC_API_KEY) return fail(503, "ai_disabled", "Chưa cài API key Claude cho trang");
+// Kiểm tra dữ liệu gửi lên: { prompt, images:[{type,data(base64)}] }
+async function readAiBody(request) {
   const body = await request.json().catch(() => null);
   const prompt = String(body?.prompt || "");
   const images = Array.isArray(body?.images) ? body.images.slice(0, 5) : [];
-  if (!prompt) return fail(400, "bad_body", "Thiếu nội dung yêu cầu");
-  const content = [];
-  for (const im of images) {
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(im?.type || "") || typeof im?.data !== "string") return fail(400, "image_rejected", "Ảnh không hợp lệ");
-    content.push({ type: "image", source: { type: "base64", media_type: im.type, data: im.data } });
+  if (!prompt) return { err: fail(400, "bad_body", "Thiếu nội dung yêu cầu") };
+  for (const im of images)
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(im?.type || "") || typeof im?.data !== "string") return { err: fail(400, "image_rejected", "Ảnh không hợp lệ") };
+  return { prompt, images };
+}
+
+async function handleAi(request, env) {
+  if (!env.ANTHROPIC_API_KEY && !env.AI) return fail(503, "ai_disabled", "Chưa bật tính năng đọc ảnh cho trang");
+  const { err, prompt, images } = await readAiBody(request);
+  if (err) return err;
+  return env.ANTHROPIC_API_KEY ? aiClaude(env, prompt, images) : aiWorkers(env, prompt, images);
+}
+
+// Đọc ảnh bằng Workers AI (Cloudflare) — miễn phí trong hạn mức hằng ngày
+async function aiWorkers(env, prompt, images) {
+  const content = images.map(im => ({ type: "image_url", image_url: { url: `data:${im.type};base64,${im.data}` } }));
+  content.push({ type: "text", text: prompt + "\nChỉ trả lời bằng một khối JSON, không giải thích thêm." });
+  const model = env.AI_MODEL || WAI_MODEL;
+  const input = { messages: [{ role: "user", content }], max_completion_tokens: 8192, temperature: 0.1 };
+  // Gemma/Qwen mặc định có thể "suy nghĩ" lâu: tắt trừ khi AI_THINKING = "1" (mô hình khác không nhận tham số này)
+  if (/gemma|qwen/i.test(model)) input.chat_template_kwargs = { enable_thinking: env.AI_THINKING === "1" };
+  let res;
+  try {
+    res = await env.AI.run(model, input);
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (/429|rate|capacity|3040/i.test(msg)) return fail(429, "rate_limited", "Máy chủ AI đang bận, thử lại sau ít phút");
+    if (/neuron|quota|limit.*(day|daily)|4006/i.test(msg)) return fail(429, "rate_limited", "Đã hết lượt đọc ảnh miễn phí hôm nay (tính lại lúc 7 giờ sáng)");
+    if (/image|decode|too large|size/i.test(msg)) return fail(400, "image_rejected", msg);
+    return fail(502, "ai_error", "Lỗi AI Cloudflare: " + msg);
   }
+  const msg = res?.choices?.[0]?.message;
+  const text = typeof res?.response === "string" ? res.response
+    : res?.response && typeof res.response === "object" ? JSON.stringify(res.response)
+    : typeof msg?.content === "string" ? msg.content
+    : Array.isArray(msg?.content) ? msg.content.map(p => p?.text || "").join("") : "";
+  const out = extractJson(text);
+  if (out == null) return fail(502, "bad_output", "AI trả kết quả không đúng dạng, thử lại hoặc chụp ảnh rõ hơn");
+  return json({ result: out, engine: "workers-ai", usage: res?.usage || null });
+}
+
+// Đọc ảnh bằng Claude (cần ANTHROPIC_API_KEY)
+async function aiClaude(env, prompt, images) {
+  const content = images.map(im => ({ type: "image", source: { type: "base64", media_type: im.type, data: im.data } }));
   content.push({ type: "text", text: prompt });
 
   // Gọi thẳng Messages API (không dùng SDK để gói code nhỏ khi tải lên Cloudflare)
@@ -114,14 +157,14 @@ async function handleAi(request, env) {
   const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
   const out = extractJson(text);
   if (out == null) return fail(502, "bad_output", "Không đọc được kết quả từ Claude");
-  return json({ result: out });
+  return json({ result: out, engine: "claude" });
 }
 
 export async function onRequest({ request, env, params }) {
   const parts = [].concat(params.path || []).map(decodeURIComponent);
   const [first, area, col] = parts;
   try {
-    if (first === "config") return json({ auth: !!env.TEAM_PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
+    if (first === "config") return json({ auth: !!env.TEAM_PASSWORD, ai: !!(env.ANTHROPIC_API_KEY || env.AI) });
     if (!authed(request, env)) return fail(401, "permission_denied", "Sai mật khẩu nhóm");
     if (first === "login") return json({ ok: true });
     // còn lại: /api/:tầng/version | /api/:tầng/db/... | /api/:tầng/ai
