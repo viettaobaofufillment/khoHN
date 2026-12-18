@@ -2,22 +2,25 @@
 // không thì lấy file trong thư mục public/ của repo GitHub (công khai) và lưu đệm 5 phút.
 // Nhờ vậy sửa trang hoặc thêm tầng chỉ cần đẩy lên GitHub, không phải tải lại lên Cloudflare.
 //   /              → public/index.html (chuyển tới tầng đã chọn)
-//   /hn2/          → public/hn2/index.html (trang của tầng 2)
-//   /tang.json, /kho-runtime.js, /hn2/xxx.js … → file tương ứng
+//   /hn1/, /hn2/   → public/app/index.html (một trang chung cho mọi tầng; trang tự biết tầng qua đường dẫn)
+//   /tang.json, /kho-runtime.js … → file tương ứng
 const SRC = "https://raw.githubusercontent.com/viettaobaofufillment/khoHN/refs/heads/claude/adoring-pascal-k6jx2b/public/";
 const TYPES = {
   html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8",
   css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", ico: "image/x-icon",
 };
 
+const FLOOR_PAGE = /^\/hn\d+\/(index\.html)?$/;
+
 export async function onRequest({ request, env }) {
+  const url = new URL(request.url);
+  const floorPage = FLOOR_PAGE.test(url.pathname);
   if (env.ASSETS) {
-    const res = await env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(floorPage ? new Request(new URL("/app/", url), request) : request);
     if (res.ok) return res;
   }
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Không hỗ trợ", { status: 405 });
-  const url = new URL(request.url);
-  let path = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+  let path = floorPage ? "app/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
   // /hn2 → /hn2/ để đường dẫn tương đối trong trang đúng
   if (/^[a-z0-9-]+$/.test(path)) return Response.redirect(url.origin + "/" + path + "/" + url.search, 302);
   if (path === "" || path.endsWith("/")) path += "index.html";

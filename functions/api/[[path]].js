@@ -9,10 +9,8 @@
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn), ANTHROPIC_API_KEY (tuỳ chọn).
 
 const SITES = new Set(["hn1", "hn2"]);   // thêm tầng mới vào đây
-const COLS = new Set([
-  "chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", // tầng 2
-  "errors", "support", "posdays",                            // tầng 1
-]);
+// Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1.
+const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
 

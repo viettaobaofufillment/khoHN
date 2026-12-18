@@ -152,14 +152,14 @@
       const css = document.createElement("style");
       css.textContent = `
 .kho-fl{max-width:1040px;margin:0 auto 12px;display:flex;justify-content:flex-end;position:relative;z-index:40;font-family:var(--f-body,system-ui,sans-serif)}
-.kho-fl .b{display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:200px;padding:7px 12px;border:1px solid #d5dbe2;border-radius:6px;background:var(--paper,#fff);color:var(--ink,#18202a);font:500 14px/1.3 inherit;cursor:pointer}
-.kho-fl .b:hover,.kho-fl .b[aria-expanded=true]{border-color:#2f6fed}
-.kho-fl .b svg{width:14px;height:14px;transition:transform .15s;color:#8a94a1}
+.kho-fl .b{display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:200px;padding:7px 14px;border:1px solid var(--line,#d5dbe2);border-radius:99px;font-weight:700!important;background:var(--paper,#fff);color:var(--ink,#18202a);font:500 14px/1.3 inherit;cursor:pointer}
+.kho-fl .b:hover,.kho-fl .b[aria-expanded=true]{border-color:var(--today,#2f6fed)}
+.kho-fl .b svg{width:14px;height:14px;transition:transform .15s;color:var(--muted,#8a94a1)}
 .kho-fl .b[aria-expanded=true] svg{transform:rotate(180deg)}
-.kho-fl ul{position:absolute;top:calc(100% + 6px);right:0;min-width:200px;margin:0;padding:6px 0;list-style:none;background:var(--paper,#fff);border-radius:8px;box-shadow:0 6px 24px rgba(20,30,40,.18)}
+.kho-fl ul{position:absolute;top:calc(100% + 6px);right:0;min-width:200px;margin:0;padding:6px 0;list-style:none;background:var(--paper,#fff);border-radius:14px;box-shadow:0 8px 28px rgba(45,41,66,.18)}
 .kho-fl li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;font-size:14px;color:var(--ink,#18202a);cursor:pointer}
 .kho-fl li:hover,.kho-fl li.f{background:var(--paper-2,#f1f4f7)}
-.kho-fl li[aria-selected=true]{color:#2f6fed;font-weight:500}
+.kho-fl li[aria-selected=true]{color:var(--today,#2f6fed);font-weight:700}
 .kho-fl li .ck{visibility:hidden}.kho-fl li[aria-selected=true] .ck{visibility:visible}`;
       document.head.appendChild(css);
       const box = document.createElement("div");

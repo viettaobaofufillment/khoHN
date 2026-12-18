@@ -1,0 +1,214 @@
+{
+ "20261201_tran-thai-anh-fewxqq_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-01",
+  "error": "đi muộn",
+  "name": "Trần Thái Anh"
+ },
+ "20261203_tran-ngoc-huyen-jhjper_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-03",
+  "error": "đi muộn",
+  "name": "Trần Ngọc Huyền"
+ },
+ "20261203_tran-thu-ha-f1fwqa_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-03",
+  "error": "đi muộn",
+  "name": "Trần Thu Hà"
+ },
+ "20261205_nguyen-thi-to-nhu-1yjb6s6_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-05",
+  "error": "đi muộn",
+  "name": "Nguyễn Thị Tố Như"
+ },
+ "20261207_hoang-minh-phuong-b1wi8u_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-07",
+  "error": "nghỉ đột xuất",
+  "name": "Hoàng Minh Phương"
+ },
+ "20261207_nguyen-thi-to-nhu-1yjb6s6_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-07",
+  "error": "nghỉ đột xuất",
+  "name": "Nguyễn Thị Tố Như"
+ },
+ "20261207_tran-thu-ha-f1fwqa_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-07",
+  "error": "đi muộn",
+  "name": "Trần Thu Hà"
+ },
+ "20261208_dinh-bich-ngoc-1d7exci_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-08",
+  "error": "đi muộn",
+  "name": "Đinh Bích Ngọc"
+ },
+ "20261208_hoang-minh-phuong-b1wi8u_nhat-hang-sai-mi4711": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-08",
+  "error": "nhặt hàng sai",
+  "name": "Hoàng Minh Phương",
+  "orders": [
+   "KH 8030"
+  ]
+ },
+ "20261208_nguyen-thu-hien-9z8rl3_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-08",
+  "error": "đi muộn",
+  "name": "Nguyễn Thu Hiền"
+ },
+ "20261208_tran-thai-anh-fewxqq_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-08",
+  "error": "đi muộn",
+  "name": "Trần Thái Anh"
+ },
+ "20261209_dinh-bich-ngoc-1d7exci_khong-cham-van-tay-1j0lpkb": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-09",
+  "error": "không chấm vân tay",
+  "name": "Đinh Bích Ngọc"
+ },
+ "20261209_hoang-minh-phuong-b1wi8u_nhat-hang-sai-mi4711": {
+  "count": 3,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-09",
+  "error": "nhặt hàng sai",
+  "name": "Hoàng Minh Phương",
+  "orders": [
+   "587571357059155118 · KH 8030",
+   "587571500503500094 · KH 8030",
+   "587571770363709272 · KH 8030"
+  ]
+ },
+ "20261209_nguyen-phuong-thao-1ifh8ec_dong-goi-sai-4ytz9v": {
+  "count": 4,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-09",
+  "error": "đóng gói sai",
+  "name": "Nguyễn Phương Thảo",
+  "orders": [
+   "587571770363709272 · KH 8030",
+   "587571500503500094 · KH 8030",
+   "587571357059155118 · KH 8030",
+   "587610309004658377 · KH 8027"
+  ]
+ },
+ "20261209_tran-thu-ha-f1fwqa_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-09",
+  "error": "đi muộn",
+  "name": "Trần Thu Hà"
+ },
+ "20261210_nguyen-thi-xuan-1sekaoc_dong-goi-sai-4ytz9v": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-10",
+  "error": "đóng gói sai",
+  "name": "Nguyễn Thị Xuân",
+  "orders": [
+   "587594588192015605 · KH 1010"
+  ]
+ },
+ "20261210_tran-thai-anh-fewxqq_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-10",
+  "error": "nghỉ đột xuất",
+  "name": "Trần Thái Anh"
+ },
+ "20261211_tran-thai-anh-fewxqq_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-11",
+  "error": "đi muộn",
+  "name": "Trần Thái Anh"
+ },
+ "20261212_hoang-minh-phuong-b1wi8u_don-nham-hang-cua-2-lenh-khac-nhau-58764-ln153c": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-12",
+  "error": "dồn nhầm hàng của 2 lệnh khác nhau 587640456636237809",
+  "name": "Hoàng Minh Phương"
+ },
+ "20261212_tran-ngoc-huyen-jhjper_dong-goi-sai-4ytz9v": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-12",
+  "error": "đóng gói sai",
+  "name": "Trần Ngọc Huyền",
+  "orders": [
+   "26120797YP5VH0 · KH 8059"
+  ]
+ },
+ "20261213_tran-thu-ha-f1fwqa_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-13",
+  "error": "đi muộn",
+  "name": "Trần Thu Hà"
+ },
+ "20261214_nguyen-phuc-truong-6vq2sp_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-14",
+  "error": "đi muộn",
+  "name": "Nguyễn Phúc Trường"
+ },
+ "20261214_tran-thai-anh-fewxqq_dong-goi-sai-4ytz9v": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-14",
+  "error": "đóng gói sai",
+  "name": "Trần Thái Anh",
+  "orders": [
+   "587652821874017325 · KH 8027"
+  ]
+ },
+ "20261216_dinh-bich-ngoc-1d7exci_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-16",
+  "error": "đi muộn",
+  "name": "Đinh Bích Ngọc"
+ },
+ "20261216_tran-thai-anh-fewxqq_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-16",
+  "error": "đi muộn",
+  "name": "Trần Thái Anh"
+ },
+ "20261217_hoang-thi-thuy-duong-c64fix_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-17",
+  "error": "đi muộn",
+  "name": "Hoàng Thị Thùy Dương"
+ },
+ "20261217_tran-thai-anh-fewxqq_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-18T07:37:18.368Z",
+  "date": "2026-12-17",
+  "error": "đi muộn",
+  "name": "Trần Thái Anh"
+ }
+}
