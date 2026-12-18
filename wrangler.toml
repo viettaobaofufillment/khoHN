@@ -6,5 +6,5 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "kho-hn"
-# Dán database_id sau khi chạy: npx wrangler d1 create kho-hn
-database_id = "THAY_BANG_DATABASE_ID"
+# database_id của cơ sở dữ liệu kho-hn trên Cloudflare
+database_id = "506d7933-f4a3-4005-90ae-beca3b65e45b"
