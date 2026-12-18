@@ -1,0 +1,3350 @@
+{
+ "w20261019": {
+  "cfgUsed": {
+   "ca1": [
+    "am",
+    "pm"
+   ],
+   "ca2": [
+    "am",
+    "pm"
+   ],
+   "nameIssues": [],
+   "packExtra": [
+    4,
+    5
+   ],
+   "packTables": 2,
+   "packers": null,
+   "people": [],
+   "pickTables": 1,
+   "pickers": null,
+   "roles": [
+    {
+     "count": 1,
+     "gender": null,
+     "prefer": [
+      [
+       "Trần Vinh Quý",
+       "Nguyễn Hữu Nguyên"
+      ],
+      [
+       "Lê Quang Hậu"
+      ]
+     ],
+     "session": "full",
+     "task": "Phát hàng"
+    }
+   ],
+   "rotateDays": 2,
+   "swap": true,
+   "tables": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13
+   ]
+  },
+  "counts": {
+   "2026-10-19": {
+    "am": {
+     "pack": 3
+    }
+   }
+  },
+  "plan": {
+   "5f2fitqj": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       8,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       8,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       9,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [
+       11,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       12,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "5gibtkm3": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       12,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "5hq4w8b4": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       7,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [
+       9,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [
+       9,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "8rtigsme": {
+    "2026-10-19": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    }
+   },
+   "bcea8yso": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [
+       12,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       12,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       13,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       1,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "eghupqig": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       11,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       12,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       13,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "mn6v6ehx": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       6,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       7,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "pcyr7gcz": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       6,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       6,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       7,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "t7x46dmj": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-24": {
+     "am": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       7,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "w95a1umu": {
+    "2026-10-19": {
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-21": {
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-22": {
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-10-23": {
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-24": {
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-25": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "ydmlo1gj": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-20": {
+     "pm": {
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-21": {
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-23": {
+     "pm": {
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-24": {
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-25": {
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "zynpv1fa": {
+    "2026-10-19": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-20": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-21": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       1,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-10-22": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-10-23": {
+     "am": {
+      "tables": [
+       2,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   }
+  },
+  "staff": [
+   {
+    "gender": "Nữ",
+    "id": "mn6v6ehx",
+    "name": "Nguyễn Phương Thảo",
+    "offs": {
+     "2026-10-21": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "id": "pcyr7gcz",
+    "name": "Lê Quang Hậu",
+    "offs": {
+     "2026-10-25": "full"
+    },
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nữ",
+    "id": "5hq4w8b4",
+    "name": "Nguyễn T. Thảo Linh",
+    "offs": {
+     "2026-10-20": "full",
+     "2026-10-22": "full",
+     "2026-10-25": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "5f2fitqj",
+    "name": "Hoàng Ngọc Anh",
+    "offs": {
+     "2026-10-22": "full",
+     "2026-10-23": "full",
+     "2026-10-25": "pm"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "eghupqig",
+    "name": "Lê Thị Bảo Thy",
+    "offs": {
+     "2026-10-24": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "bcea8yso",
+    "name": "Nguyễn Hoài Thương",
+    "offs": {
+     "2026-10-24": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "5gibtkm3",
+    "name": "Nguyễn Thị Thanh Tâm",
+    "offs": {
+     "2026-10-23": "full"
+    },
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nữ",
+    "id": "zynpv1fa",
+    "name": "Ngô Thị Dung",
+    "offs": {
+     "2026-10-24": "full",
+     "2026-10-25": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "ydmlo1gj",
+    "name": "Nguyễn Thảo Anh",
+    "offs": {
+     "2026-10-19": "pm",
+     "2026-10-20": "am",
+     "2026-10-21": "am",
+     "2026-10-22": "full",
+     "2026-10-23": "am",
+     "2026-10-24": "am",
+     "2026-10-25": "am"
+    },
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nam",
+    "id": "t7x46dmj",
+    "name": "Nguyễn Như Thông",
+    "offs": {
+     "2026-10-19": "pm",
+     "2026-10-20": "pm",
+     "2026-10-21": "full",
+     "2026-10-22": "pm",
+     "2026-10-24": "pm"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "id": "w95a1umu",
+    "name": "Trần Vinh Quý",
+    "offs": {
+     "2026-10-19": "am",
+     "2026-10-21": "am",
+     "2026-10-22": "am",
+     "2026-10-23": "am",
+     "2026-10-24": "am",
+     "2026-10-25": "pm"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "id": "8rtigsme",
+    "name": "Nguyễn Hữu Nguyên",
+    "offs": {
+     "2026-10-19": "pm",
+     "2026-10-20": "pm",
+     "2026-10-21": "full",
+     "2026-10-22": "pm",
+     "2026-10-23": "full"
+    },
+    "shift": "HC"
+   }
+  ],
+  "updatedAt": "2026-10-18T06:21:25.080Z",
+  "warnings": [],
+  "weekStart": "2026-10-19"
+ },
+ "w20261109": {
+  "cfgUsed": {
+   "ca1": [
+    "am",
+    "pm"
+   ],
+   "ca2": [
+    "am",
+    "pm"
+   ],
+   "nameIssues": [
+    "\"Trần Vinh Quý\" không có trong danh sách nhân viên",
+    "\"Nguyễn Hữu Nguyên\" không có trong danh sách nhân viên"
+   ],
+   "packDouble": 2,
+   "packExtra": [
+    4,
+    5
+   ],
+   "packMulti": 2,
+   "packTables": 2,
+   "packers": null,
+   "people": [
+    {
+     "days": [],
+     "mode": "only",
+     "name": "Nguyễn Phương Thảo",
+     "session": "full",
+     "tables": [],
+     "task": "Đóng gói"
+    }
+   ],
+   "pickTables": 1,
+   "pickers": null,
+   "roles": [
+    {
+     "count": 1,
+     "gender": null,
+     "prefer": [
+      [
+       "Trần Vinh Quý",
+       "Vũ Đức Mạnh",
+       "Nguyễn Hữu Nguyên"
+      ],
+      [
+       "Lê Quang Hậu"
+      ]
+     ],
+     "session": "full",
+     "task": "Phát hàng"
+    }
+   ],
+   "rotateDays": 2,
+   "swap": true,
+   "tables": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13
+   ]
+  },
+  "counts": {},
+  "plan": {
+   "1clz4c4c": {
+    "2026-11-09": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-10": {
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-11": {
+     "pm": {
+      "tables": [
+       11,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-13": {
+     "pm": {
+      "tables": [
+       12,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-14": {
+     "pm": {
+      "tables": [
+       12,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "3egtgaq5": {
+    "2026-11-09": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-12": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "60zij0v5": {
+    "2026-11-09": {
+     "am": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "tables": [
+       6,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-12": {
+     "am": {
+      "tables": [
+       6,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "tables": [
+       6,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "9vcrf6p1": {
+    "2026-11-09": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       7,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-12": {
+     "am": {
+      "tables": [
+       7,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "ce3hvrxj": {
+    "2026-11-09": {
+     "am": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-12": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "tables": [
+       8,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "etvqw6j2": {
+    "2026-11-09": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-12": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "tables": [
+       9,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "tables": [
+       9,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "jodav7u7": {
+    "2026-11-09": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       11
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "tables": [
+       11,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       11
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "m1xvny49": {
+    "2026-11-09": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-11-12": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    }
+   },
+   "ved2txh6": {
+    "2026-11-09": {
+     "am": {
+      "tables": [
+       2,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-10": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       2,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-15": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "xfqhkmh9": {
+    "2026-11-09": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-11": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-13": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-11-14": {
+     "am": {
+      "tables": [
+       13,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   }
+  },
+  "staff": [
+   {
+    "fixT": 3,
+    "gender": "Nữ",
+    "id": "3egtgaq5",
+    "name": "Nguyễn Phương Thảo",
+    "offs": {
+     "2026-11-13": "full"
+    },
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 8,
+    "gender": "Nam",
+    "id": "ce3hvrxj",
+    "name": "Lê Quang Hậu",
+    "offs": {
+     "2026-11-14": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "fixT": 13,
+    "gender": "Nữ",
+    "id": "xfqhkmh9",
+    "name": "Nguyễn T. Thảo Linh",
+    "offs": {
+     "2026-11-10": "full",
+     "2026-11-12": "full",
+     "2026-11-15": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "fixT": 9,
+    "gender": "Nữ",
+    "id": "etvqw6j2",
+    "name": "Hoàng Ngọc Anh",
+    "offs": {
+     "2026-11-10": "full",
+     "2026-11-11": "full",
+     "2026-11-14": "pm"
+    },
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 6,
+    "gender": "Nữ",
+    "id": "60zij0v5",
+    "name": "Lê Thị Bảo Thy",
+    "offs": {
+     "2026-11-11": "pm",
+     "2026-11-15": "pm"
+    },
+    "shift": "HC"
+   },
+   {
+    "fixT": 7,
+    "gender": "Nữ",
+    "id": "9vcrf6p1",
+    "name": "Nguyễn Hoài Thương",
+    "offs": {
+     "2026-11-15": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "fixT": 2,
+    "gender": "Nữ",
+    "id": "ved2txh6",
+    "name": "Nguyễn Thị Thanh Tâm",
+    "offs": {
+     "2026-11-12": "full"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "1clz4c4c",
+    "name": "Nguyễn Thảo Anh",
+    "offs": {
+     "2026-11-09": "pm",
+     "2026-11-10": "am",
+     "2026-11-11": "am",
+     "2026-11-12": "full",
+     "2026-11-13": "am",
+     "2026-11-14": "am"
+    },
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nam",
+    "id": "jodav7u7",
+    "name": "Nguyễn Như Thông",
+    "offs": {
+     "2026-11-09": "pm",
+     "2026-11-12": "full",
+     "2026-11-13": "pm",
+     "2026-11-14": "pm"
+    },
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "id": "m1xvny49",
+    "name": "Vũ Đức Mạnh",
+    "offs": {},
+    "shift": "HC"
+   }
+  ],
+  "updatedAt": "2026-11-08T04:33:38.029Z",
+  "warnings": [
+   "Nguyễn Phương Thảo: chỉ xếp được 1/2 buổi đơn đôi, 2/2 buổi đơn nhiều (không đủ buổi đóng gói không ở bàn 4/5).",
+   "Lê Quang Hậu: chỉ xếp được 1/2 buổi đơn đôi, 2/2 buổi đơn nhiều (không đủ buổi đóng gói không ở bàn 4/5).",
+   "Nguyễn T. Thảo Linh: chỉ xếp được 2/2 buổi đơn đôi, 1/2 buổi đơn nhiều (không đủ buổi đóng gói không ở bàn 4/5).",
+   "Hoàng Ngọc Anh: chỉ xếp được 1/2 buổi đơn đôi, 2/2 buổi đơn nhiều (không đủ buổi đóng gói không ở bàn 4/5).",
+   "Nguyễn Thảo Anh: chỉ xếp được 2/2 buổi đơn đôi, 1/2 buổi đơn nhiều (không đủ buổi đóng gói không ở bàn 4/5)."
+  ],
+  "weekStart": "2026-11-09"
+ },
+ "w20261123": {
+  "plan": {},
+  "staff": [
+   {
+    "fixT": 3,
+    "gender": "Nữ",
+    "id": "hggoburz",
+    "name": "Nguyễn Phương Thảo",
+    "offs": {},
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 8,
+    "gender": "Nam",
+    "id": "x08tt9hn",
+    "name": "Lê Quang Hậu",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 13,
+    "gender": "Nữ",
+    "id": "v5d12lpx",
+    "name": "Nguyễn T. Thảo Linh",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 9,
+    "gender": "Nữ",
+    "id": "l2a92spo",
+    "name": "Hoàng Ngọc Anh",
+    "offs": {},
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 6,
+    "gender": "Nữ",
+    "id": "1klsaaec",
+    "name": "Lê Thị Bảo Thy",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 7,
+    "gender": "Nữ",
+    "id": "08t92y1t",
+    "name": "Nguyễn Hoài Thương",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 2,
+    "gender": "Nữ",
+    "id": "8oab47f6",
+    "name": "Nguyễn Thị Thanh Tâm",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "8bwn00lj",
+    "name": "Nguyễn Thảo Anh",
+    "offs": {},
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nam",
+    "id": "borf0azn",
+    "name": "Nguyễn Như Thông",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "id": "4eb2zhcy",
+    "name": "Vũ Đức Mạnh",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "gender": "",
+    "id": "y3871aht",
+    "name": "",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "gender": "",
+    "id": "zi9rbng0",
+    "name": "",
+    "offs": {},
+    "shift": "HC"
+   }
+  ],
+  "updatedAt": "2026-11-25T09:11:48.898Z",
+  "warnings": [],
+  "weekStart": "2026-11-23"
+ },
+ "w20261214": {
+  "cfgUsed": {
+   "ca1": [
+    "am",
+    "pm"
+   ],
+   "ca2": [
+    "am",
+    "pm"
+   ],
+   "nameIssues": [
+    "\"Trần Vinh Quý\" không có trong danh sách nhân viên",
+    "\"Nguyễn Hữu Nguyên\" không có trong danh sách nhân viên"
+   ],
+   "packDouble": 2,
+   "packExtra": [
+    4,
+    5
+   ],
+   "packMulti": 2,
+   "packTables": 2,
+   "packers": null,
+   "people": [
+    {
+     "days": [],
+     "mode": "only",
+     "name": "Nguyễn Phương Thảo",
+     "session": "full",
+     "tables": [],
+     "task": "Đóng gói"
+    }
+   ],
+   "pickTables": 1,
+   "pickers": null,
+   "roles": [
+    {
+     "count": 1,
+     "gender": null,
+     "prefer": [
+      [
+       "Trần Vinh Quý",
+       "Vũ Đức Mạnh",
+       "Nguyễn Hữu Nguyên"
+      ],
+      [
+       "Lê Quang Hậu"
+      ]
+     ],
+     "session": "full",
+     "task": "Phát hàng"
+    }
+   ],
+   "rotateDays": 2,
+   "swap": true,
+   "tables": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13
+   ]
+  },
+  "plan": {
+   "5hwoadzg": {
+    "2026-12-14": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       3,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       3
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "79xax9bt": {
+    "2026-12-14": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       1,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       11
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "7u7g5udb": {
+    "2026-12-14": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       2,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       2,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       2
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       2
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "8ns998pz": {
+    "2026-12-14": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [],
+      "task": "Phát hàng"
+     },
+     "pm": {
+      "tables": [],
+      "task": "Phát hàng"
+     }
+    }
+   },
+   "949npft5": {
+    "2026-12-14": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       11
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [
+       11
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       11,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       12
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       12
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       1
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       1
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "dw1nmiix": {
+    "2026-12-14": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [
+       13,
+       4
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       13,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       13
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       13
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       13,
+       4
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "kenomt06": {
+    "2026-12-14": {
+     "am": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       8
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       8,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       8
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "rbjolpg0": {
+    "2026-12-14": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [
+       9,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "nhiều",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       9,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "sub": "đôi",
+      "tables": [
+       9
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "tables": [
+       9
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       9,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    }
+   },
+   "tyxhn1ha": {
+    "2026-12-14": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       7,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "tables": [
+       7,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       7
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       7
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   },
+   "ytv54tdb": {
+    "2026-12-14": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-15": {
+     "am": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       6,
+       5
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-16": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-17": {
+     "am": {
+      "tables": [
+       6,
+       5
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-18": {
+     "am": {
+      "sub": "đôi",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    },
+    "2026-12-19": {
+     "am": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     }
+    },
+    "2026-12-20": {
+     "am": {
+      "sub": "nhiều",
+      "tables": [
+       6
+      ],
+      "task": "Đóng gói"
+     },
+     "pm": {
+      "tables": [
+       6
+      ],
+      "task": "Nhặt hàng"
+     }
+    }
+   }
+  },
+  "staff": [
+   {
+    "fixT": 3,
+    "gender": "Nữ",
+    "id": "5hwoadzg",
+    "name": "Nguyễn Phương Thảo",
+    "offs": {},
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 8,
+    "gender": "Nam",
+    "id": "kenomt06",
+    "name": "Lê Quang Hậu",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 13,
+    "gender": "Nữ",
+    "id": "dw1nmiix",
+    "name": "Nguyễn T. Thảo Linh",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 9,
+    "gender": "Nữ",
+    "id": "rbjolpg0",
+    "name": "Hoàng Ngọc Anh",
+    "offs": {},
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 6,
+    "gender": "Nữ",
+    "id": "ytv54tdb",
+    "name": "Lê Thị Bảo Thy",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 7,
+    "gender": "Nữ",
+    "id": "tyxhn1ha",
+    "name": "Nguyễn Hoài Thương",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "fixT": 2,
+    "gender": "Nữ",
+    "id": "7u7g5udb",
+    "name": "Nguyễn Thị Thanh Tâm",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "id": "79xax9bt",
+    "name": "Nguyễn Thảo Anh",
+    "offs": {},
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nam",
+    "id": "949npft5",
+    "name": "Nguyễn Như Thông",
+    "offs": {},
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "id": "8ns998pz",
+    "name": "Vũ Đức Mạnh",
+    "offs": {},
+    "shift": "HC"
+   }
+  ],
+  "updatedAt": "2026-12-18T06:14:34.268Z",
+  "warnings": [
+   "Lê Quang Hậu: chỉ xếp được 1/2 buổi đơn đôi, 2/2 buổi đơn nhiều (không đủ buổi đóng gói không ở bàn 4/5)."
+  ],
+  "weekStart": "2026-12-14"
+ }
+}

@@ -1,0 +1,303 @@
+{
+ "20261001_nguyen-t-thao-linh-tv-6lpcdz_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:38:57.422Z",
+  "date": "2026-10-01",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Nguyễn T. Thảo Linh TV",
+  "updatedAt": "2026-12-07T02:35:37.822Z"
+ },
+ "20261004_hoang-ngoc-anh-tv-1girfqi_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:39:18.203Z",
+  "date": "2026-10-04",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Hoàng Ngọc Anh TV",
+  "updatedAt": "2026-12-07T02:35:39.025Z"
+ },
+ "20261005_vu-duc-manh-ef4841_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:10:37.655Z",
+  "date": "2026-10-05",
+  "error": "đi muộn",
+  "name": "Vũ Đức Mạnh"
+ },
+ "20261006_vu-duc-manh-tv-1o5hq7l_doi-lich-y6qbi7": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:56:16.006Z",
+  "date": "2026-10-06",
+  "error": "đổi lịch",
+  "name": "Vũ Đức Mạnh TV"
+ },
+ "20261007_nguyen-thao-anh-tv-1kbrbt9_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:40:06.523Z",
+  "date": "2026-10-07",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Nguyễn Thảo Anh TV",
+  "updatedAt": "2026-12-07T02:35:40.179Z"
+ },
+ "20261007_vu-duc-manh-tv-1o5hq7l_doi-lich-y6qbi7": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:56:23.252Z",
+  "date": "2026-10-07",
+  "error": "đổi lịch",
+  "name": "Vũ Đức Mạnh TV"
+ },
+ "20261013_nguyen-thao-anh-tv-1kbrbt9_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:42:17.900Z",
+  "date": "2026-10-13",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Nguyễn Thảo Anh TV",
+  "updatedAt": "2026-12-07T02:35:41.423Z"
+ },
+ "20261014_nguyen-thao-anh-tv-1kbrbt9_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:42:23.705Z",
+  "date": "2026-10-14",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Nguyễn Thảo Anh TV",
+  "updatedAt": "2026-12-07T02:35:42.603Z"
+ },
+ "20261017_nguyen-duc-kien-tv-1q99snk_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:42:52.933Z",
+  "date": "2026-10-17",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Nguyễn Đức Kiên TV",
+  "updatedAt": "2026-12-07T02:35:43.752Z"
+ },
+ "20261022_le-thi-bao-thy-tv-12msct6_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:07:06.901Z",
+  "date": "2026-10-22",
+  "error": "đi muộn",
+  "name": "Lê Thị Bảo Thy TV"
+ },
+ "20261029_hoang-ngoc-anh-tv-1girfqi_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:43:25.764Z",
+  "date": "2026-10-29",
+  "error": "nghỉ đột xuất",
+  "name": "Hoàng Ngọc Anh TV"
+ },
+ "20261102_nguyen-thao-anh-tv-1kbrbt9_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:21:18.871Z",
+  "date": "2026-11-02",
+  "error": "đi muộn",
+  "name": "Nguyễn Thảo Anh TV"
+ },
+ "20261104_ngo-thi-dung-tv-5f0d4a_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:49:22.098Z",
+  "date": "2026-11-04",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Ngô Thị Dung TV",
+  "updatedAt": "2026-12-07T02:35:44.901Z"
+ },
+ "20261105_ngo-thi-dung-tv-5f0d4a_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:49:27.416Z",
+  "date": "2026-11-05",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Ngô Thị Dung TV",
+  "updatedAt": "2026-12-07T02:35:46.581Z"
+ },
+ "20261106_le-thi-bao-thy-tv-12msct6_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:50:11.310Z",
+  "date": "2026-11-06",
+  "error": "nghỉ đột xuất",
+  "name": "Lê Thị Bảo Thy TV"
+ },
+ "20261106_ngo-thi-dung-tv-5f0d4a_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:49:32.634Z",
+  "date": "2026-11-06",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Ngô Thị Dung TV",
+  "updatedAt": "2026-12-07T02:35:47.735Z"
+ },
+ "20261106_nguyen-phuc-truong-tv-3lz0ih_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:20:45.793Z",
+  "date": "2026-11-06",
+  "error": "đi muộn",
+  "name": "Nguyễn Phúc Trường TV"
+ },
+ "20261106_nguyen-thao-anh-tv-1kbrbt9_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:19:12.001Z",
+  "date": "2026-11-06",
+  "error": "đi muộn",
+  "name": "Nguyễn Thảo Anh TV"
+ },
+ "20261107_vu-duc-manh-tv-1o5hq7l_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:50:33.128Z",
+  "date": "2026-11-07",
+  "error": "nghỉ đột xuất",
+  "name": "Vũ Đức Mạnh TV"
+ },
+ "20261108_nguyen-hoai-thuong-z8nzh0_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:17:40.255Z",
+  "date": "2026-11-08",
+  "error": "đi muộn",
+  "name": "Nguyễn Hoài Thương"
+ },
+ "20261109_hoang-ngoc-anh-tv-1girfqi_doi-lich-y6qbi7": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:56:59.002Z",
+  "date": "2026-11-09",
+  "error": "đổi lịch",
+  "name": "Hoàng Ngọc Anh TV"
+ },
+ "20261112_vu-duc-manh-tv-1o5hq7l_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:16:09.035Z",
+  "date": "2026-11-12",
+  "error": "đi muộn",
+  "name": "Vũ Đức Mạnh TV"
+ },
+ "20261113_hoang-ngoc-anh-tv-1girfqi_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:15:12.868Z",
+  "date": "2026-11-13",
+  "error": "đi muộn",
+  "name": "Hoàng Ngọc Anh TV"
+ },
+ "20261113_le-thi-bao-thy-tv-12msct6_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:15:46.817Z",
+  "date": "2026-11-13",
+  "error": "đi muộn",
+  "name": "Lê Thị Bảo Thy TV"
+ },
+ "20261116_vu-duc-manh-tv-1o5hq7l_doi-lich-y6qbi7": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:57:23.425Z",
+  "date": "2026-11-16",
+  "error": "đổi lịch",
+  "name": "Vũ Đức Mạnh TV"
+ },
+ "20261121_hoang-ngoc-anh-tv-1girfqi_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:15:01.181Z",
+  "date": "2026-11-21",
+  "error": "đi muộn",
+  "name": "Hoàng Ngọc Anh TV"
+ },
+ "20261128_tran-vinh-quy-tv-82s0bl_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T01:51:39.935Z",
+  "date": "2026-11-28",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Trần Vinh Quý TV",
+  "updatedAt": "2026-12-07T02:35:48.851Z"
+ },
+ "20261201_ngo-thi-dung-1h7rcc8_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-08T09:27:14.560Z",
+  "date": "2026-12-01",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Ngô Thị Dung"
+ },
+ "20261201_nguyen-hoai-thuong-z8nzh0_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:26:01.784Z",
+  "date": "2026-12-01",
+  "error": "đi muộn",
+  "name": "Nguyễn Hoài Thương"
+ },
+ "20261202_nguyen-thao-anh-tv-1kbrbt9_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-07T02:25:48.851Z",
+  "date": "2026-12-02",
+  "error": "đi muộn",
+  "name": "Nguyễn Thảo Anh TV"
+ },
+ "20261207_nguyen-thao-anh-1an696d_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-07T04:40:49.129Z",
+  "date": "2026-12-07",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Nguyễn Thảo Anh"
+ },
+ "20261208_dinh-bich-ngoc-1d7exci_di-muon-8iddz9": {
+  "count": 1,
+  "createdAt": "2026-12-08T03:05:24.536Z",
+  "date": "2026-12-08",
+  "error": "đi muộn",
+  "name": "Đinh Bích Ngọc"
+ },
+ "20261209_dinh-bich-ngoc-1d7exci_nghi-om-khong-co-anh-xac-nhan-ylejja": {
+  "count": 1,
+  "createdAt": "2026-12-10T02:38:32.305Z",
+  "date": "2026-12-09",
+  "error": "nghỉ ốm không có ảnh xác nhận",
+  "name": "Đinh Bích Ngọc"
+ },
+ "20261211_le-thi-bao-thy-19tvruw_hang-co-tren-ke-nhung-khong-nhat-duoc-1cntd6o": {
+  "count": 3,
+  "createdAt": "2026-12-11T10:49:31.146Z",
+  "date": "2026-12-11",
+  "error": "hàng có trên kệ nhưng không nhặt được",
+  "name": "Lê Thị Bảo Thy",
+  "orders": [
+   "261211JV4TNTSU",
+   "261211KJP1J52S",
+   "587723973150738259"
+  ]
+ },
+ "20261212_dinh-bich-ngoc-1d7exci_hang-co-tren-ke-nhung-khong-nhat-duoc-1cntd6o": {
+  "count": 4,
+  "createdAt": "2026-12-12T07:02:58.756Z",
+  "date": "2026-12-12",
+  "error": "hàng có trên kệ nhưng không nhặt được",
+  "name": "Đinh Bích Ngọc",
+  "orders": [
+   "261212NDUN26HH",
+   "261212NF4WVVKE",
+   "261212NJEKPER3",
+   "587743538071176649"
+  ]
+ },
+ "20261212_le-thi-bao-thy-19tvruw_hang-co-tren-ke-nhung-khong-nhat-duoc-1cntd6o": {
+  "count": 1,
+  "createdAt": "2026-12-12T07:31:49.544Z",
+  "date": "2026-12-12",
+  "error": "hàng có trên kệ nhưng không nhặt được",
+  "name": "Lê Thị Bảo Thy",
+  "orders": [
+   "261212MM3CAVQ6"
+  ]
+ },
+ "20261214_hoang-ngoc-anh-1y6pd88_nghi-dot-xuat-ru5g3q": {
+  "count": 1,
+  "createdAt": "2026-12-14T00:56:16.822Z",
+  "date": "2026-12-14",
+  "error": "nghỉ đột xuất",
+  "name": "Hoàng Ngọc Anh"
+ },
+ "20261214_ngo-thi-dung-1h7rcc8_nghi-khong-theo-lich-151fsg": {
+  "count": 1,
+  "createdAt": "2026-12-14T00:56:50.069Z",
+  "date": "2026-12-14",
+  "error": "Nghỉ không theo lịch",
+  "name": "Ngô Thị Dung"
+ },
+ "20261215_le-thi-bao-thy-19tvruw_hang-co-tren-ke-nhung-khong-nhat-duoc-1cntd6o": {
+  "count": 2,
+  "createdAt": "2026-12-16T04:18:21.113Z",
+  "date": "2026-12-15",
+  "error": "hàng có trên kệ nhưng không nhặt được",
+  "name": "Lê Thị Bảo Thy",
+  "orders": [
+   "2612150CW6WMA8",
+   "587820683989451942"
+  ]
+ }
+}

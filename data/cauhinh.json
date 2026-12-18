@@ -1,0 +1,153 @@
+{
+ "hotro": {
+  "depts": [
+   "Nhập Xuất",
+   "Nhập Xuất- Trả hàng hoàn",
+   "Vận Đơn Tầng 1"
+  ],
+  "updatedAt": "2026-12-07T08:32:53.277Z"
+ },
+ "lichtuan": {
+  "config": {
+   "ca1": [
+    "am",
+    "pm"
+   ],
+   "ca2": [
+    "am",
+    "pm"
+   ],
+   "nameIssues": [
+    "\"Trần Vinh Quý\" không có trong danh sách nhân viên",
+    "\"Nguyễn Hữu Nguyên\" không có trong danh sách nhân viên"
+   ],
+   "packDouble": 2,
+   "packExtra": [
+    4,
+    5
+   ],
+   "packMulti": 2,
+   "packTables": 2,
+   "packers": null,
+   "people": [
+    {
+     "days": [],
+     "mode": "only",
+     "name": "Nguyễn Phương Thảo",
+     "session": "full",
+     "tables": [],
+     "task": "Đóng gói"
+    }
+   ],
+   "pickTables": 1,
+   "pickers": null,
+   "roles": [
+    {
+     "count": 1,
+     "gender": null,
+     "prefer": [
+      [
+       "Trần Vinh Quý",
+       "Vũ Đức Mạnh",
+       "Nguyễn Hữu Nguyên"
+      ],
+      [
+       "Lê Quang Hậu"
+      ]
+     ],
+     "session": "full",
+     "task": "Phát hàng"
+    }
+   ],
+   "rotateDays": 2,
+   "swap": true,
+   "tables": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13
+   ]
+  },
+  "parsedFrom": "-Phát hàng: Trần Vinh Quý, Vũ Đức Mạnh hoặc Nguyễn Hữu Nguyên, nếu buổi nào cả 2 người đều không đi làm thì sẽ sắp Lê Quang Hậu \nNhiệm vụ đóng gói và nhặt hàng sẽ thay phiên giữa các buổi, sáng đóng gói thì chiều sẽ ưu tiên xếp nhặt hàng, trừ khi không đủ ngừi đóng gói thì mới xếp cả ngày đóng gói\n-Bàn 4 và 5 là bàn đặc biệt, chúng sẽ được xếp chung với 1 bàn khác, chỉ ai có nhiệm vụ đóng gói thì mới được sắp bàn 4 hoặc 5 \n-Một buổi thì một vị trí bàn chỉ có thể xếp cho một người, tức là một người trong một buổi sáng hoặc chiều có thể có nhiều hơn 1 vị trí nhưng trong một vị trí trong một buổi chị có thể xếp cho một người\n-Bàn thường gồm các bàn 1 ,2,3,4,5,6,7,8,9,11,12, 13 (bàn 10 không sếp vị trí nên bỏ qua bàn 10), \n-Ai đóng gói sẽ được xếp 1 đến 2 bàn, 1 trong số đó là bàn thường, chỉ khi bàn 4 và 5 đều đã có người thì những người có nhiệm vụ đóng gói mới chỉ được xếp 1 bàn\n-Quy ước đóng gói đơn nhiều thì nền của ô màu cam, đóng gói đơn đôi thì nền màu vàng, sắp xếp cho tôi mỗi người mỗi tuần sẽ có 2 buổi đóng đơn đôi, 2 buổi đóng đơn nhiều\n-Nguyễn Phương Thảo sẽ luôn đóng gói\n-Ai được xếp bàn 4 hoặc bàn 5 thì sẽ không đóng đơn nhiều và đơn đôi",
+  "roster": [
+   {
+    "fixT": 3,
+    "gender": "Nữ",
+    "name": "Nguyễn Phương Thảo",
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 8,
+    "gender": "Nam",
+    "name": "Lê Quang Hậu",
+    "shift": "HC"
+   },
+   {
+    "fixT": 13,
+    "gender": "Nữ",
+    "name": "Nguyễn T. Thảo Linh",
+    "shift": "HC"
+   },
+   {
+    "fixT": 9,
+    "gender": "Nữ",
+    "name": "Hoàng Ngọc Anh",
+    "shift": "Ca 2"
+   },
+   {
+    "fixT": 6,
+    "gender": "Nữ",
+    "name": "Lê Thị Bảo Thy",
+    "shift": "HC"
+   },
+   {
+    "fixT": 7,
+    "gender": "Nữ",
+    "name": "Nguyễn Hoài Thương",
+    "shift": "HC"
+   },
+   {
+    "fixT": 2,
+    "gender": "Nữ",
+    "name": "Nguyễn Thị Thanh Tâm",
+    "shift": "HC"
+   },
+   {
+    "gender": "Nữ",
+    "name": "Nguyễn Thảo Anh",
+    "shift": "Ca 2"
+   },
+   {
+    "gender": "Nam",
+    "name": "Nguyễn Như Thông",
+    "shift": "HC"
+   },
+   {
+    "gender": "Nam",
+    "name": "Vũ Đức Mạnh",
+    "shift": "HC"
+   }
+  ],
+  "rulesText": "-Phát hàng: Trần Vinh Quý, Vũ Đức Mạnh hoặc Nguyễn Hữu Nguyên, nếu buổi nào cả 2 người đều không đi làm thì sẽ sắp Lê Quang Hậu \nNhiệm vụ đóng gói và nhặt hàng sẽ thay phiên giữa các buổi, sáng đóng gói thì chiều sẽ ưu tiên xếp nhặt hàng, trừ khi không đủ ngừi đóng gói thì mới xếp cả ngày đóng gói\n-Bàn 4 và 5 là bàn đặc biệt, chúng sẽ được xếp chung với 1 bàn khác, chỉ ai có nhiệm vụ đóng gói thì mới được sắp bàn 4 hoặc 5 \n-Một buổi thì một vị trí bàn chỉ có thể xếp cho một người, tức là một người trong một buổi sáng hoặc chiều có thể có nhiều hơn 1 vị trí nhưng trong một vị trí trong một buổi chị có thể xếp cho một người\n-Bàn thường gồm các bàn 1 ,2,3,4,5,6,7,8,9,11,12, 13 (bàn 10 không sếp vị trí nên bỏ qua bàn 10), \n-Ai đóng gói sẽ được xếp 1 đến 2 bàn, 1 trong số đó là bàn thường, chỉ khi bàn 4 và 5 đều đã có người thì những người có nhiệm vụ đóng gói mới chỉ được xếp 1 bàn\n-Quy ước đóng gói đơn nhiều thì nền của ô màu cam, đóng gói đơn đôi thì nền màu vàng, sắp xếp cho tôi mỗi người mỗi tuần sẽ có 2 buổi đóng đơn đôi, 2 buổi đóng đơn nhiều\n-Nguyễn Phương Thảo sẽ luôn đóng gói\n-Ai được xếp bàn 4 hoặc bàn 5 thì sẽ không đóng đơn nhiều và đơn đôi",
+  "updatedAt": "2026-12-18T06:14:34.270Z"
+ },
+ "loi": {
+  "types": [
+   "đi muộn",
+   "đổi lịch",
+   "hàng có trên kệ nhưng không nhặt được",
+   "nghỉ đột xuất",
+   "Nghỉ không theo lịch",
+   "nghỉ ốm không có ảnh xác nhận"
+  ],
+  "updatedAt": "2026-12-14T00:56:50.459Z"
+ }
+}
