@@ -37,7 +37,7 @@
     - suco: 11 dòng từ ảnh đóng sai; xóa 4 dòng trùng ngày 09/12 và dòng "KH 8030".
   - Còn dở: dòng ảnh không có ngày/mã (14000, SPXVN06340160584C) chưa nhập. Chưa chắc Hiếu ("Sáng") và Quý ("Chiều") làm cả ngày hay nửa ngày; đang tính vạch màu là cả ngày.
 - **18/12 ~09:10** (commit thêm CLAUDE.md và file ghi chú này): thêm quy tắc ghi chú sau mỗi lần đẩy commit.
-  - Dữ liệu sửa trên web (tầng 1): Lịch công tuần 30/11–06/12 theo ảnh. Ghi 79 ngày, xóa 2 ngày mà ảnh ghi nghỉ (Lê Huyền Trang 05/12, Vũ Đức Mạnh 05/12).
+  - Dữ liệu sửa trên web (tầng 1): Lịch công tuần 30/11–06/12 theo ảnh. Ghi 79 ngày, xóa 2 ngày mà ảnh ghi nghỉ (Lê Huyền Trang 05/12, Nguyễn Thị Thanh Tâm 04/12).
   - Thanh Tâm CN 06/12 có cả T1 và T2: tính cả ngày 8 giờ.
   - Không đụng đến Đào Bá Dương (văn phòng; Lịch công đang có 8 giờ cả 7 ngày, không rõ nguồn).
   - Khiêm chưa có lịch nên chưa ghi.
