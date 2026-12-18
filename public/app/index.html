@@ -2284,6 +2284,7 @@ $("eDays").addEventListener("submit", async e => {
     }
     else if (snap.exists) await ref.update({ count: (Number(snap.data().count)||0) + count, updatedAt: new Date().toISOString() });   // cùng người, cùng lỗi, cùng ngày → cộng dồn
     else await ref.set({ date, name, error, count, createdAt: new Date().toISOString() });
+    if (isAbsent(error)) await absentOn(date, name);
     await rememberType(error); saved(null);
     keep[date] = { who:name, err:"", cnt:"1", ord:[] }; const nf = document.querySelector(`.eday[data-d="${date}"] form`); if (nf){ nf.elements.who.value = name; nf.elements.err.value = ""; nf.elements.cnt.value = 1; setOrds(nf, []); syncOrd(nf); nf.elements.err.focus(); }
   } catch(err){ saved(err); }
@@ -2296,6 +2297,7 @@ $("eDays").addEventListener("click", async e => {
   b.disabled = true;
   try { const r = E.week.find(x=>x.id===li.dataset.id); await E.col.doc(li.dataset.id).delete();
     if (r && r.orders.length && isPickPack(r.error)) await scRemoveFrom(r.date, r.name, r.orders);
+    if (r && isAbsent(r.error)) await absentOff(r.date, r.name);
     saved(null); } catch(err){ saved(err); }
 });
 $("eTypes").addEventListener("click", async e => {
@@ -2422,6 +2424,21 @@ async function scRemoveFrom(date, name, codes){
     const filled = ["plan","comp","fee","image"].some(k=>String(v[k]??"").trim());
     if (!ns.length && !filled) await ref.delete(); else await ref.update({ staff: ns.join(", "), updatedAt: new Date().toISOString() });
   }
+}
+/* ---------- Nghỉ đột xuất → ngày đó không tính giờ bên Lịch công ---------- */
+const isAbsent = t => /nghỉ\s*đột\s*xuất/.test(String(t||"").normalize("NFC").toLowerCase());
+const ccId = (name, date) => { const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D")
+  .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48) || "nv"; return `${base}-${hash(name)}_${date.replace(/-/g,"")}`; };
+async function absentOn(date, name){
+  if (!E.db) return; const ref = E.db.collection("chamcong").doc(ccId(name, date)), snap = await ref.get(), now = new Date().toISOString();
+  if (snap.exists){ const v = snap.data()||{}; if (v.absent) return;
+    await ref.update({ hours: 0, absent: true, hoursBefore: v.hours ?? null, updatedAt: now }); }
+}   // ngày chưa có giờ trên Lịch công thì không cần ghi gì
+async function absentOff(date, name){
+  if (!E.db) return; const ref = E.db.collection("chamcong").doc(ccId(name, date)), snap = await ref.get(); if (!snap.exists) return;
+  const v = snap.data()||{}; if (!v.absent) return;
+  if (v.hoursBefore==null && !v.posAM && !v.posPM) await ref.delete();
+  else await ref.update({ hours: v.hoursBefore ?? null, absent: false, hoursBefore: null, updatedAt: new Date().toISOString() });
 }
 const SCF = [["date","date","w-d"],["order","text","w-o"],["situation","text",""],["staff","text",""],["plan","text",""],["comp","text",""],["fee","text","w-f r"],["image","text",""]];
 const feeNum = v => { const n = Number(String(v??"").replace(/[.,\s]/g,"")); return String(v??"").trim() && isFinite(n) ? n : null; };
