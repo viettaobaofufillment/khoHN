@@ -41,3 +41,8 @@
   - Thanh Tâm CN 06/12 có cả T1 và T2: tính cả ngày 8 giờ.
   - Không đụng đến Đào Bá Dương (văn phòng; Lịch công đang có 8 giờ cả 7 ngày, không rõ nguồn).
   - Khiêm chưa có lịch nên chưa ghi.
+- **18/12 ~09:30** (1f3fb56): nghỉ đột xuất áp dụng cho cả 2 tầng, tính ngay khi hiển thị.
+  - Lịch công (tổng hợp tháng, xem ngày, xuất Excel) và Đóng góp (giờ làm trong ngày) tự đọc tab Lỗi của khoảng ngày đang xem. Ai có lỗi "nghỉ đột xuất" ngày nào thì ngày đó tính 0 giờ, 0 công, có nhãn "nghỉ đột xuất".
+  - Không phụ thuộc thứ tự nhập (quét ảnh sau khi ghi lỗi vẫn tính 0). Khớp tên bỏ qua hoa/thường và chữ "TV" ở cuối.
+  - Giờ gốc vẫn giữ trong chamcong; xóa lỗi thì công tự quay lại.
+  - Không sửa dữ liệu trên web.
