@@ -1,0 +1,133 @@
+// API cho trang Lịch công Kho HN — chạy trên Cloudflare Pages Functions.
+//   GET  /api/config                 → { auth, ai } (không cần mật khẩu)
+//   POST /api/login                  → kiểm tra mật khẩu nhóm
+//   GET  /api/version                → số phiên bản dữ liệu (tăng mỗi lần ghi)
+//   GET  /api/db/:col?w=[[f,op,v]]   → danh sách tài liệu theo điều kiện
+//   GET|PUT|PATCH|DELETE /api/db/:col/:id
+//   POST /api/ai                     → đọc ảnh bằng Claude, trả JSON
+// Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn), ANTHROPIC_API_KEY (tuỳ chọn).
+import Anthropic from "@anthropic-ai/sdk";
+
+const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh"]);
+const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
+const MODEL = "claude-opus-5-5";
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const fail = (status, code, message) => json({ error: { code, message } }, status);
+
+function authed(request, env) {
+  if (!env.TEAM_PASSWORD) return true;
+  const got = request.headers.get("x-kho-key") || "";
+  if (got.length !== env.TEAM_PASSWORD.length) return false;
+  let d = 0; for (let i = 0; i < got.length; i++) d |= got.charCodeAt(i) ^ env.TEAM_PASSWORD.charCodeAt(i);
+  return d === 0;
+}
+
+const bump = env => env.DB.prepare("UPDATE meta SET v = v + 1 WHERE k = 'version'");
+const getDoc = async (env, col, id) => {
+  const r = await env.DB.prepare("SELECT data FROM docs WHERE col = ? AND id = ?").bind(col, id).first();
+  return r ? JSON.parse(r.data) : null;
+};
+const putDoc = (env, col, id, data) =>
+  env.DB.batch([
+    env.DB.prepare("INSERT INTO docs (col, id, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT (col, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
+      .bind(col, id, JSON.stringify(data), new Date().toISOString()),
+    bump(env),
+  ]);
+
+async function handleDb(request, env, col, id) {
+  if (!COLS.has(col)) return fail(404, "not_found", "Không có bảng dữ liệu này");
+  const m = request.method;
+  if (!id) {
+    if (m !== "GET") return fail(405, "method", "Chỉ hỗ trợ GET");
+    let where = [];
+    try { where = JSON.parse(new URL(request.url).searchParams.get("w") || "[]"); } catch { return fail(400, "bad_query", "Điều kiện lọc sai"); }
+    let sql = "SELECT id, data FROM docs WHERE col = ?"; const args = [col];
+    for (const [f, op, v] of where) {
+      if (!/^[A-Za-z0-9_]+$/.test(String(f)) || !OPS[op]) return fail(400, "bad_query", "Điều kiện lọc sai");
+      sql += ` AND json_extract(data, '$.${f}') ${OPS[op]} ?`; args.push(v);
+    }
+    const { results } = await env.DB.prepare(sql + " ORDER BY id").bind(...args).all();
+    return json({ docs: results.map(r => ({ id: r.id, data: JSON.parse(r.data) })) });
+  }
+  if (m === "GET") { const data = await getDoc(env, col, id); return json({ id, exists: !!data, data }); }
+  if (m === "DELETE") {
+    await env.DB.batch([env.DB.prepare("DELETE FROM docs WHERE col = ? AND id = ?").bind(col, id), bump(env)]);
+    return json({ ok: true });
+  }
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "bad_body", "Dữ liệu gửi lên không hợp lệ");
+  if (m === "PUT") { await putDoc(env, col, id, body); return json({ ok: true }); }
+  if (m === "PATCH") {
+    const cur = await getDoc(env, col, id);
+    if (!cur) return fail(404, "not_found", "Bản ghi không còn tồn tại");
+    await putDoc(env, col, id, { ...cur, ...body });
+    return json({ ok: true });
+  }
+  return fail(405, "method", "Phương thức không hỗ trợ");
+}
+
+// Lấy khối JSON đầu tiên trong câu trả lời của Claude
+function extractJson(text) {
+  const s = String(text || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
+  try { return JSON.parse(s); } catch {}
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch {} }
+  return null;
+}
+
+async function handleAi(request, env) {
+  if (!env.ANTHROPIC_API_KEY) return fail(503, "ai_disabled", "Chưa cài API key Claude cho trang");
+  const body = await request.json().catch(() => null);
+  const prompt = String(body?.prompt || "");
+  const images = Array.isArray(body?.images) ? body.images.slice(0, 5) : [];
+  if (!prompt) return fail(400, "bad_body", "Thiếu nội dung yêu cầu");
+  const content = [];
+  for (const im of images) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(im?.type || "") || typeof im?.data !== "string") return fail(400, "image_rejected", "Ảnh không hợp lệ");
+    content.push({ type: "image", source: { type: "base64", media_type: im.type, data: im.data } });
+  }
+  content.push({ type: "text", text: prompt });
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+  let res;
+  try {
+    res = await client.beta.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      messages: [{ role: "user", content }],
+    });
+  } catch (err) {
+    if (err instanceof Anthropic.RateLimitError) return fail(429, "rate_limited", "Đang gửi quá nhiều yêu cầu");
+    if (err instanceof Anthropic.BadRequestError) return fail(400, "image_rejected", err.message);
+    if (err instanceof Anthropic.APIError) return fail(502, "ai_error", err.message);
+    throw err;
+  }
+  if (res.stop_reason === "refusal") return fail(422, "refused", "Claude từ chối xử lý ảnh này");
+  const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
+  const out = extractJson(text);
+  if (out == null) return fail(502, "bad_output", "Không đọc được kết quả từ Claude");
+  return json({ result: out });
+}
+
+export async function onRequest({ request, env, params }) {
+  const parts = [].concat(params.path || []).map(decodeURIComponent);
+  const [head, a] = parts;
+  try {
+    if (head === "config") return json({ auth: !!env.TEAM_PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
+    if (!authed(request, env)) return fail(401, "permission_denied", "Sai mật khẩu nhóm");
+    if (head === "login") return json({ ok: true });
+    if (head === "version") {
+      const r = await env.DB.prepare("SELECT v FROM meta WHERE k = 'version'").first();
+      return json({ v: r?.v ?? 0 });
+    }
+    if (head === "db") return await handleDb(request, env, a, parts.length > 2 ? parts.slice(2).join("/") : undefined);
+    if (head === "ai" && request.method === "POST") return await handleAi(request, env);
+    return fail(404, "not_found", "Không có đường dẫn này");
+  } catch (err) {
+    return fail(500, "server_error", String(err?.message || err));
+  }
+}

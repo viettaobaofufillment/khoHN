@@ -1,0 +1,15 @@
+{
+  "name": "kho-hn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "seed": "python3 scripts/make-seed.py > seed.sql"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  },
+  "devDependencies": {
+    "wrangler": "latest"
+  }
+}

@@ -1,0 +1,10 @@
+name = "kho-hn"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kho-hn"
+# Dán database_id sau khi chạy: npx wrangler d1 create kho-hn
+database_id = "THAY_BANG_DATABASE_ID"
