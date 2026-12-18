@@ -1037,14 +1037,14 @@ function subscribeMonth(){
     const map = new Map();
     for (const d of snap.docs){ const v = d.data(); if (!v || !v.date) continue;
       if (!map.has(v.date)) map.set(v.date, []);
-      map.get(v.date).push({ id:d.id, name:String(v.name||""), hours:Number(v.hours)||0, posAM:String(v.posAM||""), posPM:String(v.posPM||"") }); }
+      map.get(v.date).push({ id:d.id, name:cleanName(v.name), hours:Number(v.hours)||0, posAM:String(v.posAM||""), posPM:String(v.posPM||"") }); }
     for (const a of map.values()) a.sort((x,y)=>x.name.localeCompare(y.name,"vi"));
     S.raw = map; applyAbsent();
   }, err => notice("Không tải được dữ liệu: " + (err?.message || err?.code || "lỗi kết nối") + ". Tải lại trang để thử lại."));
 }
 async function saveRow(date, r){
   if (!S.col) throw new Error("Chưa kết nối kho dữ liệu");
-  const name = r.name.trim(); if (!name) return;
+  const name = cleanName(r.name); if (!name) return;   // bỏ chữ "TV" (thời vụ) khỏi tên
   await S.col.doc(docId(name)+"_"+date.replace(/-/g,"")).set({
     date, name, hours: Number(r.hours)||0, posAM:(r.posAM||"").trim(), posPM:(r.posPM||"").trim(), updatedAt: new Date().toISOString() });
 }
@@ -2278,7 +2278,9 @@ async function rememberType(t){
   E.types = [...E.types, t].sort((a,b)=>a.localeCompare(b,"vi")); renderLists(); await saveTypes();
 }
 const normType = t => E.types.find(x=>x.toLowerCase()===t.trim().toLowerCase()) || t.trim();
-const normName = n => allNames().find(x=>x.toLowerCase()===n.trim().toLowerCase()) || n.trim();
+/* "TV" sau tên là thời vụ (loại hợp đồng), không phải một phần của tên → bỏ đi */
+const stripTV = n => String(n||"").replace(/[\s\-–(\[]*\bTV\b[)\].]*\s*$/i,"").replace(/\s+/g," ").trim();
+const normName = n => { const t = stripTV(n); return allNames().find(x=>x.toLowerCase()===t.toLowerCase()) || t; };
 
 /* ---------- Sự kiện ---------- */
 $("eDays").addEventListener("input", e => { if (e.target.name==="err" || e.target.classList.contains("ordin")) syncOrd(e.target.form); });
@@ -2527,7 +2529,7 @@ $("xSc").addEventListener("click", () => {
     layout:{ plain:true, headFill:"FCE4D6", head:[0], total:[rows.length-1], wrap:[3,5,6], left:[2,3,4,5,6,8], thousands:[7] } }], $("scSt"), $("xSc"));
 });
 /* ---------- Kết nối dữ liệu ---------- */
-const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:String(v.name||"").trim(), error:String(v.error||"").trim(), count:Math.max(0, Number(v.count)||0), orders: Array.isArray(v.orders) ? v.orders.map(x=>String(x).trim()).filter(Boolean) : [] }; })
+const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:stripTV(v.name), error:String(v.error||"").trim(), count:Math.max(0, Number(v.count)||0), orders: Array.isArray(v.orders) ? v.orders.map(x=>String(x).trim()).filter(Boolean) : [] }; })
   .filter(r=>r.date && r.name && r.error && r.count>0);
 function subscribeWeek(){
   if (E.unsubWeek){ E.unsubWeek(); E.unsubWeek = null; }
@@ -2538,7 +2540,7 @@ function subscribeWeek(){
   for (const u of E.unsubNames) u(); E.unsubNames = [];
   const m0 = new Date(ds[0].getFullYear(), ds[0].getMonth(), 1), m1 = new Date(ds[6].getFullYear(), ds[6].getMonth()+1, 0);
   E.unsubNames.push(E.db.collection("chamcong").where("date",">=",isoOf(m0)).where("date","<=",isoOf(m1)).onSnapshot(sn => {
-    E.congNames = [...new Set(sn.docs.map(d=>String(d.data()?.name||"").trim()).filter(Boolean))]; renderLists(); }, ()=>{}));
+    E.congNames = [...new Set(sn.docs.map(d=>stripTV(d.data()?.name)).filter(Boolean))]; renderLists(); }, ()=>{}));
   E.unsubNames.push(E.db.doc("lichtuan/w" + isoOf(ds[0]).replace(/-/g,"")).onSnapshot(sn => {
     E.weekNames = sn.exists ? (sn.data().staff||[]).map(p=>String(p.name||"").trim()).filter(Boolean) : []; renderLists(); }, ()=>{}));
 }
@@ -2729,7 +2731,9 @@ async function saveDepts(){ if (!H.db) return; await H.db.doc("cauhinh/hotro").s
 async function rememberDept(t){ t = t.trim(); if (!t || H.depts.some(x=>x.toLowerCase()===t.toLowerCase())) return;
   H.depts = [...H.depts, t].sort((a,b)=>a.localeCompare(b,"vi")); renderLists(); await saveDepts(); }
 const normDept = t => H.depts.find(x=>x.toLowerCase()===t.trim().toLowerCase()) || t.trim();
-const normName = n => allNames().find(x=>x.toLowerCase()===n.trim().toLowerCase()) || n.trim();
+/* "TV" sau tên là thời vụ (loại hợp đồng), không phải một phần của tên → bỏ đi */
+const stripTV = n => String(n||"").replace(/[\s\-–(\[]*\bTV\b[)\].]*\s*$/i,"").replace(/\s+/g," ").trim();
+const normName = n => { const t = stripTV(n); return allNames().find(x=>x.toLowerCase()===t.toLowerCase()) || t; };
 async function renameDept(i){
   const st = $("sDeptSt"), old = H.depts[i], nv = String(H.editVal ?? "").trim();
   if (old==null || !nv || nv===old){ H.editDept = null; H.editVal = null; renderLists(); return; }
@@ -2883,7 +2887,7 @@ $("xSup").onclick = () => {
 };
 
 /* ---------- Kết nối dữ liệu ---------- */
-const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:String(v.name||"").trim(), dept:String(v.dept||"").trim(),
+const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
   from:String(v.from||""), to:String(v.to||""), hours:Math.max(0, Number(v.hours)||0),
   shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
 function subscribeWeek(){
@@ -2894,7 +2898,7 @@ function subscribeWeek(){
   for (const u of H.unsubNames) u(); H.unsubNames = [];
   const m0 = new Date(ds[0].getFullYear(), ds[0].getMonth(), 1), m1 = new Date(ds[6].getFullYear(), ds[6].getMonth()+1, 0);
   H.unsubNames.push(H.db.collection("chamcong").where("date",">=",isoOf(m0)).where("date","<=",isoOf(m1)).onSnapshot(sn => {
-    H.congNames = [...new Set(sn.docs.map(d=>String(d.data()?.name||"").trim()).filter(Boolean))]; renderLists(); }, ()=>{}));
+    H.congNames = [...new Set(sn.docs.map(d=>stripTV(d.data()?.name)).filter(Boolean))]; renderLists(); }, ()=>{}));
   H.unsubNames.push(H.db.doc("lichtuan/w" + isoOf(ds[0]).replace(/-/g,"")).onSnapshot(sn => {
     H.weekStaff = sn.exists ? (sn.data().staff||[]) : []; H.weekNames = H.weekStaff.map(p=>String(p.name||"").trim()).filter(Boolean); renderLists(); renderWeek(); renderSummary(); }, ()=>{}));
 }
@@ -2907,7 +2911,7 @@ function subscribeRange(){
   H.unsubAbs = H.db.collection("loi").where("date",">=",H.from).where("date","<=",H.to).onSnapshot(s => {
     H.absent = new Set(s.docs.map(d=>d.data()||{}).filter(v=>/nghỉ\s*đột\s*xuất/.test(String(v.error||"").normalize("NFC").toLowerCase())).map(v=>absKey(v.name)+"|"+v.date)); renderSummary(); renderWeek(); }, ()=>{});
   H.unsubCong = H.db.collection("chamcong").where("date",">=",H.from).where("date","<=",H.to).onSnapshot(s => {
-    H.cong = s.docs.map(d=>{ const v = d.data()||{}; return { name:String(v.name||"").trim(), date:String(v.date||""), hours:Number(v.hours)||0 }; }).filter(r=>r.name);
+    H.cong = s.docs.map(d=>{ const v = d.data()||{}; return { name:stripTV(v.name), date:String(v.date||""), hours:Number(v.hours)||0 }; }).filter(r=>r.name);
     H.congMap = new Map(H.cong.map(r=>[r.name+"|"+r.date, r.hours])); renderSummary(); renderWeek(); }, ()=>{});
   H.unsubWk = H.db.collection("lichtuan").where("weekStart",">=",mondayIso(H.from)).where("weekStart","<=",H.to).onSnapshot(s => {
     H.wkMap = new Map(s.docs.map(d=>{ const v = d.data()||{}; return [String(v.weekStart||""), Array.isArray(v.staff) ? v.staff : []]; })); renderSummary(); renderWeek(); }, ()=>{});
