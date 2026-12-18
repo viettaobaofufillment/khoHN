@@ -6,7 +6,6 @@
 //   GET|PUT|PATCH|DELETE /api/db/:col/:id
 //   POST /api/ai                     → đọc ảnh bằng Claude, trả JSON
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn), ANTHROPIC_API_KEY (tuỳ chọn).
-import Anthropic from "@anthropic-ai/sdk";
 
 const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
@@ -90,21 +89,23 @@ async function handleAi(request, env) {
   }
   content.push({ type: "text", text: prompt });
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-  let res;
-  try {
-    res = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      messages: [{ role: "user", content }],
-    });
-  } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) return fail(429, "rate_limited", "Đang gửi quá nhiều yêu cầu");
-    if (err instanceof Anthropic.BadRequestError) return fail(400, "image_rejected", err.message);
-    if (err instanceof Anthropic.APIError) return fail(502, "ai_error", err.message);
-    throw err;
+  // Gọi thẳng Messages API (không dùng SDK để gói code nhỏ khi tải lên Cloudflare)
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": env.ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01",
+      "anthropic-beta": "server-side-fallback-2026-07-01",
+    },
+    body: JSON.stringify({ model: MODEL, max_tokens: 16000, fallbacks: "default", messages: [{ role: "user", content }] }),
+  });
+  const res = await r.json().catch(() => null);
+  if (!r.ok) {
+    const msg = res?.error?.message || `Lỗi API Claude (${r.status})`;
+    if (r.status === 429) return fail(429, "rate_limited", "Đang gửi quá nhiều yêu cầu");
+    if (r.status === 400) return fail(400, "image_rejected", msg);
+    return fail(502, "ai_error", msg);
   }
   if (res.stop_reason === "refusal") return fail(422, "refused", "Claude từ chối xử lý ảnh này");
   const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
