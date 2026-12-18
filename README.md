@@ -15,7 +15,7 @@ Trang lịch công, xếp lịch tuần, lỗi nhân viên và thành tích củ
 
 - Trang: **https://khohn.pages.dev** (Cloudflare Pages, project `khohn`, tải lên trực tiếp, không nối GitHub)
 - Dữ liệu: Cloudflare D1, cơ sở dữ liệu `kho-hn`
-- Mật khẩu nhóm: biến bí mật `TEAM_PASSWORD` của project (đổi trong Cloudflare: Workers & Pages → khohn → Settings → Variables and Secrets). Không ghi mật khẩu vào repo.
+- Mật khẩu nhóm: **đang tắt**, ai có link cũng xem và sửa được dữ liệu. Muốn bật lại thì thêm biến bí mật `TEAM_PASSWORD` cho project (Cloudflare: Workers & Pages → khohn → Settings → Variables and Secrets) rồi đăng lại. Không ghi mật khẩu vào repo.
 - Đọc ảnh bằng Claude: thêm biến bí mật `ANTHROPIC_API_KEY` ở cùng chỗ, rồi tải lại bản đăng (deployment).
 
 ### Sửa trang thế nào
