@@ -1,0 +1,43 @@
+# Ghi chú giữa các phiên
+
+Đọc file này trước khi làm. Đẩy commit xong thì thêm một mục vào phần **Nhật ký**, mục mới nhất ở dưới cùng.
+
+## Hệ thống
+- Web: https://khohn.pages.dev/hn1/ (tầng 1, ZYVN-HN1) và /hn2/ (tầng 2, ZYVN-HN2). Repo công khai, người dùng đã đồng ý đẩy dữ liệu nhân viên lên công khai.
+- Cloudflare Pages project `khohn` (deploy dạng direct upload, không gắn Git) + D1 `kho-hn` (id 506d7933-f4a3-4005-90ae-beca3b65e45b), binding `AI` (Workers AI).
+- Trang tĩnh lấy từ GitHub raw, nhánh `claude/adoring-pascal-k6jx2b`, thư mục `public/`, cache khoảng 5 phút. **Sửa `public/` thì chỉ cần git push.** Sửa `functions/` thì phải deploy lại Cloudflare: build `npx wrangler pages functions build --outfile=… --minify`, rồi POST deployment kèm `_worker.bundle` và `_routes.json`. Direct upload không bấm retry được.
+- API: `/api/<tầng>/db/<bảng>[/<id>]` (GET/PUT/PATCH/DELETE), không cần mật khẩu. Các bảng được phép nằm trong `COLS` của `functions/api/[[path]].js`: chamcong, lichtuan, loi, hotro, gopy, cauhinh, posdays, suco, vattu. Thêm bảng mới thì phải thêm vào `COLS` và deploy lại.
+- Một trang chung cho cả 2 tầng: `public/app/index.html`. Phần chỉ có ở một tầng thì đánh dấu `data-floor="hn1|hn2"`. Mỗi tab là một khối `<script>` IIFE riêng.
+- Đọc ảnh: dùng Claude nếu có `ANTHROPIC_API_KEY`, không thì Workers AI `@cf/google/gemma-4-26b-a4b-it` (miễn phí 10.000 Neurons/ngày).
+
+## Quy ước dữ liệu
+- chamcong (Lịch công): id `<slug tên ≤48>-<hash tên base36>_<yyyymmdd>`, các trường {date, name, hours, posAM, posPM}. Cả ngày 8 giờ; sáng ca HC 4,25 (Ca 1 4,75 · Ca 2 3,25); chiều 5,25. **Ngày công: từ 5,25 giờ trở xuống là 0,5 công, 0 giờ là 0.**
+- Tầng 1 dùng tên đầy đủ trong Lịch công. Lịch vị trí (posdays) dùng tên ngắn ("Thùy Trang").
+- loi: id `<yyyymmdd>_<slug tên>-<hash>_<slug lỗi>-<hash>`. Lỗi nhặt hàng sai / đóng gói sai kèm mã đơn thì tự thêm dòng vào `suco`, gộp theo mã đơn.
+- hotro (Đóng góp), vattu (phiếu vật tư: tầng 1 hệ thống BEST, tầng 2 MABANG).
+
+## Quy tắc người dùng đã dặn
+- Nửa ngày tính 0,5 công.
+- Nguyễn Thị Tố Như làm chiều thì tính 14h–19h, tức 4,75 giờ (người dùng sẽ báo nếu đổi).
+- Ghi lỗi **nghỉ đột xuất** thì ngày đó không tính giờ (Lịch công về 0, lưu giờ cũ ở `hoursBefore`; xóa lỗi thì trả lại).
+- File hiệu suất công ty: người có bộ phận hồ sơ khác bộ phận công việc thì tính là đi hỗ trợ. Không tính Văn phòng và Tạp vụ. Lượt dưới 20 đơn là đơn xuất kho của khách, bỏ qua.
+- Văn phòng (Bùi Thu Giang, Nguyễn Thị Hường, Đào Bá Dương…) chỉ trực hoặc xử lý ngoài, không tính là nhân viên vận đơn.
+- Ảnh lịch tuần tầng 1: vạch màu = làm cả ngày theo ca thường; "sáng"/"chiều" = nửa ngày; xám = nghỉ (không ghi); "—" = chưa có lịch (không ghi). Hàng Trực không nhập vào Lịch công.
+
+## Nhật ký
+- **18/12 06:38–07:48** (39ad299 → fe10a7f): chuyển artifact sang repo; Cloudflare Pages + D1; bỏ mật khẩu nhóm; tách 2 tầng, gộp thành một trang chung (theme pastel của tầng 1, tab của tầng 2, "Thành tích" đổi thành "Đóng góp"); thêm chế độ tối.
+- **18/12 08:22** (6653f80): đọc ảnh miễn phí bằng Workers AI. Đã deploy functions.
+- **18/12 08:37** (18c73b7): Đóng góp có thêm "Nhập file hiệu suất". Chưa nhập dữ liệu thật; người dùng tự chọn file rồi lưu.
+- **18/12 08:33** (5a87acf, phiên khác): tầng 2, tổng hợp số buổi đóng đơn đôi / đơn nhiều trong tab Lịch công.
+- **18/12 08:44** (11bb4e9): bảng sự cố nhặt/đóng sai (tab Lỗi) và tab Vật tư tiêu hao. Đã deploy functions (thêm suco, vattu).
+- **18/12 08:50–08:52** (0af1726, 9703770, merge 3b86ced): nửa ngày tính 0,5 công; bảng sự cố gộp theo mã đơn; nghỉ đột xuất thì không tính giờ.
+  - Dữ liệu sửa trực tiếp trên web (tầng 1):
+    - Lịch công 07–20/12 theo ảnh (167 ngày); Tố Như chiều 4,75 giờ.
+    - Nghỉ đột xuất 07/12 (Phương, Tố Như) và 10/12 (Thái Anh) về 0 giờ.
+    - suco: 11 dòng từ ảnh đóng sai; xóa 4 dòng trùng ngày 09/12 và dòng "KH 8030".
+  - Còn dở: dòng ảnh không có ngày/mã (14000, SPXVN06340160584C) chưa nhập. Chưa chắc Hiếu ("Sáng") và Quý ("Chiều") làm cả ngày hay nửa ngày; đang tính vạch màu là cả ngày.
+- **18/12 ~09:10** (commit thêm CLAUDE.md và file ghi chú này): thêm quy tắc ghi chú sau mỗi lần đẩy commit.
+  - Dữ liệu sửa trên web (tầng 1): Lịch công tuần 30/11–06/12 theo ảnh. Ghi 79 ngày, xóa 2 ngày mà ảnh ghi nghỉ (Lê Huyền Trang 05/12, Vũ Đức Mạnh 05/12).
+  - Thanh Tâm CN 06/12 có cả T1 và T2: tính cả ngày 8 giờ.
+  - Không đụng đến Đào Bá Dương (văn phòng; Lịch công đang có 8 giờ cả 7 ngày, không rõ nguồn).
+  - Khiêm chưa có lịch nên chưa ghi.
