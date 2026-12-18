@@ -22,6 +22,7 @@
 - Ghi lỗi **nghỉ đột xuất** thì ngày đó không tính giờ (Lịch công về 0, lưu giờ cũ ở `hoursBefore`; xóa lỗi thì trả lại).
 - File hiệu suất công ty: người có bộ phận hồ sơ khác bộ phận công việc thì tính là đi hỗ trợ. Không tính Văn phòng và Tạp vụ. Lượt dưới 20 đơn là đơn xuất kho của khách, bỏ qua.
 - Văn phòng (Bùi Thu Giang, Nguyễn Thị Hường, Đào Bá Dương…) chỉ trực hoặc xử lý ngoài, không tính là nhân viên vận đơn.
+- **"TV" sau tên = thời vụ** (loại hợp đồng), không phải một phần của tên.
 - Ảnh lịch tuần tầng 1: vạch màu = làm cả ngày theo ca thường; "sáng"/"chiều" = nửa ngày; xám = nghỉ (không ghi); "—" = chưa có lịch (không ghi). Hàng Trực không nhập vào Lịch công.
 
 ## Nhật ký
@@ -46,3 +47,7 @@
   - Không phụ thuộc thứ tự nhập (quét ảnh sau khi ghi lỗi vẫn tính 0). Khớp tên bỏ qua hoa/thường và chữ "TV" ở cuối.
   - Giờ gốc vẫn giữ trong chamcong; xóa lỗi thì công tự quay lại.
   - Không sửa dữ liệu trên web.
+- **18/12 ~09:45** (3df9fc0): bỏ chữ "TV" (thời vụ) khỏi tên.
+  - Tab Lỗi, Đóng góp, Lịch công gộp "X TV" với "X" khi hiển thị và tổng hợp. Ghi mới tự bỏ "TV".
+  - Không sửa dữ liệu cũ: tầng 2 vẫn còn 26 lượt lỗi và 1 dòng Lịch công (Ngô Thị Dung) lưu tên có "TV".
+  - Việc dở: gộp hẳn dữ liệu cũ (đổi tên, cộng dồn lượt trùng). Script mẫu ở phiên này, chưa chạy vì cần người dùng đồng ý.
