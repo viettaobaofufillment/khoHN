@@ -9,7 +9,10 @@
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn), ANTHROPIC_API_KEY (tuỳ chọn).
 
 const SITES = new Set(["hn1", "hn2"]);   // thêm tầng mới vào đây
-const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh"]);
+const COLS = new Set([
+  "chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", // tầng 2
+  "errors", "support", "posdays",                            // tầng 1
+]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
 

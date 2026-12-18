@@ -1,0 +1,2250 @@
+{
+ "2026-12-01": {
+  "date": "2026-12-01",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Thị Dung",
+    "note": "hỗ trợ từ Tầng 2",
+    "pos": "(chưa rõ)"
+   }
+  ]
+ },
+ "2026-12-02": {
+  "date": "2026-12-02",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Đức Kiên",
+    "note": "lịch hỗ trợ 13:00–18:30",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "B5"
+   }
+  ]
+ },
+ "2026-12-03": {
+  "date": "2026-12-03",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Thảo Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "B3"
+   }
+  ]
+ },
+ "2026-12-04": {
+  "date": "2026-12-04",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B5"
+   }
+  ]
+ },
+ "2026-12-05": {
+  "date": "2026-12-05",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Thị Hành",
+    "note": "lịch hỗ trợ từ 13:00",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B5"
+   }
+  ]
+ },
+ "2026-12-06": {
+  "date": "2026-12-06",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Phúc Trường",
+    "note": "hỗ trợ từ Tầng 2",
+    "pos": "(chưa rõ)"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Vinh Quý",
+    "note": "lịch hỗ trợ 16:30–18:30 từ Tầng 2",
+    "pos": "(chưa rõ)"
+   }
+  ]
+ },
+ "2026-12-07": {
+  "date": "2026-12-07",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Thùy Trang",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Quang Hậu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Hoài Thương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Thị Dung",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B1"
+   }
+  ]
+ },
+ "2026-12-08": {
+  "date": "2026-12-08",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Vinh Quý",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Thảo Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B3"
+   }
+  ]
+ },
+ "2026-12-09": {
+  "date": "2026-12-09",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Vinh Quý",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Thùy Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B3"
+   }
+  ]
+ },
+ "2026-12-10": {
+  "date": "2026-12-10",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Vinh Quý",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Thùy Trang",
+    "note": "lịch hỗ trợ 07:30–08:30",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "B5"
+   }
+  ]
+ },
+ "2026-12-11": {
+  "date": "2026-12-11",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Vinh Quý",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Minh Chính",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B11"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B7"
+   }
+  ]
+ },
+ "2026-12-12": {
+  "date": "2026-12-12",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Vinh Quý",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Đức Kiên",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "B13"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B11"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "B3"
+   }
+  ]
+ },
+ "2026-12-13": {
+  "date": "2026-12-13",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Tiến Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "B13"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Xuân",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "B3"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Minh Chính",
+    "note": "hỗ trợ từ Nhập xuất",
+    "pos": "(chưa rõ)"
+   }
+  ]
+ },
+ "2026-12-14": {
+  "date": "2026-12-14",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "B13"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B9"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "B3"
+   }
+  ]
+ },
+ "2026-12-15": {
+  "date": "2026-12-15",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Trần Thu Hà",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Hữu Nguyên",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Tố Như",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "B13"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "B7"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B3"
+   }
+  ]
+ },
+ "2026-12-16": {
+  "date": "2026-12-16",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Duy Hiếu",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Thị Hành",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": true,
+    "name": "Minh Chính",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B1"
+   }
+  ]
+ },
+ "2026-12-17": {
+  "date": "2026-12-17",
+  "items": [
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Quấn bỉm đầu giờ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phúc Trường",
+    "note": "",
+    "pos": "Cửa phát 1"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Hành lang – Quấn bỉm"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Quang Thắng",
+    "note": "",
+    "pos": "B8"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Huyền Trang",
+    "note": "",
+    "pos": "M6"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thái Anh",
+    "note": "",
+    "pos": "M4"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Minh Phương",
+    "note": "",
+    "pos": "M2"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thị Quyết",
+    "note": "",
+    "pos": "Đơn bộ"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Thùy Dương",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": true,
+    "name": "Mạnh Khiêm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "C",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Đức Mạnh",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "S",
+    "ht": true,
+    "name": "Bích Ngọc",
+    "note": "",
+    "pos": "Nhặt hàng"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Phương Thảo",
+    "note": "",
+    "pos": "B13"
+   },
+   {
+    "buoi": "S",
+    "ht": false,
+    "name": "Thanh Tâm",
+    "note": "",
+    "pos": "B5"
+   },
+   {
+    "buoi": "",
+    "ht": false,
+    "name": "Ngọc Huyền",
+    "note": "",
+    "pos": "B1"
+   }
+  ]
+ }
+}
