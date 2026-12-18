@@ -11,27 +11,33 @@ Trang lịch công, xếp lịch tuần, lỗi nhân viên và thành tích củ
 | `data/*.json` | Dữ liệu cũ xuất từ claude.ai |
 | `scripts/make-seed.py` | Tạo `seed.sql` từ `data/` để nạp vào D1 |
 
-## Đưa lên Cloudflare (làm một lần)
+## Đang chạy ở đâu
 
-Cần cài Node.js 20 trở lên và có tài khoản Cloudflare (miễn phí).
+- Trang: **https://khohn.pages.dev** (Cloudflare Pages, project `khohn`, tải lên trực tiếp, không nối GitHub)
+- Dữ liệu: Cloudflare D1, cơ sở dữ liệu `kho-hn`
+- Mật khẩu nhóm: biến bí mật `TEAM_PASSWORD` của project (đổi trong Cloudflare: Workers & Pages → khohn → Settings → Variables and Secrets). Không ghi mật khẩu vào repo.
+- Đọc ảnh bằng Claude: thêm biến bí mật `ANTHROPIC_API_KEY` ở cùng chỗ, rồi tải lại bản đăng (deployment).
 
-1. Cài thư viện và đăng nhập Cloudflare:
+### Sửa trang thế nào
+
+Phần máy chủ trên Cloudflare (`functions/`) lấy `public/index.html` và `public/kho-runtime.js` thẳng từ repo này (nhánh `claude/adoring-pascal-k6jx2b`), lưu đệm 5 phút. Vì vậy:
+
+- Sửa giao diện (`public/`): đẩy lên GitHub là xong, khoảng 5 phút sau trang tự cập nhật.
+- Sửa máy chủ (`functions/`): phải đăng lại lên Cloudflare, ví dụ `npx wrangler pages deploy` (cần `npx wrangler login`).
+
+Nếu đổi tên nhánh hoặc chuyển repo sang riêng tư, sửa đường dẫn `SRC` trong `functions/[[path]].js` rồi đăng lại.
+
+### Dựng lại từ đầu (khi cần)
 
 ```bash
 npm install
 ```
 
 ```bash
-npx wrangler login
-```
-
-2. Tạo cơ sở dữ liệu, rồi dán `database_id` in ra vào file `wrangler.toml` (thay `THAY_BANG_DATABASE_ID`):
-
-```bash
 npx wrangler d1 create kho-hn
 ```
 
-3. Tạo bảng và nạp dữ liệu cũ:
+Dán `database_id` mới vào `wrangler.toml`, rồi:
 
 ```bash
 npx wrangler d1 execute kho-hn --remote --file=schema.sql
@@ -45,27 +51,13 @@ python3 scripts/make-seed.py > seed.sql
 npx wrangler d1 execute kho-hn --remote --file=seed.sql
 ```
 
-4. Đăng trang lên (lần đầu sẽ hỏi tạo project, chọn tên `kho-hn`):
-
 ```bash
 npx wrangler pages deploy
 ```
 
-5. Đặt mật khẩu nhóm (mọi người nhập một lần trên mỗi máy). **Nên đặt**, vì không có mật khẩu thì ai có link cũng sửa được dữ liệu:
-
 ```bash
 npx wrangler pages secret put TEAM_PASSWORD
 ```
-
-6. (Tuỳ chọn) Bật đọc ảnh bằng Claude: tạo API key ở console.anthropic.com rồi:
-
-```bash
-npx wrangler pages secret put ANTHROPIC_API_KEY
-```
-
-Sau bước 5 và 6, chạy lại `npx wrangler pages deploy` để áp dụng. Trang có địa chỉ dạng `https://kho-hn.pages.dev`.
-
-Có thể thay bước 4 bằng cách nối repo GitHub trong bảng điều khiển Cloudflare (Workers & Pages → Create → Pages → Connect to Git; Build output directory: `public`). Khi đó mỗi lần đẩy code lên GitHub, trang tự cập nhật. Nhớ vào Settings → Bindings thêm D1 tên biến `DB` trỏ tới `kho-hn`, và đặt `TEAM_PASSWORD`, `ANTHROPIC_API_KEY` ở Settings → Variables and Secrets.
 
 ## Chạy thử trên máy
 
@@ -86,5 +78,5 @@ Mật khẩu và API key khi chạy thử đặt trong file `.dev.vars` (không 
 ## Ghi chú
 
 - Dữ liệu tự đồng bộ giữa các máy khoảng 4 giây một lần.
-- Đọc ảnh dùng model `claude-opus-5-5`, tính phí theo API key của bạn; không cài key thì ô quét ảnh tự ẩn, nhập tay vẫn dùng bình thường.
+- Đọc ảnh dùng model `claude-opus-5-5` (gọi thẳng Messages API), tính phí theo API key của bạn; không cài key thì ô quét ảnh tự ẩn, nhập tay vẫn dùng bình thường.
 - Sao lưu dữ liệu: `npx wrangler d1 export kho-hn --remote --output=backup.sql`.
