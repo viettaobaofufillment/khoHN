@@ -13,8 +13,9 @@
 //   AI_THINKING (tuỳ chọn: "1" để mô hình Workers AI suy nghĩ trước khi trả lời; chậm và tốn hạn mức hơn).
 
 const SITES = new Set(["hn1", "hn2"]);   // thêm tầng mới vào đây
-// Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1.
-const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays"]);
+// Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1;
+// "suco" là bảng sự cố nhặt/đóng sai theo mã đơn; "vattu" là phiếu đề xuất vật tư tiêu hao.
+const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays", "suco", "vattu"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
 const WAI_MODEL = "@cf/google/gemma-4-26b-a4b-it";   // mô hình đọc ảnh miễn phí trên Cloudflare
