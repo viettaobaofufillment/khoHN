@@ -17,7 +17,7 @@ export async function onRequest({ request, env }) {
   const floorPage = FLOOR_PAGE.test(url.pathname);
   if (env.ASSETS) {
     const res = await env.ASSETS.fetch(floorPage ? new Request(new URL("/app/", url), request) : request);
-    if (res.ok) return res;
+    if (res.ok || res.status === 304) return res;   // 304: trình duyệt đã có bản mới nhất
   }
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Không hỗ trợ", { status: 405 });
   let path = floorPage ? "app/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");

@@ -10,7 +10,7 @@ Hai tầng **dùng chung một trang** (`public/app/index.html`) và cùng cách
 | Xếp lịch tuần | — | có |
 | Vị trí Tầng 1 (bàn, máy, nhặt, quấn bỉm + thống kê) | có | — |
 | Lỗi nhân viên | có | có |
-| Đóng góp (hỗ trợ bộ phận khác, góp ý cải tiến) | có | có |
+| Đóng góp (hỗ trợ bộ phận khác, góp ý cải tiến, nhập file hiệu suất của công ty) | có | có |
 
 Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-floor="hn2"` trong trang. So sánh hai tầng trước khi gộp: `docs/bao-cao-so-sanh-tang1-tang2.md`.
 
@@ -39,7 +39,8 @@ Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-fl
 - Trang: **https://khohn.pages.dev** (Cloudflare Pages, project `khohn`, tải lên trực tiếp, không nối GitHub)
 - Dữ liệu: Cloudflare D1, cơ sở dữ liệu `kho-hn`
 - Mật khẩu nhóm: **đang tắt**, ai có link cũng xem và sửa được dữ liệu. Muốn bật lại thì thêm biến bí mật `TEAM_PASSWORD` cho project (Cloudflare: Workers & Pages → khohn → Settings → Variables and Secrets) rồi đăng lại. Không ghi mật khẩu vào repo.
-- Đọc ảnh bằng Claude: thêm biến bí mật `ANTHROPIC_API_KEY` ở cùng chỗ, rồi tải lại bản đăng (deployment).
+- Đọc ảnh: **đang bật, miễn phí** qua Workers AI của Cloudflare (binding `AI` của project, mô hình `@cf/google/gemma-4-26b-a4b-it`). Mỗi ảnh tốn khoảng 22 Neurons trong hạn mức miễn phí 10.000 Neurons/ngày (tính lại lúc 7 giờ sáng giờ Việt Nam), tức khoảng 400 ảnh/ngày. Hết hạn mức thì nút "Đọc ảnh" báo lỗi đến sáng hôm sau; gói Workers Free không bị tính tiền.
+- Muốn đọc ảnh chính xác hơn bằng Claude (tính phí theo tài khoản Anthropic): thêm biến bí mật `ANTHROPIC_API_KEY` ở cùng chỗ rồi tải lại bản đăng. Có key thì trang dùng Claude, không có thì dùng Workers AI.
 
 ### Sửa trang thế nào
 
@@ -101,5 +102,5 @@ Mật khẩu và API key khi chạy thử đặt trong file `.dev.vars` (không 
 ## Ghi chú
 
 - Dữ liệu tự đồng bộ giữa các máy khoảng 4 giây một lần.
-- Đọc ảnh dùng model `claude-opus-5-5` (gọi thẳng Messages API), tính phí theo API key của bạn; không cài key thì ô quét ảnh tự ẩn, nhập tay vẫn dùng bình thường.
+- Đọc ảnh: mặc định Workers AI (Gemma 4, miễn phí). Thử trên ảnh bảng phân ca mẫu: đọc đúng hết tên và ngày đầu tuần, đúng khoảng 31–32/35 ô ngày (đôi khi lệch một ô hoặc bỏ sót ô), nên luôn xem lại bảng trước khi bấm lưu. Có `ANTHROPIC_API_KEY` thì dùng `claude-opus-5-5`. Biến tuỳ chọn: `AI_MODEL` (đổi mô hình Workers AI; đã thử Mistral Small 3.1, kém hơn hẳn), `AI_THINKING=1` (cho Gemma suy nghĩ trước: đúng hơn khoảng 1 ô nhưng mất khoảng 60 giây/ảnh và tốn gấp 4 hạn mức). Không bật cả hai cách thì ô quét ảnh tự ẩn, nhập tay vẫn dùng bình thường.
 - Sao lưu dữ liệu: `npx wrangler d1 export kho-hn --remote --output=backup.sql`.
