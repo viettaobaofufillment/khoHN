@@ -752,7 +752,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <div class="card" id="hsCard">
       <div class="row"><h2>Nhập file hiệu suất</h2><span class="spacer"></span>
         <label class="btn sm primary" id="hsPick">⬆ Chọn file Excel<input type="file" id="hsFile" accept=".xlsx,.xls" hidden></label></div>
-      <div class="muted" style="font-size:13px">Chọn file hiệu suất xuất từ công ty (sheet "Tổng hợp đầy đủ"). Ai có <b>bộ phận hồ sơ</b> khác <b>bộ phận công việc</b> trong ngày (vd hồ sơ Nhập Xuất mà làm Vận đơn) thì tính là đi hỗ trợ: giờ hỗ trợ lấy cột <b>Giờ làm</b> (cộng cả trong ca và tăng ca, mọi công đoạn của ngày đó). Không tính Văn phòng, Tạp vụ. Lượt ít đơn (đơn xuất kho của khách) bỏ qua. Xem lại bảng, bỏ tick dòng không đúng rồi bấm Lưu. Nhập lại cùng file không bị trùng.</div>
+      <div class="muted" style="font-size:13px">Chọn file hiệu suất xuất từ công ty (sheet "Tổng hợp đầy đủ"). Ai có <b>bộ phận hồ sơ</b> khác <b>bộ phận công việc</b> trong ngày thì tính là đi hỗ trợ (Nhập Xuất làm Vận đơn → hỗ trợ Vận đơn; Vận đơn làm Nhập xuất hoặc hàng hoàn → hỗ trợ Nhập xuất). Hàng hoàn thuộc Nhập xuất; "Nhận hàng hoàn" là việc được giao nên không tính. Giờ hỗ trợ lấy cột <b>Giờ làm</b> (cộng cả trong ca và tăng ca). Chỉ lấy việc của tầng này (BEST = tầng 1, MABANG = tầng 2). Không tính Văn phòng, Tạp vụ. Lượt Vận đơn ít đơn (đơn xuất kho của khách) bỏ qua. Xem lại bảng, bỏ tick dòng không đúng rồi bấm Lưu. Nhập lại cùng file không bị trùng.</div>
       <div class="row" style="flex-wrap:wrap;gap:10px">
         <label class="efl">Bỏ lượt dưới <input type="number" id="hsMin" min="0" step="1" value="20" style="width:70px"> đơn</label>
       </div>
@@ -2930,10 +2930,6 @@ function hsDate(v){
 }
 const hsNum = v => typeof v==="number" ? v : (Number(String(v??"").replace(/\s/g,"").replace(",", ".")) || 0);
 /* bộ phận được hỗ trợ: "Vận đơn" → "Vận Đơn Tầng 1/2" theo tầng đang mở; có sẵn trong danh sách thì dùng đúng tên đó */
-function hsDept(work){
-  let t = String(work||"").trim(); if (/^van don$/.test(fold(t)) && /^hn\d$/.test(FLOOR)) t = `Vận Đơn Tầng ${FLOOR.slice(2)}`;
-  return H.depts.find(x=>fold(x)===fold(t)) || t;
-}
 /* tên trong file là tên đầy đủ; trên trang có thể là tên ngắn (vd "Thùy Trang") → lấy tên có sẵn nếu khớp đuôi và chỉ khớp một người */
 function hsName(full, extra){
   const f = fold(full), known = [...new Set([...allNames(), ...extra])];
@@ -2950,25 +2946,49 @@ async function hsParse(file){
     const hi = aoa.findIndex(r=>{ const f = r.map(fold); return want.every(w=>f.includes(w)); });
     if (hi<0) continue;
     const head = aoa[hi].map(fold), col = k => head.indexOf(k);
-    const c = { d:col("ngay"), n:col("nhan vien"), ma:col("ma nv"), home:col("bo phan (ho so)"), work:col("bo phan cong viec"), step:col("cong doan"), don:col("so don"), h:col("gio lam") };
-    return aoa.slice(hi+1).map(r=>({ date:hsDate(r[c.d]), name:String(r[c.n]||"").trim(), ma:c.ma>=0 ? String(r[c.ma]||"").trim() : "",
+    const c = { d:col("ngay"), n:col("nhan vien"), ma:col("ma nv"), home:col("bo phan (ho so)"), work:col("bo phan cong viec"), step:col("cong doan"), don:col("so don"), h:col("gio lam"), sys:col("he thong") };
+    return aoa.slice(hi+1).map(r=>({ date:hsDate(r[c.d]), name:String(r[c.n]||"").trim(), ma:c.ma>=0 ? String(r[c.ma]||"").trim() : "", sys:c.sys>=0 ? String(r[c.sys]||"").trim().toUpperCase() : "",
       home:String(r[c.home]||"").trim(), work:String(r[c.work]||"").trim(), step:c.step>=0 ? String(r[c.step]||"").trim() : "",
       don:hsNum(r[c.don]), h:hsNum(r[c.h]) })).filter(r=>r.date && r.name);
   }
   throw new Error('không thấy bảng có các cột Ngày, Nhân viên, Bộ phận (hồ sơ), Bộ phận công việc, Giờ làm, Số đơn');
 }
+/* Quy tắc (người dùng đã dặn):
+   - Hàng hoàn thuộc Nhập xuất: người NX làm hàng hoàn là việc của mình; Vận đơn làm NX / hàng hoàn là đi hỗ trợ Nhập xuất.
+   - "Nhận hàng hoàn" là việc được giao → không tính hỗ trợ.
+   - Hệ thống BEST = tầng 1, MABANG = tầng 2; hệ thống khác (APP) tính theo tầng của người đó (hệ thống họ làm nhiều nhất trong file).
+   - Ngưỡng số đơn chỉ áp cho việc Vận đơn (đơn xuất kho của khách); sang Nhập xuất / hàng hoàn lượt nào cũng tính.
+   - Người chuyển bộ phận: trước ngày chuyển vẫn tính theo bộ phận cũ. */
+const HS_MOVES = [{ name:"Nguyễn Quang Thắng", home:"Hàng hoàn", before:"2026-12-13" }];   // Thắng từ hàng hoàn chuyển sang vận đơn từ 13/12
+const HS_SYS = { BEST:"hn1", MABANG:"hn2" };
+const hsFam = d => { const f = fold(d); return f==="nhap xuat" || f==="hang hoan" ? "nx" : f==="van don" ? "vd" : f; };
+const hsHome = r => { const m = HS_MOVES.find(x=>fold(x.name)===fold(r.name) && r.date < x.before); return m ? m.home : r.home; };
+function hsDeptFor(work, floor){
+  const f = fold(work); let t = String(work||"").trim();
+  if (f==="van don" && /^hn\d$/.test(floor)) t = `Vận Đơn Tầng ${floor.slice(2)}`;
+  else if (f==="nhap xuat") t = "Nhập Xuất";
+  else if (f==="hang hoan") t = "Nhập Xuất- Trả hàng hoàn";
+  return H.depts.find(x=>fold(x)===fold(t)) || t;
+}
 async function hsLoad(file){
   hsSt("Đang đọc file…"); $("hsWrap").hidden = true; $("hsAct").hidden = true; $("hsSkip").textContent = "";
   const raw = await hsParse(file), min = Math.max(0, Number($("hsMin").value) || 0);
   const excluded = new Map(), groups = new Map();
+  /* tầng của từng người = hệ thống họ làm nhiều nhất trong file (dùng cho hệ thống APP) */
+  const pf = new Map(); for (const r of raw) if (HS_SYS[r.sys]){ const m = pf.get(r.name) || {}; m[HS_SYS[r.sys]] = (m[HS_SYS[r.sys]]||0) + 1; pf.set(r.name, m); }
+  const floorOf = r => HS_SYS[r.sys] || (r.sys ? Object.entries(pf.get(r.name)||{}).sort((a,b)=>b[1]-a[1])[0]?.[0] : FLOOR) || "";
+  let other = 0;
   for (const r of raw){
-    const hf = fold(r.home);
+    const home = hsHome(r), hf = fold(home);
     if (HS_EXCL.some(x=>hf.startsWith(x))){ if (!excluded.has(r.home)) excluded.set(r.home, new Set()); excluded.get(r.home).add(r.name); continue; }
-    if (!r.home || !r.work || hf===fold(r.work)) continue;   // làm đúng bộ phận mình → không phải hỗ trợ
-    const k = r.date + "|" + r.name + "|" + fold(r.work);
-    const g = groups.get(k) || { date:r.date, full:r.name, home:r.home, work:r.work, steps:new Set(), don:0, h:0 };
-    if (r.step) g.steps.add(r.step); g.don += r.don; g.h += r.h; groups.set(k, g);
+    if (!home || !r.work || hsFam(home)===hsFam(r.work)) continue;   // làm đúng bộ phận mình → không phải hỗ trợ
+    if (fold(r.step)==="nhan hang hoan") continue;                    // việc được giao
+    const fl = floorOf(r); if (FLOOR && fl && fl!==FLOOR){ other++; continue; }   // việc ở tầng kia
+    const dept = hsDeptFor(r.work, fl || FLOOR), k = r.date + "|" + r.name + "|" + fold(dept);
+    const g = groups.get(k) || { date:r.date, full:r.name, home, work:r.work, sys:new Set(), dept, steps:new Set(), don:0, h:0 };
+    if (r.step) g.steps.add(r.step); if (r.sys) g.sys.add(r.sys); g.don += r.don; g.h += r.h; groups.set(k, g);
   }
+  HS.other = other;
   const all = [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date) || a.full.localeCompare(b.full,"vi"));
   if (!all.length){ hsSt(`Đọc ${raw.length} dòng, không thấy ai đi hỗ trợ bộ phận khác.`, "ok"); return; }
   const dates = all.map(g=>g.date), d0 = dates.reduce((a,b)=>a<b?a:b), d1 = dates.reduce((a,b)=>a>b?a:b);
@@ -2982,14 +3002,14 @@ async function hsLoad(file){
   if (H.col){ try { const s = await H.col.where("date",">=",d0).where("date","<=",d1).get(); have = s.docs.map(d=>({ id:d.id, ...(d.data()||{}) })); } catch {} }
   HS.excluded = excluded; HS.skipped = []; HS.rows = [];
   for (const g of all){
-    const name = hsName(g.full, posNames), dept = hsDept(g.work), h = Math.round(g.h*100)/100;
-    if (g.don < min){ HS.skipped.push({ ...g, name, why:`${g.don} đơn` }); continue; }
+    const name = hsName(g.full, posNames), dept = g.dept, h = Math.round(g.h*100)/100;
+    if (hsFam(g.work)==="vd" && g.don < min){ HS.skipped.push({ ...g, name, why:`${g.don} đơn` }); continue; }
     const id = `hs_${g.date.replace(/-/g,"")}_${slug(name)}-${hash(name)}_${slug(dept).slice(0,16)}`;
     const dup = have.find(x=>x.id===id) || have.find(x=>x.date===g.date && String(x.name||"").trim()===name && fold(x.dept)===fold(dept));
     const items = (pos.get(g.date) || []).filter(i=>{ const n = fold(i.name); return n && (n===fold(name) || n===fold(g.full) || fold(g.full).endsWith(" " + n)); });
     const lich = FLOOR!=="hn1" ? "" : !pos.has(g.date) ? "chưa có lịch ngày này" : !items.length ? "không có tên trên lịch"
       : items.map(i=>`${i.pos||"?"}${i.buoi?` (${i.buoi==="S"?"sáng":"chiều"})`:""}${i.ht?" · HT":""}`).join(", ");
-    HS.rows.push({ id, date:g.date, name, full:g.full, from:g.home, work:g.work, steps:[...g.steps].join(", "), don:g.don, hours:h, dept,
+    HS.rows.push({ id, date:g.date, name, full:g.full, from:g.home, work:g.work + (g.sys.size ? ` (${[...g.sys].join(", ")})` : ""), steps:[...g.steps].join(", "), don:g.don, hours:h, dept,
       lich, ht: items.some(i=>i.ht), dup: !!dup, dupSame: dup?.id===id, on: !dup && h>0 });
   }
   hsRender();
@@ -3012,6 +3032,7 @@ function hsRender(){
   const people = new Set(HS.rows.map(r=>r.name)).size;
   hsSt(`Thấy ${HS.rows.length} lượt hỗ trợ của ${people} người` + (ro ? " — chưa kết nối dữ liệu nên chưa lưu được." : "."), ro ? "err" : "");
   const parts = [];
+  if (HS.other) parts.push(`${HS.other} dòng là việc ở tầng kia — nhập ở trang tầng đó`);
   if (HS.skipped.length) parts.push("Bỏ qua (ít đơn, đơn xuất kho của khách): " + HS.skipped.map(s=>`${s.name} ${KhoExport.dmy(s.date).slice(0,5)} (${s.why})`).join(", "));
   for (const [d, ns] of HS.excluded) parts.push(`Không tính ${d}: ${[...ns].join(", ")}`);
   $("hsSkip").textContent = parts.join(" · ");
