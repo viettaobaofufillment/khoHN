@@ -20,7 +20,11 @@
 - Nửa ngày tính 0,5 công.
 - Nguyễn Thị Tố Như làm chiều thì tính 14h–19h, tức 4,75 giờ (người dùng sẽ báo nếu đổi).
 - Ghi lỗi **nghỉ đột xuất** thì ngày đó không tính giờ (Lịch công về 0, lưu giờ cũ ở `hoursBefore`; xóa lỗi thì trả lại).
-- File hiệu suất công ty: người có bộ phận hồ sơ khác bộ phận công việc thì tính là đi hỗ trợ. Không tính Văn phòng và Tạp vụ. Lượt dưới 20 đơn là đơn xuất kho của khách, bỏ qua.
+- File hiệu suất công ty: người có bộ phận hồ sơ khác bộ phận công việc thì tính là đi hỗ trợ. Không tính Văn phòng và Tạp vụ.
+  - **Hàng hoàn thuộc Nhập xuất.** "Nhận hàng hoàn" (thường trên hệ thống APP) là việc được giao, không tính hỗ trợ.
+  - Hệ thống BEST = tầng 1, MABANG = tầng 2, APP tính theo tầng của người đó.
+  - Ngưỡng dưới 20 đơn (đơn xuất kho của khách) chỉ áp cho việc Vận đơn. Vận đơn sang Nhập xuất / hàng hoàn thì lượt nào cũng tính, kể cả rất ngắn.
+  - Nguyễn Quang Thắng là người hàng hoàn, chuyển sang Vận đơn từ 13/12 (quy tắc trong `HS_MOVES`).
 - Văn phòng (Bùi Thu Giang, Nguyễn Thị Hường, Đào Bá Dương…) chỉ trực hoặc xử lý ngoài, không tính là nhân viên vận đơn.
 - **"TV" sau tên = thời vụ** (loại hợp đồng), không phải một phần của tên.
 - Ảnh lịch tuần tầng 1: vạch màu = làm cả ngày theo ca thường; "sáng"/"chiều" = nửa ngày; xám = nghỉ (không ghi); "—" = chưa có lịch (không ghi). Hàng Trực không nhập vào Lịch công.
@@ -51,3 +55,7 @@
   - Tab Lỗi, Đóng góp, Lịch công gộp "X TV" với "X" khi hiển thị và tổng hợp. Ghi mới tự bỏ "TV".
   - Không sửa dữ liệu cũ: tầng 2 vẫn còn 26 lượt lỗi và 1 dòng Lịch công (Ngô Thị Dung) lưu tên có "TV".
   - Việc dở: gộp hẳn dữ liệu cũ (đổi tên, cộng dồn lượt trùng). Script mẫu ở phiên này, chưa chạy vì cần người dùng đồng ý.
+- **18/12 ~10:10** (afd7bb4): sửa phần nhập file hiệu suất theo file đầy đủ hieu-suat-2026-12-01-2026-12-17.xlsx (có BEST, MABANG, APP; có Vận đơn, Nhập xuất, Hàng hoàn).
+  - Thử với file đó: tầng 1 ra 24 lượt / 15 người; tầng 2 ra 33 lượt / 18 người (nhiều lượt tầng 2 đã ghi tay nên tự bỏ tick).
+  - Chưa lưu gì lên web; người dùng tự chọn file và lưu.
+  - Lưu ý: người tầng 2 (Lê Thị Thương, Lê Thị Bảo Thy) làm Nhập xuất trên BEST sẽ hiện ở trang tầng 1. Việc Vận đơn khác tầng (người tầng 2 làm Vận đơn BEST) chưa được tính là hỗ trợ vì cùng bộ phận.
