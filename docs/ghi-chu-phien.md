@@ -267,3 +267,8 @@
   - Còn hỏi: dữ liệu posdays 01–19/12 và bảng "Thống kê vị trí" xử lý ra sao.
   - Người dùng dặn: chỗ nào chưa hiểu thì hỏi trước khi làm.
   - Người dùng chọn: **giữ hết** dữ liệu vị trí 01–19/12 (chép posdays sang lịch tuần mới) và **giữ bảng "Thống kê vị trí"** ở cuối tab mới. Vẫn chờ file logic tự xếp rồi mới code.
+- **19/12** commit 6696abd: bảng "Thống kê vị trí" tầng 1 **không đếm lượt HT** (người khu khác sang hỗ trợ).
+  - Quang Thắng chỉ được đếm từ 13/12, qua bảng `JOINED` trong code.
+  - Người dùng chọn: Bích Ngọc, Hữu Nguyên, Vinh Quý, Đức Mạnh chỉ bỏ lượt HT, lượt không HT vẫn đếm.
+  - Kiểm tra trên trang (Playwright, chạy bản HTML trong máy với dữ liệu thật): danh sách từ 28 người còn 19, không có lỗi trang.
+  - **QUY TẮC:** thống kê tầng 1 không đếm người hỗ trợ. Lịch tuần mới của tầng 1 cũng phải giữ đúng như vậy.
