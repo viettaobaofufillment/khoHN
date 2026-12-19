@@ -216,3 +216,6 @@
     - Chưa ghi: Phúc Trường 06/12, lên kệ hàng đến 13:00–17:00, tăng ca đến 18:00.
     - Đã có trong Đóng góp hn1/hn2: Hậu 03/12, 08/12, 17/12; Tố Như 03/12; Bảo Thy 08/12; Hữu Nguyên 08/12; Ngô Thị Dung 08/12.
     - Hữu Nguyên 08/12 có đi làm (hỗ trợ NX buổi chiều), nên bỏ khỏi danh sách nghỉ đột xuất của hn2.
+- **19/12** (chỉ sửa dữ liệu trên web): ghi hotro hn1 cho Phúc Trường 06/12.
+  - id `pv_20261206_nguyen-phuc-truong-6vq2sp_nhap-xuat`; bộ phận Nhập Xuất, 13:00–18:00, 5 giờ (trong đó 1 giờ tăng ca), src "phan-vi-tri"; không đặt base (lấy theo Lịch công).
+  - Còn dở: Lịch công hn1 chưa có ngày 06/12 của Phúc Trường, dù file hiệu suất ghi anh ấy làm Vận đơn 8 giờ hôm đó (nhặt 2,16 giờ, phát 5,84 giờ). Đã hỏi người dùng có thêm không.
