@@ -72,3 +72,12 @@
   - Lưu ý: chamcong 12/12 của Duy Hiếu chỉ có 4,25 giờ (nửa ngày) mà vẫn có tăng ca. Chưa hỏi lại người dùng.
 - **19/12** (chỉ sửa dữ liệu trên web): người dùng xác nhận Phùng Duy Hiếu làm cả ngày 12/12. Đã sửa chamcong tầng 1 từ 4,25 lên 8 giờ (giữ tăng ca 2,05) và hotro base thành 8. Ảnh lịch "Sáng" của Hiếu trước đây có thể bị đọc nhầm, nên kiểm tra các ngày khác nếu có nghi ngờ.
 - **19/12** (không sửa gì): người dùng xác nhận các ngày khác của Duy Hiếu ghi nửa ngày (4,25 giờ) là đúng, giữ nguyên: 30/11, 01, 04, 05, 06, 07, 08, 11 và 13/12. Chỉ ngày 12/12 là cả ngày.
+- **19/12** — commit 50ba7ec: tính cả **tăng ca ở chính Vận đơn**, theo người dùng: "tăng ca cho vận đơn thì cũng nên tính".
+  - Nhập file hiệu suất (tab Đóng góp) có thêm bảng **Tăng ca**:
+    - Lấy các dòng cột "Trong ca / tăng ca" = Tăng ca, ở mọi bộ phận, theo tầng như phần hỗ trợ, bỏ Văn phòng và Tạp vụ.
+    - Cộng theo người và ngày, lưu vào `chamcong.ot`; `otNote` ghi "Tăng ca <bộ phận> Xh, …".
+    - Người chưa có trên Lịch công ngày đó mặc định không chọn; nếu chọn thì sẽ tạo mới với giờ làm lấy từ baseHours.
+  - Lượt hỗ trợ có phần tăng ca: lưu `otHours`, và `ot:true` nếu toàn bộ là tăng ca. Phần tăng ca không trừ vào giờ ở bộ phận gốc.
+  - Dữ liệu sửa trên web (tầng 1): lưu tăng ca 69 lượt từ file 01–17/12 (tổng file 89 lượt / 99,15 giờ).
+    - Hiếu 12/12 thành 2,5 giờ tăng ca (2,05 hàng hoàn + 0,45 vận đơn). Ngọc Huyền 12/12 thành 2 giờ.
+    - 20 lượt không lưu vì người đó không có trên Lịch công tầng 1 ngày đó: người Nhập Xuất (Kiên, Thùy Trang, Thắng trước 13/12, Văn Nam, Chính, Khiêm), Vinh Quý 01/12, Phúc Trường 10/12, Thái Anh 13/12, Thắng 12–13/12, Bích Ngọc 06/12, Lê Thị Thương 06/12.
