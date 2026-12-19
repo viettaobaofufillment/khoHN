@@ -200,3 +200,4 @@
     - Ngày ghi "đã sửa · NV: Nghỉ" mà vẫn đi làm (17/12, có tăng ca 2 giờ), và ngày khác trong tuần ghi "Nghỉ · đã sửa · NV: Cả ngày" (20/12), là đổi ngày nghỉ.
     - Ngày làm tính công bình thường; ngày nghỉ không có công và không ghi lỗi.
   - Các ô "đã sửa" khác trong ảnh NX: Tiến Sĩ 05/12 (Nghỉ, NV cả ngày), 13/12 (Phép, NV cả ngày); Văn Nam 13/12 (làm, NV Nghỉ); Nhật Minh 14/12 (làm, NV Nghỉ). Lịch công nx đã khớp các ô này; không ngày nào bị ghi lỗi.
+- **19/12 QUY TẮC** (người dùng dặn): **ngày lịch ghi Phép không tính công**. Lịch công để hours 0 (hoursBefore = giờ cũ, posAM/posPM "Phép") và không ghi lỗi. Tiến Sĩ 13/12 (nx) đã đúng như vậy.
