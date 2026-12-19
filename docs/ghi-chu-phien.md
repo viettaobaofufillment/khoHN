@@ -70,3 +70,4 @@
   - Đóng góp: hotro có `ot:true` thì hiện nhãn "tăng ca" và không trừ vào giờ ở bộ phận gốc.
   - Dữ liệu sửa trên web (tầng 1, 12/12): 3 lượt hotro "Nhập Xuất- Trả hàng hoàn" của Duy Hiếu 2,05, Ngọc Huyền 1,77, Huyền Trang 1,5 được đánh `ot:true`; chamcong cùng ngày ghi ot tương ứng.
   - Lưu ý: chamcong 12/12 của Duy Hiếu chỉ có 4,25 giờ (nửa ngày) mà vẫn có tăng ca. Chưa hỏi lại người dùng.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng xác nhận Phùng Duy Hiếu làm cả ngày 12/12. Đã sửa chamcong tầng 1 từ 4,25 lên 8 giờ (giữ tăng ca 2,05) và hotro base thành 8. Ảnh lịch "Sáng" của Hiếu trước đây có thể bị đọc nhầm, nên kiểm tra các ngày khác nếu có nghi ngờ.
