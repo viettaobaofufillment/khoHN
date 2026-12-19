@@ -64,3 +64,9 @@
   - Hỗ trợ "Nhập Xuất- Trả hàng hoàn": Duy Hiếu 12/12 2,05h; Ngọc Huyền 12/12 1,77h; Huyền Trang 12/12 1,5h; Tố Như 03/12 0,73h và 04/12 0,34h.
   - Tạo cauhinh/hotro của tầng 1 với 2 bộ phận trên.
   - Chưa lưu (người dùng không chọn): 6 người Nhập Xuất → Vận Đơn Tầng 1 (Trang, Kiên, Thắng, Khiêm, Chính, Hoài Nam); Lê Thị Thương, Lê Thị Bảo Thy (người tầng 2); Tiến Anh 04/12 (0 giờ).
+- **19/12** — commit 4e8abcb: thêm **giờ tăng ca**.
+  - chamcong có thêm trường `ot` (giờ) và `otNote`. Tăng ca tính riêng, không cộng vào ngày công hay tổng giờ.
+  - Lịch công: cột "Tăng ca" ở trang ngày và tổng hợp tháng, ô nhập "Tăng ca (giờ)". Excel thêm cột Giờ tăng ca và Ghi chú tăng ca. saveRow giữ nguyên ot đã có nếu không nhập.
+  - Đóng góp: hotro có `ot:true` thì hiện nhãn "tăng ca" và không trừ vào giờ ở bộ phận gốc.
+  - Dữ liệu sửa trên web (tầng 1, 12/12): 3 lượt hotro "Nhập Xuất- Trả hàng hoàn" của Duy Hiếu 2,05, Ngọc Huyền 1,77, Huyền Trang 1,5 được đánh `ot:true`; chamcong cùng ngày ghi ot tương ứng.
+  - Lưu ý: chamcong 12/12 của Duy Hiếu chỉ có 4,25 giờ (nửa ngày) mà vẫn có tăng ca. Chưa hỏi lại người dùng.
