@@ -2,7 +2,7 @@
 // không thì lấy file trong thư mục public/ của repo GitHub (công khai) và lưu đệm 5 phút.
 // Nhờ vậy sửa trang hoặc thêm tầng chỉ cần đẩy lên GitHub, không phải tải lại lên Cloudflare.
 //   /              → public/index.html (chuyển tới tầng đã chọn)
-//   /hn1/, /hn2/   → public/app/index.html (một trang chung cho mọi tầng; trang tự biết tầng qua đường dẫn)
+//   /hn1/, /hn2/, /nx/ → public/app/index.html (một trang chung cho mọi tầng; trang tự biết tầng qua đường dẫn)
 //   /tang.json, /kho-runtime.js … → file tương ứng
 const SRC = "https://raw.githubusercontent.com/viettaobaofufillment/khoHN/refs/heads/claude/adoring-pascal-k6jx2b/public/";
 const TYPES = {
@@ -10,7 +10,7 @@ const TYPES = {
   css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", ico: "image/x-icon",
 };
 
-const FLOOR_PAGE = /^\/hn\d+\/(index\.html)?$/;
+const FLOOR_PAGE = /^\/(hn\d+|nx)\/(index\.html)?$/;   // nx = trang Nhập xuất
 
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);

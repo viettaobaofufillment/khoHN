@@ -753,7 +753,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <div class="card" id="hsCard">
       <div class="row"><h2>Nhập file hiệu suất</h2><span class="spacer"></span>
         <label class="btn sm primary" id="hsPick">⬆ Chọn file Excel<input type="file" id="hsFile" accept=".xlsx,.xls" hidden></label></div>
-      <div class="muted" style="font-size:13px">Chọn file hiệu suất xuất từ công ty (sheet "Tổng hợp đầy đủ"). Ai có <b>bộ phận hồ sơ</b> khác <b>bộ phận công việc</b> trong ngày thì tính là đi hỗ trợ (Nhập Xuất làm Vận đơn → hỗ trợ Vận đơn; Vận đơn làm Nhập xuất hoặc hàng hoàn → hỗ trợ Nhập xuất). Hàng hoàn thuộc Nhập xuất; "Nhận hàng hoàn" là việc được giao nên không tính. Người Vận đơn <b>tăng ca ngay ở Vận đơn</b> cũng được ghi (nhãn tăng ca). Giờ hỗ trợ lấy cột <b>Giờ làm</b> (cộng cả trong ca và tăng ca; phần tăng ca không trừ vào giờ ở bộ phận gốc). Chỉ lấy việc của tầng này (BEST = tầng 1, MABANG = tầng 2). Không tính Văn phòng, Tạp vụ. Lượt Vận đơn ít đơn (đơn xuất kho của khách) bỏ qua. Xem lại bảng, bỏ tick dòng không đúng rồi bấm Lưu. Nhập lại cùng file không bị trùng.</div>
+      <div class="muted" style="font-size:13px">Chọn file hiệu suất xuất từ công ty (sheet "Tổng hợp đầy đủ"). Ai có <b>bộ phận hồ sơ</b> khác <b>bộ phận công việc</b> trong ngày thì tính là đi hỗ trợ (Nhập Xuất làm Vận đơn → hỗ trợ Vận đơn; Vận đơn làm Nhập xuất hoặc hàng hoàn → hỗ trợ Nhập xuất). Hàng hoàn thuộc Nhập xuất; "Nhận hàng hoàn" là việc được giao nên không tính. Người Vận đơn <b>tăng ca ngay ở Vận đơn</b> cũng được ghi (nhãn tăng ca). Giờ hỗ trợ lấy cột <b>Giờ làm</b> (cộng cả trong ca và tăng ca; phần tăng ca không trừ vào giờ ở bộ phận gốc). Chỉ lấy việc của tầng này (BEST = tầng 1, MABANG = tầng 2). Người Nhập xuất (kể cả hàng hoàn) chỉ ghi ở trang <b>Nhập xuất</b>, không ghi vào trang tầng. Không tính Văn phòng, Tạp vụ. Lượt Vận đơn ít đơn (đơn xuất kho của khách) bỏ qua. Xem lại bảng, bỏ tick dòng không đúng rồi bấm Lưu. Nhập lại cùng file không bị trùng.</div>
       <div class="row" style="flex-wrap:wrap;gap:10px">
         <label class="efl">Bỏ lượt dưới <input type="number" id="hsMin" min="0" step="1" value="20" style="width:70px"> đơn</label>
       </div>
@@ -918,7 +918,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 /* ================= Tầng: mỗi tầng chỉ hiện tab của mình ================= */
 (() => {
   const site = location.pathname.split("/")[1] || "";
-  document.title = "Kho HN · ZYVN-" + site.toUpperCase();
+  document.title = site==="nx" ? "Kho HN · Nhập xuất" : "Kho HN · ZYVN-" + site.toUpperCase();
   for (const el of document.querySelectorAll("[data-floor]")) if (el.dataset.floor !== site) el.remove();
   /* nút Giao diện: Theo máy → Sáng → Tối, lưu trên từng máy */
   const btn = document.getElementById("themeBtn"), root = document.documentElement;
@@ -2993,23 +2993,24 @@ async function hsLoad(file){
   /* tầng của từng người = hệ thống họ làm nhiều nhất trong file (dùng cho hệ thống APP) */
   const pf = new Map(); for (const r of raw) if (HS_SYS[r.sys]){ const m = pf.get(r.name) || {}; m[HS_SYS[r.sys]] = (m[HS_SYS[r.sys]]||0) + 1; pf.set(r.name, m); }
   const floorOf = r => HS_SYS[r.sys] || (r.sys ? Object.entries(pf.get(r.name)||{}).sort((a,b)=>b[1]-a[1])[0]?.[0] : FLOOR) || "";
-  let other = 0; const otG = new Map();
+  let other = 0, team = 0; const otG = new Map();
   for (const r of raw){
     const home = hsHome(r), hf = fold(home);
     if (HS_EXCL.some(x=>hf.startsWith(x))){ if (!excluded.has(r.home)) excluded.set(r.home, new Set()); excluded.get(r.home).add(r.name); continue; }
-    if (r.ot && r.h>0){ const fl = floorOf(r); if (!FLOOR || !fl || fl===FLOOR){   // tăng ca (mọi bộ phận) → cột Tăng ca của Lịch công
+    if ((FLOOR==="nx") !== (hsFam(home)==="nx")){ team++; continue; }   // người Nhập xuất chỉ ghi ở trang Nhập xuất; người Vận đơn ở trang tầng
+    if (r.ot && r.h>0){ const fl = floorOf(r); if (!FLOOR || FLOOR==="nx" || !fl || fl===FLOOR){   // tăng ca (mọi bộ phận) → cột Tăng ca của Lịch công
       const k = r.date + "|" + r.name, o = otG.get(k) || { date:r.date, full:r.name, h:0, by:new Map() };
       const w = hsFam(r.work)===hsFam(home) ? (r.work || home) : hsDeptFor(r.work, fl || FLOOR);
       o.h += r.h; o.by.set(w, (o.by.get(w)||0) + r.h); otG.set(k, o); } }
-    const ownOT = r.ot && r.h>0 && hsFam(home)==="vd" && hsFam(r.work)==="vd";   // Vận đơn tăng ca ngay ở Vận đơn → vẫn ghi vào Đóng góp (nhãn tăng ca)
+    const ownOT = r.ot && r.h>0 && hsFam(home)===hsFam(r.work) && hsFam(home)===(FLOOR==="nx" ? "nx" : "vd");   // tăng ca ngay ở bộ phận mình → vẫn ghi vào Đóng góp (nhãn tăng ca)
     if (!home || !r.work || (hsFam(home)===hsFam(r.work) && !ownOT)) continue;   // làm đúng bộ phận mình → không phải hỗ trợ
-    if (fold(r.step)==="nhan hang hoan") continue;                    // việc được giao
-    const fl = floorOf(r); if (FLOOR && fl && fl!==FLOOR){ other++; continue; }   // việc ở tầng kia
+    if (fold(r.step)==="nhan hang hoan" && !ownOT) continue;           // việc được giao
+    const fl = floorOf(r); if (FLOOR && FLOOR!=="nx" && fl && fl!==FLOOR){ other++; continue; }   // việc ở tầng kia (trang Nhập xuất lấy cả 2 tầng)
     const dept = hsDeptFor(r.work, fl || FLOOR), k = r.date + "|" + r.name + "|" + fold(dept);
     const g = groups.get(k) || { date:r.date, full:r.name, home, work:r.work, sys:new Set(), dept, steps:new Set(), don:0, h:0, otH:0, own:ownOT };
     if (r.step) g.steps.add(r.step); if (r.sys) g.sys.add(r.sys); g.don += r.don; g.h += r.h; if (r.ot) g.otH += r.h; groups.set(k, g);
   }
-  HS.other = other;
+  HS.other = other; HS.team = team;
   await otPrepare([...otG.values()]);
   const all = [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date) || a.full.localeCompare(b.full,"vi"));
   if (!all.length){ HS.rows = []; HS.skipped = []; HS.excluded = excluded; hsRender(); hsSt(`Đọc ${raw.length} dòng, không thấy ai đi hỗ trợ bộ phận khác.`, "ok"); return; }
@@ -3055,6 +3056,7 @@ function hsRender(){
   hsSt(`Thấy ${HS.rows.length} lượt hỗ trợ của ${people} người` + (ro ? " — chưa kết nối dữ liệu nên chưa lưu được." : "."), ro ? "err" : "");
   const parts = [];
   if (HS.other) parts.push(`${HS.other} dòng là việc ở tầng kia — nhập ở trang tầng đó`);
+  if (HS.team) parts.push(FLOOR==="nx" ? `${HS.team} dòng của người Vận đơn — nhập ở trang tầng 1 / tầng 2` : `${HS.team} dòng của người Nhập xuất — nhập ở trang Nhập xuất`);
   if (HS.skipped.length) parts.push("Bỏ qua (ít đơn, đơn xuất kho của khách): " + HS.skipped.map(s=>`${s.name} ${KhoExport.dmy(s.date).slice(0,5)} (${s.why})`).join(", "));
   for (const [d, ns] of HS.excluded) parts.push(`Không tính ${d}: ${[...ns].join(", ")}`);
   $("hsSkip").textContent = parts.join(" · ");

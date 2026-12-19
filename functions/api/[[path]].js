@@ -12,7 +12,7 @@
 //   AI_MODEL (tuỳ chọn: đổi mô hình Workers AI, mặc định WAI_MODEL bên dưới),
 //   AI_THINKING (tuỳ chọn: "1" để mô hình Workers AI suy nghĩ trước khi trả lời; chậm và tốn hạn mức hơn).
 
-const SITES = new Set(["hn1", "hn2"]);   // thêm tầng mới vào đây
+const SITES = new Set(["hn1", "hn2", "nx"]);   // thêm tầng mới vào đây; "nx" = bộ phận Nhập xuất (trang riêng như một tầng)
 // Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1;
 // "suco" là bảng sự cố nhặt/đóng sai theo mã đơn; "vattu" là phiếu đề xuất vật tư tiêu hao.
 const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays", "suco", "vattu"]);
