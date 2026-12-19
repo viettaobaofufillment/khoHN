@@ -129,3 +129,14 @@
     - **QUY TẮC:** người Vận đơn sang Nhập xuất / hàng hoàn thì ghi theo tầng của người đó (hệ thống họ làm Vận đơn nhiều nhất), không theo hệ thống của dòng đó. Việc Vận đơn vẫn theo hệ thống.
     - Hệ quả trên hn1 khi nhập lại: thêm Tiến Anh 12/12 hàng hoàn MABANG, Phúc Trường 12/12, Hữu Nguyên 13/12. Chưa lưu.
 - **19/12** — commit c5e596f: đổi tên hiển thị theo người dùng. tang.json và tiêu đề tab trình duyệt: hn1 = "BEST - Tầng 1", hn2 = "MABANG - Tầng 2", nx = "Nhập xuất"; bỏ tên ZYVN-HN1/2. Đường dẫn /hn1/, /hn2/ và dữ liệu giữ nguyên.
+- **19/12** — commit 52782ef.
+  - **QUY TẮC** (người dùng: "lịch hôm đó work bộ phận nào thì ghi theo bộ phận đó"): người Vận đơn sang Nhập xuất / hàng hoàn ghi theo tầng có lịch công (chamcong > 0) hôm đó. Importer gọi `/api/hn1` và `/api/hn2` để đọc chamcong. Không có lịch thì theo tầng của người đó.
+  - Dữ liệu sửa trên web (tầng 1):
+    - Thêm hotro Tiến Anh 12/12 "Nhập Xuất- Trả hàng hoàn" 2,5 giờ, toàn bộ tăng ca; chamcong Tiến Anh 12/12 ghi ot 2,5.
+    - Thêm hotro Phúc Trường 12/12 "Nhập Xuất" 1,25 giờ.
+    - Hữu Nguyên 13/12 có lịch tầng 2 và đã có lượt ghi tay ở hn2 (1 giờ), nên không thêm.
+  - Dữ liệu sửa trên web (nx): người dùng bảo "5-6/12 cứ ghi như tính công". Đã thêm chamcong Văn Nam 05/12 (8 giờ) và Hoài Nam 06/12 (8 giờ), có ghi note. Thanh Dung 13/12 chưa ghi: file 19,01 giờ, không có ca, nghi là lỗi dữ liệu.
+  - **QUY TẮC MỚI, CHƯA ÁP DỤNG:** "ai có lịch đi làm mà kh có dấu hiệu suất tức là hôm đó nghỉ đột xuất, tính vào lỗi", "vận đơn cũng vậy". Đã lập danh sách 01–17/12 (absent_list.txt trong scratchpad) và chờ người dùng xác nhận vì danh sách có điểm lạ:
+    - nx: 24 lượt, trong đó Tiến Sĩ 9 ngày.
+    - hn1: 16 lượt, trong đó Đào Bá Dương (Văn phòng) 6 ngày.
+    - hn2: 9 lượt, nhưng Lịch công hn2 thiếu nhiều ngày (lịch tầng 2 nằm ở Xếp lịch tuần), cần đối chiếu lichtuan.
