@@ -894,7 +894,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
       </div>
       <div class="status" id="xPosSt" role="status"></div>
       <div class="tblwrap" id="pSumHost"></div>
-      <div class="muted" style="font-size:12px">Đếm theo lần: đứng cả ngày = 1 lần, chỉ đứng buổi sáng hoặc chiều = 0,5 lần. % cạnh Đứng bàn / Đứng máy / Đi nhặt là tỉ lệ trong tổng 3 việc này. Quấn bỉm là số lần quấn bỉm đầu giờ. Ô tô hồng: một việc hoặc một vị trí chiếm từ 60% trở lên (tính khi có từ 4 lần), tức người đó ít được đổi vị trí.</div>
+      <div class="muted" style="font-size:12px">Không đếm lượt HT (người khu khác sang hỗ trợ). Quang Thắng chỉ đếm từ 13/12 (trước đó là Hàng hoàn sang hỗ trợ). Đếm theo lần: đứng cả ngày = 1 lần, chỉ đứng buổi sáng hoặc chiều = 0,5 lần. % cạnh Đứng bàn / Đứng máy / Đi nhặt là tỉ lệ trong tổng 3 việc này. Quấn bỉm là số lần quấn bỉm đầu giờ. Ô tô hồng: một việc hoặc một vị trí chiếm từ 60% trở lên (tính khi có từ 4 lần), tức người đó ít được đổi vị trí.</div>
     </div>
 
     <dialog id="posDialog" aria-labelledby="pdTitle">
@@ -3383,11 +3383,16 @@ $("pdName").addEventListener("keydown", e => { if (e.key==="Enter"){ e.preventDe
 $("pdClose").onclick = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
 
 /* ---------- thống kê ---------- */
+// người chuyển về Vận đơn tầng 1 giữa chừng: chỉ đếm từ ngày chuyển (trước đó là hỗ trợ)
+const JOINED = { "quang thắng": "2026-12-13" };
+const countsFrom = (name, d) => { const k = String(name||"").normalize("NFC").toLowerCase().trim(); const j = Object.keys(JOINED).find(x => k===x || k.endsWith(" "+x)); return !j || d >= JOINED[j]; };
 function aggPos(from, to){
   const by = {}, cols = new Set();
   for (const d of Object.keys(P.days)){
     if ((from && d<from) || (to && d>to)) continue;
     for (const x of items(d)){
+      if (x.ht) continue;   // người khu khác sang hỗ trợ: không đếm vào thống kê tầng 1
+      if (!countsFrom(x.name, d)) continue;
       const p = by[x.name] ??= { name:x.name, cd:{}, gd:{}, days:new Set(), qb:0 };
       p.days.add(d);
       if (x.pos === QB){ p.qb++; continue; }
