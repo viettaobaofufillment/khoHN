@@ -113,3 +113,18 @@
     - Xóa 11 lượt hotro của người Nhập xuất ở hn1 (Kiên, Thùy Trang, Minh Chính, Quang Thắng 12/12, Hoài Nam, Mạnh Khiêm). Bản sao lưu ở scratchpad nx_moved_backup.json; không có trong repo.
     - Nhập file 01–17/12 vào nx: 30 lượt / 104,98 giờ (12 lượt là tăng ca), gồm cả việc Vận đơn tầng 2 (MABANG).
     - hn1 và hn2 không còn lượt nào của người Nhập xuất.
+- **19/12** — Lịch công trang Nhập xuất, và commit d3e2f54.
+  - **Lịch công nx:** nhập từ 3 ảnh lịch Nhập xuất (30/11–20/12), tổng 201 ngày công, src "lich-nx". Số người mỗi ngày khớp số trên đầu cột ảnh.
+    - Quy đổi giờ: vạch đầy = 8 giờ (đúng lịch thường = cả ngày, file hiệu suất xác nhận); "sáng" = 4,25; "chiều" và "Ca 2 chiều" = 4,75 (file: ca 13:00–18:00 = 4,75); Hoài Nam tuần 30/11 đổi "Ca HC" = 8.
+    - posAM/posPM ghi "Ca · Tầng". Nguyễn Hữu Hoàng Hiếu chưa có lịch nên không nhập. Hàng "Trực" (người văn phòng) không nhập.
+    - Ngày 19 và 20/12 là lịch dự kiến, đã nhập luôn.
+  - **Đóng góp nx:** cập nhật base của các lượt hotro theo Lịch công (Kiên 02/12 4,75; Thùy Trang 10/12 4,25; Chính 11/12, 16/12 4,75). Lưu tăng ca nx: 16 lượt / 15,5 giờ vào chamcong.ot.
+  - **Lệch giữa lịch và file hiệu suất (chưa sửa):**
+    - Văn Nam 05/12 lịch nghỉ, file có 3,41 giờ.
+    - Hoài Nam 06/12 lịch nghỉ, file có 6,23 giờ.
+    - Thanh Dung 13/12 lịch nghỉ, file có 19 giờ (lạ).
+    - Thắng 14–17/12 có giờ trong file nhưng không có trong lịch nx, vì đã chuyển sang Vận đơn.
+  - **Người dùng:** "lê thương với bảo thy là của tầng 2, nếu ghi hỗ trợ thì theo tầng 2 kh cần chèn vào t1".
+    - Đã chuyển 3 lượt hotro (Thương 04/12 và 05/12, Bảo Thy 05/12) từ hn1 sang hn2.
+    - **QUY TẮC:** người Vận đơn sang Nhập xuất / hàng hoàn thì ghi theo tầng của người đó (hệ thống họ làm Vận đơn nhiều nhất), không theo hệ thống của dòng đó. Việc Vận đơn vẫn theo hệ thống.
+    - Hệ quả trên hn1 khi nhập lại: thêm Tiến Anh 12/12 hàng hoàn MABANG, Phúc Trường 12/12, Hữu Nguyên 13/12. Chưa lưu.
