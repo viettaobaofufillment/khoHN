@@ -153,3 +153,10 @@
     - Thảo Anh 09–13/12: lịch tầng 1 ghi Nghỉ, nhưng Lịch công hn2 lại có giờ.
     - Bích Ngọc 09/12: lịch tầng 1 ghi sáng ⇄T1, nhưng hn2 đã có lỗi "nghỉ ốm không có ảnh xác nhận".
     - Hữu Nguyên 08/12, Vũ Đức Mạnh 09/12, Thảo Linh 11/12, Ngô Thị Dung 13/12: không có trong ảnh tầng 1 tuần 07–13, chưa đối chiếu được.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý): ghi lỗi "nghỉ đột xuất" vào loi hn1 cho Trần Thái Anh 03/12, Hoàng Thị Thùy Dương 05/12 và Đinh Bích Ngọc 02/12.
+  - Lịch công các ngày đó: hours 0, absent true.
+    - Thái Anh, Thùy Dương: hoursBefore 8.
+    - Bích Ngọc: hoursBefore 4,25; tạo mới vì trước đó chưa có, src "lich-t1".
+  - Còn dở:
+    - Chưa hỏi lại có ghi lỗi "nghỉ ốm" cho Xuân 16, 17/12 không.
+    - Danh sách nghỉ đột xuất của nx (24 lượt, đề xuất bỏ Tiến Sĩ) và hn2 chưa được xác nhận.
