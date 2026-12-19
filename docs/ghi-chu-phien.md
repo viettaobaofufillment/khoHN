@@ -385,3 +385,15 @@
 
 ## 2026-12-19 — chỉ sửa dữ liệu: giới tính
 - hn2: điền giới tính Nữ cho Lê Thị Thương và Đinh Bích Ngọc, cả trong tuần w20261214 lẫn danh sách cauhinh/lichtuan.
+
+## 2026-12-19 — chỉ sửa dữ liệu: Hữu Nguyên, Bích Ngọc, Vinh Quý vào lịch tuần T1 theo lịch công
+- Người dùng chọn "Đưa theo lịch công", tức là có lịch công tầng 1 ngày nào thì ghi ở tầng 1 ngày đó.
+- Lấy lại ô vị trí từ bản sao (t1/lichtuan_backup_before_noHT.json), chỉ giữ những ngày có lịch công hn1. Đổi loại thành TV, bỏ dấu ht nên các lượt này giờ được tính vào thống kê T1. Ngày không có lịch công T1 được đánh dấu nghỉ.
+  - w20261130:
+    - Hữu Nguyên: Phát hàng 1, 3, 4, 6/12; B8 ngày 5/12.
+    - Bích Ngọc: M4 sáng 4/12; Nhặt 5/12; B5 sáng 6/12, chiều Nhặt.
+  - w20261207:
+    - Vinh Quý: Phát hàng 8, 10, 11, 12/12; B8 sáng 9/12.
+    - Bích Ngọc: Nhặt sáng 8/12.
+  - w20261214: Bích Ngọc Nhặt sáng 15/12 và 17/12.
+- Không thêm 3 người vào danh sách T1 vì họ đang ở T2. Bản sao trước khi sửa: t1/lichtuan_backup_before_rotate3.json.
