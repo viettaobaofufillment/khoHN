@@ -266,3 +266,4 @@
     - Logic tự xếp cho tầng 1: người dùng sẽ gửi file logic, chờ file rồi mới làm.
   - Còn hỏi: dữ liệu posdays 01–19/12 và bảng "Thống kê vị trí" xử lý ra sao.
   - Người dùng dặn: chỗ nào chưa hiểu thì hỏi trước khi làm.
+  - Người dùng chọn: **giữ hết** dữ liệu vị trí 01–19/12 (chép posdays sang lịch tuần mới) và **giữ bảng "Thống kê vị trí"** ở cuối tab mới. Vẫn chờ file logic tự xếp rồi mới code.
