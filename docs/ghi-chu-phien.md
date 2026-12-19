@@ -178,3 +178,14 @@
 - **19/12** (không sửa dữ liệu): người dùng xác nhận Phạm Như Quỳnh và Nguyễn Quang Thắng là Hàng hoàn, Nguyễn Văn Hùng là Nhập xuất. Cả ba thuộc nhóm Nhập xuất nên giữ nguyên Lịch công trên trang nx.
   - Quang Thắng: lịch nx đến 13/12; từ 14/12 sang Vận đơn tầng 1 (có Lịch công hn1), khớp với HS_MOVES.
   - Ứng viên nghỉ đột xuất thêm: Quỳnh 03/12 và 14/12, Thắng 10/12. Chưa đối chiếu được với lịch chốt vì 3 ảnh không có người Hàng hoàn.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý): ghi 11 lỗi "nghỉ đột xuất" vào loi nx. Lịch công các ngày này: hours 0, absent true, hoursBefore = giờ cũ.
+  - Kiên 01/12 (sáng 4,25), 14/12 (sáng 4,25)
+  - Văn Nam 07/12, 12/12, 16/12
+  - Oanh 14/12, 17/12
+  - Chính 17/12 (chiều 4,75)
+  - Quỳnh 03/12, 14/12
+  - Quang Thắng 10/12
+  - Không ghi lỗi cho Tiến Sĩ: có tăng ca đã duyệt dù không có hiệu suất.
+  - Còn dở:
+    - Thắng 13/12 đã làm Vận đơn (8,5 giờ) nhưng ngày công đang nằm ở trang nx. Đã hỏi có chuyển sang hn1 không.
+    - Danh sách nghỉ đột xuất hn2 chưa xử lý.
