@@ -336,3 +336,16 @@
   - Xóa lỗi "nghỉ ốm" ngày 19/12 của chị Xuân. Nghỉ ốm 16–18/12 giữ nguyên.
   - Lịch tuần `w20261214`: bàn 9 cả ngày, bỏ nghỉ.
   - Còn hỏi: Phương Thảo 19/12 có 8 giờ ở Lịch công nhưng không có trong ảnh vị trí.
+
+## 2026-12-19 — 75581fb: T1 chỉ ghi người tầng 1
+- Người dùng dặn: "ở xếp lịch tuần, ảnh tuần có tên ai tầng 1 thì ghi tên người đấy thôi; ai tầng 2 mà ghi hỗ trợ hay có icon đổi tầng 1 thì không ghi".
+- Code: ở hn1, nút quét ảnh bước 1 dặn AI bỏ người có chữ "hỗ trợ"/HT, có ghi chú cạnh tên hoặc có icon đổi/chuyển tầng. Tên bị bỏ hiện ở dòng ghi chú xem trước ("Không lấy N người tầng 2 sang hỗ trợ: …"). Câu giải thích bước 1 cũng được sửa theo.
+- Dữ liệu sửa trực tiếp (hn1 lichtuan), bỏ người không thuộc danh sách tầng 1:
+  - w20261130: Quang Thắng, Hữu Nguyên, Đức Mạnh, Bích Ngọc.
+  - w20261207: Quang Thắng (13/12 của Thắng vẫn ở nx), Vinh Quý.
+  - w20261214: Đức Mạnh.
+  - Bản sao trước khi sửa: scratchpad t1/lichtuan_backup_before_t2out.json.
+- Hệ quả: những ngày Đức Mạnh đứng Phát hàng (có 18–19/12) giờ ô Phát hàng tầng 1 bị trống.
+- Còn dở:
+  - Chưa biết 19/12 Phương Thảo đứng vị trí nào.
+  - Giới tính phần lớn nhân viên T1 còn trống.
