@@ -242,3 +242,14 @@
     - Hoài Nam 16/12 hiệu suất ghi 9,58 giờ, không có ca (giống trường hợp Thanh Dung 13/12, nghi dữ liệu lỗi).
   - Bích Ngọc 09/12: hn2 có lỗi nghỉ ốm nhưng Lịch công hn2 vẫn 4 giờ; hn1 lại có lỗi "không chấm vân tay" cùng ngày. Chưa sửa.
 - **19/12** (không sửa dữ liệu): người dùng xác nhận Bích Ngọc 09/12 có 4 giờ trên hn2 tức là chỉ nghỉ nửa ngày, nên giữ nguyên 4 giờ và lỗi nghỉ ốm. Trên hn2, 4 giờ = nửa ngày.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng dán bảng đi muộn từ báo cáo ngày nhóm "Quản Lý Kho Fulfillment AMACAO" (30/11–18/12, 29 lượt, 14 người; muộn 1–2 phút cũng tính).
+  - 20 lượt đã có sẵn trên tab Lỗi.
+  - Ghi thêm 9 lượt "đi muộn" (có thêm trường minutes và note):
+    - hn1: Bích Ngọc 05/12, Phúc Trường 06/12.
+    - hn2: Bích Ngọc 11/12, Vinh Quý 02/12 (hôm đó làm MABANG).
+    - nx: Quỳnh 01/12; Oanh 16/12, 17/12; Văn Nam 12/12, 14/12.
+  - Lỗi đi muộn ghi ở trang mà người đó làm hôm đó (theo Lịch công hoặc hệ thống trong hiệu suất).
+  - Chưa sửa:
+    - Bích Ngọc 08/12: lỗi đi muộn có trên cả hn1 và hn2 (báo cáo chỉ 1 lần).
+    - Bích Ngọc 16/12: lỗi ghi ở hn1, nhưng Lịch công hôm đó ở hn2.
+    - Thảo Anh 02/12: hn2 Lịch công 0 giờ, nhưng hiệu suất ghi 4,75 giờ buổi chiều và báo cáo ghi đi muộn 3 phút.
