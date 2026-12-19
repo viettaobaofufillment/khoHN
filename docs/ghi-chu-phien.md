@@ -328,3 +328,24 @@
     - Người loại HT, và người ngoài danh sách tầng 1 không còn ô nào trong tuần: Thị Dung, Đức Kiên, Thảo Anh, Thị Hành, Vinh Quý, Hữu Nguyên, Thùy Trang, Quang Hậu, Hoài Thương, Bích Ngọc, Minh Chính, Mạnh Khiêm.
     - Người tầng 2 có lượt làm chính ở tầng 1 vẫn giữ (vd Đức Mạnh phát hàng).
   - Hệ quả: cột "Lịch vị trí" khi nhập hiệu suất không còn thấy lượt HT trên lịch tầng 1.
+- **19/12 ~15:13 giờ VN — SỰ CỐ**: dự án Cloudflare `khohn` bị một lần triển khai khác đè lên (031c1944, ghi chú "Triển khai trực tiếp lên Cloudflare Pages bằng một Worker chứa toàn bộ website", commit 7d2944c không thuộc repo này). Khi đó khohn.pages.dev hiện ứng dụng "Seller Operation Center", mọi trang kho và API báo 404. D1 `kho-hn` không bị ảnh hưởng.
+  - Bản chính thức đã được đưa về 7d87082c (bản 09:52 giờ VN). Lúc tôi kiểm tra thì Cloudflare đã đưa về rồi, có thể do người dùng làm. Web và API chạy lại bình thường.
+  - **QUY TẮC**: dự án Cloudflare Pages `khohn` chỉ dành cho web kho. Dự án khác phải dùng dự án Cloudflare riêng.
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad `t1/xuan1912_backup.json`): người dùng xác nhận **chị Xuân có đi làm 19/12** (ảnh vị trí: bàn 9).
+  - Lịch công hn1: 0 → 8 giờ, vị trí bàn 9, ghi chú "Có đi làm".
+  - Xóa lỗi "nghỉ ốm" ngày 19/12 của chị Xuân. Nghỉ ốm 16–18/12 giữ nguyên.
+  - Lịch tuần `w20261214`: bàn 9 cả ngày, bỏ nghỉ.
+  - Còn hỏi: Phương Thảo 19/12 có 8 giờ ở Lịch công nhưng không có trong ảnh vị trí.
+
+## 2026-12-19 — 75581fb: T1 chỉ ghi người tầng 1
+- Người dùng dặn: "ở xếp lịch tuần, ảnh tuần có tên ai tầng 1 thì ghi tên người đấy thôi; ai tầng 2 mà ghi hỗ trợ hay có icon đổi tầng 1 thì không ghi".
+- Code: ở hn1, nút quét ảnh bước 1 dặn AI bỏ người có chữ "hỗ trợ"/HT, có ghi chú cạnh tên hoặc có icon đổi/chuyển tầng. Tên bị bỏ hiện ở dòng ghi chú xem trước ("Không lấy N người tầng 2 sang hỗ trợ: …"). Câu giải thích bước 1 cũng được sửa theo.
+- Dữ liệu sửa trực tiếp (hn1 lichtuan), bỏ người không thuộc danh sách tầng 1:
+  - w20261130: Quang Thắng, Hữu Nguyên, Đức Mạnh, Bích Ngọc.
+  - w20261207: Quang Thắng (13/12 của Thắng vẫn ở nx), Vinh Quý.
+  - w20261214: Đức Mạnh.
+  - Bản sao trước khi sửa: scratchpad t1/lichtuan_backup_before_t2out.json.
+- Hệ quả: những ngày Đức Mạnh đứng Phát hàng (có 18–19/12) giờ ô Phát hàng tầng 1 bị trống.
+- Còn dở:
+  - Chưa biết 19/12 Phương Thảo đứng vị trí nào.
+  - Giới tính phần lớn nhân viên T1 còn trống.
