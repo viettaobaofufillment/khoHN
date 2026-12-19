@@ -160,3 +160,6 @@
   - Còn dở:
     - Chưa hỏi lại có ghi lỗi "nghỉ ốm" cho Xuân 16, 17/12 không.
     - Danh sách nghỉ đột xuất của nx (24 lượt, đề xuất bỏ Tiến Sĩ) và hn2 chưa được xác nhận.
+- **19/12** (chỉ sửa dữ liệu trên web): Nguyễn Thị Xuân nghỉ ốm 16, 17, 18/12.
+  - Lỗi: ghi "nghỉ ốm" vào loi hn1, id dạng `202612dd_nguyen-thi-xuan-1sekaoc_nghi-om-z2trk2`.
+  - Lịch công 3 ngày: hours 0, hoursBefore 8, ghi chú "Nghỉ ốm". Ngày 18/12 trước đó còn 8 giờ.
