@@ -203,3 +203,16 @@
 - **19/12 QUY TẮC** (người dùng dặn): **ngày lịch ghi Phép không tính công**. Lịch công để hours 0 (hoursBefore = giờ cũ, posAM/posPM "Phép") và không ghi lỗi. Tiến Sĩ 13/12 (nx) đã đúng như vậy.
 - **19/12** (không sửa dữ liệu): người dùng chọn giữ ngày công 13/12 của Quang Thắng ở trang nx, không chuyển sang hn1.
   - Còn dở: 9 lượt hn2 có lịch mà không có hiệu suất (Thảo Anh 09, 10, 12, 13; Hữu Nguyên 08; Vũ Đức Mạnh 09; Bích Ngọc 09, đã có lỗi nghỉ ốm; Thảo Linh 11; Ngô Thị Dung 13). Cần lịch tầng 2 bản chốt để đối chiếu.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý): người dùng gửi file "Phân vị trí Nhập xuất kho HN 01-17.12.2026.xlsx". File có sheet theo tuần và sheet "Chi tiết": ngày, người, ca, vị trí, từ giờ, đến giờ, tăng ca đến.
+  - File cho thấy 8 lượt đã ghi nghỉ đột xuất trên nx thực ra có đi làm (đứng ở các vị trí như lên kệ, kiểm hàng đến, bàn hoàn; những việc này không có hiệu suất). Đã xóa 8 lỗi và trả lại công (hours = hoursBefore, note "Có đi làm (theo file phân vị trí NX)"):
+    - Văn Nam 07/12, 12/12, 16/12
+    - Thắng 10/12
+    - Oanh 14/12, 17/12
+    - Kiên 14/12 (sáng)
+    - Chính 17/12 (chiều)
+  - Còn 3 lỗi trên nx: Kiên 01/12, Quỳnh 03/12 và 14/12. Không có trong file vị trí; file không đầy đủ và Quỳnh không có trong file ngày nào.
+  - **BÀI HỌC:** không có hiệu suất chưa chắc là nghỉ. Trước khi ghi nghỉ đột xuất, hỏi hoặc đối chiếu thêm file phân vị trí (người làm lên kệ, kiểm hàng, bàn hoàn thường không có hiệu suất).
+  - Hỗ trợ NX từ file vị trí:
+    - Chưa ghi: Phúc Trường 06/12, lên kệ hàng đến 13:00–17:00, tăng ca đến 18:00.
+    - Đã có trong Đóng góp hn1/hn2: Hậu 03/12, 08/12, 17/12; Tố Như 03/12; Bảo Thy 08/12; Hữu Nguyên 08/12; Ngô Thị Dung 08/12.
+    - Hữu Nguyên 08/12 có đi làm (hỗ trợ NX buổi chiều), nên bỏ khỏi danh sách nghỉ đột xuất của hn2.
