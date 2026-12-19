@@ -163,3 +163,15 @@
 - **19/12** (chỉ sửa dữ liệu trên web): Nguyễn Thị Xuân nghỉ ốm 16, 17, 18/12.
   - Lỗi: ghi "nghỉ ốm" vào loi hn1, id dạng `202612dd_nguyen-thi-xuan-1sekaoc_nghi-om-z2trk2`.
   - Lịch công 3 ngày: hours 0, hoursBefore 8, ghi chú "Nghỉ ốm". Ngày 18/12 trước đó còn 8 giờ.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng gửi 3 ảnh lịch Nhập xuất bản chốt (tuần 30/11–06/12, 07–13/12, 14–20/12; số người mỗi ngày khớp tiêu đề ảnh). Lịch công nx đã sửa 18 ngày cho khớp (bản sao: scratchpad nx_cc_fix_backup.json; script nxfinal.py chứa lịch đã mã hóa):
+  - Xóa 10 ngày lịch ghi Nghỉ: Hoài Nam 01, 16; Thùy Trang 01, 08, 19; Văn Nam 06, 09; Kiên 11, 15; Tiến Sĩ 20.
+  - Tiến Sĩ 13/12: Phép → hours 0, hoursBefore 8.
+  - Kiên 04/12 → chiều Ca 2, 4,75 giờ (base của hotro ngày này cũng đổi 8 → 4,75); Kiên 14/12 → sáng, 4,25 giờ.
+  - Thêm: Kiên 01/12 sáng, Kiên 19/12, Văn Nam 12/12 (Ca HC · T2), Tiến Sĩ 17/12, Hoài Nam 19/12.
+  - Phạm Như Quỳnh, Nguyễn Quang Thắng, Nguyễn Văn Hùng không có trong ảnh mới nhưng vẫn có công trên nx (từ ảnh cũ). Chưa động vào, cần hỏi người dùng.
+  - Chưa ghi nghỉ đột xuất nx. Ứng viên còn lại (01–17/12):
+    - Kiên 01 (sáng), 14 (sáng)
+    - Văn Nam 07, 12, 16 (12 và 16 lịch có tăng ca đã duyệt)
+    - Oanh 14, 17
+    - Chính 17 (chiều)
+    - Tiến Sĩ: lịch có tăng ca đã duyệt dù không có hiệu suất, đề xuất không ghi lỗi.
