@@ -918,7 +918,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 /* ================= Tầng: mỗi tầng chỉ hiện tab của mình ================= */
 (() => {
   const site = location.pathname.split("/")[1] || "";
-  document.title = site==="nx" ? "Kho HN · Nhập xuất" : "Kho HN · ZYVN-" + site.toUpperCase();
+  const SITE_NAME = { hn1:"BEST - Tầng 1", hn2:"MABANG - Tầng 2", nx:"Nhập xuất" };
+  document.title = "Kho HN · " + (SITE_NAME[site] || site.toUpperCase());
   for (const el of document.querySelectorAll("[data-floor]")) if (el.dataset.floor !== site) el.remove();
   /* nút Giao diện: Theo máy → Sáng → Tối, lưu trên từng máy */
   const btn = document.getElementById("themeBtn"), root = document.documentElement;

@@ -4,7 +4,7 @@ Trang lịch công, xếp lịch tuần, vị trí, lỗi nhân viên và đóng
 
 Hai tầng **dùng chung một trang** (`public/app/index.html`) và cùng cách ghi dữ liệu; **dữ liệu vẫn tách riêng theo tầng**. Đổi tầng bằng ô chọn ở góc trên bên phải trang.
 
-| Tab | Tầng 1 (`hn1`, ZYVN-HN1) | Tầng 2 (`hn2`, ZYVN-HN2) |
+| Tab | BEST - Tầng 1 (`hn1`) | MABANG - Tầng 2 (`hn2`) |
 |---|---|---|
 | Lịch công (quét ảnh, tổng hợp tháng) | có | có |
 | Xếp lịch tuần | — | có |
@@ -29,7 +29,7 @@ Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-fl
 
 ## Thêm một tầng (ví dụ tầng 3)
 
-1. Thêm tầng vào `public/tang.json`, ví dụ `{ "id": "hn3", "name": "ZYVN-HN3" }`, và thêm `"hn3"` vào `SITES` trong `functions/api/[[path]].js`.
+1. Thêm tầng vào `public/tang.json`, ví dụ `{ "id": "hn3", "name": "Tầng 3" }`, và thêm `"hn3"` vào `SITES` trong `functions/api/[[path]].js`.
 2. Nếu tầng cần tab riêng: thêm nút tab và phần trang với `data-floor="hn3"` trong `public/app/index.html`.
 3. Nếu có dữ liệu cũ: đặt vào `data/hn3/<bảng>.json` rồi chạy `python3 scripts/make-seed.py hn3 > seed-hn3.sql` và nạp vào D1.
 4. Đẩy lên GitHub và đăng lại máy chủ.
