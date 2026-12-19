@@ -302,3 +302,21 @@
     - `posdays` giữ nguyên làm bản sao. Script và dữ liệu: scratchpad `t1/migrate.py`, `t1/migrated.json`.
   - Đã kiểm tra bằng Playwright (bản HTML trong máy; chặn mọi lệnh ghi): không lỗi trang. Đã thử tuần 21/12 với các trường hợp chị Quyết nghỉ, người làm nửa ngày, Phúc Trường nghỉ, Xuân nghỉ.
   - Còn dở: **giới tính** của phần lớn người tầng 1 đang trống, nên bàn 8 và phát hàng chưa ưu tiên nam được. Cần người dùng điền ở bước 1.
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad `t1/w14_backup_before_1819.json`): ghi vị trí tầng 1 ngày 18/12 và 19/12 vào `lichtuan/w20261214`, theo 3 ảnh người dùng gửi (ảnh "hôm nay" = 19/12; 2 ảnh "hôm qua" = sáng và chiều 18/12). Mọi ô là ô sửa tay.
+  - 18/12:
+    - Cả ngày: Đức Mạnh phát hàng, Tiến Anh bàn 8, Ngọc Huyền máy 6, Thanh Tâm máy 4, Minh Phương máy 2.
+    - Thu Hà và Thái Anh nhặt cả ngày.
+    - Phương Thảo: sáng nhặt, chiều bàn 7.
+    - Quang Thắng: sáng hành lang – quấn bỉm (ghi chú "lịch ghi thêm Bàn 13"), chiều bàn 13.
+    - Chị Quyết: sáng đơn bộ, chiều để nghỉ (ảnh chiều ô Đơn bộ trống).
+    - Phúc Trường chiều nhặt; Tố Như chiều bàn 5.
+    - Bích Ngọc sáng nhặt (HT). Vinh Quý chiều nhặt (HT), thêm vào tuần với loại HT.
+  - 19/12:
+    - Đức Mạnh phát hàng, Phúc Trường bàn 8, Thái Anh máy 6, Tố Như máy 4, Ngọc Huyền máy 2.
+    - Chị Quyết đơn bộ cả ngày.
+    - Minh Phương, Huyền Trang, Tiến Anh, Duy Hiếu nhặt.
+    - Thu Hà: sáng hành lang – quấn bỉm kèm QB, chiều nhặt.
+    - Thùy Dương bàn 5.
+  - Chưa ghi, đã hỏi người dùng:
+    - Ảnh 19/12 có chị Xuân ở bàn 9, nhưng Lịch công ghi nghỉ ốm (nằm viện).
+    - Phương Thảo có 8 giờ Lịch công ngày 19/12 nhưng không có trong ảnh.
