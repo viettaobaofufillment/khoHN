@@ -320,3 +320,11 @@
   - Chưa ghi, đã hỏi người dùng:
     - Ảnh 19/12 có chị Xuân ở bàn 9, nhưng Lịch công ghi nghỉ ốm (nằm viện).
     - Phương Thảo có 8 giờ Lịch công ngày 19/12 nhưng không có trong ảnh.
+- **19/12** commit a444e1e: người dùng dặn **lịch tuần tầng 1 chỉ gồm người làm chính, không đưa người hỗ trợ vào**, và muốn đổi màu nền ô.
+  - Bỏ loại "Hỗ trợ (HT)" ở bước 1 và ô chọn HT khi sửa ô. Chú thích ghi rõ lịch không gồm người khu khác sang hỗ trợ.
+  - Ô lịch tầng 1 tô màu nền cả ô theo vị trí (bàn tím nhạt, bàn 8 tím đậm hơn, máy xanh dương, nhặt xanh lá, phát hàng vàng, đơn bộ hồng). Màu qua biến CSS `--k-*`, có bản cho chế độ tối.
+  - **Dữ liệu sửa trực tiếp trên web (hn1)**, bản sao: scratchpad `t1/lichtuan_backup_before_noHT.json`. Trong 3 tuần `lichtuan` đã bỏ:
+    - 40 ô HT.
+    - Người loại HT, và người ngoài danh sách tầng 1 không còn ô nào trong tuần: Thị Dung, Đức Kiên, Thảo Anh, Thị Hành, Vinh Quý, Hữu Nguyên, Thùy Trang, Quang Hậu, Hoài Thương, Bích Ngọc, Minh Chính, Mạnh Khiêm.
+    - Người tầng 2 có lượt làm chính ở tầng 1 vẫn giữ (vd Đức Mạnh phát hàng).
+  - Hệ quả: cột "Lịch vị trí" khi nhập hiệu suất không còn thấy lượt HT trên lịch tầng 1.
