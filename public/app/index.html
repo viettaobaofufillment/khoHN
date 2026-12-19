@@ -2992,7 +2992,11 @@ async function hsLoad(file){
   const excluded = new Map(), groups = new Map();
   /* tầng của từng người = hệ thống họ làm nhiều nhất trong file (dùng cho hệ thống APP) */
   const pf = new Map(); for (const r of raw) if (HS_SYS[r.sys]){ const m = pf.get(r.name) || {}; m[HS_SYS[r.sys]] = (m[HS_SYS[r.sys]]||0) + 1; pf.set(r.name, m); }
-  const floorOf = r => HS_SYS[r.sys] || (r.sys ? Object.entries(pf.get(r.name)||{}).sort((a,b)=>b[1]-a[1])[0]?.[0] : FLOOR) || "";
+  /* tầng "nhà" của người Vận đơn = hệ thống họ làm Vận đơn nhiều nhất (vd Lê Thị Thương, Bảo Thy là tầng 2) */
+  const pv = new Map(); for (const r of raw) if (HS_SYS[r.sys] && hsFam(r.work)==="vd"){ const m = pv.get(r.name) || {}; m[HS_SYS[r.sys]] = (m[HS_SYS[r.sys]]||0) + 1; pv.set(r.name, m); }
+  const topOf = m => Object.entries(m||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  /* việc Vận đơn: theo hệ thống (BEST = tầng 1, MABANG = tầng 2). Người Vận đơn sang Nhập xuất / hàng hoàn: ghi theo tầng của người đó, không theo hệ thống */
+  const floorOf = r => (hsFam(r.work)!=="vd" && hsFam(hsHome(r))==="vd" && topOf(pv.get(r.name))) || HS_SYS[r.sys] || (r.sys ? topOf(pf.get(r.name)) : FLOOR) || "";
   let other = 0, team = 0; const otG = new Map();
   for (const r of raw){
     const home = hsHome(r), hf = fold(home);
