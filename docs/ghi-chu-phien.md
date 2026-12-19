@@ -189,3 +189,4 @@
   - Còn dở:
     - Thắng 13/12 đã làm Vận đơn (8,5 giờ) nhưng ngày công đang nằm ở trang nx. Đã hỏi có chuyển sang hn1 không.
     - Danh sách nghỉ đột xuất hn2 chưa xử lý.
+  - Thêm cauhinh/loi cho nx (danh sách loại lỗi giống hn1, trước đó trống). Đã kiểm tra trên khohn.pages.dev/nx: tab Lỗi hiện các lỗi nghỉ đột xuất, không có lỗi trang.
