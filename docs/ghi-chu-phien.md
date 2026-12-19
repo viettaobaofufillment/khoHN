@@ -273,3 +273,32 @@
   - Kiểm tra trên trang (Playwright, chạy bản HTML trong máy với dữ liệu thật): danh sách từ 28 người còn 19, không có lỗi trang.
   - **QUY TẮC:** thống kê tầng 1 không đếm người hỗ trợ. Lịch tuần mới của tầng 1 cũng phải giữ đúng như vậy.
 - **19/12** commit effd237: tab "Vị trí Tầng 1" của hn1 đổi tên thành **"Xếp lịch tuần"** (chỉ đổi tên, bên trong vẫn là bảng vị trí cũ). Bố cục giống tầng 2 và phần tự xếp vẫn chờ file logic của người dùng.
+- **19/12** commit dc4c4f7: làm xong tab **"Xếp lịch tuần" tầng 1** theo file quy tắc "Quy tắc phân công vị trí – Vận đơn Tầng 1 (bản chốt 23/11)".
+  - Dùng chung khối `weekView` và collection `lichtuan` với tầng 2; bật phần tầng 1 bằng `T1` (đường dẫn `/hn1`). Phần tử `.only-t1` / `.only-t2` ẩn theo tầng. Khối `posView` cũ và phần JS của nó đã bỏ.
+  - Người dùng chọn:
+    - Gộp "Đơn bộ" và "Hành lang – Quấn bỉm" thành một vị trí: **Đơn bộ & quấn bỉm** (mã ô `Đơn bộ`).
+    - Bước 2 là **luật cố định theo file**, không gõ quy tắc bằng lời: tối thiểu bàn 8 = 1, máy = 3, bàn thường = 1, nhặt = 3; một đợt CT 3 ngày, TV 2 ngày. Lưu ở `cauhinh/lichtuan.t1`.
+    - Tôi điền sẵn Loại / Việc chính / Cố định, người dùng sửa trên trang.
+    - Bỏ phần chuông báo phát hàng 85%.
+  - Ô lịch tầng 1: `{pos, qb?, ht?, manual?, note?}`. `pos` là B1…B13, M2/M4/M6, "Nhặt hàng", "Phát hàng", "Đơn bộ" hoặc việc khác.
+  - Nhân viên có thêm `type` (CT/TV/TP/HT), `main` (việc chính), `fix` ("db" hoặc "ban" kèm `fixT`).
+    - Tạp vụ và HT không được tự xếp.
+    - HT không lưu vào danh sách nhân viên đã lưu.
+  - Thuật toán `generateT1`, theo thứ tự:
+    1. Ô sửa tay.
+    2. Người cố định; người thay đơn bộ khi chị Quyết nghỉ.
+    3. Phát hàng: ưu tiên người hôm qua có việc chính Phát hàng → việc chính → người hôm qua → nam.
+    4. Bàn 8 (ưu tiên nam).
+    5. 3 máy, rồi bàn thường, rồi nhặt.
+    6. Người còn lại theo đợt nhặt / máy / bàn: hết đợt nhặt thì sang đóng gói, đổi máy ↔ bàn so với lần trước; hết đợt đóng gói thì sang nhóm thiếu nhất. Lịch sử lấy 4 tuần trong `lichtuan`.
+    7. Quấn bỉm đầu giờ.
+  - Bảng "Thống kê vị trí" chuyển vào cuối tab, đọc từ `lichtuan` (hàm `itemsOf`, có ở `window.KhoT1`). Vẫn bỏ lượt HT; Quang Thắng chỉ đếm từ 13/12.
+  - Cột "Lịch vị trí" ở phần nhập hiệu suất tầng 1 giờ đọc `lichtuan` thay vì `posdays`.
+  - **Dữ liệu sửa trực tiếp trên web (hn1):**
+    - Ghi `lichtuan/w20261130`, `w20261207`, `w20261214`, chép từ `posdays` 01–19/12. Mọi ô là ô sửa tay (✎).
+    - Ngày nghỉ lấy theo Lịch công (0 giờ = nghỉ, 4,25 = làm sáng, 5,25/4,75 = làm chiều).
+    - Nếu một buổi có 2 vị trí thì giữ vị trí ghi riêng buổi, vị trí còn lại ghi vào ghi chú ô.
+    - Ghi `cauhinh/lichtuan` với danh sách 15 người tầng 1. Xuân cố định bàn 7; Quyết là tạp vụ, cố định đơn bộ; Phúc Trường có việc chính Phát hàng.
+    - `posdays` giữ nguyên làm bản sao. Script và dữ liệu: scratchpad `t1/migrate.py`, `t1/migrated.json`.
+  - Đã kiểm tra bằng Playwright (bản HTML trong máy; chặn mọi lệnh ghi): không lỗi trang. Đã thử tuần 21/12 với các trường hợp chị Quyết nghỉ, người làm nửa ngày, Phúc Trường nghỉ, Xuân nghỉ.
+  - Còn dở: **giới tính** của phần lớn người tầng 1 đang trống, nên bàn 8 và phát hàng chưa ưu tiên nam được. Cần người dùng điền ở bước 1.
