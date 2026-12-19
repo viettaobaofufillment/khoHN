@@ -366,3 +366,6 @@
 - Còn dở:
   - Có nên áp quy tắc "theo lịch công" cho Hữu Nguyên, Bích Ngọc, Vinh Quý ở T1 không? (họ có lịch công T1 một số ngày).
   - Ô T2 của người mới tuần 14/12 cần xếp.
+
+## 2026-12-19 — chỉ sửa dữ liệu: giới tính
+- hn2: điền giới tính Nữ cho Lê Thị Thương và Đinh Bích Ngọc, cả trong tuần w20261214 lẫn danh sách cauhinh/lichtuan.
