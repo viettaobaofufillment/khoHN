@@ -328,3 +328,11 @@
     - Người loại HT, và người ngoài danh sách tầng 1 không còn ô nào trong tuần: Thị Dung, Đức Kiên, Thảo Anh, Thị Hành, Vinh Quý, Hữu Nguyên, Thùy Trang, Quang Hậu, Hoài Thương, Bích Ngọc, Minh Chính, Mạnh Khiêm.
     - Người tầng 2 có lượt làm chính ở tầng 1 vẫn giữ (vd Đức Mạnh phát hàng).
   - Hệ quả: cột "Lịch vị trí" khi nhập hiệu suất không còn thấy lượt HT trên lịch tầng 1.
+- **19/12 ~15:13 giờ VN — SỰ CỐ**: dự án Cloudflare `khohn` bị một lần triển khai khác đè lên (031c1944, ghi chú "Triển khai trực tiếp lên Cloudflare Pages bằng một Worker chứa toàn bộ website", commit 7d2944c không thuộc repo này). Khi đó khohn.pages.dev hiện ứng dụng "Seller Operation Center", mọi trang kho và API báo 404. D1 `kho-hn` không bị ảnh hưởng.
+  - Bản chính thức đã được đưa về 7d87082c (bản 09:52 giờ VN). Lúc tôi kiểm tra thì Cloudflare đã đưa về rồi, có thể do người dùng làm. Web và API chạy lại bình thường.
+  - **QUY TẮC**: dự án Cloudflare Pages `khohn` chỉ dành cho web kho. Dự án khác phải dùng dự án Cloudflare riêng.
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad `t1/xuan1912_backup.json`): người dùng xác nhận **chị Xuân có đi làm 19/12** (ảnh vị trí: bàn 9).
+  - Lịch công hn1: 0 → 8 giờ, vị trí bàn 9, ghi chú "Có đi làm".
+  - Xóa lỗi "nghỉ ốm" ngày 19/12 của chị Xuân. Nghỉ ốm 16–18/12 giữ nguyên.
+  - Lịch tuần `w20261214`: bàn 9 cả ngày, bỏ nghỉ.
+  - Còn hỏi: Phương Thảo 19/12 có 8 giờ ở Lịch công nhưng không có trong ảnh vị trí.
