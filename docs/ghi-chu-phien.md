@@ -351,6 +351,23 @@
   - Chưa biết 19/12 Phương Thảo đứng vị trí nào.
   - Giới tính phần lớn nhân viên T1 còn trống.
 
+## 2026-12-19 — chỉ sửa dữ liệu: danh sách lịch tuần T2 cũ, Đức Mạnh theo lịch công
+- Nguyên nhân:
+  - Danh sách nhân viên của "Xếp lịch tuần" tầng 2 (cauhinh/lichtuan) là bản từ tháng 10, khi Phương Thảo và Thanh Tâm còn ở T2 (nay đã ở T1).
+  - Lê Thị Thương vào T2 từ tháng 12 nên chưa có trong danh sách.
+  - Tuần 14/12 được tạo ngày 18/12 từ danh sách cũ đó.
+- Người dùng chọn "cập nhật theo lịch công".
+- Quy tắc mới (người dùng dặn): nhân sự luân chuyển, "có lịch (công) tầng nào thì ở tầng đấy".
+- hn2, tuần w20261214 và danh sách cauhinh/lichtuan:
+  - Bỏ Phương Thảo, Thanh Tâm, Như Thông, Đức Mạnh (bỏ cả ô của họ).
+  - Thêm Lê Thị Thương, Ngô Thị Dung, Nguyễn Hữu Nguyên, Đinh Bích Ngọc, Trần Vinh Quý. Ô của 5 người này còn trống. Ngày không có lịch công T2 được đánh dấu nghỉ cả ngày.
+  - Giới tính của Lê Thương và Bích Ngọc để trống.
+  - Bản sao trước khi sửa: scratchpad t2/hn2_w14_backup_before_roster.json, t2/hn2_cfg_backup_before_roster.json.
+- hn1: đưa Vũ Đức Mạnh trở lại tuần w20261130 và w20261214 (lấy từ bản sao, Phát hàng 14–19/12). Thêm anh vào danh sách T1: TV, việc chính Phát hàng.
+- Còn dở:
+  - Có nên áp quy tắc "theo lịch công" cho Hữu Nguyên, Bích Ngọc, Vinh Quý ở T1 không? (họ có lịch công T1 một số ngày).
+  - Ô T2 của người mới tuần 14/12 cần xếp.
+
 ## 2026-12-19 ~15:40 giờ VN — a32d72b, merge 6ddafff; deploy Cloudflare 2e1ec369 (functions đổi): gộp Seller Operation Center vào web kho tại `/soc/`
 - Sự cố đè khohn lúc 15:13 (031c1944) là do phiên SOC này làm, đã rollback về 7d87082c. Người dùng nói rõ: *"yêu cầu gộp web để bổ sung tính năng chứ kh phải ghi đè"*, rồi chọn **"Gộp qua kho khoHN"**.
 - Thay đổi code:
