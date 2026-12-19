@@ -253,3 +253,7 @@
     - Bích Ngọc 08/12: lỗi đi muộn có trên cả hn1 và hn2 (báo cáo chỉ 1 lần).
     - Bích Ngọc 16/12: lỗi ghi ở hn1, nhưng Lịch công hôm đó ở hn2.
     - Thảo Anh 02/12: hn2 Lịch công 0 giờ, nhưng hiệu suất ghi 4,75 giờ buổi chiều và báo cáo ghi đi muộn 3 phút.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý; bản sao: scratchpad pvt/fix3_backup.json):
+  - Xóa lỗi đi muộn trùng của Bích Ngọc 08/12 trên hn2 (giữ bản ở hn1, sáng hôm đó làm tầng 1).
+  - Chuyển lỗi đi muộn Bích Ngọc 16/12 từ hn1 sang hn2.
+  - Thảo Anh 02/12 (hn2): Lịch công 0 → 4 giờ, làm chiều.
