@@ -140,3 +140,16 @@
     - nx: 24 lượt, trong đó Tiến Sĩ 9 ngày.
     - hn1: 16 lượt, trong đó Đào Bá Dương (Văn phòng) 6 ngày.
     - hn2: 9 lượt, nhưng Lịch công hn2 thiếu nhiều ngày (lịch tầng 2 nằm ở Xếp lịch tuần), cần đối chiếu lichtuan.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng gửi 3 ảnh lịch tầng 1 bản chốt (tuần 14–20, 07–13, 30/11–06/12).
+  - Cách đọc ảnh:
+    - Ô có "đã sửa · NV: X" thì X là điều nhân viên đăng ký; nội dung hiển thị là lịch chốt.
+    - Người có nhãn T2 là người tầng 2; ô "⇄T1" hoặc "T1" là ngày được cử sang tầng 1.
+  - Lịch công hn1 cũ (nhập từ ảnh trước) lệch so với bản chốt. Đã sửa (bản sao lưu ở scratchpad hn1_cc_fix_backup.json):
+    - Xóa: Xuân 05/12; Thu Hà 06/12, 17/12; Thùy Dương 09/12; Tố Như 10/12; Vinh Quý 13/12 (lịch chốt ghi Nghỉ).
+    - Xuân 16/12, 17/12: Ốm, hours 0, hoursBefore 8.
+    - Thêm: Thùy Dương 11/12 (8 giờ), Thu Hà 15/12 (Ca 2, 8 giờ).
+  - Nghỉ đột xuất theo quy tắc (có lịch đi làm mà không có hiệu suất), chờ xác nhận: Thái Anh 03/12, Thùy Dương 05/12, Bích Ngọc 02/12 (sáng, cử sang T1).
+  - Tầng 2 (chưa sửa):
+    - Thảo Anh 09–13/12: lịch tầng 1 ghi Nghỉ, nhưng Lịch công hn2 lại có giờ.
+    - Bích Ngọc 09/12: lịch tầng 1 ghi sáng ⇄T1, nhưng hn2 đã có lỗi "nghỉ ốm không có ảnh xác nhận".
+    - Hữu Nguyên 08/12, Vũ Đức Mạnh 09/12, Thảo Linh 11/12, Ngô Thị Dung 13/12: không có trong ảnh tầng 1 tuần 07–13, chưa đối chiếu được.
