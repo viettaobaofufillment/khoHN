@@ -219,3 +219,4 @@
 - **19/12** (chỉ sửa dữ liệu trên web): ghi hotro hn1 cho Phúc Trường 06/12.
   - id `pv_20261206_nguyen-phuc-truong-6vq2sp_nhap-xuat`; bộ phận Nhập Xuất, 13:00–18:00, 5 giờ (trong đó 1 giờ tăng ca), src "phan-vi-tri"; không đặt base (lấy theo Lịch công).
   - Còn dở: Lịch công hn1 chưa có ngày 06/12 của Phúc Trường, dù file hiệu suất ghi anh ấy làm Vận đơn 8 giờ hôm đó (nhặt 2,16 giờ, phát 5,84 giờ). Đã hỏi người dùng có thêm không.
+- **19/12** (chỉ sửa dữ liệu trên web): thêm Lịch công hn1 cho Phúc Trường 06/12: 8 giờ, tăng ca 1 giờ (otNote "Tăng ca Nhập xuất 1h"), src "hieu-suat".
