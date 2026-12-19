@@ -196,3 +196,7 @@
   - hiệu suất cho thấy người đó đi làm bù vào một ngày lịch ghi nghỉ (trong khoảng ±7 ngày).
   - Ứng dụng vốn chỉ trừ công với lỗi "nghỉ đột xuất"; lỗi "đổi lịch" không trừ công.
   - Đã rà 17 lỗi nghỉ đột xuất từ 01/12 trên hn1 và nx: không có lỗi "đổi lịch" nào trùng, không có ngày làm bù nào trong file hiệu suất (file chỉ đến 17/12, nên các ngày 14–17/12 chưa kiểm tra được việc làm bù vào 18–20/12).
+  - Cách nhận biết đổi lịch nghỉ trên ảnh lịch (người dùng chỉ, ví dụ Tiến Sĩ tuần 14/12):
+    - Ngày ghi "đã sửa · NV: Nghỉ" mà vẫn đi làm (17/12, có tăng ca 2 giờ), và ngày khác trong tuần ghi "Nghỉ · đã sửa · NV: Cả ngày" (20/12), là đổi ngày nghỉ.
+    - Ngày làm tính công bình thường; ngày nghỉ không có công và không ghi lỗi.
+  - Các ô "đã sửa" khác trong ảnh NX: Tiến Sĩ 05/12 (Nghỉ, NV cả ngày), 13/12 (Phép, NV cả ngày); Văn Nam 13/12 (làm, NV Nghỉ); Nhật Minh 14/12 (làm, NV Nghỉ). Lịch công nx đã khớp các ô này; không ngày nào bị ghi lỗi.
