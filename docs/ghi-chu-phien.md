@@ -257,3 +257,12 @@
   - Xóa lỗi đi muộn trùng của Bích Ngọc 08/12 trên hn2 (giữ bản ở hn1, sáng hôm đó làm tầng 1).
   - Chuyển lỗi đi muộn Bích Ngọc 16/12 từ hn1 sang hn2.
   - Thảo Anh 02/12 (hn2): Lịch công 0 → 4 giờ, làm chiều.
+- **19/12 VIỆC SẮP LÀM** (chưa code): đổi tab "Vị trí Tầng 1" (hn1, collection posdays, khối `posView`) thành **"Xếp lịch tuần"**.
+  - Bố cục giống tab Xếp lịch tuần hn2 (`weekView`, collection lichtuan), nhưng dùng dữ liệu tầng 1.
+  - **Không** có đơn đôi / đơn nhiều (và không có thẻ `dbCard`).
+  - Người dùng đã trả lời:
+    - Danh sách nhân viên ở bước 1 làm như tầng 2 (danh sách đã lưu, quét ảnh, gõ tay).
+    - "Quấn bỉm đầu giờ" là nhãn nhỏ "QB" trong ô, ngoài vị trí chính.
+    - Logic tự xếp cho tầng 1: người dùng sẽ gửi file logic, chờ file rồi mới làm.
+  - Còn hỏi: dữ liệu posdays 01–19/12 và bảng "Thống kê vị trí" xử lý ra sao.
+  - Người dùng dặn: chỗ nào chưa hiểu thì hỏi trước khi làm.
