@@ -241,3 +241,4 @@
     - Quỳnh xin nghỉ 15/12 không được duyệt; hiệu suất ghi 8 giờ.
     - Hoài Nam 16/12 hiệu suất ghi 9,58 giờ, không có ca (giống trường hợp Thanh Dung 13/12, nghi dữ liệu lỗi).
   - Bích Ngọc 09/12: hn2 có lỗi nghỉ ốm nhưng Lịch công hn2 vẫn 4 giờ; hn1 lại có lỗi "không chấm vân tay" cùng ngày. Chưa sửa.
+- **19/12** (không sửa dữ liệu): người dùng xác nhận Bích Ngọc 09/12 có 4 giờ trên hn2 tức là chỉ nghỉ nửa ngày, nên giữ nguyên 4 giờ và lỗi nghỉ ốm. Trên hn2, 4 giờ = nửa ngày.
