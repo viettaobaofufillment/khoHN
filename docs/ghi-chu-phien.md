@@ -331,6 +331,7 @@
 - **19/12 ~15:13 giờ VN — SỰ CỐ**: dự án Cloudflare `khohn` bị một lần triển khai khác đè lên (031c1944, ghi chú "Triển khai trực tiếp lên Cloudflare Pages bằng một Worker chứa toàn bộ website", commit 7d2944c không thuộc repo này). Khi đó khohn.pages.dev hiện ứng dụng "Seller Operation Center", mọi trang kho và API báo 404. D1 `kho-hn` không bị ảnh hưởng.
   - Bản chính thức đã được đưa về 7d87082c (bản 09:52 giờ VN). Lúc tôi kiểm tra thì Cloudflare đã đưa về rồi, có thể do người dùng làm. Web và API chạy lại bình thường.
   - **QUY TẮC**: dự án Cloudflare Pages `khohn` chỉ dành cho web kho. Dự án khác phải dùng dự án Cloudflare riêng.
+    - Ngoại lệ do người dùng yêu cầu: Seller Operation Center được **gộp vào web kho** như một tính năng, ở `/soc/` (code trong repo này). Xem mục 6ddafff bên dưới. Cấm ghi đè cả dự án bằng một web khác.
 - **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad `t1/xuan1912_backup.json`): người dùng xác nhận **chị Xuân có đi làm 19/12** (ảnh vị trí: bàn 9).
   - Lịch công hn1: 0 → 8 giờ, vị trí bàn 9, ghi chú "Có đi làm".
   - Xóa lỗi "nghỉ ốm" ngày 19/12 của chị Xuân. Nghỉ ốm 16–18/12 giữ nguyên.
@@ -366,6 +367,21 @@
 - Còn dở:
   - Có nên áp quy tắc "theo lịch công" cho Hữu Nguyên, Bích Ngọc, Vinh Quý ở T1 không? (họ có lịch công T1 một số ngày).
   - Ô T2 của người mới tuần 14/12 cần xếp.
+
+## 2026-12-19 ~15:40 giờ VN — a32d72b, merge 6ddafff; deploy Cloudflare 2e1ec369 (functions đổi): gộp Seller Operation Center vào web kho tại `/soc/`
+- Sự cố đè khohn lúc 15:13 (031c1944) là do phiên SOC này làm, đã rollback về 7d87082c. Người dùng nói rõ: *"yêu cầu gộp web để bổ sung tính năng chứ kh phải ghi đè"*, rồi chọn **"Gộp qua kho khoHN"**.
+- Thay đổi code:
+  - `soc/`: mã nguồn SOC (Next.js 16, xuất tĩnh, `basePath: "/soc"`, `trailingSlash: true`). Có README/PROJECT_STATUS riêng.
+  - `public/soc/`: bản xuất tĩnh. **Không sửa tay**: trong `soc/` chạy `npm run check` (hoặc `npm run export:khohn`), rồi commit và push. Không cần deploy Cloudflare.
+  - `functions/[[path]].js`: thêm nhánh `soc(path)` cho đường dẫn bắt đầu bằng `soc/`. Luật riêng cho tên file Next.js (có `_`, `$`, chữ hoa), thêm `.txt`/`.woff2`, không có file thì trả `soc/404.html` mã 404, cache dài cho `soc/_next/static/`. **Phần cũ cho trang kho giữ nguyên**: đã so sánh bản cũ và mới trên 15 đường dẫn kho, kết quả y hệt.
+  - `public/kho-runtime.js`: nút **📣 Seller Operation Center** cạnh ô chọn tầng (ô `.kho-fl` thêm `flex-wrap`/`gap`). SOC có nút "Về Kho HN".
+- Deploy: `_worker.bundle` và `_routes.json` (build bằng `wrangler pages functions build --outfile=…/_worker.bundle --output-routes-path=…/_routes.json --minify`), POST với `manifest={}`, branch main.
+  - Trước đó thử bản preview `fee1aaca` (nhánh soc-thu), cùng code.
+  - Nếu cần quay lại: 7d87082c (bản trước, không có /soc).
+  - **Phiên nào deploy functions sau này phải pull trước**, nếu không thì /soc/ hỏng.
+- Kiểm tra sau deploy: `/`, `/hn1/`, `/hn2/`, `/nx/`, `/kho-runtime.js`, `/tang.json`, `/api/config`, `/api/hn1/version` trả như trước. Bản trang tầng khác chỉ vì đã lấy commit 75581fb của phiên kia. Kiểm thử Playwright trên web thật (`npm run test:live` trong `soc/`): 39 đạt.
+- Không sửa dữ liệu trên web. SOC không đọc hay ghi D1, hiện chỉ có dữ liệu minh họa (Giai đoạn 1).
+- Còn dở: chờ người dùng xem /soc/ và góp ý. Giai đoạn 2 (database, đăng nhập cho phần duyệt; web kho đang không có mật khẩu) chưa làm, cần người dùng đồng ý.
 
 ## 2026-12-19 — chỉ sửa dữ liệu: giới tính
 - hn2: điền giới tính Nữ cho Lê Thị Thương và Đinh Bích Ngọc, cả trong tuần w20261214 lẫn danh sách cauhinh/lichtuan.

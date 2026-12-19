@@ -71,9 +71,10 @@ test("có nút quay về Kho HN; /soc tự chuyển sang /soc/", async ({ page, 
   await expect(page.getByRole("link", { name: "Về Kho HN" }).last()).toHaveAttribute("href", "/");
 });
 
-test("file của Next.js (chữ hoa, dấu _ và $) tải được qua bộ định tuyến Kho HN", async ({ request }) => {
+test("file của Next.js (chữ hoa, dấu _ và $) tải được qua bộ định tuyến Kho HN", async ({ page }) => {
+  // Gửi bằng trình duyệt (đi qua cùng đường mạng với người dùng)
   for (const p of ["/soc/thong-bao/pol-s2/__next.thong-bao.$d$id.__PAGE__.txt", "/soc/favicon.ico"]) {
-    expect((await request.get(p)).status(), p).toBe(200);
+    expect((await page.goto(p))?.status(), p).toBe(200);
   }
-  expect((await request.post("/soc/")).status()).toBe(405);
+  expect(await page.evaluate(async () => (await fetch("/soc/", { method: "POST" })).status)).toBe(405);
 });
