@@ -175,3 +175,6 @@
     - Oanh 14, 17
     - Chính 17 (chiều)
     - Tiến Sĩ: lịch có tăng ca đã duyệt dù không có hiệu suất, đề xuất không ghi lỗi.
+- **19/12** (không sửa dữ liệu): người dùng xác nhận Phạm Như Quỳnh và Nguyễn Quang Thắng là Hàng hoàn, Nguyễn Văn Hùng là Nhập xuất. Cả ba thuộc nhóm Nhập xuất nên giữ nguyên Lịch công trên trang nx.
+  - Quang Thắng: lịch nx đến 13/12; từ 14/12 sang Vận đơn tầng 1 (có Lịch công hn1), khớp với HS_MOVES.
+  - Ứng viên nghỉ đột xuất thêm: Quỳnh 03/12 và 14/12, Thắng 10/12. Chưa đối chiếu được với lịch chốt vì 3 ảnh không có người Hàng hoàn.
