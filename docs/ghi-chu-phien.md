@@ -201,3 +201,5 @@
     - Ngày làm tính công bình thường; ngày nghỉ không có công và không ghi lỗi.
   - Các ô "đã sửa" khác trong ảnh NX: Tiến Sĩ 05/12 (Nghỉ, NV cả ngày), 13/12 (Phép, NV cả ngày); Văn Nam 13/12 (làm, NV Nghỉ); Nhật Minh 14/12 (làm, NV Nghỉ). Lịch công nx đã khớp các ô này; không ngày nào bị ghi lỗi.
 - **19/12 QUY TẮC** (người dùng dặn): **ngày lịch ghi Phép không tính công**. Lịch công để hours 0 (hoursBefore = giờ cũ, posAM/posPM "Phép") và không ghi lỗi. Tiến Sĩ 13/12 (nx) đã đúng như vậy.
+- **19/12** (không sửa dữ liệu): người dùng chọn giữ ngày công 13/12 của Quang Thắng ở trang nx, không chuyển sang hn1.
+  - Còn dở: 9 lượt hn2 có lịch mà không có hiệu suất (Thảo Anh 09, 10, 12, 13; Hữu Nguyên 08; Vũ Đức Mạnh 09; Bích Ngọc 09, đã có lỗi nghỉ ốm; Thảo Linh 11; Ngô Thị Dung 13). Cần lịch tầng 2 bản chốt để đối chiếu.
