@@ -86,3 +86,8 @@
   - Trần Thái Anh 13/12: tăng ca 0,5 giờ.
   - Đinh Bích Ngọc 06/12: tăng ca 1 giờ. Bích Ngọc (thời vụ) trước đó không có ngày nào trên Lịch công tầng 1. Theo file hiệu suất, chị ấy còn làm BEST các ngày 03, 04, 05, 08, 15, 17/12 nhưng chưa có trên Lịch công; chưa nhập.
   - 17 lượt còn lại không lưu, theo người dùng.
+- **19/12** (chỉ sửa dữ liệu trên web): thêm 6 ngày Lịch công tầng 1 cho Đinh Bích Ngọc (thời vụ), theo file hiệu suất. Vị trí lấy từ posdays nếu có; src "hieu-suat".
+  - 03/12: 4,25 giờ (posdays không có).
+  - 04/12: 4,25 giờ, sáng M4.
+  - 05/12: 8 giờ, Nhặt hàng.
+  - 08/12, 15/12, 17/12: 4,25 giờ, sáng Nhặt hàng (posdays đánh dấu HT).
