@@ -753,7 +753,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <div class="card" id="hsCard">
       <div class="row"><h2>Nhập file hiệu suất</h2><span class="spacer"></span>
         <label class="btn sm primary" id="hsPick">⬆ Chọn file Excel<input type="file" id="hsFile" accept=".xlsx,.xls" hidden></label></div>
-      <div class="muted" style="font-size:13px">Chọn file hiệu suất xuất từ công ty (sheet "Tổng hợp đầy đủ"). Ai có <b>bộ phận hồ sơ</b> khác <b>bộ phận công việc</b> trong ngày thì tính là đi hỗ trợ (Nhập Xuất làm Vận đơn → hỗ trợ Vận đơn; Vận đơn làm Nhập xuất hoặc hàng hoàn → hỗ trợ Nhập xuất). Hàng hoàn thuộc Nhập xuất; "Nhận hàng hoàn" là việc được giao nên không tính. Giờ hỗ trợ lấy cột <b>Giờ làm</b> (cộng cả trong ca và tăng ca). Chỉ lấy việc của tầng này (BEST = tầng 1, MABANG = tầng 2). Không tính Văn phòng, Tạp vụ. Lượt Vận đơn ít đơn (đơn xuất kho của khách) bỏ qua. Xem lại bảng, bỏ tick dòng không đúng rồi bấm Lưu. Nhập lại cùng file không bị trùng.</div>
+      <div class="muted" style="font-size:13px">Chọn file hiệu suất xuất từ công ty (sheet "Tổng hợp đầy đủ"). Ai có <b>bộ phận hồ sơ</b> khác <b>bộ phận công việc</b> trong ngày thì tính là đi hỗ trợ (Nhập Xuất làm Vận đơn → hỗ trợ Vận đơn; Vận đơn làm Nhập xuất hoặc hàng hoàn → hỗ trợ Nhập xuất). Hàng hoàn thuộc Nhập xuất; "Nhận hàng hoàn" là việc được giao nên không tính. Giờ hỗ trợ lấy cột <b>Giờ làm</b> (cộng cả trong ca và tăng ca; phần tăng ca không trừ vào giờ ở bộ phận gốc). Chỉ lấy việc của tầng này (BEST = tầng 1, MABANG = tầng 2). Không tính Văn phòng, Tạp vụ. Lượt Vận đơn ít đơn (đơn xuất kho của khách) bỏ qua. Xem lại bảng, bỏ tick dòng không đúng rồi bấm Lưu. Nhập lại cùng file không bị trùng.</div>
       <div class="row" style="flex-wrap:wrap;gap:10px">
         <label class="efl">Bỏ lượt dưới <input type="number" id="hsMin" min="0" step="1" value="20" style="width:70px"> đơn</label>
       </div>
@@ -764,6 +764,16 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
       </table></div>
       <div class="muted" id="hsSkip" style="font-size:12px"></div>
       <div class="row" id="hsAct" hidden><button class="btn primary" id="hsSave">Lưu các dòng đã chọn</button><button class="btn" id="hsCancel">Hủy</button></div>
+      <div id="otBox" hidden>
+        <h3 style="margin:14px 0 4px">Tăng ca</h3>
+        <div class="muted" style="font-size:13px">Các dòng "Tăng ca" trong file, cộng theo người và ngày (mọi bộ phận, kể cả tăng ca ngay ở Vận đơn). Lưu vào cột <b>Tăng ca</b> của Lịch công. Tăng ca tính riêng, không cộng vào ngày công. Người chưa có trên Lịch công ngày đó thì mặc định không chọn.</div>
+        <div class="status" id="otSt" role="status"></div>
+        <div class="tblwrap"><table>
+          <thead><tr><th><input type="checkbox" id="otAll" aria-label="Chọn tất cả"></th><th>Ngày</th><th>Nhân viên</th><th class="r">Giờ tăng ca</th><th>Làm ở</th><th>Lịch công</th></tr></thead>
+          <tbody id="otBody"></tbody>
+        </table></div>
+        <div class="row"><button class="btn primary" id="otSave">Lưu tăng ca</button></div>
+      </div>
     </div>
 
     <div class="card">
@@ -2617,7 +2627,7 @@ function baseHours(name, iso){ if (H.absent.has(absKey(name)+"|"+iso)) return 0;
 function datesIn(a, b){ const out = [], x = fromIso(a); while (isoOf(x) <= b){ out.push(isoOf(x)); x.setDate(x.getDate()+1); } return out; }
 /* dòng tóm tắt từng người trong ô ngày: ca, giờ ở bộ phận mình / giờ làm */
 function dayPeople(rows, iso){
-  return [...new Set(rows.map(r=>r.name))].map(n=>{ const rs = rows.filter(r=>r.name===n), sup = rs.filter(r=>!r.ot).reduce((a,r)=>a+r.hours,0);
+  return [...new Set(rows.map(r=>r.name))].map(n=>{ const rs = rows.filter(r=>r.name===n), sup = rs.reduce((a,r)=>a+r.hours-r.otH,0);
     const base = rs.find(r=>r.base!=null)?.base ?? baseHours(n, iso), sh = rs.find(r=>r.shift)?.shift || shiftOf(n, iso);
     return { name:n, sup, base, sh, home: Math.max(0, base - sup) }; });
 }
@@ -2643,7 +2653,7 @@ function renderWeek(){
     return `<div class="eday${iso===todayIso?" today":""}" data-d="${iso}">
       <div class="eh"><b>${WDS[i]}</b><span class="muted">${ddmm(d)}</span><span class="cnt sup${rows.length?"":" zero"}">${rows.length?`${rows.length} lượt · ${fmtH(h)}h`:"Không có"}</span></div>
       ${rows.length ? `<ul>${rows.map(r=>`<li data-id="${esc(r.id)}"><div><div class="who">${esc(r.name)}</div>
-        <div class="what"><span class="dtag">${esc(r.dept)}</span>${r.ot?` <span class="pill" title="Làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc">tăng ca</span>`:""}${r.from&&r.to?` ${esc(r.from)}–${esc(r.to)}`:""}</div></div>
+        <div class="what"><span class="dtag">${esc(r.dept)}</span>${r.otH?` <span class="pill" title="Làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc">${r.ot?"tăng ca":`gồm ${fmtH(r.otH)}h tăng ca`}</span>`:""}${r.from&&r.to?` ${esc(r.from)}–${esc(r.to)}`:""}</div></div>
         <span class="times">${fmtH(r.hours)}h</span><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa lượt hỗ trợ" ${ro?"disabled":""}>✕</button></li>`).join("")}</ul>`
         : `<div class="empty muted">Chưa ghi.</div>`}
       ${sumHtml(rows, iso)}
@@ -2665,9 +2675,9 @@ function aggregate(){
   const byName = new Map(), byDept = new Map();
   for (const r of H.range){
     const p = byName.get(r.name) || { name:r.name, n:0, hours:0, otH:0, sd:new Map(), dept:new Map() };
-    p.n++; p.hours += r.hours; if (r.ot) p.otH += r.hours;
+    p.n++; p.hours += r.hours; p.otH += r.otH;
     const day = p.sd.get(r.date) || { sup:0, base:null, shift:"", depts:new Map() };
-    if (!r.ot) day.sup += r.hours;   // tăng ca: làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc if (r.base!=null && day.base==null) day.base = r.base; if (r.shift && !day.shift) day.shift = r.shift;
+    day.sup += r.hours - r.otH;   // tăng ca: làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc if (r.base!=null && day.base==null) day.base = r.base; if (r.shift && !day.shift) day.shift = r.shift;
     day.depts.set(r.dept, (day.depts.get(r.dept)||0) + r.hours); p.sd.set(r.date, day);
     const x = p.dept.get(r.dept) || { n:0, hours:0 }; x.n++; x.hours += r.hours; p.dept.set(r.dept, x); byName.set(r.name, p);
     const t = byDept.get(r.dept) || { dept:r.dept, n:0, hours:0, who:new Map() };
@@ -2895,7 +2905,7 @@ $("xSup").onclick = () => {
 /* ---------- Kết nối dữ liệu ---------- */
 const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
   from:String(v.from||""), to:String(v.to||""), hours:Math.max(0, Number(v.hours)||0),
-  ot: v.ot===true, shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
+  ot: v.ot===true, otH: v.ot===true ? Math.max(0, Number(v.hours)||0) : Math.min(Math.max(0, Number(v.hours)||0), Math.max(0, Number(v.otHours)||0)), shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
 function subscribeWeek(){
   if (H.unsubWeek){ H.unsubWeek(); H.unsubWeek = null; }
   H.week = []; renderWeek(); if (!H.col) return;
@@ -2923,7 +2933,7 @@ function subscribeRange(){
     H.wkMap = new Map(s.docs.map(d=>{ const v = d.data()||{}; return [String(v.weekStart||""), Array.isArray(v.staff) ? v.staff : []]; })); renderSummary(); renderWeek(); }, ()=>{});
 }
 /* ---------- Nhập file hiệu suất (xuất từ công ty) ---------- */
-const HS = { rows:[], skipped:[], excluded:new Map() };
+const HS = { rows:[], skipped:[], excluded:new Map(), ot:[] };
 const FLOOR = location.pathname.split("/")[1] || "";
 const fold = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/\s+/g," ").trim();
 const HS_EXCL = ["van phong","tap vu"];   // văn phòng, tạp vụ chỉ xử lý ngoài, không tính
@@ -2952,10 +2962,10 @@ async function hsParse(file){
     const hi = aoa.findIndex(r=>{ const f = r.map(fold); return want.every(w=>f.includes(w)); });
     if (hi<0) continue;
     const head = aoa[hi].map(fold), col = k => head.indexOf(k);
-    const c = { d:col("ngay"), n:col("nhan vien"), ma:col("ma nv"), home:col("bo phan (ho so)"), work:col("bo phan cong viec"), step:col("cong doan"), don:col("so don"), h:col("gio lam"), sys:col("he thong") };
+    const c = { d:col("ngay"), n:col("nhan vien"), ma:col("ma nv"), home:col("bo phan (ho so)"), work:col("bo phan cong viec"), step:col("cong doan"), don:col("so don"), h:col("gio lam"), sys:col("he thong"), ot:col("trong ca / tang ca") };
     return aoa.slice(hi+1).map(r=>({ date:hsDate(r[c.d]), name:String(r[c.n]||"").trim(), ma:c.ma>=0 ? String(r[c.ma]||"").trim() : "", sys:c.sys>=0 ? String(r[c.sys]||"").trim().toUpperCase() : "",
       home:String(r[c.home]||"").trim(), work:String(r[c.work]||"").trim(), step:c.step>=0 ? String(r[c.step]||"").trim() : "",
-      don:hsNum(r[c.don]), h:hsNum(r[c.h]) })).filter(r=>r.date && r.name);
+      don:hsNum(r[c.don]), h:hsNum(r[c.h]), ot: c.ot>=0 && fold(r[c.ot])==="tang ca" })).filter(r=>r.date && r.name);
   }
   throw new Error('không thấy bảng có các cột Ngày, Nhân viên, Bộ phận (hồ sơ), Bộ phận công việc, Giờ làm, Số đơn');
 }
@@ -2983,20 +2993,25 @@ async function hsLoad(file){
   /* tầng của từng người = hệ thống họ làm nhiều nhất trong file (dùng cho hệ thống APP) */
   const pf = new Map(); for (const r of raw) if (HS_SYS[r.sys]){ const m = pf.get(r.name) || {}; m[HS_SYS[r.sys]] = (m[HS_SYS[r.sys]]||0) + 1; pf.set(r.name, m); }
   const floorOf = r => HS_SYS[r.sys] || (r.sys ? Object.entries(pf.get(r.name)||{}).sort((a,b)=>b[1]-a[1])[0]?.[0] : FLOOR) || "";
-  let other = 0;
+  let other = 0; const otG = new Map();
   for (const r of raw){
     const home = hsHome(r), hf = fold(home);
     if (HS_EXCL.some(x=>hf.startsWith(x))){ if (!excluded.has(r.home)) excluded.set(r.home, new Set()); excluded.get(r.home).add(r.name); continue; }
+    if (r.ot && r.h>0){ const fl = floorOf(r); if (!FLOOR || !fl || fl===FLOOR){   // tăng ca (mọi bộ phận) → cột Tăng ca của Lịch công
+      const k = r.date + "|" + r.name, o = otG.get(k) || { date:r.date, full:r.name, h:0, by:new Map() };
+      const w = hsFam(r.work)===hsFam(home) ? (r.work || home) : hsDeptFor(r.work, fl || FLOOR);
+      o.h += r.h; o.by.set(w, (o.by.get(w)||0) + r.h); otG.set(k, o); } }
     if (!home || !r.work || hsFam(home)===hsFam(r.work)) continue;   // làm đúng bộ phận mình → không phải hỗ trợ
     if (fold(r.step)==="nhan hang hoan") continue;                    // việc được giao
     const fl = floorOf(r); if (FLOOR && fl && fl!==FLOOR){ other++; continue; }   // việc ở tầng kia
     const dept = hsDeptFor(r.work, fl || FLOOR), k = r.date + "|" + r.name + "|" + fold(dept);
-    const g = groups.get(k) || { date:r.date, full:r.name, home, work:r.work, sys:new Set(), dept, steps:new Set(), don:0, h:0 };
-    if (r.step) g.steps.add(r.step); if (r.sys) g.sys.add(r.sys); g.don += r.don; g.h += r.h; groups.set(k, g);
+    const g = groups.get(k) || { date:r.date, full:r.name, home, work:r.work, sys:new Set(), dept, steps:new Set(), don:0, h:0, otH:0 };
+    if (r.step) g.steps.add(r.step); if (r.sys) g.sys.add(r.sys); g.don += r.don; g.h += r.h; if (r.ot) g.otH += r.h; groups.set(k, g);
   }
   HS.other = other;
+  await otPrepare([...otG.values()]);
   const all = [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date) || a.full.localeCompare(b.full,"vi"));
-  if (!all.length){ hsSt(`Đọc ${raw.length} dòng, không thấy ai đi hỗ trợ bộ phận khác.`, "ok"); return; }
+  if (!all.length){ HS.rows = []; HS.skipped = []; HS.excluded = excluded; hsRender(); hsSt(`Đọc ${raw.length} dòng, không thấy ai đi hỗ trợ bộ phận khác.`, "ok"); return; }
   const dates = all.map(g=>g.date), d0 = dates.reduce((a,b)=>a<b?a:b), d1 = dates.reduce((a,b)=>a>b?a:b);
   /* lịch vị trí tầng 1 (có đánh dấu HT không) */
   const pos = new Map();
@@ -3015,7 +3030,7 @@ async function hsLoad(file){
     const items = (pos.get(g.date) || []).filter(i=>{ const n = fold(i.name); return n && (n===fold(name) || n===fold(g.full) || fold(g.full).endsWith(" " + n)); });
     const lich = FLOOR!=="hn1" ? "" : !pos.has(g.date) ? "chưa có lịch ngày này" : !items.length ? "không có tên trên lịch"
       : items.map(i=>`${i.pos||"?"}${i.buoi?` (${i.buoi==="S"?"sáng":"chiều"})`:""}${i.ht?" · HT":""}`).join(", ");
-    HS.rows.push({ id, date:g.date, name, full:g.full, from:g.home, work:g.work + (g.sys.size ? ` (${[...g.sys].join(", ")})` : ""), steps:[...g.steps].join(", "), don:g.don, hours:h, dept,
+    HS.rows.push({ id, date:g.date, name, full:g.full, from:g.home, work:g.work + (g.sys.size ? ` (${[...g.sys].join(", ")})` : ""), steps:[...g.steps].join(", "), don:g.don, hours:h, otH: Math.round(g.otH*100)/100, dept,
       lich, ht: items.some(i=>i.ht), dup: !!dup, dupSame: dup?.id===id, on: !dup && h>0 });
   }
   hsRender();
@@ -3027,7 +3042,7 @@ function hsRender(){
     <td>${esc(KhoExport.dmy(r.date))}</td>
     <td><b>${esc(r.name)}</b>${r.name!==r.full?`<div class="muted" style="font-size:12px">${esc(r.full)}</div>`:""}</td>
     <td>${esc(r.from)} → ${esc(r.work)}</td><td>${esc(r.steps)}</td><td class="r">${r.don.toLocaleString("vi-VN")}</td>
-    <td class="r"><input type="number" data-f="hours" min="0" max="24" step="0.25" value="${r.hours}" style="width:72px" ${ro?"disabled":""}></td>
+    <td class="r"><input type="number" data-f="hours" min="0" max="24" step="0.25" value="${r.hours}" style="width:72px" ${ro?"disabled":""}>${r.otH?`<div class="muted" style="font-size:11px">gồm ${fmtH(r.otH)}h tăng ca</div>`:""}</td>
     <td><input type="text" data-f="dept" list="dlDepts" value="${esc(r.dept)}" style="min-width:150px" ${ro?"disabled":""}></td>
     ${FLOOR==="hn1"?`<td>${esc(r.lich)}</td>`:""}
     <td>${r.dupSame?"Đã nhập từ file trước":r.dup?"Đã có lượt ghi tay cùng ngày":!(r.hours>0)?"Không có giờ làm":"Mới"}</td></tr>`).join("");
@@ -3054,7 +3069,61 @@ $("hsBody").addEventListener("change", e => {
   hsRender();
 });
 $("hsAll").addEventListener("change", e => { for (const r of HS.rows) r.on = e.target.checked && r.hours>0; hsRender(); });
-$("hsCancel").addEventListener("click", () => { HS.rows = []; HS.skipped = []; HS.excluded = new Map(); hsRender(); hsSt(""); $("hsSkip").textContent = ""; });
+$("hsCancel").addEventListener("click", () => { HS.rows = []; HS.skipped = []; HS.excluded = new Map(); HS.ot = []; hsRender(); otRender(); hsSt(""); $("hsSkip").textContent = ""; });
+
+/* ---------- Tăng ca từ file hiệu suất → chamcong.ot ---------- */
+const ccDocId = (name, date) => `${String(name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48) || "nv"}-${hash(name)}_${date.replace(/-/g,"")}`;
+async function otPrepare(list){
+  HS.ot = [];
+  if (!list.length){ otRender(); return; }
+  const dates = list.map(o=>o.date), d0 = dates.reduce((a,b)=>a<b?a:b), d1 = dates.reduce((a,b)=>a>b?a:b);
+  const cc = new Map();
+  if (H.db){ try { const s = await H.db.collection("chamcong").where("date",">=",d0).where("date","<=",d1).get(); for (const d of s.docs) cc.set(d.id, d.data()||{}); } catch {} }
+  const ccNames = [...new Set([...cc.values()].map(v=>stripTV(v.name)).filter(Boolean))];
+  HS.ot = list.sort((a,b)=>a.date.localeCompare(b.date) || a.full.localeCompare(b.full,"vi")).map(o=>{
+    const name = hsName(o.full, ccNames), id = ccDocId(name, o.date), v = cc.get(id), h = Math.round(o.h*100)/100;
+    const note = "Tăng ca " + [...o.by.entries()].sort((a,b)=>b[1]-a[1]).map(([k,x])=>`${k} ${fmtH(Math.round(x*100)/100)}h`).join(", ");
+    const cur = v ? (Number(v.ot)||0) : null;
+    return { id, date:o.date, name, full:o.full, h, note, has: !!v, cur, hours: v ? Number(v.hours)||0 : null,
+      on: !!v && Math.abs((cur||0) - h) > 0.001 };
+  });
+  otRender();
+}
+function otRender(){
+  const ro = !H.db, L = HS.ot;
+  $("otBox").hidden = !L.length; if (!L.length) return;
+  $("otBody").innerHTML = L.map((r,i)=>`<tr data-i="${i}"${r.on?"":' class="muted"'}>
+    <td><input type="checkbox" data-f="on" ${r.on?"checked":""} ${ro?"disabled":""} aria-label="Chọn tăng ca dòng ${i+1}"></td>
+    <td>${esc(KhoExport.dmy(r.date))}</td>
+    <td><b>${esc(r.name)}</b>${r.name!==r.full?`<div class="muted" style="font-size:12px">${esc(r.full)}</div>`:""}</td>
+    <td class="r"><input type="number" data-f="h" min="0" max="12" step="0.25" value="${r.h}" style="width:72px" ${ro?"disabled":""}></td>
+    <td style="font-size:13px">${esc(r.note.replace(/^Tăng ca /,""))}</td>
+    <td style="font-size:13px">${!r.has ? "Chưa có trên Lịch công (lưu sẽ tạo mới)" : r.cur && Math.abs(r.cur - r.h) < 0.001 ? `Đã ghi ${fmtH(r.cur)}h` : `${fmtH(r.hours)} giờ làm${r.cur?` · đang ghi tăng ca ${fmtH(r.cur)}h`:""}`}</td></tr>`).join("");
+  const sel = L.filter(r=>r.on);
+  $("otAll").checked = sel.length===L.length;
+  $("otSave").disabled = ro || !sel.length; $("otSave").textContent = `Lưu tăng ca ${sel.length} dòng`;
+  $("otSt").className = "status"; $("otSt").textContent = `${L.length} lượt tăng ca của ${new Set(L.map(r=>r.name)).size} người · tổng ${fmtH(Math.round(L.reduce((a,r)=>a+r.h,0)*100)/100)} giờ.`;
+}
+$("otBody").addEventListener("change", e => {
+  const tr = e.target.closest("tr"); if (!tr) return; const r = HS.ot[+tr.dataset.i], f = e.target.dataset.f; if (!r) return;
+  if (f==="on") r.on = e.target.checked; else if (f==="h") r.h = Math.max(0, Number(e.target.value) || 0);
+  otRender();
+});
+$("otAll").addEventListener("change", e => { for (const r of HS.ot) r.on = e.target.checked; otRender(); });
+$("otSave").addEventListener("click", async () => {
+  if (!H.db || H.busy) return; const sel = HS.ot.filter(r=>r.on); if (!sel.length) return;
+  H.busy = true; $("otSave").disabled = true; let n = 0; const col = H.db.collection("chamcong"), st = $("otSt");
+  try {
+    for (const r of sel){
+      const ref = col.doc(r.id), snap = await ref.get(), now = new Date().toISOString(), ot = Math.round(r.h*100)/100;
+      if (snap.exists) await ref.update({ ot, otNote: r.note, updatedAt: now });
+      else await ref.set({ date:r.date, name:r.name, hours: baseHours(r.name, r.date), ot, otNote: r.note, posAM:"", posPM:"", updatedAt: now });
+      r.has = true; r.cur = ot; r.on = false; n++; st.textContent = `Đang lưu tăng ca… ${n}/${sel.length}`;
+    }
+    otRender(); st.className = "status ok"; st.textContent = `Đã lưu tăng ca cho ${n} lượt. Xem ở tab Lịch công, cột Tăng ca.`;
+  } catch(err){ st.className = "status err"; st.textContent = `Đã lưu ${n}/${sel.length}, sau đó lỗi: ` + (err?.message||err?.code||"không rõ") + ". Bấm Lưu lại để lưu nốt."; }
+  H.busy = false; $("otSave").disabled = false;
+});
 $("hsSave").addEventListener("click", async () => {
   if (!H.col || H.busy) return; const sel = HS.rows.filter(r=>r.on && r.hours>0 && r.dept);
   if (!sel.length) return;
@@ -3063,7 +3132,8 @@ $("hsSave").addEventListener("click", async () => {
     for (const r of sel){
       const dept = normDept(r.dept), id = `hs_${r.date.replace(/-/g,"")}_${slug(r.name)}-${hash(r.name)}_${slug(dept).slice(0,16)}`;
       await H.col.doc(id).set({ date:r.date, name:r.name, dept, from:"", to:"", hours:Math.round(r.hours*100)/100,
-        shift: shiftOf(r.name, r.date), base: baseHours(r.name, r.date), createdAt: new Date().toISOString(), src:"hieu-suat", don:r.don, home:r.from });
+        shift: shiftOf(r.name, r.date), base: baseHours(r.name, r.date), createdAt: new Date().toISOString(), src:"hieu-suat", don:r.don, home:r.from,
+        ...(r.otH ? { otHours: Math.min(r.otH, Math.round(r.hours*100)/100), ...(r.otH >= r.hours ? { ot:true } : {}) } : {}) });
       n++; hsSt(`Đang lưu… ${n}/${sel.length}`);
     }
     for (const d of new Set(sel.map(r=>normDept(r.dept)))) await rememberDept(d);
