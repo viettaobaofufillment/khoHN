@@ -492,7 +492,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
       <button class="btn primary xbtn" id="xMonth" hidden title="Tổng hợp + bảng giờ công theo ngày + chi tiết">⬇ Xuất Excel tháng</button></div>
     <div class="status" id="xMonthSt" role="status"></div>
     <div class="tblwrap"><table>
-      <thead><tr><th>Nhân viên</th><th class="r">Ngày công</th><th class="r">Tổng giờ</th><th class="r">TB giờ/ngày</th><th>Vị trí làm nhiều nhất</th></tr></thead>
+      <thead><tr><th>Nhân viên</th><th class="r">Ngày công</th><th class="r">Tổng giờ</th><th class="r" title="Tính riêng, không cộng vào ngày công">Tăng ca</th><th class="r">TB giờ/ngày</th><th>Vị trí làm nhiều nhất</th></tr></thead>
       <tbody id="sumBody"></tbody>
     </table></div>
   </section>
@@ -562,12 +562,13 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
           <div><h3>Ca chiều</h3><div class="chips" id="chipPM"></div></div>
         </div>
         <div class="tblwrap"><table>
-          <thead><tr><th>Tên nhân viên</th><th class="r">Giờ làm</th><th>Vị trí ca sáng</th><th>Vị trí ca chiều</th><th class="r"></th></tr></thead>
+          <thead><tr><th>Tên nhân viên</th><th class="r">Giờ làm</th><th class="r" title="Giờ tăng ca, tính riêng, không cộng vào ngày công">Tăng ca</th><th>Vị trí ca sáng</th><th>Vị trí ca chiều</th><th class="r"></th></tr></thead>
           <tbody id="dayBody"></tbody>
         </table></div>
         <form class="form" id="addForm" autocomplete="off">
           <label>Tên nhân viên<input type="text" id="fName" list="dlNames" required></label>
           <label>Giờ làm<input type="number" id="fHours" step="0.25" min="0" max="24"></label>
+          <label>Tăng ca (giờ)<input type="number" id="fOT" step="0.25" min="0" max="12"></label>
           <label>Vị trí ca sáng<input type="text" id="fAM" list="dlPos"></label>
           <label>Vị trí ca chiều<input type="text" id="fPM" list="dlPos"></label>
           <button class="btn primary" type="submit" id="fAdd">Thêm</button>
@@ -1011,7 +1012,7 @@ const isAbsentErr = t => /nghỉ\s*đột\s*xuất/.test(String(t||"").normalize
 const nameKey = n => String(n||"").normalize("NFC").toLowerCase().replace(/\s+tv$/,"").replace(/\s+/g," ").trim();
 function applyAbsent(){
   const map = new Map();
-  for (const [d, rows] of S.raw) map.set(d, rows.map(r => S.absent.has(nameKey(r.name)+"|"+d) ? { ...r, hours:0, absent:true } : r));
+  for (const [d, rows] of S.raw) map.set(d, rows.map(r => S.absent.has(nameKey(r.name)+"|"+d) ? { ...r, hours:0, ot:0, absent:true } : r));
   S.byDate = map; render();
 }
 /* ngày công: làm nửa ngày (sáng hoặc chiều, tối đa 5,25 giờ) = 0,5 công; nghỉ (0 giờ) = 0 */
@@ -1037,7 +1038,7 @@ function subscribeMonth(){
     const map = new Map();
     for (const d of snap.docs){ const v = d.data(); if (!v || !v.date) continue;
       if (!map.has(v.date)) map.set(v.date, []);
-      map.get(v.date).push({ id:d.id, name:cleanName(v.name), hours:Number(v.hours)||0, posAM:String(v.posAM||""), posPM:String(v.posPM||"") }); }
+      map.get(v.date).push({ id:d.id, name:cleanName(v.name), hours:Number(v.hours)||0, ot:Number(v.ot)||0, otNote:String(v.otNote||""), posAM:String(v.posAM||""), posPM:String(v.posPM||"") }); }
     for (const a of map.values()) a.sort((x,y)=>x.name.localeCompare(y.name,"vi"));
     S.raw = map; applyAbsent();
   }, err => notice("Không tải được dữ liệu: " + (err?.message || err?.code || "lỗi kết nối") + ". Tải lại trang để thử lại."));
@@ -1045,8 +1046,11 @@ function subscribeMonth(){
 async function saveRow(date, r){
   if (!S.col) throw new Error("Chưa kết nối kho dữ liệu");
   const name = cleanName(r.name); if (!name) return;   // bỏ chữ "TV" (thời vụ) khỏi tên
-  await S.col.doc(docId(name)+"_"+date.replace(/-/g,"")).set({
-    date, name, hours: Number(r.hours)||0, posAM:(r.posAM||"").trim(), posPM:(r.posPM||"").trim(), updatedAt: new Date().toISOString() });
+  const ref = S.col.doc(docId(name)+"_"+date.replace(/-/g,""));
+  let ot = r.ot, otNote = r.otNote;
+  if (ot === undefined || ot === ""){ const sn = await ref.get(); const v = sn.exists ? (sn.data()||{}) : {}; ot = v.ot; if (otNote === undefined) otNote = v.otNote; }   // giữ giờ tăng ca đã có
+  await ref.set({
+    date, name, hours: Number(r.hours)||0, ot: Number(ot)||0, otNote: String(otNote||""), posAM:(r.posAM||"").trim(), posPM:(r.posPM||"").trim(), updatedAt: new Date().toISOString() });
 }
 
 /* ---------- Lịch ---------- */
@@ -1070,8 +1074,8 @@ function renderCal(){
   // thống kê tháng
   const people = new Map(); let att = 0, hrs = 0;
   for (const rows of S.byDate.values()) for (const r of rows){ att++; hrs += r.hours;
-    const k = r.name.trim(); const p = people.get(k) || {name:k, days:0, wd:0, hours:0, pos:new Map()};
-    p.days += congOf(r.hours); if (r.hours>0) p.wd++; p.hours += r.hours; for (const x of [r.posAM,r.posPM]) if (x) p.pos.set(x,(p.pos.get(x)||0)+1);
+    const k = r.name.trim(); const p = people.get(k) || {name:k, days:0, wd:0, hours:0, ot:0, pos:new Map()};
+    p.days += congOf(r.hours); if (r.hours>0) p.wd++; p.hours += r.hours; p.ot += r.ot||0; for (const x of [r.posAM,r.posPM]) if (x) p.pos.set(x,(p.pos.get(x)||0)+1);
     people.set(k,p); }
   const nd = S.byDate.size;
   $("sDays").textContent = nd; $("sPeople").textContent = people.size;
@@ -1081,9 +1085,9 @@ function renderCal(){
   const list = [...people.values()].sort((a,b)=>b.hours-a.hours || a.name.localeCompare(b.name,"vi"));
   $("sumBody").innerHTML = list.length ? list.map(p=>{
     const top = [...p.pos.entries()].sort((a,b)=>b[1]-a[1])[0];
-    return `<tr><td>${esc(p.name)}</td><td class="r num">${fmtH(p.days)}</td><td class="r num"><b>${fmtH(p.hours)}</b></td>
+    return `<tr><td>${esc(p.name)}</td><td class="r num">${fmtH(p.days)}</td><td class="r num"><b>${fmtH(p.hours)}</b></td><td class="r num">${p.ot?fmtH(p.ot):"<span class='muted'>—</span>"}</td>
       <td class="r num">${p.wd ? fmtH(p.hours/p.wd) : 0}</td><td>${top?`<span class="pill">${esc(top[0])}</span> <span class="muted num">${top[1]} ca</span>`:"<span class='muted'>—</span>"}</td></tr>`;
-  }).join("") : `<tr><td colspan="5" class="empty">Tháng này chưa có dữ liệu chấm công. Bấm vào một ngày trên lịch, rồi quét ảnh hoặc nhập tay để thêm nhân viên.</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">Tháng này chưa có dữ liệu chấm công. Bấm vào một ngày trên lịch, rồi quét ảnh hoặc nhập tay để thêm nhân viên.</td></tr>`;
 }
 
 /* ---------- Trang ngày ---------- */
@@ -1091,7 +1095,7 @@ function renderDay(){
   const [y,m,d] = S.date.split("-").map(Number); const dt = new Date(y,m-1,d);
   $("dBig").textContent = d; $("dSub").textContent = WD[dt.getDay()]; $("dSub2").textContent = `${MONTHS[m-1]} / ${y}`;
   const rows = S.byDate.get(S.date) || [];
-  $("dPeople").textContent = rows.length; $("dHours").textContent = fmtH(rows.reduce((a,r)=>a+r.hours,0));
+  $("dPeople").textContent = rows.length; $("dHours").textContent = fmtH(rows.reduce((a,r)=>a+r.hours,0)); const dOT = rows.reduce((a,r)=>a+(r.ot||0),0); $("dHours").title = dOT ? `Chưa gồm ${fmtH(dOT)} giờ tăng ca` : "";
   const chips = key => { const c = new Map(); for (const r of rows){ const v = r[key] || "Chưa ghi"; c.set(v,(c.get(v)||0)+1); }
     return c.size ? [...c.entries()].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="pill ${key==="posAM"?"am":"pm"}">${esc(k)} · <b class="num">${v}</b></span>`).join("") : "<span class='muted'>—</span>"; };
   $("chipAM").innerHTML = chips("posAM"); $("chipPM").innerHTML = chips("posPM");
@@ -1100,6 +1104,7 @@ function renderDay(){
     if (S.editing === r.id) return `<tr data-id="${r.id}">
       <td><input type="text" id="e_name" value="${esc(r.name)}" list="dlNames" aria-label="Tên"></td>
       <td class="r"><input type="number" id="e_hours" value="${r.hours}" step="0.25" min="0" max="24" aria-label="Giờ làm"></td>
+      <td class="r"><input type="number" id="e_ot" value="${r.ot||""}" step="0.25" min="0" max="12" aria-label="Giờ tăng ca"></td>
       <td><input type="text" id="e_am" value="${esc(r.posAM)}" list="dlPos" aria-label="Vị trí sáng"></td>
       <td><input type="text" id="e_pm" value="${esc(r.posPM)}" list="dlPos" aria-label="Vị trí chiều"></td>
       <td class="r" style="white-space:nowrap"><button class="btn sm primary" data-act="esave">Lưu</button> <button class="btn sm ghost" data-act="ecancel">Hủy</button></td></tr>`;
@@ -1107,10 +1112,11 @@ function renderDay(){
       ? `<span class="confirm">Xóa?<button class="btn sm danger" data-act="dyes">Xóa</button><button class="btn sm ghost" data-act="dno">Không</button></span>`
       : `<button class="btn sm ghost" data-act="edit" ${ro?"disabled":""}>Sửa</button><button class="btn sm ghost danger" data-act="del" ${ro?"disabled":""}>Xóa</button>`;
     return `<tr data-id="${r.id}"><td>${esc(r.name)}${r.absent?` <span class="pill" title="Có lỗi nghỉ đột xuất ngày này nên không tính giờ, không tính công">nghỉ đột xuất</span>`:""}</td><td class="r num"><b>${fmtH(r.hours)}</b></td>
+      <td class="r num">${r.ot?`<span class="pill" title="${esc(r.otNote||"Tăng ca")}">+${fmtH(r.ot)}h</span>`:"<span class='muted'>—</span>"}</td>
       <td>${r.posAM?`<span class="pill am">${esc(r.posAM)}</span>`:"<span class='muted'>—</span>"}</td>
       <td>${r.posPM?`<span class="pill pm">${esc(r.posPM)}</span>`:"<span class='muted'>—</span>"}</td>
       <td class="r" style="white-space:nowrap">${del}</td></tr>`;
-  }).join("") : `<tr><td colspan="5" class="empty">Ngày này chưa có ai. Quét ảnh chấm công ở trên, hoặc nhập tay bên dưới.</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">Ngày này chưa có ai. Quét ảnh chấm công ở trên, hoặc nhập tay bên dưới.</td></tr>`;
   // gợi ý tên / vị trí đã dùng trong tháng
   const names = new Set(), pos = new Set();
   for (const a of S.byDate.values()) for (const r of a){ names.add(r.name); if (r.posAM) pos.add(r.posAM); if (r.posPM) pos.add(r.posPM); }
@@ -1157,7 +1163,7 @@ $("dayBody").onclick = async e => {
     if (act==="edit"){ S.editing=id; S.confirmDel=null; }
     else if (act==="ecancel"){ S.editing=null; }
     else if (act==="esave"){
-      const nr = { name:$("e_name").value, hours:$("e_hours").value, posAM:$("e_am").value, posPM:$("e_pm").value };
+      const nr = { name:$("e_name").value, hours:$("e_hours").value, ot:$("e_ot").value||0, otNote:row?.otNote, posAM:$("e_am").value, posPM:$("e_pm").value };
       if (!nr.name.trim()) return;
       b.disabled = true;
       const newId = docId(nr.name.trim())+"_"+S.date.replace(/-/g,"");
@@ -1173,7 +1179,7 @@ $("dayBody").onclick = async e => {
 };
 $("addForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const r = { name:$("fName").value, hours:$("fHours").value, posAM:$("fAM").value, posPM:$("fPM").value };
+  const r = { name:$("fName").value, hours:$("fHours").value, ...($("fOT").value ? { ot:$("fOT").value } : {}), posAM:$("fAM").value, posPM:$("fPM").value };
   if (!r.name.trim()) return;
   $("fAdd").disabled = true;
   try { await saveRow(S.date, r); $("addForm").reset(); $("fName").focus(); }
@@ -1384,17 +1390,17 @@ $("xMonth").onclick = () => {
   const X = window.KhoExport, n = new Date(S.y, S.m+1, 0).getDate(), WDN = ["CN","T2","T3","T4","T5","T6","T7"];
   const people = new Map(); let tot = 0;
   for (const [ds, rows] of S.byDate) for (const r of rows){ const k = r.name.trim();
-    const p = people.get(k) || { name:k, days:0, wd:0, hours:0, pos:new Map(), byDay:{} };
-    p.days += congOf(r.hours); if (r.hours>0) p.wd++; p.hours += r.hours; tot += r.hours; p.byDay[ds] = (p.byDay[ds]||0) + r.hours;
+    const p = people.get(k) || { name:k, days:0, wd:0, hours:0, ot:0, pos:new Map(), byDay:{} };
+    p.days += congOf(r.hours); if (r.hours>0) p.wd++; p.hours += r.hours; p.ot += r.ot||0; tot += r.hours; p.byDay[ds] = (p.byDay[ds]||0) + r.hours;
     for (const x of [r.posAM, r.posPM]) if (x) p.pos.set(x, (p.pos.get(x)||0) + 1); people.set(k, p); }
   if (!people.size){ $("xMonthSt").className = "status err"; $("xMonthSt").textContent = "Tháng này chưa có dữ liệu để xuất."; return; }
   const list = [...people.values()].sort((a,b)=>b.hours-a.hours || a.name.localeCompare(b.name,"vi"));
   const ttl = `${MONTHS[S.m]}/${S.y}`;
   // 1) Tổng hợp
-  const s1 = [[`TỔNG HỢP CÔNG ${ttl.toUpperCase()} – KHO HN`], [], ["STT","Nhân viên","Ngày công","Tổng giờ","TB giờ/ngày","Vị trí làm nhiều nhất","Số ca ở vị trí đó"]];
+  const s1 = [[`TỔNG HỢP CÔNG ${ttl.toUpperCase()} – KHO HN`], [], ["STT","Nhân viên","Ngày công","Tổng giờ","Giờ tăng ca","TB giờ/ngày","Vị trí làm nhiều nhất","Số ca ở vị trí đó"]];
   list.forEach((p,i)=>{ const top = [...p.pos.entries()].sort((a,b)=>b[1]-a[1])[0];
-    s1.push([i+1, p.name, p.days, X.r2(p.hours), p.wd ? X.r2(p.hours/p.wd) : 0, top?top[0]:"", top?top[1]:""]); });
-  s1.push(["", "TỔNG", list.reduce((a,p)=>a+p.days,0), X.r2(tot), "", "", ""]);
+    s1.push([i+1, p.name, p.days, X.r2(p.hours), p.ot ? X.r2(p.ot) : "", p.wd ? X.r2(p.hours/p.wd) : 0, top?top[0]:"", top?top[1]:""]); });
+  s1.push(["", "TỔNG", list.reduce((a,p)=>a+p.days,0), X.r2(tot), X.r2(list.reduce((a,p)=>a+p.ot,0)), "", "", ""]);
   // 2) Bảng giờ công theo ngày
   const dayIso = Array.from({length:n},(_,i)=>iso(S.y,S.m,i+1));
   const s2 = [[`BẢNG GIỜ CÔNG THEO NGÀY – ${ttl.toUpperCase()}`], [],
@@ -1402,13 +1408,13 @@ $("xMonth").onclick = () => {
   list.forEach((p,i)=>s2.push([i+1, p.name, ...dayIso.map(d=>p.byDay[d]!=null ? X.r2(p.byDay[d]) : ""), X.r2(p.hours), p.days]));
   s2.push(["", "TỔNG", ...dayIso.map(d=>{ const a = S.byDate.get(d); return a ? X.r2(a.reduce((x,r)=>x+r.hours,0)) : ""; }), X.r2(tot), ""]);
   // 3) Chi tiết
-  const s3 = [[`CHI TIẾT CHẤM CÔNG ${ttl.toUpperCase()} – KHO HN`], [], ["Ngày","Thứ","Nhân viên","Giờ làm","Vị trí ca sáng","Vị trí ca chiều"]];
+  const s3 = [[`CHI TIẾT CHẤM CÔNG ${ttl.toUpperCase()} – KHO HN`], [], ["Ngày","Thứ","Nhân viên","Giờ làm","Giờ tăng ca","Ghi chú tăng ca","Vị trí ca sáng","Vị trí ca chiều"]];
   for (const d of [...S.byDate.keys()].sort()) for (const r of S.byDate.get(d))
-    s3.push([X.dmy(d), WDN[new Date(d+"T00:00").getDay()], r.name, X.r2(r.hours), r.posAM, r.posPM]);
+    s3.push([X.dmy(d), WDN[new Date(d+"T00:00").getDay()], r.name, X.r2(r.hours), r.ot ? X.r2(r.ot) : "", r.otNote||"", r.posAM, r.posPM]);
   X.save(`Lich_cong_Kho_HN_T${S.m+1}_${S.y}.xlsx`, [
-    { name:"Tong hop", rows:s1, cols:[6,28,11,11,12,28,14], layout:{ title:[0], head:[2], total:[s1.length-1] } },
+    { name:"Tong hop", rows:s1, cols:[6,28,11,11,11,12,28,14], layout:{ title:[0], head:[2], total:[s1.length-1] } },
     { name:"Gio cong theo ngay", rows:s2, cols:[6,28,...dayIso.map(()=>6.5),10,10], layout:{ title:[0], head:[2], total:[s2.length-1] } },
-    { name:"Chi tiet", rows:s3, cols:[13,7,28,10,26,26], layout:{ title:[0], head:[2] } }], $("xMonthSt"), $("xMonth"));
+    { name:"Chi tiet", rows:s3, cols:[13,7,28,10,10,30,26,26], layout:{ title:[0], head:[2] } }], $("xMonthSt"), $("xMonth"));
 };
 
 /* ---------- Khởi động ---------- */
@@ -2611,7 +2617,7 @@ function baseHours(name, iso){ if (H.absent.has(absKey(name)+"|"+iso)) return 0;
 function datesIn(a, b){ const out = [], x = fromIso(a); while (isoOf(x) <= b){ out.push(isoOf(x)); x.setDate(x.getDate()+1); } return out; }
 /* dòng tóm tắt từng người trong ô ngày: ca, giờ ở bộ phận mình / giờ làm */
 function dayPeople(rows, iso){
-  return [...new Set(rows.map(r=>r.name))].map(n=>{ const rs = rows.filter(r=>r.name===n), sup = rs.reduce((a,r)=>a+r.hours,0);
+  return [...new Set(rows.map(r=>r.name))].map(n=>{ const rs = rows.filter(r=>r.name===n), sup = rs.filter(r=>!r.ot).reduce((a,r)=>a+r.hours,0);
     const base = rs.find(r=>r.base!=null)?.base ?? baseHours(n, iso), sh = rs.find(r=>r.shift)?.shift || shiftOf(n, iso);
     return { name:n, sup, base, sh, home: Math.max(0, base - sup) }; });
 }
@@ -2637,7 +2643,7 @@ function renderWeek(){
     return `<div class="eday${iso===todayIso?" today":""}" data-d="${iso}">
       <div class="eh"><b>${WDS[i]}</b><span class="muted">${ddmm(d)}</span><span class="cnt sup${rows.length?"":" zero"}">${rows.length?`${rows.length} lượt · ${fmtH(h)}h`:"Không có"}</span></div>
       ${rows.length ? `<ul>${rows.map(r=>`<li data-id="${esc(r.id)}"><div><div class="who">${esc(r.name)}</div>
-        <div class="what"><span class="dtag">${esc(r.dept)}</span>${r.from&&r.to?` ${esc(r.from)}–${esc(r.to)}`:""}</div></div>
+        <div class="what"><span class="dtag">${esc(r.dept)}</span>${r.ot?` <span class="pill" title="Làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc">tăng ca</span>`:""}${r.from&&r.to?` ${esc(r.from)}–${esc(r.to)}`:""}</div></div>
         <span class="times">${fmtH(r.hours)}h</span><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa lượt hỗ trợ" ${ro?"disabled":""}>✕</button></li>`).join("")}</ul>`
         : `<div class="empty muted">Chưa ghi.</div>`}
       ${sumHtml(rows, iso)}
@@ -2658,10 +2664,10 @@ function renderWeek(){
 function aggregate(){
   const byName = new Map(), byDept = new Map();
   for (const r of H.range){
-    const p = byName.get(r.name) || { name:r.name, n:0, hours:0, sd:new Map(), dept:new Map() };
-    p.n++; p.hours += r.hours;
+    const p = byName.get(r.name) || { name:r.name, n:0, hours:0, otH:0, sd:new Map(), dept:new Map() };
+    p.n++; p.hours += r.hours; if (r.ot) p.otH += r.hours;
     const day = p.sd.get(r.date) || { sup:0, base:null, shift:"", depts:new Map() };
-    day.sup += r.hours; if (r.base!=null && day.base==null) day.base = r.base; if (r.shift && !day.shift) day.shift = r.shift;
+    if (!r.ot) day.sup += r.hours;   // tăng ca: làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc if (r.base!=null && day.base==null) day.base = r.base; if (r.shift && !day.shift) day.shift = r.shift;
     day.depts.set(r.dept, (day.depts.get(r.dept)||0) + r.hours); p.sd.set(r.date, day);
     const x = p.dept.get(r.dept) || { n:0, hours:0 }; x.n++; x.hours += r.hours; p.dept.set(r.dept, x); byName.set(r.name, p);
     const t = byDept.get(r.dept) || { dept:r.dept, n:0, hours:0, who:new Map() };
@@ -2677,7 +2683,7 @@ function aggregate(){
       else unknown++;
       if (sh){ const last = shifts[shifts.length-1]; if (!last || last.sh!==sh) shifts.push({ sh, from: ddmm(fromIso(iso)) }); }
     }
-    return { ...p, days: p.sd.size, baseSD, homeSD, work, home: Math.max(0, work - p.hours), unknown, shifts,
+    return { ...p, days: p.sd.size, baseSD, homeSD, work, home: Math.max(0, work - (p.hours - p.otH)), unknown, shifts,
       shiftTxt: shifts.length>1 ? shifts.map(s=>`${s.sh} (từ ${s.from})`).join(", ") : (shifts[0]?.sh || "") };
   }).sort((a,b)=>b.hours-a.hours || a.name.localeCompare(b.name,"vi"));
   const dps = [...byDept.values()].sort((a,b)=>b.hours-a.hours);
@@ -2889,7 +2895,7 @@ $("xSup").onclick = () => {
 /* ---------- Kết nối dữ liệu ---------- */
 const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
   from:String(v.from||""), to:String(v.to||""), hours:Math.max(0, Number(v.hours)||0),
-  shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
+  ot: v.ot===true, shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
 function subscribeWeek(){
   if (H.unsubWeek){ H.unsubWeek(); H.unsubWeek = null; }
   H.week = []; renderWeek(); if (!H.col) return;
