@@ -220,3 +220,24 @@
   - id `pv_20261206_nguyen-phuc-truong-6vq2sp_nhap-xuat`; bộ phận Nhập Xuất, 13:00–18:00, 5 giờ (trong đó 1 giờ tăng ca), src "phan-vi-tri"; không đặt base (lấy theo Lịch công).
   - Còn dở: Lịch công hn1 chưa có ngày 06/12 của Phúc Trường, dù file hiệu suất ghi anh ấy làm Vận đơn 8 giờ hôm đó (nhặt 2,16 giờ, phát 5,84 giờ). Đã hỏi người dùng có thêm không.
 - **19/12** (chỉ sửa dữ liệu trên web): thêm Lịch công hn1 cho Phúc Trường 06/12: 8 giờ, tăng ca 1 giờ (otNote "Tăng ca Nhập xuất 1h"), src "hieu-suat".
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad pvt/nhom_backup.json): người dùng dán bảng tóm tắt tin xin nghỉ, đổi lịch từ nhóm "Thời vụ VIETTAOBAO" (01–19/12). Đã làm:
+  - Nghỉ ốm: Xuân 19/12 (hn1) và Kiên 19/12 (nx). Ghi lỗi "nghỉ ốm", Lịch công về 0 (hoursBefore 8).
+  - Thảo Anh 09, 10, 12, 13/12 (hn2): Lịch công về 0, ghi chú "xin nghỉ cả tuần ôn thi, có minh chứng". Không ghi lỗi.
+  - Về sớm (trừ giờ):
+    - Chính 06/12 (nx): 8 → 6 giờ, về lúc 15h.
+    - Kiên 04/12, 17/12 (nx): 4,75 → 3,75 giờ, về lúc 17h. Base hotro ngày 04/12 → 3,75.
+    - Thu Hà 04/12 (hn1): 8 → 7,5 giờ.
+  - Đi muộn: Quỳnh 16/12 (nx).
+  - **QUY TẮC** (người dùng chọn):
+    - Ai xin nghỉ trước, có minh chứng hoặc đã đổi lịch trên web: ngày nghỉ 0 công, không ghi lỗi.
+    - Xin về sớm: trừ giờ về sớm. Ca HC 7:30–17:00 = 8 giờ (nghỉ trưa 1,5 giờ); Ca 2 chiều 13:00–18:00 = 4,75 giờ.
+    - "Thanh Nhộng" trong nhóm Zalo là Ngô Thị Thanh Dung.
+  - Đã có sẵn, không đổi: Thái Anh 03/12, 10/12; Tố Như 07/12; Ngọc Anh 14/12 (nghỉ đột xuất); Thảo Anh 07/12; Bích Ngọc 09/12 (nghỉ ốm hn2); Thu Hà 03/12 (đi muộn); Thùy Trang 08/12, 19/12; Hoài Nam 16/12 (lịch đã ghi nghỉ); Thanh Dung 13/12 (lịch đã ghi nghỉ).
+  - Tin nhắn mâu thuẫn với hiệu suất, chưa sửa:
+    - Bảo Thy xin nghỉ 04/12 nhưng hiệu suất ghi 8 giờ Vận đơn.
+    - Phúc Trường xin nghỉ chiều 08/12 nhưng hiệu suất ghi 9 giờ.
+    - Thanh Dung xin nghỉ sáng 01/12 nhưng hiệu suất ghi 7,75 giờ.
+    - Thanh Dung xin nghỉ 14, 15/12 nhưng hiệu suất và file vị trí đều ghi có đi làm.
+    - Quỳnh xin nghỉ 15/12 không được duyệt; hiệu suất ghi 8 giờ.
+    - Hoài Nam 16/12 hiệu suất ghi 9,58 giờ, không có ca (giống trường hợp Thanh Dung 13/12, nghi dữ liệu lỗi).
+  - Bích Ngọc 09/12: hn2 có lỗi nghỉ ốm nhưng Lịch công hn2 vẫn 4 giờ; hn1 lại có lỗi "không chấm vân tay" cùng ngày. Chưa sửa.
