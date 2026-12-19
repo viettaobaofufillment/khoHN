@@ -190,3 +190,9 @@
     - Thắng 13/12 đã làm Vận đơn (8,5 giờ) nhưng ngày công đang nằm ở trang nx. Đã hỏi có chuyển sang hn1 không.
     - Danh sách nghỉ đột xuất hn2 chưa xử lý.
   - Thêm cauhinh/loi cho nx (danh sách loại lỗi giống hn1, trước đó trống). Đã kiểm tra trên khohn.pages.dev/nx: tab Lỗi hiện các lỗi nghỉ đột xuất, không có lỗi trang.
+- **19/12 QUY TẮC** (người dùng dặn): **ai đổi lịch nghỉ thì không tính nghỉ đột xuất**. Trước khi ghi nghỉ đột xuất cho một ngày có lịch mà không có hiệu suất, phải loại những trường hợp có dấu hiệu đổi lịch:
+  - có lỗi "đổi lịch" trong tab Lỗi;
+  - lịch có dấu "xin đổi" hoặc "đã sửa";
+  - hiệu suất cho thấy người đó đi làm bù vào một ngày lịch ghi nghỉ (trong khoảng ±7 ngày).
+  - Ứng dụng vốn chỉ trừ công với lỗi "nghỉ đột xuất"; lỗi "đổi lịch" không trừ công.
+  - Đã rà 17 lỗi nghỉ đột xuất từ 01/12 trên hn1 và nx: không có lỗi "đổi lịch" nào trùng, không có ngày làm bù nào trong file hiệu suất (file chỉ đến 17/12, nên các ngày 14–17/12 chưa kiểm tra được việc làm bù vào 18–20/12).
