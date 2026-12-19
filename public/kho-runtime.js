@@ -151,7 +151,7 @@
       const cur = floors.find(f => f.id === SITE) || { id: SITE, name: SITE.toUpperCase() };
       const css = document.createElement("style");
       css.textContent = `
-.kho-fl{max-width:1040px;margin:0 auto 12px;display:flex;justify-content:flex-end;position:relative;z-index:40;font-family:var(--f-body,system-ui,sans-serif)}
+.kho-fl{max-width:1040px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;position:relative;z-index:40;font-family:var(--f-body,system-ui,sans-serif)}
 .kho-fl .b{display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:200px;padding:7px 14px;border:1px solid var(--line,#d5dbe2);border-radius:99px;font-weight:700!important;background:var(--paper,#fff);color:var(--ink,#18202a);font:500 14px/1.3 inherit;cursor:pointer}
 .kho-fl .b:hover,.kho-fl .b[aria-expanded=true]{border-color:var(--today,#2f6fed)}
 .kho-fl .b svg{width:14px;height:14px;transition:transform .15s;color:var(--muted,#8a94a1)}
@@ -160,11 +160,15 @@
 .kho-fl li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;font-size:14px;color:var(--ink,#18202a);cursor:pointer}
 .kho-fl li:hover,.kho-fl li.f{background:var(--paper-2,#f1f4f7)}
 .kho-fl li[aria-selected=true]{color:var(--today,#2f6fed);font-weight:700}
+.kho-fl .soc{display:flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--line,#d5dbe2);border-radius:99px;background:var(--paper,#fff);color:var(--ink,#18202a);font:600 14px/1.3 inherit;text-decoration:none}
+.kho-fl .soc:hover{border-color:var(--today,#2f6fed)}
 .kho-fl li .ck{visibility:hidden}.kho-fl li[aria-selected=true] .ck{visibility:visible}`;
       document.head.appendChild(css);
       const box = document.createElement("div");
       box.className = "kho-fl";
-      box.innerHTML = `<button type="button" class="b" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn tầng, đang chọn ${cur.name}">
+      // Nút mở Seller Operation Center (/soc/: thông báo, chính sách, lịch nghỉ lễ của Shopee và TikTok Shop)
+      box.innerHTML = `<a class="soc" href="/soc/" title="Thông báo, chính sách và lịch nghỉ lễ của Shopee, TikTok Shop">📣 Seller Operation Center</a>
+        <button type="button" class="b" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn tầng, đang chọn ${cur.name}">
         <span>${cur.name}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"/></svg></button>
         <ul role="listbox" hidden>${floors.map(f => `<li role="option" data-id="${f.id}" aria-selected="${f.id === cur.id}"><span>${f.name}</span><span class="ck" aria-hidden="true">✓</span></li>`).join("")}</ul>`;
       document.body.insertBefore(box, document.body.firstChild);
