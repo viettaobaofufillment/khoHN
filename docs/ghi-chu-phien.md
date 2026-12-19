@@ -272,3 +272,4 @@
   - Người dùng chọn: Bích Ngọc, Hữu Nguyên, Vinh Quý, Đức Mạnh chỉ bỏ lượt HT, lượt không HT vẫn đếm.
   - Kiểm tra trên trang (Playwright, chạy bản HTML trong máy với dữ liệu thật): danh sách từ 28 người còn 19, không có lỗi trang.
   - **QUY TẮC:** thống kê tầng 1 không đếm người hỗ trợ. Lịch tuần mới của tầng 1 cũng phải giữ đúng như vậy.
+- **19/12** commit effd237: tab "Vị trí Tầng 1" của hn1 đổi tên thành **"Xếp lịch tuần"** (chỉ đổi tên, bên trong vẫn là bảng vị trí cũ). Bố cục giống tầng 2 và phần tự xếp vẫn chờ file logic của người dùng.
