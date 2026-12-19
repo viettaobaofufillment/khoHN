@@ -604,7 +604,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <div class="card">
       <div class="row"><h2>1. Nhân viên, ca và ngày nghỉ</h2><span class="spacer"></span>
         <button class="btn sm" id="wFromRoster">Lấy danh sách nhân viên đã lưu</button></div>
-      <div class="muted only-t1" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — làm sáng + chiều. Thời vụ làm nửa ngày thì chọn "Nghỉ chiều" (ca sáng 7:30–12:00) hoặc "Nghỉ sáng" (ca chiều 13:00–18:30) ở ngày đó. <b>Loại</b>: chính thức đổi việc sau 2–3 ngày, thời vụ sau 2 ngày; tạp vụ không được tự xếp. Lịch chỉ gồm người làm chính của tầng 1, không thêm người khu khác sang hỗ trợ. <b>Việc chính</b>: ai có "Phát hàng" được ưu tiên phát hàng. <b>Cố định</b>: người đứng một chỗ cả tuần, không đổi (vd chị Xuân bàn 7, chị Quyết đơn bộ &amp; quấn bỉm).</div>
+      <div class="muted only-t1" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — làm sáng + chiều. Thời vụ làm nửa ngày thì chọn "Nghỉ chiều" (ca sáng 7:30–12:00) hoặc "Nghỉ sáng" (ca chiều 13:00–18:30) ở ngày đó. <b>Loại</b>: chính thức đổi việc sau 2–3 ngày, thời vụ sau 2 ngày; tạp vụ không được tự xếp. Lịch chỉ gồm người có tên trong ảnh lịch tuần tầng 1; người tầng 2 ghi "hỗ trợ" hoặc có biểu tượng đổi sang tầng 1 thì không ghi (quét ảnh tự bỏ). <b>Việc chính</b>: ai có "Phát hàng" được ưu tiên phát hàng. <b>Cố định</b>: người đứng một chỗ cả tuần, không đổi (vd chị Xuân bàn 7, chị Quyết đơn bộ &amp; quấn bỉm).</div>
       <div class="muted only-t2" style="font-size:13px">Ca: Ca 1 = 7:00–16:30 · HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — cả 3 ca đều làm sáng + chiều, 8h/ngày (nghỉ 9:45–10:00, 12:00–13:00, 15:00–15:15). Ngày nghỉ chọn theo buổi. Bàn cố định: chỉ người đó ngồi bàn này cả tuần, trang không xếp bàn đó cho người khác; ngày đổi bàn thì sửa tay trong lịch.</div>
       <div class="tblwrap"><table class="staff">
         <thead><tr id="wStaffHead"></tr></thead>
@@ -2477,8 +2477,9 @@ Hãy lấy danh sách MỌI nhân viên trong ảnh. Với mỗi người:
 - days: nếu ảnh có các cột ngày trong tuần, ghi NGUYÊN VĂN ký hiệu trong ô của từng ngày theo thứ trong tuần, khóa "T2","T3","T4","T5","T6","T7","CN" (vd "LN", "0.5S", "0.5C", "Cả ngày"); ô trống thì null.
 Ngoài ra trả "dayNumbers": các số ngày ghi trên đầu cột theo thứ tự T2→CN (vd [19,20,21,22,23,24,25]), không có thì null.
 Không bịa thêm người, không lặp tên.
+${T1 ? `Đây là lịch tuần TẦNG 1. CHỈ lấy người của tầng 1. BỎ QUA (không đưa vào rows) người tầng 2 sang hỗ trợ: người có chữ "hỗ trợ" / "HT", có ghi chú bên cạnh tên (vd "tầng 2", "T2 cử sang", ngày được cử hỗ trợ), hoặc có biểu tượng đổi / chuyển tầng cạnh tên. Trả các tên đã bỏ vào "skipped".` : ""}
 ${known.length?`Tên nhân viên đã lưu (dùng đúng cách viết này nếu trùng người): ${known.join("; ")}.`:""}
-Chỉ trả về JSON: {"dayNumbers":number[]|null,"rows":[{"name":string,"shift":string|null,"gender":string|null,"days":{"T2":string|null,...}|null}]}`;
+Chỉ trả về JSON: {"dayNumbers":number[]|null,${T1?'"skipped":string[],':""}"rows":[{"name":string,"shift":string|null,"gender":string|null,"days":{"T2":string|null,...}|null}]}`;
   try {
     const out = await W.sample.json(prompt, { images: wImgs, modelTier:"default", cache:false });
     const seen = new Set();
@@ -2495,7 +2496,8 @@ Chỉ trả về JSON: {"dayNumbers":number[]|null,"rows":[{"name":string,"shift
       <td><select class="sel" data-f="gender">${["","Nam","Nữ"].map(g=>`<option value="${g}" ${r.gender===g?"selected":""}>${g||"—"}</option>`).join("")}</select></td>
       <td><select class="sel" data-f="shift">${["HC","Ca 1","Ca 2"].map(g=>`<option ${r.shift===g?"selected":""}>${g}</option>`).join("")}</select></td>
       <td style="font-size:12px">${offsSummary(r.offs)}</td></tr>`).join("");
-    $("wPvNote").textContent = [mism ? `Ảnh ghi ngày ${imgNums.join(", ")}, khác tuần đang mở (${wkNums.join(", ")}) — ngày nghỉ vẫn áp theo thứ T2→CN.` : "",
+    const skipped = T1 && Array.isArray(out?.skipped) ? out.skipped.map(cleanName).filter(Boolean) : [];
+    $("wPvNote").textContent = [skipped.length ? `Không lấy ${skipped.length} người tầng 2 sang hỗ trợ: ${skipped.join(", ")}.` : "", mism ? `Ảnh ghi ngày ${imgNums.join(", ")}, khác tuần đang mở (${wkNums.join(", ")}) — ngày nghỉ vẫn áp theo thứ T2→CN.` : "",
       wPv.some(r=>!r.gender) ? "Có người chưa có giới tính — điền để xếp các việc theo giới tính." : ""].filter(Boolean).join(" ");
     $("wPv").hidden = false; $("wPvAdd").disabled = !W.db; wSt(`Đọc được ${wPv.length} nhân viên.`,"ok");
   } catch(err){
