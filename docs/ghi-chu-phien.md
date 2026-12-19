@@ -81,3 +81,8 @@
   - Dữ liệu sửa trên web (tầng 1): lưu tăng ca 69 lượt từ file 01–17/12 (tổng file 89 lượt / 99,15 giờ).
     - Hiếu 12/12 thành 2,5 giờ tăng ca (2,05 hàng hoàn + 0,45 vận đơn). Ngọc Huyền 12/12 thành 2 giờ.
     - 20 lượt không lưu vì người đó không có trên Lịch công tầng 1 ngày đó: người Nhập Xuất (Kiên, Thùy Trang, Thắng trước 13/12, Văn Nam, Chính, Khiêm), Vinh Quý 01/12, Phúc Trường 10/12, Thái Anh 13/12, Thắng 12–13/12, Bích Ngọc 06/12, Lê Thị Thương 06/12.
+- **19/12** (chỉ sửa dữ liệu trên web): theo người dùng, lưu thêm tăng ca cho 3 người chưa có trên Lịch công. Tạo mới chamcong tầng 1, 8 giờ cộng tăng ca, src "hieu-suat"; lịch vị trí (posdays) cho thấy cả 3 làm cả ngày.
+  - Phúc Trường 10/12: tăng ca 1 giờ.
+  - Trần Thái Anh 13/12: tăng ca 0,5 giờ.
+  - Đinh Bích Ngọc 06/12: tăng ca 1 giờ. Bích Ngọc (thời vụ) trước đó không có ngày nào trên Lịch công tầng 1. Theo file hiệu suất, chị ấy còn làm BEST các ngày 03, 04, 05, 08, 15, 17/12 nhưng chưa có trên Lịch công; chưa nhập.
+  - 17 lượt còn lại không lưu, theo người dùng.
