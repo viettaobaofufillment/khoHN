@@ -128,3 +128,4 @@
     - Đã chuyển 3 lượt hotro (Thương 04/12 và 05/12, Bảo Thy 05/12) từ hn1 sang hn2.
     - **QUY TẮC:** người Vận đơn sang Nhập xuất / hàng hoàn thì ghi theo tầng của người đó (hệ thống họ làm Vận đơn nhiều nhất), không theo hệ thống của dòng đó. Việc Vận đơn vẫn theo hệ thống.
     - Hệ quả trên hn1 khi nhập lại: thêm Tiến Anh 12/12 hàng hoàn MABANG, Phúc Trường 12/12, Hữu Nguyên 13/12. Chưa lưu.
+- **19/12** — commit c5e596f: đổi tên hiển thị theo người dùng. tang.json và tiêu đề tab trình duyệt: hn1 = "BEST - Tầng 1", hn2 = "MABANG - Tầng 2", nx = "Nhập xuất"; bỏ tên ZYVN-HN1/2. Đường dẫn /hn1/, /hn2/ và dữ liệu giữ nguyên.
