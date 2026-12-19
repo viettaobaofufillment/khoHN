@@ -100,3 +100,16 @@
     - Importer hiện "Tăng ca tại …" cho các dòng này.
   - Đã lưu 72 lượt tăng ca Vận đơn. Bỏ Vinh Quý 01/12, Lê Thị Thương 06/12, Quang Thắng 13/12 (người dùng không lưu tăng ca của 3 lượt này).
   - Tổng hotro src hieu-suat tầng 1: 95 lượt / 148 giờ, trong đó 76 lượt tăng ca / 85,57 giờ.
+- **19/12** — commit 745d076, deploy Cloudflare 7d87082c (functions đổi): thêm **trang Nhập xuất** `/nx/`, làm như một tầng.
+  - Người dùng (bực): "đều của nhập xuất đừng có đẩy vào vận đơn nói bao lần rồi?", "làm như cái tầng 1 tầng 2 ấy".
+  - **QUY TẮC:** người hồ sơ Nhập xuất (kể cả Hàng hoàn) KHÔNG BAO GIỜ ghi vào trang tầng 1 / tầng 2. Mọi đóng góp, tăng ca của họ ghi ở trang `/nx/`.
+  - Thay đổi code:
+    - SITES có thêm "nx"; FLOOR_PAGE nhận /nx/; tang.json thêm { id:"nx", name:"Nhập xuất" } để chọn trong danh sách tầng.
+    - Trang nx không có tab Vị trí Tầng 1 và Xếp lịch tuần, vì các tab đó gắn data-floor.
+  - Importer:
+    - Trang tầng bỏ dòng của người Nhập xuất. Trang nx chỉ lấy người Nhập xuất, lấy cả BEST lẫn MABANG; bộ phận Vận Đơn Tầng 1/2 theo hệ thống.
+    - Tăng ca ngay ở bộ phận mình: trang tầng tính cho Vận đơn, trang nx tính cho Nhập xuất/Hàng hoàn (kể cả bước "Nhận hàng hoàn" khi là tăng ca).
+  - Dữ liệu đã sửa trên web:
+    - Xóa 11 lượt hotro của người Nhập xuất ở hn1 (Kiên, Thùy Trang, Minh Chính, Quang Thắng 12/12, Hoài Nam, Mạnh Khiêm). Bản sao lưu ở scratchpad nx_moved_backup.json; không có trong repo.
+    - Nhập file 01–17/12 vào nx: 30 lượt / 104,98 giờ (12 lượt là tăng ca), gồm cả việc Vận đơn tầng 2 (MABANG).
+    - hn1 và hn2 không còn lượt nào của người Nhập xuất.
