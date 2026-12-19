@@ -91,3 +91,12 @@
   - 04/12: 4,25 giờ, sáng M4.
   - 05/12: 8 giờ, Nhặt hàng.
   - 08/12, 15/12, 17/12: 4,25 giờ, sáng Nhặt hàng (posdays đánh dấu HT).
+- **19/12** — commit 6304706, và nhập dữ liệu vào Đóng góp tầng 1.
+  - Đã lưu 14 lượt hỗ trợ còn lại từ file 01–17/12:
+    - Nhập Xuất → Vận Đơn Tầng 1: Đức Kiên 02, 12/12; Thùy Trang 07, 09, 10/12; Minh Chính 11, 13, 16/12; Quang Thắng 12/12; Hoài Nam 14/12; Mạnh Khiêm 17/12.
+    - Vận Đơn → Nhập Xuất trên BEST: Lê Thị Thương 04, 05/12; Bảo Thy 05/12.
+  - Quy tắc mới (người dùng: "tăng ca cho vận đơn thì ai tăng ca vẫn ghi nhận vào đóng góp"):
+    - Người Vận đơn tăng ca ngay ở Vận đơn cũng được ghi vào hotro, bộ phận "Vận Đơn Tầng N", `ot:true`, giờ = giờ tăng ca, không áp ngưỡng số đơn.
+    - Importer hiện "Tăng ca tại …" cho các dòng này.
+  - Đã lưu 72 lượt tăng ca Vận đơn. Bỏ Vinh Quý 01/12, Lê Thị Thương 06/12, Quang Thắng 13/12 (người dùng không lưu tăng ca của 3 lượt này).
+  - Tổng hotro src hieu-suat tầng 1: 95 lượt / 148 giờ, trong đó 76 lượt tăng ca / 85,57 giờ.
