@@ -102,6 +102,15 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
   - Loại "Third-party Partner Platform (ISV)": doanh nghiệp có giấy phép, cung cấp dịch vụ cho người bán Shopee. App loại ERP System được gọi mọi API trừ Chat và Ads.
   - App mới chạy ở sandbox; bấm Go Live thì Shopee duyệt trong khoảng 24 giờ. Email đăng ký không đổi được.
 - 20/12: người dùng chọn "Dùng API với shop mới". Shop mới không đủ điều kiện loại Seller, nên đã hỏi người dùng đi theo ISV (công ty fulfillment) hay dùng shop Yêu Thích/Mall sẵn có. Trước đó: người dùng muốn TikTok tự động và hỏi cách khác cho Shopee. Đã đề xuất: Shopee qua API chính thức; TikTok cần tìm kênh chính thức (TikTok Shop Partner API) hoặc xin chấp thuận bằng văn bản. Chờ người dùng quyết định.
+- 20/12: người dùng chưa có công ty, giấy phép hay shop Yêu Thích/Mall, nên **chưa dùng được Open Platform**. Shopee không gửi thông báo chính sách qua email.
+- **Đang thử Google Alerts (20/12 → 27/12/2026).** Google được điều khoản Shopee miễn trừ (công cụ tìm kiếm). Claude chỉ đọc nguồn cấp RSS của Google, không truy cập trang sàn. Người dùng đã tạo 3 cảnh báo, gửi về dạng nguồn cấp RSS:
+  1. `site:banhang.shopee.vn/edu`
+  2. `site:seller-vn.tiktok.com`
+  3. `Shopee OR "TikTok Shop" chính sách người bán` (tin báo chí)
+  - Link nguồn cấp **không ghi vào repo**. Chỉ người dùng và phiên Claude giữ.
+  - 20/12: cả 3 nguồn cấp trả HTTP 200, đúng tên cảnh báo, chưa có mục nào. Điều này là bình thường vì cảnh báo chỉ báo kết quả mới sau khi tạo.
+  - Hẹn kiểm tra giữa kỳ 23/12 và đánh giá 27/12. Khi đánh giá, nhờ người dùng tự xem các bài đã đăng trên Shopee Uni và TikTok Shop Academy để biết Google bỏ sót bài nào.
+  - Đủ tốt thì bật phiên kiểm tra hằng ngày: Claude tóm tắt, người dùng duyệt trong chat, rồi mới đưa lên SOC. Chỉ đưa tóm tắt kèm link, không chép nguyên bài. Lúc đó phải thay dữ liệu minh họa bằng tệp dữ liệu thật.
 
 ## Lệnh chạy dự án
 ```bash
