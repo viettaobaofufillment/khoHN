@@ -95,7 +95,9 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
 - **Điều khoản Shopee** (help.shopee.vn/portal/article/77243, mục 3.1): *"bạn sẽ không sử dụng bất kỳ robot, chương trình do thám (spider) hay bất kỳ thiết bị tự động hoặc phương thức thủ công nào để theo dõi, thống kê, thu thập hoặc sao chép Nội Dung của Shopee khi chưa có sự đồng ý trước bằng văn bản của Shopee"*. Cũng cấm nhân bản nội dung lên website khác.
   - Kết luận: **tự động theo dõi Shopee trái điều khoản**, dù robots.txt cho phép. Đã dừng, không tạo lịch kiểm tra tự động.
 - TikTok Shop: chưa đọc được điều khoản (trang điều khoản nằm ở tên miền chưa mở mạng). Điều khoản chung của TikTok thường cũng cấm truy cập tự động, cần kiểm chứng trước khi bật.
-- Chờ người dùng quyết định cách làm tiếp.
+- **Điều khoản TikTok** (www.tiktok.com/legal/page/row/terms-of-service/vi-VN): cấm *"trích xuất hoặc thu thập tự động dữ liệu hoặc nội dung từ nền tảng — dù thực hiện thủ công hay bằng các công cụ tự động như bot — trừ khi chúng tôi đã cung cấp hoặc chấp thuận phương thức đó bằng văn bản"*. Điều khoản này loại trừ "Sản phẩm thương mại" (TikTok Shop có điều khoản riêng, chưa đọc được).
+- **Kênh chính thức của Shopee:** Shopee Open Platform có API `v2.shop.get_shop_notification`, trả về thông báo trong Kênh Người Bán của shop (tiêu đề, nội dung, link, thời gian tạo; tối đa 50 tin mỗi lần). Muốn dùng phải có tài khoản nhà phát triển, tạo ứng dụng được Shopee duyệt, rồi chủ shop cấp quyền cho ứng dụng. Khóa ký yêu cầu phải nằm ở máy chủ (Cloudflare secret), không để ở trình duyệt.
+- 20/12: người dùng muốn TikTok tự động và hỏi cách khác cho Shopee. Đã đề xuất: Shopee qua API chính thức; TikTok cần tìm kênh chính thức (TikTok Shop Partner API) hoặc xin chấp thuận bằng văn bản. Chờ người dùng quyết định.
 
 ## Lệnh chạy dự án
 ```bash

@@ -407,4 +407,4 @@
 - **20/12** (không sửa code web): khảo sát nguồn thật cho SOC (người dùng chọn cách A: Claude kiểm tra theo lịch, duyệt trong chat).
   - Phiên chuyển sang môi trường "khoHN" và thêm mạng cho trang người bán của Shopee/TikTok cùng các máy chủ phụ. Môi trường này không có khóa Cloudflare: deploy `functions/` phải làm từ môi trường Default.
   - **Điều khoản Shopee 3.1 cấm robot hoặc thiết bị tự động theo dõi, thu thập nội dung khi chưa có văn bản đồng ý.** Đã dừng, chưa tạo lịch tự động, chờ người dùng quyết định. Chi tiết trong `soc/PROJECT_STATUS.md`.
-
+- **20/12** (không sửa code web): đọc điều khoản TikTok (cũng cấm thu thập tự động khi chưa có văn bản chấp thuận). Tìm thấy API chính thức Shopee `v2.shop.get_shop_notification`. Môi trường khoHN được thêm www.tiktok.com và open.shopee.com. Chưa tạo lịch tự động. Chi tiết trong `soc/PROJECT_STATUS.md`.
