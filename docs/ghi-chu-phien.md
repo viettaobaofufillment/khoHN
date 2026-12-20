@@ -404,3 +404,7 @@
 - Đã tạo D1 `soc` (bfa75998-58c6-4763-9ac1-1927810aa14f), trống, **chưa gắn binding** vào project Pages. Giữ lại phòng khi cần; xóa được.
 - Không sửa dữ liệu trên web. Cập nhật `soc/PROJECT_STATUS.md`.
 - **20/12** (không sửa code web, không deploy): người dùng chọn xóa D1 `soc` (bfa75998…). Trước khi xóa đã kiểm tra: 0 bảng, không gắn binding. Đã xóa; tài khoản Cloudflare chỉ còn D1 `kho-hn`. Kiểm tra lại /hn2/, /api/config, /soc/ đều 200.
+- **20/12** (không sửa code web): khảo sát nguồn thật cho SOC (người dùng chọn cách A: Claude kiểm tra theo lịch, duyệt trong chat).
+  - Phiên chuyển sang môi trường "khoHN" và thêm mạng cho trang người bán của Shopee/TikTok cùng các máy chủ phụ. Môi trường này không có khóa Cloudflare: deploy `functions/` phải làm từ môi trường Default.
+  - **Điều khoản Shopee 3.1 cấm robot hoặc thiết bị tự động theo dõi, thu thập nội dung khi chưa có văn bản đồng ý.** Đã dừng, chưa tạo lịch tự động, chờ người dùng quyết định. Chi tiết trong `soc/PROJECT_STATUS.md`.
+

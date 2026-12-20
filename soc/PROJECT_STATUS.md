@@ -87,6 +87,16 @@ Người dùng: *"phần này chỉ dùng để cập nhật thông tin từ sà
 - Database D1 `soc` tạo ngày 20/12 (trống, chưa gắn vào website) **đã xóa** cùng ngày theo yêu cầu người dùng.
 - Lưu ý nếu sau này lấy dữ liệu thật: website không có đăng nhập, nên mọi chức năng sửa hoặc duyệt dữ liệu thì ai có link cũng dùng được.
 
+## Khảo sát nguồn thật và điều khoản (20/12/2026)
+Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng duyệt trong chat. Kết quả khảo sát trước khi bật:
+- **Nguồn đọc được** (sau khi mở mạng cho máy chủ phụ của sàn):
+  - Shopee Uni, mục "Thông Báo Mới" (`banhang.shopee.vn/edu/category?sub_cat_id=1726` Cập Nhật Mới Nhất, `1110` Quy Định Shopee, `1109` Tính năng mới, Cập Nhật Vận Chuyển). Mỗi bài có ngày đăng, kể cả các "Bản tin" lễ Tết.
+  - TikTok Shop Academy, trang "Cập nhật chính sách mới nhất" (ghi theo ngày, có ngày hiệu lực).
+- **Điều khoản Shopee** (help.shopee.vn/portal/article/77243, mục 3.1): *"bạn sẽ không sử dụng bất kỳ robot, chương trình do thám (spider) hay bất kỳ thiết bị tự động hoặc phương thức thủ công nào để theo dõi, thống kê, thu thập hoặc sao chép Nội Dung của Shopee khi chưa có sự đồng ý trước bằng văn bản của Shopee"*. Cũng cấm nhân bản nội dung lên website khác.
+  - Kết luận: **tự động theo dõi Shopee trái điều khoản**, dù robots.txt cho phép. Đã dừng, không tạo lịch kiểm tra tự động.
+- TikTok Shop: chưa đọc được điều khoản (trang điều khoản nằm ở tên miền chưa mở mạng). Điều khoản chung của TikTok thường cũng cấm truy cập tự động, cần kiểm chứng trước khi bật.
+- Chờ người dùng quyết định cách làm tiếp.
+
 ## Lệnh chạy dự án
 ```bash
 npm install          # cài thư viện (lần đầu)
