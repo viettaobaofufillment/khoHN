@@ -84,7 +84,7 @@ Các tình huống trong mục 10 của đặc tả đã kiểm được ở m�
 Người dùng: *"phần này chỉ dùng để cập nhật thông tin từ sàn nên không cần tạo tài khoản hay cấp quyền quản trị, chỉ cần tạo nút click để chuyển sang là được, những phần nào dự định build thì bỏ qua"*.
 - Giữ nguyên SOC như hiện tại: giao diện ở `/soc/` (dữ liệu minh họa) và nút chuyển từ Kho HN (đã có).
 - **Không làm** đăng nhập, tài khoản quản trị hay phân quyền. Các giai đoạn còn lại tạm dừng, chỉ làm khi người dùng yêu cầu.
-- Database D1 `soc` (id `bfa75998-58c6-4763-9ac1-1927810aa14f`) đã tạo ngày 20/12 nhưng **còn trống, chưa gắn vào website**. Giữ lại phòng khi sau này cần lưu thông tin từ sàn; xóa được bất cứ lúc nào.
+- Database D1 `soc` tạo ngày 20/12 (trống, chưa gắn vào website) **đã xóa** cùng ngày theo yêu cầu người dùng.
 - Lưu ý nếu sau này lấy dữ liệu thật: website không có đăng nhập, nên mọi chức năng sửa hoặc duyệt dữ liệu thì ai có link cũng dùng được.
 
 ## Lệnh chạy dự án

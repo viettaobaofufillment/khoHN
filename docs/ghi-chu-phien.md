@@ -403,4 +403,4 @@
 - **QUY TẮC:** không thêm đăng nhập, tài khoản hay phân quyền cho SOC. Không tự làm tiếp các giai đoạn của SOC khi người dùng chưa yêu cầu.
 - Đã tạo D1 `soc` (bfa75998-58c6-4763-9ac1-1927810aa14f), trống, **chưa gắn binding** vào project Pages. Giữ lại phòng khi cần; xóa được.
 - Không sửa dữ liệu trên web. Cập nhật `soc/PROJECT_STATUS.md`.
-
+- **20/12** (không sửa code web, không deploy): người dùng chọn xóa D1 `soc` (bfa75998…). Trước khi xóa đã kiểm tra: 0 bảng, không gắn binding. Đã xóa; tài khoản Cloudflare chỉ còn D1 `kho-hn`. Kiểm tra lại /hn2/, /api/config, /soc/ đều 200.
