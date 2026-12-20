@@ -97,7 +97,11 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
 - TikTok Shop: chưa đọc được điều khoản (trang điều khoản nằm ở tên miền chưa mở mạng). Điều khoản chung của TikTok thường cũng cấm truy cập tự động, cần kiểm chứng trước khi bật.
 - **Điều khoản TikTok** (www.tiktok.com/legal/page/row/terms-of-service/vi-VN): cấm *"trích xuất hoặc thu thập tự động dữ liệu hoặc nội dung từ nền tảng — dù thực hiện thủ công hay bằng các công cụ tự động như bot — trừ khi chúng tôi đã cung cấp hoặc chấp thuận phương thức đó bằng văn bản"*. Điều khoản này loại trừ "Sản phẩm thương mại" (TikTok Shop có điều khoản riêng, chưa đọc được).
 - **Kênh chính thức của Shopee:** Shopee Open Platform có API `v2.shop.get_shop_notification`, trả về thông báo trong Kênh Người Bán của shop (tiêu đề, nội dung, link, thời gian tạo; tối đa 50 tin mỗi lần). Muốn dùng phải có tài khoản nhà phát triển, tạo ứng dụng được Shopee duyệt, rồi chủ shop cấp quyền cho ứng dụng. Khóa ký yêu cầu phải nằm ở máy chủ (Cloudflare secret), không để ở trình duyệt.
-- 20/12: người dùng muốn TikTok tự động và hỏi cách khác cho Shopee. Đã đề xuất: Shopee qua API chính thức; TikTok cần tìm kênh chính thức (TikTok Shop Partner API) hoặc xin chấp thuận bằng văn bản. Chờ người dùng quyết định.
+- **Điều kiện Shopee Open Platform** (developer-guide/12, cập nhật 10/09/2026):
+  - Loại "Shopee Seller" (Individual / Registered Business, chỉ phục vụ shop của mình) ở **VN chỉ dành cho Shop Yêu Thích hoặc Shopee Mall**, nên shop mới lập không đủ điều kiện.
+  - Loại "Third-party Partner Platform (ISV)": doanh nghiệp có giấy phép, cung cấp dịch vụ cho người bán Shopee. App loại ERP System được gọi mọi API trừ Chat và Ads.
+  - App mới chạy ở sandbox; bấm Go Live thì Shopee duyệt trong khoảng 24 giờ. Email đăng ký không đổi được.
+- 20/12: người dùng chọn "Dùng API với shop mới". Shop mới không đủ điều kiện loại Seller, nên đã hỏi người dùng đi theo ISV (công ty fulfillment) hay dùng shop Yêu Thích/Mall sẵn có. Trước đó: người dùng muốn TikTok tự động và hỏi cách khác cho Shopee. Đã đề xuất: Shopee qua API chính thức; TikTok cần tìm kênh chính thức (TikTok Shop Partner API) hoặc xin chấp thuận bằng văn bản. Chờ người dùng quyết định.
 
 ## Lệnh chạy dự án
 ```bash
