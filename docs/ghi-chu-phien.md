@@ -397,3 +397,10 @@
     - Bích Ngọc: Nhặt sáng 8/12.
   - w20261214: Bích Ngọc Nhặt sáng 15/12 và 17/12.
 - Không thêm 3 người vào danh sách T1 vì họ đang ở T2. Bản sao trước khi sửa: t1/lichtuan_backup_before_rotate3.json.
+
+## 2026-12-20 — Seller Operation Center: bỏ Giai đoạn 2 (không sửa code web, không deploy)
+- Người dùng: SOC "chỉ dùng để cập nhật thông tin từ sàn nên không cần tạo tài khoản hay cấp quyền quản trị, chỉ cần tạo nút click để chuyển sang là được, những phần nào dự định build thì bỏ qua".
+- **QUY TẮC:** không thêm đăng nhập, tài khoản hay phân quyền cho SOC. Không tự làm tiếp các giai đoạn của SOC khi người dùng chưa yêu cầu.
+- Đã tạo D1 `soc` (bfa75998-58c6-4763-9ac1-1927810aa14f), trống, **chưa gắn binding** vào project Pages. Giữ lại phòng khi cần; xóa được.
+- Không sửa dữ liệu trên web. Cập nhật `soc/PROJECT_STATUS.md`.
+

@@ -1,6 +1,6 @@
 # PROJECT_STATUS: Seller Operation Center
 
-*Cập nhật lần cuối: 19/12/2026*
+*Cập nhật lần cuối: 20/12/2026*
 
 ## Tổng quan tiến độ
 
@@ -8,12 +8,12 @@
 |---|---|---|
 | 0 | Chuẩn bị, lập kế hoạch | ✅ Kế hoạch đã duyệt (19/12/2026). Code nằm trong kho khoHN, thư mục `soc/` |
 | 1 | Giao diện với dữ liệu minh họa | ✅ Hoàn thành, đã kiểm thử, đã gộp vào website Kho HN tại `/soc/`. ⏳ Chờ người dùng xem và góp ý |
-| 2 | Supabase: database, đăng nhập, phân quyền | ⬜ Chưa bắt đầu |
-| 3 | Bộ thu thập nguồn công khai | ⬜ Chưa bắt đầu |
-| 4 | Claude API phân tích | ⬜ Chưa bắt đầu |
-| 5 | Trung tâm phê duyệt (thật) | ⬜ Chưa bắt đầu |
-| 6 | Tự động hóa theo lịch | ⬜ Chưa bắt đầu |
-| 7 | Triển khai chính thức, bàn giao | ⬜ Chưa bắt đầu |
+| 2 | Database, đăng nhập, phân quyền | ⏸️ **Bỏ qua** theo yêu cầu người dùng (20/12/2026) |
+| 3 | Bộ thu thập nguồn công khai | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
+| 4 | Claude API phân tích | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
+| 5 | Trung tâm phê duyệt (thật) | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
+| 6 | Tự động hóa theo lịch | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
+| 7 | Triển khai chính thức, bàn giao | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
 
 ---
 
@@ -80,10 +80,12 @@ Các tình huống trong mục 10 của đặc tả đã kiểm được ở m�
 - `seller-vn.tiktok.com`: không có robots.txt. Trang dùng JavaScript.
 - Chưa tìm thấy RSS hay API công khai. **Chưa rà soát điều khoản dịch vụ** (làm trước Giai đoạn 3).
 
-## Việc tiếp theo
-1. Người dùng xem https://khohn.pages.dev/soc/ và góp ý chỉnh sửa (nếu có).
-2. Trước Giai đoạn 2: quyết định cách đăng nhập cho Trung tâm phê duyệt. Kho HN hiện **không có mật khẩu**, ai có link cũng sửa được, nên phần duyệt của SOC cần bảo vệ riêng.
-3. Bắt đầu Giai đoạn 2 sau khi người dùng đồng ý.
+## Quyết định ngày 20/12/2026
+Người dùng: *"phần này chỉ dùng để cập nhật thông tin từ sàn nên không cần tạo tài khoản hay cấp quyền quản trị, chỉ cần tạo nút click để chuyển sang là được, những phần nào dự định build thì bỏ qua"*.
+- Giữ nguyên SOC như hiện tại: giao diện ở `/soc/` (dữ liệu minh họa) và nút chuyển từ Kho HN (đã có).
+- **Không làm** đăng nhập, tài khoản quản trị hay phân quyền. Các giai đoạn còn lại tạm dừng, chỉ làm khi người dùng yêu cầu.
+- Database D1 `soc` (id `bfa75998-58c6-4763-9ac1-1927810aa14f`) đã tạo ngày 20/12 nhưng **còn trống, chưa gắn vào website**. Giữ lại phòng khi sau này cần lưu thông tin từ sàn; xóa được bất cứ lúc nào.
+- Lưu ý nếu sau này lấy dữ liệu thật: website không có đăng nhập, nên mọi chức năng sửa hoặc duyệt dữ liệu thì ai có link cũng dùng được.
 
 ## Lệnh chạy dự án
 ```bash
