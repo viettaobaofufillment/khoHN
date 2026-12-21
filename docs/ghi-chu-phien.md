@@ -575,3 +575,16 @@
   - Chú thích màu cũng đổi thành dạng thẻ.
   - hn2 không đổi; vẫn giữ nền vàng / cam cho ô đóng đơn đôi / nhiều.
   - Đã xem bằng ảnh chụp, cả chế độ sáng và tối; không lỗi trang, không có lệnh ghi.
+- **21/12** commit eea8ba3: sửa thuật toán xếp tuần Tầng 1 (generateT1).
+  - Quấn bỉm đầu giờ: người dùng chọn "nhặt hoặc bàn, ai ít lần hơn" và "chị Quyết đi làm thì chị quấn".
+    - Tạp vụ đi làm sáng đó được chọn trước, kể cả người cố định (bỏ điều kiện !p.fix).
+    - Không có tạp vụ thì chọn trong người đang nhặt hàng hoặc ở bàn thường (không bàn 8, không người cố định): không trùng hôm qua, ai ít lần nhất trong 4 tuần.
+    - Đã sửa chữ quy tắc trong thẻ 2 cho khớp.
+  - Người dùng thấy "Dương đóng gói cả tuần" là sai luật. Nguyên nhân: hết đợt đóng gói, code chọn giữa nhặt và kiểu đóng gói còn lại theo tỉ lệ, nên có thể đi máy → bàn liền.
+    - Nay hết đợt đóng gói thì sang nhặt, đúng luật "mỗi đợt một nhóm, hết đợt đổi nhóm".
+    - Người vẫn có thể ở quá đợt khi buổi đó thiếu người: web ưu tiên đủ máy / bàn trước rồi báo "thiếu người nhặt hàng".
+  - Đã thử tuần 21/12 trên bản trong máy (chặn ghi), có cả trường hợp chị Quyết nghỉ T4–T6:
+    - Dương: M2 ba ngày rồi sang nhặt.
+    - Quấn bỉm: chị Quyết các ngày chị đi làm; Thanh Tâm (nhặt) 23/12, Thái Anh (nhặt) 24/12.
+    - Không lỗi trang.
+  - Còn dở: lịch tuần 21/12 trên web được xếp lúc 08:27 bằng luật cũ, chưa xếp lại; chờ người dùng.
