@@ -549,3 +549,15 @@
     - w20261221: thêm Ngô Anh Tú, Trần Duy Nhất. Giữ nguyên Trần Vinh Quý (chờ xếp ca, chưa có công) và Trần Thị Hành (đã có vị trí 21/12).
   - Không đụng: hn2 w20261019 (Lịch công tháng 10 lệch nhiều so với lịch tuần cũ); hn2 w20261109 và w20261123 (không có Lịch công); nx w20261221 đã khớp.
   - Còn dở: Lịch công hn2 có tên viết sai "Đình Bích Ngọc", "Nguyên Phúc Trường" (sẽ thành hai người khác nhau trong thống kê). Chưa sửa, chờ người dùng đồng ý.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn2_cc_before_rename.json, hn2_w21_before_qh.json, hn2_cfg_before_qh.json): làm theo lời người dùng.
+  - Lịch công hn2: sửa tên sai thành tên đúng.
+    - "Đình Bích Ngọc" → "Đinh Bích Ngọc": 12 ngày, 15–27/12.
+    - "Nguyên Phúc Trường" → "Nguyễn Phúc Trường": 9 ngày, 02, 03 và 21–27/12.
+    - Cách sửa: tạo bản ghi mới theo id của tên đúng, xóa bản ghi cũ. Không trùng ngày nào. Các bảng khác không có tên sai.
+  - hn2 w20261221: Trần Vinh Quý nghỉ cả tuần (LN 21–27/12).
+  - Trần Thị Hành là tạp vụ hỗ trợ vận đơn, không có Lịch công là đúng:
+    - Trong tuần: type TP; ô 21/12 khóa sửa tay "Tập kết lô (bàn tạp vụ)".
+    - Quy tắc T2 (cauhinh config.people): "chỉ làm" Tạp vụ (hỗ trợ vận đơn) cả ngày.
+    - Thêm vào danh sách đã lưu hn2 với type TP, Ca 1.
+  - Chị Quyết (hn1) đã là tạp vụ (TP) từ trước, không đổi.
+  - Đã thử "Sắp xếp lại" ở hn2 trên bản trong máy (chặn ghi): Hành được xếp Tạp vụ 22–27/12, giữ ô 21/12; Quý không có ô nào; không lỗi trang.
