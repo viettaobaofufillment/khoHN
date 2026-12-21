@@ -624,3 +624,9 @@
   - Quấn bỉm đầu giờ: Đào Thị Ngọc Ánh (sơ đồ ghi ở "Hành lang - Quấn bỉm" buổi sáng). Ghi là sáng Nhặt hàng kèm QB.
   - Tiến Anh nghỉ.
   - Sau đó xếp lại 23–27/12 bằng code mới, giữ các ô ✎, để luân chuyển tính tiếp từ ngày 22. Còn cảnh báo thiếu người nhặt CN 27/12.
+- **21/12** commit 2adb691: người dùng báo tăng ca ở chính bộ phận mình mà web lại trừ giờ ("ở bộ phận mình 7h / 8h"). Nguyên nhân: lượt nhập tay không có giờ đi – về nên không tính được phần tăng ca.
+  - Code: thêm ownDept(dept): hn1 = Vận Đơn Tầng 1; hn2 = Vận Đơn Tầng 2; nx = Nhập xuất / Hàng hoàn / Trả hàng hoàn.
+    - Lượt vào chính bộ phận đó luôn là tăng ca: lưu ot true, otHours = số giờ; khi hiển thị cũng tính như vậy.
+    - Sửa lượt từ bộ phận mình sang bộ phận khác thì bỏ cờ tăng ca.
+  - Dữ liệu (bản sao: scratchpad sync/hn1_hotro_before_ownot.json): hn1 hotro 21/12, đặt ot true cho Huyền Trang, Mạnh Khiêm, Quang Thắng (mỗi người 1 giờ ở Vận Đơn Tầng 1). Các bộ phận mình khác (hn1 có 74 lượt, nx 36 lượt) đã đúng từ trước.
+  - Còn hỏi: Trần Ngọc Huyền 21/12 hỗ trợ Vận Đơn Tầng 2 1 giờ, không có giờ đi – về nên chưa biết có phải tăng ca không.
