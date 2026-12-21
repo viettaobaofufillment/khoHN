@@ -561,3 +561,8 @@
     - Thêm vào danh sách đã lưu hn2 với type TP, Ca 1.
   - Chị Quyết (hn1) đã là tạp vụ (TP) từ trước, không đổi.
   - Đã thử "Sắp xếp lại" ở hn2 trên bản trong máy (chặn ghi): Hành được xếp Tạp vụ 22–27/12, giữ ô 21/12; Quý không có ô nào; không lỗi trang.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn2_cfg_before_pack.json): người dùng nói "Hành chỉ đóng gói thôi".
+  - Quy tắc T2 của Trần Thị Hành đổi thành "chỉ làm" Đóng gói cả ngày (thay cho Tạp vụ).
+  - Ô 21/12 vẫn giữ "Tập kết lô (bàn tạp vụ)" theo sơ đồ đã duyệt.
+  - Thử "Sắp xếp lại" trên bản trong máy (chặn ghi): Hành được xếp đóng gói ở các bàn 22–27/12.
+  - Lịch tuần trên web chưa xếp lại; chờ người dùng bấm.
