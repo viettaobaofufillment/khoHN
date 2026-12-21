@@ -656,7 +656,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
           <li>Bàn 8 (hàng nặng): ưu tiên nam, kể cả đang trong đợt nhặt hàng.</li>
           <li>Đủ máy (mỗi máy 1 người) và ít nhất 1 bàn thường, rồi đến đủ người nhặt. Thiếu người thì lo đóng gói trước, chỗ trống để lại và báo.</li>
           <li>Người còn lại xếp theo độ đều: mỗi đợt ở một nhóm (nhặt / đóng gói), hết đợt thì sang nhóm kia; vào đóng gói thì đổi máy ↔ bàn so với lần trước, chọn máy / bàn ít đứng nhất trong 4 tuần, giữ nguyên chỗ trong cả đợt.</li>
-          <li>Quấn bỉm đầu giờ (7:30–9:30, nhãn <span class="tg qb">QB</span>): tạp vụ đi làm sáng đó (chị Quyết đi làm thì chị quấn); không có thì một người đang nhặt hàng hoặc ở bàn thường (không bàn 8, không người cố định), không trùng hôm qua, ai ít lần nhất trong 4 tuần.</li>
+          <li>Quấn bỉm đầu giờ (7:30–9:30, nhãn <span class="tg qb">QB</span>): một người khác sang hỗ trợ chị Quyết — ngày chị Quyết nghỉ thì người làm thay chị quấn luôn; không thì tạp vụ đi làm sáng đó; không có thì một người đang nhặt hàng hoặc ở bàn thường (không bàn 8, không người cố định), không trùng hôm qua, ai ít lần nhất trong 4 tuần.</li>
         </ol></div>
       <div class="cfg" style="margin-top:10px">
         <div><span class="lbl">Mỗi buổi tối thiểu</span>
@@ -2302,8 +2302,10 @@ function generateT1(staffAll, prevPlan){
     }
     // 4) quấn bỉm đầu giờ (sáng)
     if (cfg.qb && !staff.some(p=>used.am.get(p.id)?.qb)){
-      // tạp vụ đi làm sáng đó (kể cả chị Quyết cố định đơn bộ & quấn bỉm); không có thì người nhặt hàng hoặc bàn thường, ai ít lần nhất
-      let q = staff.find(p=>p.type==="TP" && used.am.has(p.id));
+      // quy tắc chốt 23/11 mục 3, 8: quấn bỉm đầu giờ là một người khác sang hỗ trợ chị Quyết (người cố định đơn bộ không tự quấn)
+      // ngày chị Quyết nghỉ: người làm thay đơn bộ quấn luôn; không thì tạp vụ không cố định đi làm sáng;
+      // không có thì người đang nhặt hàng hoặc bàn thường (không bàn 8 / máy / phát / người cố định), không trùng hôm qua, ít lần nhất 4 tuần
+      let q = staff.find(p=>!p.fix && used.am.get(p.id)?.pos===T1_DB) || staff.find(p=>p.type==="TP" && !p.fix && used.am.has(p.id));
       const qOk = p => { const c = used.am.get(p.id); return rot(p) && c && !c.ht && (c.pos===T1_PICK || (isBan(c.pos) && c.pos!=="B8")); };
       const qSort = (a,b)=> hp(a).qb-hp(b).qb || viCmp(nm(a),nm(b));
       if (!q) q = staff.filter(p=>qOk(p) && !hp(p).qbDay.has(addD(iso,-1))).sort(qSort)[0];
