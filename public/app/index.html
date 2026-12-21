@@ -335,8 +335,10 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);background:var
 .eday .eh .cnt{margin-left:auto;font-size:12px;font-weight:600;border-radius:999px;padding:0 8px;background:color-mix(in srgb,var(--danger) 14%,var(--paper));color:var(--danger)}
 .eday .eh .cnt.zero{background:transparent;color:var(--muted);font-weight:400}
 .eday ul{list-style:none;margin:0;padding:4px 0;display:flex;flex-direction:column}
-.eday li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:4px 10px;font-size:13px}
+.eday li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:4px 10px;font-size:13px}
 .eday li .who{font-weight:600}
+.eday li.editing{background:var(--paper-2,#f1f4f7);box-shadow:inset 3px 0 0 var(--today,#2f6fed)}
+.edhint{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--today,#2f6fed);font-weight:600}
 .eday li .what{color:var(--muted);font-size:12px}
 .eday li .times{font-variant-numeric:tabular-nums;font-weight:700}
 .eday .ef{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px auto;gap:4px;padding:8px 10px;border-top:1px dashed var(--line);margin-top:auto}
@@ -2614,18 +2616,19 @@ function renderWeek(){
     const n = rows.reduce((a,r)=>a+r.count,0);
     return `<div class="eday${iso===todayIso?" today":""}" data-d="${iso}">
       <div class="eh"><b>${WDS[i]}</b><span class="muted">${ddmm(d)}</span><span class="cnt${n?"":" zero"}">${n?n+" lỗi":"Không lỗi"}</span></div>
-      ${rows.length ? `<ul>${rows.map(r=>`<li data-id="${esc(r.id)}"><div><div class="who">${esc(r.name)}</div><div class="what">${esc(r.error)}</div>${r.orders.length?`<div class="what" style="font-size:12px">Mã đơn: <b>${r.orders.map(esc).join(", ")}</b></div>`:""}</div>
-        <span class="times">×${r.count}</span><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa lỗi" ${ro?"disabled":""}>✕</button></li>`).join("")}</ul>` : `<div class="empty muted">Chưa ghi lỗi.</div>`}
+      ${rows.length ? `<ul>${rows.map(r=>`<li data-id="${esc(r.id)}"${E.editing?.id===r.id?' class="editing"':""}><div><div class="who">${esc(r.name)}</div><div class="what">${esc(r.error)}</div>${r.orders.length?`<div class="what" style="font-size:12px">Mã đơn: <b>${r.orders.map(esc).join(", ")}</b></div>`:""}</div>
+        <span class="times">×${r.count}</span><button class="btn sm ghost" data-act="ed" aria-label="Sửa lỗi" title="Sửa" ${ro?"disabled":""}>✎</button><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa lỗi" ${ro?"disabled":""}>✕</button></li>`).join("")}</ul>` : `<div class="empty muted">Chưa ghi lỗi.</div>`}
       <form class="ef" autocomplete="off">
         <input type="text" name="who" list="dlErrNames" placeholder="Nhân viên" aria-label="Nhân viên ${ddmm(d)}" required ${ro?"disabled":""}>
         <input type="text" name="err" list="dlErrTypes" placeholder="Lỗi" aria-label="Lỗi ${ddmm(d)}" required ${ro?"disabled":""}>
         <input type="number" name="cnt" min="1" max="999" value="1" aria-label="Số lần" ${ro?"disabled":""}>
-        <button class="btn primary" type="submit" aria-label="Thêm lỗi" ${ro?"disabled":""}>+</button>
+        <button class="btn primary" type="submit" aria-label="${E.editing?.date===iso?"Lưu sửa":"Thêm lỗi"}" ${ro?"disabled":""}>${E.editing?.date===iso?"Lưu":"+"}</button>
         <div class="ordbox" style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px" hidden>
           <span class="muted" style="font-size:12px">Mã đơn bị lỗi — mỗi ô một mã, bấm "+ Thêm mã đơn" để thêm dòng</span>
           <div class="ordrows" style="display:flex;flex-direction:column;gap:6px">${ordRow("",0,ro)}</div>
           <button type="button" class="btn sm" data-act="addord" style="align-self:flex-start" ${ro?"disabled":""}>+ Thêm mã đơn</button>
         </div>
+        ${E.editing?.date===iso?`<div class="edhint">Đang sửa lỗi đã ghi <button type="button" class="btn sm" data-act="cancel">Hủy sửa</button></div>`:""}
       </form></div>`; }).join("");
   for (const f of document.querySelectorAll("#eDays form")){ const k = keep[f.closest(".eday").dataset.d]; if (k){ f.elements.who.value = k.who; f.elements.err.value = k.err; f.elements.cnt.value = k.cnt || 1; setOrds(f, Array.isArray(k.ord) ? k.ord : (k.ord ? [k.ord] : []), ro); } syncOrd(f); }
   if (actDay && actName){ const el = document.querySelector(`.eday[data-d="${actDay}"] form`)?.elements[actName]; if (el) el.focus(); }
@@ -2701,6 +2704,13 @@ $("eDays").addEventListener("submit", async e => {
   if (withOrd && !codes.length){ f.querySelector(".ordbox").hidden = false; f.querySelector(".ordin").focus(); return; }
   let count = Math.max(1, Math.round(Number(F.cnt.value)||1));
   E.busy = true; f.querySelector("button").disabled = true;
+  if (E.editing && E.editing.date===date){
+    const oc = withOrd ? [...new Set([...f.querySelectorAll(".ordin")].map(x=>x.value.replace(/\s+/g," ").trim()).filter(Boolean))] : [];   // khi sửa: mỗi ô là một mã đơn (mã cũ có thể chứa dấu cách, vd "… · KH 8027")
+    try { await saveEdit(date, name, error, oc, withOrd ? oc.length : count); await rememberType(error); saved(null);
+      E.editing = null; renderWeek(); fillErr(date, name, "", 1, [])?.elements.err.focus(); }
+    catch(err){ saved(err); }
+    E.busy = false; const nb = document.querySelector(`.eday[data-d="${date}"] form button`); if (nb) nb.disabled = false; return;
+  }
   try {
     const ref = E.col.doc(keyId(date, name, error)), snap = await ref.get();
     if (withOrd){   // số lần = số mã đơn (mã trùng không cộng lại)
@@ -2718,11 +2728,40 @@ $("eDays").addEventListener("submit", async e => {
   } catch(err){ saved(err); }
   E.busy = false; f.querySelector("button").disabled = false;
 });
+function fillErr(date, who, err, cnt, ord){ const f = document.querySelector(`.eday[data-d="${date}"] form`); if (!f) return null;
+  f.elements.who.value = who; f.elements.err.value = err; f.elements.cnt.value = cnt || 1; setOrds(f, ord); syncOrd(f); if (ord.length) f.elements.cnt.value = ord.length; return f; }
+/* Sửa một lần lỗi đã ghi: đổi người / lỗi / số lần / mã đơn. Đổi người hoặc lỗi thì chuyển sang bản ghi mới (trùng bản có sẵn thì gộp) */
+async function saveEdit(date, name, error, orders, count){
+  const old = E.week.find(x=>x.id===E.editing.id); if (!old) return;
+  const now = new Date().toISOString(), nid = keyId(date, name, error);
+  if (old.orders.length && isPickPack(old.error)) await scRemoveFrom(date, old.name, old.orders);
+  if (isAbsent(old.error) && !(isAbsent(error) && old.name===name)) await absentOff(date, old.name);
+  const oref = E.col.doc(old.id), ov = (await oref.get()).data() || {};
+  if (nid===old.id){ const v = { ...ov, date, name, error, count, updatedAt: now }; if (orders.length) v.orders = orders; else delete v.orders; await oref.set(v); }
+  else {
+    const ref = E.col.doc(nid), snap = await ref.get();
+    if (snap.exists){ const v = snap.data() || {}, eo = Array.isArray(v.orders) ? v.orders.map(String) : [];
+      if (orders.length){ const all = [...new Set([...eo, ...orders])]; await ref.set({ ...v, orders: all, count: all.length, updatedAt: now }); }
+      else await ref.set({ ...v, count: (Number(v.count)||0) + count, updatedAt: now }); }
+    else await ref.set({ date, name, error, count, ...(orders.length ? { orders } : {}), createdAt: ov.createdAt || now, updatedAt: now });
+    await oref.delete();
+  }
+  if (orders.length && isPickPack(error)) await scAddFrom(date, name, error, orders);
+  if (isAbsent(error)) await absentOn(date, name);
+}
+$("eDays").addEventListener("click", e => {
+  const b = e.target.closest('[data-act="ed"],[data-act="cancel"]'); if (!b) return;
+  if (b.dataset.act==="cancel"){ const d = E.editing?.date; E.editing = null; renderWeek(); if (d) fillErr(d, "", "", 1, []); return; }
+  const r = E.week.find(x=>x.id===b.closest("li").dataset.id); if (!r) return;
+  const prev = E.editing?.date; E.editing = { id:r.id, date:r.date }; renderWeek();
+  if (prev && prev!==r.date) fillErr(prev, "", "", 1, []);
+  fillErr(r.date, r.name, r.error, r.count, r.orders)?.elements.who.focus();
+});
 $("eDays").addEventListener("click", async e => {
   const b = e.target.closest('[data-act="rm"]'); if (!b || !E.col) return;
   const li = b.closest("li");
   if (b.dataset.confirm !== "1"){ b.dataset.confirm = "1"; b.textContent = "Xóa?"; setTimeout(()=>{ if (b.isConnected){ b.dataset.confirm=""; b.textContent="✕"; } }, 3000); return; }
-  b.disabled = true;
+  b.disabled = true; if (E.editing?.id===li.dataset.id) E.editing = null;
   try { const r = E.week.find(x=>x.id===li.dataset.id); await E.col.doc(li.dataset.id).delete();
     if (r && r.orders.length && isPickPack(r.error)) await scRemoveFrom(r.date, r.name, r.orders);
     if (r && isAbsent(r.error)) await absentOff(r.date, r.name);
@@ -2818,7 +2857,7 @@ $("xErr").onclick = () => {
     ...(s4.length>3 ? [{ name:"Ma don kem loi", rows:s4, cols:[6,13,28,30,34], layout:{ title:[0], head:[2] } }] : [])], $("xErrSt"), $("xErr"));
 };
 $("eThisMonth").onclick = () => { const n = new Date(); setRange(isoOf(new Date(n.getFullYear(), n.getMonth(), 1)), isoOf(new Date(n.getFullYear(), n.getMonth()+1, 0))); };
-function goWeek(delta){ E.monday.setDate(E.monday.getDate()+7*delta); subscribeWeek(); const ds = days(); setRange(isoOf(ds[0]), isoOf(ds[6])); }
+function goWeek(delta){ E.editing = null; E.monday.setDate(E.monday.getDate()+7*delta); subscribeWeek(); const ds = days(); setRange(isoOf(ds[0]), isoOf(ds[6])); }
 $("ePrev").onclick = () => goWeek(-1); $("eNext").onclick = () => goWeek(1);
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => { if (b.dataset.tab==="loi"){ renderWeek(); renderSummary(); renderLists(); } });
 
@@ -2990,6 +3029,13 @@ function normTime(t){ const s = String(t||"").trim().toLowerCase().replace(/\s+/
 const toMin = t => { const n = normTime(t); const m = n && /^(\d{2}):(\d{2})$/.exec(n); return m ? (+m[1])*60 + (+m[2]) : null; };
 function calcHours(a, b){ const x = toMin(a), y = toMin(b); if (x==null || y==null || y<=x) return null;
   const br = [[585,600],[720,780],[900,915]].reduce((s,[p,q])=>s + Math.max(0, Math.min(y,q) - Math.max(x,p)), 0); return Math.round((y - x - br)/60*100)/100; }
+/* phần giờ hỗ trợ nằm ngoài ca làm (Ca 1 7:00–16:30 · HC 7:30–17:00 · Ca 2 8:30–18:00) là tăng ca → không trừ vào giờ ở bộ phận mình */
+const SHIFT_WIN = { "Ca 1":[420,990], "HC":[450,1020], "Ca 2":[510,1080] };
+function otFields(from, to, shift, hours, off){ const x = toMin(from), y = toMin(to); if (x==null || y==null || y<=x || !(hours>0)) return {};
+  let [a,b] = SHIFT_WIN[shift] || SHIFT_WIN.HC;
+  if (off==="am") [a,b] = [780,1110]; else if (off==="pm") b = 720;   // chỉ làm chiều 13:00–18:30 · chỉ làm sáng đến 12:00
+  const out = Math.max(0, Math.min(y,a) - x) + Math.max(0, y - Math.max(x,b));
+  const ot = Math.min(hours, Math.round(out/60*100)/100); return ot>0 ? { otHours: ot, ...(ot>=hours ? { ot:true } : {}) } : {}; }
 
 const H = { monday: mondayOf(new Date()), db:null, col:null, week:[], range:[], cong:[], depts:[], roster:[], congNames:[], weekNames:[],
   from:null, to:null, unsubWeek:null, unsubRange:null, unsubCong:null, unsubWk:null, unsubAbs:null, absent:new Set(), unsubNames:[], busy:false, editDept:null, editVal:null,
@@ -3037,9 +3083,9 @@ function renderWeek(){
     const h = rows.reduce((a,r)=>a+r.hours,0);
     return `<div class="eday${iso===todayIso?" today":""}" data-d="${iso}">
       <div class="eh"><b>${WDS[i]}</b><span class="muted">${ddmm(d)}</span><span class="cnt sup${rows.length?"":" zero"}">${rows.length?`${rows.length} lượt · ${fmtH(h)}h`:"Không có"}</span></div>
-      ${rows.length ? `<ul>${rows.map(r=>`<li data-id="${esc(r.id)}"><div><div class="who">${esc(r.name)}</div>
+      ${rows.length ? `<ul>${rows.map(r=>`<li data-id="${esc(r.id)}"${H.editing?.id===r.id?' class="editing"':""}><div><div class="who">${esc(r.name)}</div>
         <div class="what"><span class="dtag">${esc(r.dept)}</span>${r.otH?` <span class="pill" title="Làm thêm ngoài giờ, không trừ vào giờ ở bộ phận gốc">${r.ot?"tăng ca":`gồm ${fmtH(r.otH)}h tăng ca`}</span>`:""}${r.from&&r.to?` ${esc(r.from)}–${esc(r.to)}`:""}</div></div>
-        <span class="times">${fmtH(r.hours)}h</span><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa lượt hỗ trợ" ${ro?"disabled":""}>✕</button></li>`).join("")}</ul>`
+        <span class="times">${fmtH(r.hours)}h</span><button class="btn sm ghost" data-act="ed" aria-label="Sửa lượt hỗ trợ" title="Sửa" ${ro?"disabled":""}>✎</button><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa lượt hỗ trợ" ${ro?"disabled":""}>✕</button></li>`).join("")}</ul>`
         : `<div class="empty muted">Chưa ghi.</div>`}
       ${sumHtml(rows, iso)}
       <form class="sf" autocomplete="off">
@@ -3048,7 +3094,8 @@ function renderWeek(){
         <label class="w2">Đi<input type="text" name="from" inputmode="decimal" placeholder="vd 8:30" title="Gõ kiểu 24 giờ: dưới 12 là sáng, 13, 14… là chiều" ${ro?"disabled":""}></label>
         <label class="w2">Về<input type="text" name="to" inputmode="decimal" placeholder="vd 15:30" title="Gõ kiểu 24 giờ: dưới 12 là sáng, 13, 14… là chiều" ${ro?"disabled":""}></label>
         <label class="w1">Giờ<input type="number" name="hrs" min="0" max="24" step="0.25" ${ro?"disabled":""}></label>
-        <button class="btn primary w1" type="submit" aria-label="Thêm lượt hỗ trợ" ${ro?"disabled":""}>+</button>
+        <button class="btn primary w1" type="submit" aria-label="${H.editing?.date===iso?"Lưu sửa":"Thêm lượt hỗ trợ"}" ${ro?"disabled":""}>${H.editing?.date===iso?"Lưu":"+"}</button>
+        ${H.editing?.date===iso?`<div class="edhint">Đang sửa lượt đã ghi <button type="button" class="btn sm" data-act="cancel">Hủy sửa</button></div>`:""}
       </form></div>`; }).join("");
   for (const f of document.querySelectorAll("#supDays form")){ const k = keep[f.closest(".eday").dataset.d];
     if (k){ const F = f.elements; F.who.value = k.who; F.dept.value = k.dept; F.from.value = k.from; F.to.value = k.to; F.hrs.value = k.hrs; } }
@@ -3173,9 +3220,19 @@ $("supDays").addEventListener("submit", async e => {
   if (!(hours>0)){ $("sSaved").textContent = "Nhập giờ đi – giờ về, hoặc số giờ hỗ trợ."; F.from.focus(); return; }
   H.busy = true; f.querySelector("button").disabled = true;
   try {
-    const id = `${date.replace(/-/g,"")}_${slug(name)}-${hash(name)}_${Date.now().toString(36)}`;
-    await H.col.doc(id).set({ date, name, dept, from: from||"", to: to||"", hours: Math.round(hours*100)/100,
-      shift: shiftOf(name, date), base: baseHours(name, date), createdAt: new Date().toISOString() });   // lưu luôn ca và giờ làm của ngày đó
+    const hr = Math.round(hours*100)/100, sh = shiftOf(name, date);
+    const rec = { date, name, dept, from: from||"", to: to||"", hours: hr, shift: sh, base: baseHours(name, date), ...otFields(from, to, sh, hr, staffOf(name, date)?.offs?.[date]) };   // lưu luôn ca và giờ làm của ngày đó
+    if (H.editing && H.editing.date===date){   // đang sửa một lượt đã ghi
+      const old = H.week.find(x=>x.id===H.editing.id);
+      if (old){ const ref = H.col.doc(old.id), v = { ...((await ref.get()).data() || {}) };
+        if (from && to){ delete v.otHours; delete v.ot; }   // có giờ đi – về → tính lại tăng ca; không có thì giữ tăng ca cũ (vd lượt nhập từ file hiệu suất)
+        else if (v.otHours!=null){ v.otHours = Math.min(Number(v.otHours)||0, hr); if (v.ot && v.otHours < hr) delete v.ot; }
+        await ref.set({ ...v, ...rec, updatedAt: new Date().toISOString() }); }
+      H.editing = null; renderWeek();
+    } else {
+      const id = `${date.replace(/-/g,"")}_${slug(name)}-${hash(name)}_${Date.now().toString(36)}`;
+      await H.col.doc(id).set({ ...rec, createdAt: new Date().toISOString() });
+    }
     await rememberDept(dept); saved(null);
     keep[date] = { who:name, dept:"", from:"", to:"", hrs:"" };
     const nf = document.querySelector(`#supDays .eday[data-d="${date}"] form`);
@@ -3183,10 +3240,21 @@ $("supDays").addEventListener("submit", async e => {
   } catch(err){ saved(err); }
   H.busy = false; f.querySelector("button").disabled = false;
 });
+$("supDays").addEventListener("click", e => {
+  const b = e.target.closest('[data-act="ed"],[data-act="cancel"]'); if (!b) return;
+  const fill = (d, v) => { const f = document.querySelector(`#supDays .eday[data-d="${d}"] form`); if (!f) return null; const F = f.elements;
+    F.who.value = v[0]; F.dept.value = v[1]; F.from.value = v[2]; F.to.value = v[3]; F.hrs.value = v[4]; return f; };
+  if (b.dataset.act==="cancel"){ const d = H.editing?.date; H.editing = null; renderWeek(); if (d) fill(d, ["","","","",""]); return; }
+  const r = H.week.find(x=>x.id===b.closest("li").dataset.id); if (!r) return;
+  const prev = H.editing?.date; H.editing = { id:r.id, date:r.date }; renderWeek();
+  if (prev && prev!==r.date) fill(prev, ["","","","",""]);
+  fill(r.date, [r.name, r.dept, r.from, r.to, String(r.hours)])?.elements.who.focus();
+});
 $("supDays").addEventListener("click", async e => {
   const b = e.target.closest('[data-act="rm"]'); if (!b || !H.col) return;
   if (b.dataset.confirm !== "1"){ b.dataset.confirm = "1"; b.textContent = "Xóa?"; setTimeout(()=>{ if (b.isConnected){ b.dataset.confirm=""; b.textContent="✕"; } }, 3000); return; }
-  b.disabled = true; try { await H.col.doc(b.closest("li").dataset.id).delete(); saved(null); } catch(err){ saved(err); }
+  b.disabled = true; const id = b.closest("li").dataset.id; if (H.editing?.id===id) H.editing = null;
+  try { await H.col.doc(id).delete(); saved(null); } catch(err){ saved(err); }
 });
 $("sDepts").addEventListener("click", async e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
@@ -3207,7 +3275,7 @@ $("sFrom").addEventListener("change", () => { if ($("sFrom").value){ H.from = $(
 $("sTo").addEventListener("change", () => { if ($("sTo").value){ H.to = $("sTo").value; if (H.from && H.from > H.to){ H.from = H.to; $("sFrom").value = H.from; } subscribeRange(); } });
 $("sThisWeek").onclick = () => { const ds = days(); setRange(isoOf(ds[0]), isoOf(ds[6])); };
 $("sThisMonth").onclick = () => { const n = new Date(); setRange(isoOf(new Date(n.getFullYear(), n.getMonth(), 1)), isoOf(new Date(n.getFullYear(), n.getMonth()+1, 0))); };
-function goWeek(delta){ H.monday.setDate(H.monday.getDate()+7*delta); subscribeWeek(); const ds = days(); setRange(isoOf(ds[0]), isoOf(ds[6])); }
+function goWeek(delta){ H.editing = null; H.monday.setDate(H.monday.getDate()+7*delta); subscribeWeek(); const ds = days(); setRange(isoOf(ds[0]), isoOf(ds[6])); }
 $("sPrev").onclick = () => goWeek(-1); $("sNext").onclick = () => goWeek(1);
 for (const b of document.querySelectorAll(".tab")) b.addEventListener("click", () => { if (b.dataset.tab==="hotro"){ renderWeek(); renderSummary(); renderLists(); renderGy(); } });
 
