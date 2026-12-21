@@ -291,6 +291,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);background:var
 .tg.t-ret{background:#ffd9c7;color:#7a2a07}
 .tg.t-ret2{background:#f6d6ef;color:#6b1756}
 .tg.t-wb{background:#fff0a8;color:#5c4700}
+.tg.k-ban{background:var(--k-ban);color:var(--k-ban-i)}.tg.k-b8{background:var(--k-b8);color:var(--k-b8-i)}.tg.k-may{background:var(--k-may);color:var(--k-may-i)}.tg.k-pick{background:var(--k-pick);color:var(--k-pick-i)}.tg.k-phat{background:var(--k-phat);color:var(--k-phat-i)}.tg.k-db{background:var(--k-db);color:var(--k-db-i)}.tg.k-other{background:var(--k-other);color:var(--k-other-i)}
 .tg.qb{background:#ffe1ec;color:#8a1748;font-weight:700}
 :root{--k-ban:#ece6fb;--k-ban-i:#3b2a78;--k-b8:#d9cdf7;--k-b8-i:#2e1d6b;--k-may:#dbe8ff;--k-may-i:#173a70;--k-pick:#d6f1e6;--k-pick-i:#145a40;--k-phat:#fff0c4;--k-phat-i:#5c4500;--k-db:#ffe3ee;--k-db-i:#7a1f48;--k-other:#eef0f3;--k-other-i:#3a4250;}
 :root[data-theme="dark"]{--k-ban:#2f2848;--k-ban-i:#d6ccff;--k-b8:#3d3466;--k-b8-i:#e2dbff;--k-may:#1f2f4d;--k-may-i:#c4d7ff;--k-pick:#1f4436;--k-pick-i:#a6e8cb;--k-phat:#45391a;--k-phat-i:#ffe08a;--k-db:#432234;--k-db-i:#ffd0e2;--k-other:#2a2d36;--k-other-i:#d0d5de;}
@@ -716,9 +717,9 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
         <button class="btn xbtn" id="xWeek" hidden>⬇ Xuất Excel lịch tuần</button>
         <button class="btn" id="wToCong" disabled>Ghi vị trí sang Lịch công</button></div>
       <div class="row only-t2" style="gap:6px;font-size:12px"><span class="tg sub-dbl">Ô nền vàng = đóng đơn đôi</span><span class="tg sub-mul">Ô nền cam = đóng đơn nhiều</span></div>
-      <div class="row" data-floor="nx" style="gap:6px;font-size:12px"><span class="t1sw k-phat">Nhận / giao hàng</span><span class="t1sw k-may">Kiểm hàng đến</span><span class="t1sw k-pick">Lên kệ · sắp xếp kho</span><span class="t1sw k-db">Bàn hàng hoàn</span><span class="t1sw k-ban">Xe nâng</span><span class="t1sw k-other">Việc khác</span></div>
+      <div class="row" data-floor="nx" style="gap:6px;font-size:12px"><span class="tg k-phat">Nhận / giao hàng</span><span class="tg k-may">Kiểm hàng đến</span><span class="tg k-pick">Lên kệ · sắp xếp kho</span><span class="tg k-db">Bàn hàng hoàn</span><span class="tg k-ban">Xe nâng</span><span class="tg k-other">Việc khác</span></div>
       <div class="muted" data-floor="nx" style="font-size:13px">Bấm vào một ô để chọn vị trí; ô đã chọn có dấu ✎.</div>
-      <div class="row only-t1" data-floor="hn1" style="gap:6px;font-size:12px"><span class="t1sw k-ban">Bàn</span><span class="t1sw k-b8">Bàn 8</span><span class="t1sw k-may">Máy</span><span class="t1sw k-pick">Nhặt hàng</span><span class="t1sw k-phat">Phát hàng</span><span class="t1sw k-db">Đơn bộ &amp; quấn bỉm</span><span class="tg qb">QB</span> quấn bỉm đầu giờ · chỉ gồm người làm chính của tầng 1, không đưa người khu khác sang hỗ trợ</div>
+      <div class="row only-t1" data-floor="hn1" style="gap:6px;font-size:12px"><span class="tg tb">Bàn</span><span class="tg k-b8">Bàn 8</span><span class="tg k-may">Máy</span><span class="tg t-pick">Nhặt hàng</span><span class="tg t-ship">Phát hàng</span><span class="tg k-db">Đơn bộ &amp; quấn bỉm</span><span class="tg qb">QB</span> quấn bỉm đầu giờ · chỉ gồm người làm chính của tầng 1, không đưa người khu khác sang hỗ trợ</div>
       <div class="muted only-t1" data-floor="hn1" style="font-size:13px">Bấm vào một ô để sửa tay; ô sửa tay có dấu ✎. Lịch 01–19/12 chép từ bảng vị trí cũ nên đều là ô sửa tay.</div>
       <div class="muted only-t2" style="font-size:13px">Bấm vào một ô để sửa tay. Tự xếp chỉ làm nhặt hàng, đóng gói (và phát hàng theo ưu tiên). Ô sửa tay sang Nhập xuất, Hàng hoàn, Trả hàng hoàn, Vận đơn tầng 1 (có dấu ✎) được giữ nguyên khi sắp xếp lại.</div>
       <div id="wEditor"></div>
@@ -1791,7 +1792,8 @@ const EXTRA_TASKS = ["Nhập xuất", "Hàng hoàn", "Trả hàng hoàn", "Vận
 const taskCls = t => t===PICK ? "t-pick" : t===PACK ? "t-pack" : /phát/i.test(t) ? "t-ship" : /nhập xuất/i.test(t) ? "t-io" : /^trả hàng hoàn/i.test(t) ? "t-ret2" : /hàng hoàn/i.test(t) ? "t-ret" : /vận đơn/i.test(t) ? "t-wb" : "t-other";
 const SUBLBL = { "đôi":"Đóng đơn đôi", "nhiều":"Đóng đơn nhiều" };
 const taskLabel = c => c.task===PACK && c.sub ? SUBLBL[c.sub] : c.task;
-const subCls = c => NX ? (c && c.pos ? " k-" + grpNx(c.pos) : "") : T1 ? (c && c.pos ? " k-" + grp1(c.pos) + (c.pos==="B8" ? " k-b8" : "") : "") : c && c.task===PACK && c.sub ? (c.sub==="đôi" ? " sub-dbl" : " sub-mul") : "";
+// tầng 1 / nhập xuất: giao diện như tầng 2 — ô nền trắng, vị trí là thẻ màu (cellT1)
+const subCls = c => T1 ? "" : c && c.task===PACK && c.sub ? (c.sub==="đôi" ? " sub-dbl" : " sub-mul") : "";
 function cellHTML(c){ if (T1) return cellT1(c); if (!c) return "";
   if (c.task===PACK && c.sub) return (c.tables||[]).map(t=>`<span class="tg tb">Bàn ${t}</span>`).join("") + (c.tables?.length?"<br>":"") + `<span class="tg t-pack">${esc(SUBLBL[c.sub])}${c.manual?" ✎":""}</span>`;
   if (c.manual && c.task!==PICK && c.task!==PACK) return (c.tables||[]).map(t=>`<span class="tg tb">Bàn ${t}</span>`).join("") + (c.tables?.length?"<br>":"") + `<span class="tg ${taskCls(c.task)}" title="Sửa tay — giữ nguyên khi sắp xếp lại">✎ ${esc(c.task)}</span>`; return (c.tables||[]).map(t=>`<span class="tg tb">Bàn ${t}</span>`).join("") + (c.tables?.length?"<br>":"") + `<span class="tg ${taskCls(c.task)}">${esc(c.task)}</span>`; }
@@ -2093,8 +2095,10 @@ function t1StaffCols(p, ro){
     <td><select class="sel fixsel${fv?" on":""}" id="sf_${p.id}" data-f="fix" aria-label="Cố định" ${ro?"disabled":""}><option value="">—</option><option value="db" ${fv==="db"?"selected":""}>Đơn bộ &amp; quấn bỉm</option>${T1_TABLES.filter(t=>t!==8).map(t=>`<option value="ban:${t}" ${fv==="ban:"+t?"selected":""}>Bàn ${t}</option>`).join("")}</select></td>`;
 }
 // tầng 1: màu nền cả ô theo vị trí, chữ thường
+const T1CHIP = { ban:"tb", pick:"t-pick", phat:"t-ship", other:"t-other" };
+const chipCls = pos => NX ? "k-" + grpNx(pos) : pos==="B8" ? "k-b8" : (T1CHIP[grp1(pos)] || "k-" + grp1(pos));
 function cellT1(c){ if (!c || !c.pos) return "";
-  return `<span class="t1l"${c.manual?' title="Sửa tay — giữ nguyên khi sắp xếp lại"':""}>${c.manual?'<span class="mk">✎</span>':""}${esc(posName(c.pos))}</span>` +
+  return `<span class="tg ${chipCls(c.pos)}"${c.manual?' title="Sửa tay — giữ nguyên khi sắp xếp lại"':""}>${c.manual?"✎ ":""}${esc(posName(c.pos))}</span>` +
     (c.qb ? `<span class="tg qb" title="Quấn bỉm đầu giờ 7:30–9:30">QB</span>` : "") +
     (c.note ? `<br><span class="tg nt">${esc(c.note)}</span>` : "");
 }
