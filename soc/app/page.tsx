@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   CalendarClock,
-  ClipboardCheck,
   Database,
   Inbox,
   LayoutDashboard,
@@ -71,9 +70,11 @@ function LatestColumn({ platform }: { platform: Platform }) {
         Mới nhất: {PLATFORM_LABEL[platform]}
       </SectionTitle>
       <div className="space-y-3">
-        {items.map((p) => (
-          <PolicyCard key={p.id} policy={p} showPlatform={false} />
-        ))}
+        {items.length === 0 ? (
+          <Card className="p-4 text-sm text-slate-500">Chưa có thông báo nào được duyệt.</Card>
+        ) : (
+          items.map((p) => <PolicyCard key={p.id} policy={p} showPlatform={false} />)
+        )}
       </div>
     </section>
   );
@@ -88,25 +89,17 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title="Tổng quan"
-        description="Tóm tắt thông báo mới, phiếu chờ duyệt, lịch nghỉ sắp tới và tình trạng các nguồn dữ liệu."
+        description="Tóm tắt thông báo mới, lịch nghỉ sắp tới và tình trạng các nguồn dữ liệu. Chỉ gồm bài đã được duyệt trong chat."
         icon={<LayoutDashboard className="h-5 w-5" />}
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
-          label="Mới phát hiện"
+          label="Mới công bố"
           value={stats.newThisWeek}
           hint="Trong 7 ngày qua"
           icon={<Inbox className="h-4 w-4" />}
           href="/tra-cuu"
-        />
-        <StatCard
-          label="Chờ duyệt"
-          value={stats.pendingReview}
-          hint="Gồm cả phiếu cần kiểm tra lại"
-          icon={<ClipboardCheck className="h-4 w-4" />}
-          href="/phe-duyet"
-          tone={stats.pendingReview > 0 ? "warning" : "default"}
         />
         <StatCard
           label="Thay đổi quan trọng"

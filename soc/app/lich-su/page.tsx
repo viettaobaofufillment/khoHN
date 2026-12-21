@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileClock } from "lucide-react";
 import { DiffView } from "@/components/diff-view";
-import { Badge, PageHeader, PlatformBadge, PolicyStatusBadge, SourceLink } from "@/components/ui";
+import { Badge, EmptyState, PageHeader, PlatformBadge, PolicyStatusBadge, SourceLink } from "@/components/ui";
 import { getChanges } from "@/lib/data";
 import { formatDate, formatDateTime } from "@/lib/format";
 
@@ -17,6 +17,7 @@ export default function ChangeHistoryPage() {
         description="Phiên bản cũ và mới của từng thông báo, thời điểm phát hiện, thời điểm nguồn cập nhật, người phê duyệt, nội dung đã chỉnh sửa và trạng thái hiệu lực."
         icon={<FileClock className="h-5 w-5" />}
       />
+      {changes.length === 0 && <EmptyState>Chưa có thay đổi nào. Khi sàn sửa một thông báo đã đăng, bản cũ và bản mới sẽ hiện ở đây.</EmptyState>}
       <ol className="relative space-y-6 border-l-2 border-slate-200 pl-5 sm:pl-7">
         {changes.map((c) => (
           <li key={c.id} className="relative">

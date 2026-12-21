@@ -1,0 +1,90 @@
+1:"$Sreact.fragment"
+2:"/soc/_next/static/chunks/2r_r1mvdtd9l5.js"
+3:I[82402,["$2"],"AppShell"]
+4:I[68897,["$2"],"default"]
+5:I[9155,["$2"],"default"]
+6:I[29689,["$2"],""]
+c:I[5638,["$2"],"OutletBoundary"]
+d:"$Sreact.suspense"
+f:"ViewportBoundary"
+10:I[5638,["$2"],"$f"]
+12:"MetadataBoundary"
+13:I[5638,["$2"],"$12"]
+15:I[22639,["$2"],"default",1]
+:HL["/soc/_next/static/chunks/0eiwg0-advn3s.css","style"]
+:HL["/soc/_next/static/media/25d341d5876d8ede-s.p.2wu4yy186g04j.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/6ac706d910f2bd04-s.p.25pbmqxk8u2s7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/6bf0d8dd0c866b9f-s.p.10uaeld2xxvpt.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/77d9a04c69f7b11b-s.p.1uklb5el4zgvl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/7f1976624c2b6255-s.p.1hvvd1t-trplq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/83940f62350fcaa7-s.p.13y-iz2lazqtb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/b4fb5dfe9580f890-s.p.1zvg0ggiaivzo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/soc/_next/static/media/dd018b41519c2d93-s.p.2g-0we2o5_ngd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+8:X
+a:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$Lb",null,["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":false,"v":null}}]]
+9:[["children",{"s":{"n":"id","t":"d","k":"shopee-tet-duong-lich-2027","s":[]},"h":131584,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$8"},"c":"$Qa"}]]
+7:[["children",{"s":"thong-bao","h":262656,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$8"},"c":"$Q9"}]]
+0:{"P":null,"c":["","thong-bao","shopee-tet-duong-lich-2027",""],"q":"","i":false,"t":{"t":{"s":"","h":262672,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/soc/_next/static/chunks/0eiwg0-advn3s.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/soc/_next/static/chunks/2r_r1mvdtd9l5.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"vi","className":"_6MEfVG_variable","children":["$","body",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"mx-auto max-w-md py-16 text-center","children":[["$","p",null,{"className":"text-sm font-semibold text-teal-700","children":"404"}],["$","h1",null,{"className":"mt-2 text-2xl font-bold text-slate-900","children":"Không tìm thấy trang"}],["$","p",null,{"className":"mt-2 text-sm text-slate-600","children":"Trang bạn tìm không tồn tại hoặc đã bị gỡ."}],["$","$L6",null,{"href":"/","className":"mt-6 inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800","children":"Về trang Tổng quan"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}],"p":false,"v":null},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L10",null,{"children":"$L11"}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":"$L14"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$15",[["$","link","0",{"rel":"stylesheet","href":"/soc/_next/static/chunks/0eiwg0-advn3s.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"CEIW5Mt4lUo42lz4BMoX9"}
+16:I[34300,["$2"],"default"]
+8:C
+b:["$","article",null,{"className":"mx-auto max-w-4xl space-y-5","children":[["$","$L6",null,{"href":"/shopee","className":"inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-teal-700","children":[["$","$L16",null,{"ref":"$undefined","icon":{"name":"arrow-left","size":24,"node":[["path",{"d":"m12 19-7-7 7-7","key":"1l729n"}],["path",{"d":"M19 12H5","key":"x3x0zl"}]]},"className":"h-4 w-4","aria-hidden":true}],"Quay lại ","Shopee"]}],["$","header",null,{"className":"space-y-3","children":[["$","div",null,{"className":"flex flex-wrap items-center gap-1.5","children":[["$","span",null,{"title":"$undefined","className":"inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200","children":"Shopee"}],["$","span",null,{"title":"Cần chuẩn bị trước, có thể ảnh hưởng quy trình kho/vận chuyển.","className":"inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-200","children":[false,"Quan trọng"]}],["$","span",null,{"title":"$undefined","className":"inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset bg-white text-slate-600 ring-slate-200","children":"Lịch nghỉ lễ"}],["$","span",null,{"title":"$undefined","className":"inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200","children":"Đang hiệu lực"}]]}],["$","h1",null,{"className":"text-2xl font-bold leading-tight tracking-tight text-slate-900","children":"Bản tin Tết Dương lịch 2027"}],["$","p",null,{"className":"text-xs text-slate-500","children":["Mức độ \"","Cần chuẩn bị trước, có thể ảnh hưởng quy trình kho/vận chuyển.","\""]}]]}],["$","dl",null,{"className":"grid grid-cols-2 gap-3 text-sm sm:grid-cols-4","children":[["$","div","Ngày đăng",{"className":"rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200","children":[["$","dt",null,{"className":"text-xs text-slate-500","children":"Ngày đăng"}],["$","dd",null,{"className":"mt-0.5","children":["$","span",null,{"className":"font-medium text-slate-900","children":"14/12/2026"}]}]]}],["$","div","Phát hiện",{"className":"rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200","children":[["$","dt",null,{"className":"text-xs text-slate-500","children":"Phát hiện"}],["$","dd",null,{"className":"mt-0.5","children":["$","span",null,{"className":"font-medium text-slate-900","children":"13:30 21/12/2026"}]}]]}],["$","div","Hiệu lực",{"className":"rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200","children":[["$","dt",null,{"className":"text-xs text-slate-500","children":"Hiệu lực"}],["$","dd",null,{"className":"mt-0.5","children":["$","span",null,{"className":"font-medium text-slate-900","children":"28/12/2026 → 12/01/2027"}]}]]}],["$","div","Thu thập",{"className":"rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200","children":[["$","dt",null,{"className":"text-xs text-slate-500","children":"Thu thập"}],["$","dd",null,{"className":"mt-0.5","children":["$","span",null,{"className":"font-medium text-slate-900","children":"13:30 21/12/2026"}]}]]}]]}],["$","div",null,{"className":"rounded-xl bg-white shadow-sm ring-1 ring-slate-200 space-y-4 p-5","children":[["$","section",null,{"children":[["$","h2",null,{"className":"text-sm font-semibold uppercase tracking-wide text-slate-500","children":"Tóm tắt"}],["$","p",null,{"className":"mt-1.5 leading-relaxed text-slate-800","children":"Lịch vận chuyển, bưu cục và hạn xử lý đơn dịp 01/01/2027. SPX nghỉ lấy/giao/trả hàng ngày 01/01. Đơn kênh Nhanh tạo từ 14h ngày 31/12 được bàn giao đến 02/01. Be Delivery nghỉ bưu cục 01–03/01."}]]}],["$","section",null,{"className":"flex gap-3 rounded-lg bg-teal-50/60 p-4 ring-1 ring-inset ring-teal-100","children":[["$","$L16",null,{"ref":"$undefined","icon":{"name":"warehouse","size":24,"node":[["path",{"d":"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11","key":"pb2vm6"}],["path",{"d":"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z","key":"doq5xv"}],["path",{"d":"M6 13h12","key":"yf64js"}],["path",{"d":"M6 17h12","key":"1jwigz"}]]},"className":"mt-0.5 h-5 w-5 shrink-0 text-teal-700","aria-hidden":true}],"$L17"]}],"$L18"]}],"$L19","$L1a",false]}]
+17:["$","div",null,{"children":[["$","h2",null,{"className":"font-semibold text-teal-950","children":"Ảnh hưởng đến vận hành kho"}],["$","p",null,{"className":"mt-1 text-sm leading-relaxed text-teal-950","children":"Không giao đơn cho SPX ngày 01/01, chuẩn bị bàn giao dồn ngày 02/01. Đơn kênh Nhanh tạo từ 14h ngày 31/12 và cả ngày 01/01 phải bàn giao trong ngày 02/01 để không trễ hạn. Ưu tiên đóng gói sớm ngày 30–31/12. Khiếu nại hàng hoàn trước 23h ngày 02/01."}]]}]
+1b:Td7d,1. Lịch lấy/giao/trả hàng của đơn vị vận chuyển (ĐVVC)
+- Thứ 6, 01/01/2027: SPX nghỉ. GHN, Viettel Post, BEST Express, Green SM hoạt động nhưng hạn chế nhân sự. Vietnam Post, Grab Express, SPX Instant, Be, Ahamove bình thường.
+- Thứ 7, 02/01/2027: tất cả bình thường, riêng Green SM hạn chế nhân sự.
+- Ngày 01/01, Viettel Post vẫn lấy/giao hàng nhưng không trả hàng.
+- Ngày ĐVVC nghỉ, Shopee không phân bổ đơn mới cho ĐVVC đó và tự gia hạn đơn có hạn chót rơi vào ngày này.
+
+2. Lịch bưu cục
+- 01/01: SPX, Grab Express, Ahamove, Green SM, Be Delivery nghỉ. GHN, Viettel Post, BEST, SPX Instant hạn chế nhân sự. Vietnam Post bình thường.
+- 02/01: Be Delivery nghỉ. SPX Instant, Green SM hạn chế. Còn lại bình thường.
+- 03/01: Be Delivery nghỉ. SPX Instant hạn chế. Còn lại bình thường.
+- Bưu cục nghỉ mà đơn có hạn chót vào ngày đó và ảnh hưởng nhãn/tạ: người bán gửi khiếu nại.
+
+3. Hạn bàn giao kênh Nhanh, tủ nhận hàng, điểm nhận hàng
+(bàn giao để không trễ hạn / nhấn chuẩn bị hàng để không bị hủy / bàn giao để không bị hủy)
+- Đơn 30/12 trước 14h: 30/12 / 02/01 / 03/01
+- Đơn 30/12 từ 14h: 31/12 / 02/01 / 03/01
+- Đơn 31/12 trước 14h: 31/12 / 02/01 / 03/01
+- Đơn 31/12 từ 14h: 02/01 / 04/01 / 05/01
+- Đơn 01/01 cả ngày: 02/01 / 05/01 / 06/01
+
+4. Hạn bàn giao kênh Hàng cồng kềnh
+- Đơn 29/12 trước 14h: 31/12 / 02/01 / 04/01
+- Đơn 29/12 từ 14h: 02/01 / 02/01 / 04/01
+- Đơn 30/12 cả ngày: 02/01 / 04/01 / 06/01
+- Đơn 31/12 trước 14h: 04/01 / 05/01 / 07/01
+- Đơn 31/12 từ 14h: 05/01 / 05/01 / 07/01
+- Đơn 01/01 cả ngày: 05/01 / 05/01 / 08/01
+
+5. Hạn kênh Người bán tự vận chuyển
+- Đơn 28/12: 30/12 / 30/12 / 02/01
+- Đơn 29/12: 31/12 / 31/12 / 02/01
+- Đơn 30/12: 02/01 / 02/01 / 04/01
+- Đơn 31/12 và 01/01: 04/01 / 04/01 / 06/01
+
+6. Kênh khác
+- Kênh Trong Ngày: không phát sinh đơn từ 14h ngày 31/12/2026 đến 13h59 ngày 01/01/2027. Đơn có hạn chót 01/01 được Shopee gia hạn.
+- Kênh Hỏa Tốc: thời hạn xử lý như ngày thường.
+
+7. Tỷ lệ giao hàng nhanh (hạn bàn giao để được tính giao nhanh)
+- Đơn 31/12 trước 18h: 23h59 ngày 31/12.
+- Đơn 31/12 từ 18h: 11h59 ngày 02/01.
+- Đơn 01/01: 23h59 ngày 02/01.
+
+8. Trả hàng/hoàn tiền
+- Mốc ghi trong bản tin: 30/12/2026 (cột "Thời gian Người mua được Trả hàng/Hoàn tiền").
+- Người bán khiếu nại hàng hoàn hoặc quyết định hoàn tiền của Shopee: trước 23h ngày 02/01/2027. Các ngày khác khiếu nại như bình thường.
+
+9. Hành chính và nhãn shop
+- Vẫn khiếu nại được trên Kênh Người Bán. CSKH, vận hành ĐVVC và bộ phận xử lý khiếu nại Sao Quả Tạ/nhãn có thể chậm hơn.
+- Lệnh rút tiền xử lý như bình thường.
+- Gắn nhãn Shopee Mall: đăng ký 27–29/12, gắn 31/12; đăng ký 30/12 – 02/01, gắn 06/01. Shop Yêu Thích/Yêu Thích+: đăng ký 05/12 – 03/01, gắn 12/01.
+- Gỡ nhãn Shopee Mall: xét 21–27/12, thông báo 29/12, gỡ 07/01. Shop Yêu Thích/Yêu Thích+: xét 05/12 – 03/01, thông báo 05/01, gỡ 12/01.
+- Tỷ lệ/thời gian phản hồi Chat loại trừ tin nhắn ngày 01/01.18:["$","section",null,{"children":[["$","h2",null,{"className":"text-sm font-semibold uppercase tracking-wide text-slate-500","children":"Nội dung chi tiết"}],["$","div",null,{"className":"mt-1.5 whitespace-pre-wrap leading-relaxed text-slate-800","children":"$1b"}]]}]
+19:["$","div",null,{"className":"rounded-lg border border-amber-200 bg-amber-50 text-amber-900 p-4 text-sm","children":[["$","div",null,{"className":"flex items-center gap-1.5 font-semibold","children":[["$","$L16",null,{"ref":"$undefined","icon":{"name":"circle-exclamation-point","size":24,"node":[["circle",{"cx":"12","cy":"12","r":"10","key":"1mglay"}],["line",{"x1":"12","x2":"12","y1":"8","y2":"12","key":"1pkeuh"}],["line",{"x1":"12","x2":"12.01","y1":"16","y2":"16","key":"4dfq90"}]],"aliases":["alert-circle","circle-alert"]},"className":"h-4 w-4","aria-hidden":true}],"Điểm chưa xác minh (",3,")"]}],["$","ul",null,{"className":"mt-1 list-disc space-y-0.5 pl-5","children":[["$","li","Bản tin không ghi một ngày hiệu lực chung. Khoảng 28/12/2026 – 12/01/2027 là do Claude tổng hợp từ các bảng (đơn tự vận chuyển từ 28/12, gỡ nhãn Yêu Thích ngày 12/01).",{"children":"Bản tin không ghi một ngày hiệu lực chung. Khoảng 28/12/2026 – 12/01/2027 là do Claude tổng hợp từ các bảng (đơn tự vận chuyển từ 28/12, gỡ nhãn Yêu Thích ngày 12/01)."}],["$","li","Ý nghĩa cụ thể của mốc 30/12/2026 trong mục Trả hàng/Hoàn tiền chưa xác minh (bản tin chỉ ghi một ngày, không giải thích thêm).",{"children":"Ý nghĩa cụ thể của mốc 30/12/2026 trong mục Trả hàng/Hoàn tiền chưa xác minh (bản tin chỉ ghi một ngày, không giải thích thêm)."}],["$","li","Bản tin là ảnh. Nội dung trên được đọc từ ảnh, nên đối chiếu lại bài gốc khi cần quyết định quan trọng.",{"children":"Bản tin là ảnh. Nội dung trên được đọc từ ảnh, nên đối chiếu lại bài gốc khi cần quyết định quan trọng."}]]}]]}]
+1a:["$","div",null,{"className":"rounded-xl bg-white shadow-sm ring-1 ring-slate-200 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between","children":[["$","div",null,{"className":"text-sm text-slate-600","children":[["$","p",null,{"children":["Phê duyệt bởi ",["$","strong",null,{"className":"text-slate-800","children":"Người dùng (duyệt trong chat)"}]," lúc"," ","13:56 21/12/2026"]}],["$","p",null,{"className":"mt-0.5 break-all text-xs text-slate-500","children":["Nguồn: ","https://banhang.shopee.vn/edu/article/29014"]}]]}],["$","a",null,{"href":"https://banhang.shopee.vn/edu/article/29014","target":"_blank","rel":"noopener noreferrer nofollow","className":"inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-900 hover:underline","children":["Mở nguồn gốc",["$","$L16",null,{"ref":"$undefined","icon":{"name":"external-link","size":24,"node":[["path",{"d":"M15 3h6v6","key":"1q9fwt"}],["path",{"d":"M10 14 21 3","key":"gplh6r"}],["path",{"d":"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6","key":"a6xqqp"}]]},"className":"h-3.5 w-3.5","aria-hidden":true}]]}]]}]
+11:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0f172a"}]]
+1c:I[72484,["$2"],"IconMark"]
+e:null
+14:[["$","title","0",{"children":"Bản tin Tết Dương lịch 2027 · Seller Operation Center"}],["$","meta","1",{"name":"description","content":"Theo dõi thông báo, chính sách nhà bán và lịch vận hành của Shopee và TikTok Shop Việt Nam. Nội dung được người dùng duyệt trước khi công bố."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"icon","href":"/soc/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L1c","4",{}]]

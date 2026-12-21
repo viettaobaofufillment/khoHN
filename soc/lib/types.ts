@@ -29,7 +29,7 @@ export type ReviewStatus =
 /** Trạng thái hiệu lực của bài đã công bố. */
 export type PolicyStatus = "published" | "superseded" | "expired";
 
-export type SourceType = "sitemap" | "web_page" | "manual";
+export type SourceType = "sitemap" | "web_page" | "rss" | "manual";
 
 export type FetchHealth = "ok" | "error" | "never" | "manual_only";
 

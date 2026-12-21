@@ -31,7 +31,7 @@ Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-fl
 
 ## Seller Operation Center (`/soc/`)
 
-Khu vực theo dõi thông báo, chính sách nhà bán và lịch nghỉ lễ của Shopee và TikTok Shop: **https://khohn.pages.dev/soc/**. Trên trang Kho HN có nút **📣 Seller Operation Center** cạnh ô chọn tầng. Hiện SOC mới có **dữ liệu minh họa** (Giai đoạn 1) và không đọc hay ghi dữ liệu D1 của Kho HN.
+Khu vực theo dõi thông báo, chính sách nhà bán và lịch nghỉ lễ của Shopee và TikTok Shop: **https://khohn.pages.dev/soc/**. Trên trang Kho HN có nút **📣 Seller Operation Center** cạnh ô chọn tầng. SOC dùng dữ liệu thật đã được người dùng duyệt trong chat (`soc/lib/live-data.ts`), không đọc hay ghi dữ liệu D1 của Kho HN.
 
 Sửa SOC: làm trong `soc/`, chạy `npm run check` (lệnh này chép bản mới sang `public/soc/`), commit rồi đẩy lên GitHub. Tiến độ: `soc/PROJECT_STATUS.md`.
 

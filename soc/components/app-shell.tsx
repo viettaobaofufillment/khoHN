@@ -7,7 +7,6 @@ import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   CalendarDays,
-  ClipboardCheck,
   FileClock,
   LayoutDashboard,
   Menu,
@@ -23,7 +22,6 @@ const NAV = [
   { href: "/shopee", label: "Shopee", icon: ShoppingBag },
   { href: "/tiktok-shop", label: "TikTok Shop", icon: Store },
   { href: "/lich-van-hanh", label: "Lịch vận hành", icon: CalendarDays },
-  { href: "/phe-duyet", label: "Trung tâm phê duyệt", icon: ClipboardCheck, admin: true },
   { href: "/lich-su", label: "Lịch sử thay đổi", icon: FileClock },
   { href: "/tra-cuu", label: "Tra cứu", icon: Search },
 ];
@@ -33,11 +31,11 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLinks({ pendingCount, onNavigate }: { pendingCount: number; onNavigate?: () => void }) {
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Điều hướng chính" className="flex flex-col gap-1">
-      {NAV.map(({ href, label, icon: Icon, admin }) => {
+      {NAV.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -52,17 +50,6 @@ function NavLinks({ pendingCount, onNavigate }: { pendingCount: number; onNaviga
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden />
             <span className="flex-1">{label}</span>
-            {admin && pendingCount > 0 && (
-              <span
-                className={cn(
-                  "rounded-full px-2 text-xs font-semibold",
-                  active ? "bg-white/20 text-white" : "bg-amber-400 text-slate-900",
-                )}
-                title="Số phiếu đang chờ xử lý"
-              >
-                {pendingCount}
-              </span>
-            )}
           </Link>
         );
       })}
@@ -100,12 +87,8 @@ function Brand() {
 
 export function AppShell({
   children,
-  banner,
-  pendingCount,
 }: {
   children: ReactNode;
-  banner: ReactNode;
-  pendingCount: number;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -115,11 +98,11 @@ export function AppShell({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-slate-900 px-4 py-5 lg:flex">
         <Brand />
         <div className="mt-8 flex-1">
-          <NavLinks pendingCount={pendingCount} />
+          <NavLinks />
         </div>
         <BackToKho />
         <p className="mt-4 text-xs leading-relaxed text-slate-500">
-          Theo dõi thông báo công khai của Shopee và TikTok Shop Việt Nam. Mọi nội dung đều được người duyệt
+          Theo dõi thông báo công khai của Shopee và TikTok Shop Việt Nam. Mọi nội dung đều được người dùng duyệt
           trước khi công bố.
         </p>
       </aside>
@@ -160,7 +143,7 @@ export function AppShell({
               </button>
             </div>
             <div className="mt-6">
-              <NavLinks pendingCount={pendingCount} onNavigate={() => setOpen(false)} />
+              <NavLinks onNavigate={() => setOpen(false)} />
             </div>
             <div className="mt-6">
               <BackToKho />
@@ -170,7 +153,6 @@ export function AppShell({
       )}
 
       <div className="lg:pl-64">
-        {banner}
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
