@@ -2,7 +2,13 @@
 
 Website theo dõi thông báo, chính sách nhà bán và lịch vận hành của **Shopee Việt Nam** và **TikTok Shop Việt Nam**. Hệ thống thu thập từ nguồn công khai, AI phân tích, và **luôn có người duyệt trước khi công bố**.
 
-> ⚠️ **Hiện tại (Giai đoạn 1):** website chỉ có giao diện với **dữ liệu minh họa**. Mọi thông báo trên website đều là giả lập, có nhãn "[Minh họa]" và trỏ tới `example.com`. Chưa có thông báo thật nào.
+> **Hiện tại (từ 21/12/2026):** website dùng **dữ liệu thật** trong `lib/live-data.ts`, chỉ gồm bài người dùng đã duyệt trong chat. Không có tài khoản, không có trang quản trị.
+>
+> **Thêm bài mới:**
+> 1. Người dùng gửi link hoặc ảnh chụp thông báo.
+> 2. Claude tóm tắt, ghi rõ điểm chưa xác minh.
+> 3. Người dùng đồng ý trong chat.
+> 4. Claude thêm bài vào `lib/live-data.ts`, chạy `npm run check`, rồi commit và đẩy lên.
 
 **Địa chỉ:** https://khohn.pages.dev/soc/. Seller Operation Center là **một khu vực của website Kho HN**. Trên trang Kho HN, bấm nút **📣 Seller Operation Center** cạnh ô chọn tầng. Trong SOC có nút **Về Kho HN**.
 
@@ -82,7 +88,7 @@ components/          Khối giao diện dùng chung
 lib/
   types.ts           Kiểu dữ liệu (bám theo thiết kế database)
   data.ts            Lớp truy cập dữ liệu. Giai đoạn 2 sẽ thay bằng Supabase
-  mock-data.ts       DỮ LIỆU MINH HỌA (sẽ bị thay ở Giai đoạn 2)
+  live-data.ts       DỮ LIỆU THẬT (bài đã duyệt, lịch nghỉ, nguồn)
   format.ts          Định dạng ngày theo giờ Việt Nam, tìm kiếm không dấu
   diff.ts            So sánh hai phiên bản văn bản
   search.ts          Logic lọc của trang Tra cứu

@@ -7,7 +7,7 @@
 | GĐ | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Chuẩn bị, lập kế hoạch | ✅ Kế hoạch đã duyệt (19/12/2026). Code nằm trong kho khoHN, thư mục `soc/` |
-| 1 | Giao diện với dữ liệu minh họa | ✅ Hoàn thành, đã kiểm thử, đã gộp vào website Kho HN tại `/soc/`. ⏳ Chờ người dùng xem và góp ý |
+| 1 | Giao diện với dữ liệu minh họa | ✅ Hoàn thành, đã gộp vào Kho HN tại `/soc/`. Từ 21/12/2026 đã thay dữ liệu minh họa bằng dữ liệu thật (xem cuối file) |
 | 2 | Database, đăng nhập, phân quyền | ⏸️ **Bỏ qua** theo yêu cầu người dùng (20/12/2026) |
 | 3 | Bộ thu thập nguồn công khai | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
 | 4 | Claude API phân tích | ⏸️ Tạm dừng, chỉ làm khi người dùng yêu cầu |
@@ -111,6 +111,18 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
   - 20/12: cả 3 nguồn cấp trả HTTP 200, đúng tên cảnh báo, chưa có mục nào. Điều này là bình thường vì cảnh báo chỉ báo kết quả mới sau khi tạo.
   - Hẹn kiểm tra giữa kỳ 23/12 và đánh giá 27/12. Khi đánh giá, nhờ người dùng tự xem các bài đã đăng trên Shopee Uni và TikTok Shop Academy để biết Google bỏ sót bài nào.
   - Đủ tốt thì bật phiên kiểm tra hằng ngày: Claude tóm tắt, người dùng duyệt trong chat, rồi mới đưa lên SOC. Chỉ đưa tóm tắt kèm link, không chép nguyên bài. Lúc đó phải thay dữ liệu minh họa bằng tệp dữ liệu thật.
+
+## Dữ liệu thật (21/12/2026)
+- Người dùng gửi link bài Shopee Uni 29014 "Bản tin Tết Dương lịch 2027" và đồng ý cho phiên mở máy chủ ảnh `down-vn.img.susercontent.com`. Claude đọc bài **một lần theo yêu cầu**, không đặt lịch đọc tự động.
+- Người dùng duyệt ("có") đưa bài lên SOC.
+- `lib/mock-data.ts` đã bị thay bằng `lib/live-data.ts`, gồm:
+  - 1 thông báo.
+  - 7 sự kiện lịch vận hành.
+  - 3 nguồn: Shopee Uni nhập thủ công, Google Alerts, TikTok nhập thủ công.
+- Bỏ dải "DỮ LIỆU MINH HỌA". Bỏ trung tâm phê duyệt minh họa, vì việc duyệt diễn ra trong chat; trang `/soc/phe-duyet/` chỉ còn lời giải thích và không có trong menu. Bỏ ô "Chờ duyệt" ở trang Tổng quan.
+- Ngày "hôm nay" giờ lấy theo lúc đóng gói (giờ VN), nên mỗi lần cập nhật dữ liệu thì số "sắp tới" mới đổi.
+- Ngày hiệu lực 28/12/2026 – 12/01/2027 là Claude tổng hợp từ các bảng của bản tin. Điều này đã ghi trong "Điểm chưa xác minh" của bài.
+- 21/12: Google Alerts lúc sáng có 2 tin báo chí không liên quan (Dân trí: gian hàng bán hàng giả; 1thegioi: thuế hàng nhập giá rẻ). Đến 13h57 nguồn cấp lại trống, vì Google chỉ giữ tin mới gần đây.
 
 ## Lệnh chạy dự án
 ```bash

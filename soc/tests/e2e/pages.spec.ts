@@ -6,13 +6,13 @@ const PAGES = [
   { path: "/shopee", heading: "Shopee" },
   { path: "/tiktok-shop", heading: "TikTok Shop" },
   { path: "/lich-van-hanh", heading: "Lịch vận hành và nghỉ lễ" },
-  { path: "/phe-duyet", heading: "Trung tâm phê duyệt" },
+  { path: "/phe-duyet", heading: "Duyệt thông báo" },
   { path: "/lich-su", heading: "Lịch sử thay đổi" },
   { path: "/tra-cuu", heading: "Tra cứu" },
 ];
 
 for (const p of PAGES) {
-  test(`trang ${p.path} mở được, có nhãn dữ liệu minh họa, không lỗi`, async ({ page }) => {
+  test(`trang ${p.path} mở được, không còn nhãn minh họa, không lỗi`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -20,7 +20,8 @@ for (const p of PAGES) {
     const res = await page.goto(at(p.path));
     expect(res?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1, name: p.heading })).toBeVisible();
-    await expect(page.getByTestId("demo-banner")).toContainText("DỮ LIỆU MINH HỌA, KHÔNG PHẢI THÔNG BÁO THẬT");
+    await expect(page.getByTestId("demo-banner")).toHaveCount(0);
+    await expect(page.getByText(/Minh họa/i)).toHaveCount(0);
 
     // Không bị tràn ngang (quan trọng trên điện thoại)
     // So với chiều rộng thật của màn hình (trình duyệt điện thoại có thể tự thu nhỏ trang bị tràn)
@@ -37,30 +38,46 @@ test("trang không tồn tại trả về 404", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Không tìm thấy trang" })).toBeVisible();
 });
 
-test("trang chi tiết hiển thị đủ ba mốc ngày; thiếu ngày hiệu lực thì ghi 'Chưa xác minh'", async ({ page }) => {
-  await page.goto(at("/thong-bao/pol-s2"));
+const TET = "/thong-bao/shopee-tet-duong-lich-2027";
+
+test("trang chi tiết hiển thị đủ ba mốc ngày, điểm chưa xác minh và link nguồn thật", async ({ page }) => {
+  await page.goto(at(TET));
+  await expect(page.getByRole("heading", { level: 1, name: "Bản tin Tết Dương lịch 2027" })).toBeVisible();
   const dates = page.locator("dl").first();
   await expect(dates).toContainText("Ngày đăng");
-  await expect(dates).toContainText("10/12/2026");
+  await expect(dates).toContainText("14/12/2026");
   await expect(dates).toContainText("Phát hiện");
-  await expect(dates).toContainText("12/12/2026");
+  await expect(dates).toContainText("21/12/2026");
   await expect(dates).toContainText("Hiệu lực");
-  await expect(dates).toContainText("Chưa xác minh");
-  await expect(page.getByText("Điểm chưa xác minh (2)")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Mở nguồn gốc" })).toHaveAttribute("href", /example\.com/);
+  await expect(dates).toContainText("28/12/2026");
+  await expect(page.getByText("Điểm chưa xác minh (3)")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mở nguồn gốc" })).toHaveAttribute(
+    "href",
+    "https://banhang.shopee.vn/edu/article/29014",
+  );
 });
 
 test("bộ lọc danh mục trên trang Shopee hoạt động", async ({ page }) => {
   await page.goto(at("/shopee"));
   await page.getByRole("group", { name: "Lọc theo danh mục" }).getByRole("button", { name: /Lịch nghỉ lễ/ }).click();
   await expect(page.getByText("Hiển thị 1 thông báo")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Tết Nguyên Đán 2027/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Tết Dương lịch 2027/ })).toBeVisible();
+});
+
+test("TikTok Shop chưa có bài thì báo rõ, không hiện bài giả", async ({ page }) => {
+  await page.goto(at("/"));
+  await expect(page.getByText("Chưa có thông báo nào được duyệt.")).toBeVisible();
+});
+
+test("lịch vận hành có ngày SPX nghỉ 01/01/2027", async ({ page }) => {
+  await page.goto(at("/lich-van-hanh"));
+  await expect(page.getByRole("heading", { name: "SPX nghỉ lấy/giao/trả hàng" })).toBeVisible();
 });
 
 test("tra cứu không dấu tìm được bài có dấu", async ({ page }) => {
   await page.goto(at("/tra-cuu"));
-  await page.getByRole("searchbox", { name: "Từ khóa" }).fill("ban giao");
-  await expect(page.getByRole("heading", { name: /hạn bàn giao đơn/i })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Từ khóa" }).fill("tet duong lich");
+  await expect(page.getByRole("heading", { name: /Tết Dương lịch 2027/ })).toBeVisible();
 });
 
 test("có nút quay về Kho HN; /soc tự chuyển sang /soc/", async ({ page, isMobile }) => {
@@ -73,7 +90,7 @@ test("có nút quay về Kho HN; /soc tự chuyển sang /soc/", async ({ page, 
 
 test("file của Next.js (chữ hoa, dấu _ và $) tải được qua bộ định tuyến Kho HN", async ({ page }) => {
   // Gửi bằng trình duyệt (đi qua cùng đường mạng với người dùng)
-  for (const p of ["/soc/thong-bao/pol-s2/__next.thong-bao.$d$id.__PAGE__.txt", "/soc/favicon.ico"]) {
+  for (const p of ["/soc/thong-bao/shopee-tet-duong-lich-2027/__next.thong-bao.$d$id.__PAGE__.txt", "/soc/favicon.ico"]) {
     expect((await page.goto(p))?.status(), p).toBe(200);
   }
   expect(await page.evaluate(async () => (await fetch("/soc/", { method: "POST" })).status)).toBe(405);

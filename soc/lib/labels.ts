@@ -141,5 +141,6 @@ export const HEALTH_STYLE: Record<FetchHealth, string> = {
 export const SOURCE_TYPE_LABEL = {
   sitemap: "Sitemap",
   web_page: "Trang web công khai",
+  rss: "Nguồn cấp RSS",
   manual: "Nhập thủ công",
 } as const;
