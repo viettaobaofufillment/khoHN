@@ -566,3 +566,12 @@
   - Ô 21/12 vẫn giữ "Tập kết lô (bàn tạp vụ)" theo sơ đồ đã duyệt.
   - Thử "Sắp xếp lại" trên bản trong máy (chặn ghi): Hành được xếp đóng gói ở các bàn 22–27/12.
   - Lịch tuần trên web chưa xếp lại; chờ người dùng bấm.
+- **21/12** commit b58c825: người dùng yêu cầu "đồng bộ lại theo giao diện tầng 2, màu nền trắng, các mục đã được nhấn màu thì giữ nguyên".
+  - Tab Xếp lịch tuần của hn1 và nx giờ giống hn2: ô nền trắng, vị trí hiện thành thẻ màu (.tg), ô sửa tay có "✎ " trong thẻ.
+  - Việc có ở tầng 2 dùng màu của tầng 2: Bàn (tím nhạt, tb), Nhặt hàng (xanh đậm, t-pick), Phát hàng (xanh, t-ship).
+  - Việc riêng giữ màu cũ, dùng biến --k-*:
+    - Tầng 1: Bàn 8, Máy, Đơn bộ & quấn bỉm, QB.
+    - Nhập xuất: cả 6 nhóm.
+  - Chú thích màu cũng đổi thành dạng thẻ.
+  - hn2 không đổi; vẫn giữ nền vàng / cam cho ô đóng đơn đôi / nhiều.
+  - Đã xem bằng ảnh chụp, cả chế độ sáng và tối; không lỗi trang, không có lệnh ghi.
