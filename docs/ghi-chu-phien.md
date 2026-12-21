@@ -487,3 +487,10 @@
     - Nhật Minh: Nhận hàng hoàn, để không trùng MB 1 với Thảo Anh.
   - Bản sao: scratchpad w21/nx_w21_before_fill.json.
 - Đã kiểm tra trên trang thật (chặn ghi): nx, hn1, hn2 đều hiển thị đúng, không có lỗi trang; hn1 vẫn có bước Quy tắc và Thống kê.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad ot2/nx_cc_backup.json, ot2/nx_hotro_backup.json): ghi tăng ca Nhập xuất còn thiếu, lấy từ file phân vị trí NX 01–17/12 (giờ tăng ca = "tăng ca đến" trừ giờ hết ca). Người dùng chọn ghi cả Lịch công lẫn Đóng góp, và chỗ nào hai nguồn lệch thì lấy số lớn hơn.
+  - Lịch công nx: 25 ngày được thêm `ot` (otNote "Tăng ca <vị trí> Xh (file phân vị trí)"); 3 ngày được nâng lên: Quang Thắng 03/12 từ 1h lên 4h (nhận hàng hoàn 18:00–22:00), Quang Thắng 09/12 từ 0,5h lên 1h, Thùy Trang 05/12 từ 1h lên 1,5h.
+  - Đóng góp nx: thêm 25 lượt tăng ca, id `pv_<ngày>_<tên>_nhap-xuat-tra-ha`, bộ phận "Nhập Xuất- Trả hàng hoàn", có giờ từ–đến, ot true, src "phan-vi-tri". Sửa 3 lượt hs_ ở trên lên số lớn hơn.
+  - Người được thêm: Thanh Dung (03, 06, 07, 08, 11, 12, 15/12), Oanh (05, 06, 08, 11, 12, 15, 16/12), Tiến Sĩ (06, 10, 11, 12, 14, 15, 16/12), Văn Nam (11, 12, 16/12), Hoài Nam 05/12.
+  - Phúc Trường 06/12 đã ghi ở hn1 từ trước nên bỏ qua.
+  - Sau khi ghi: Lịch công nx có 41 ngày có tăng ca; Đóng góp nx có 37 lượt tăng ca.
+  - Còn dở: từ 18/12 chưa có file phân vị trí nên chưa đối chiếu tăng ca.
