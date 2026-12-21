@@ -631,3 +631,15 @@
   - Dữ liệu (bản sao: scratchpad sync/hn1_hotro_before_ownot.json): hn1 hotro 21/12, đặt ot true cho Huyền Trang, Mạnh Khiêm, Quang Thắng (mỗi người 1 giờ ở Vận Đơn Tầng 1). Các bộ phận mình khác (hn1 có 74 lượt, nx 36 lượt) đã đúng từ trước.
   - Còn hỏi: Trần Ngọc Huyền 21/12 hỗ trợ Vận Đơn Tầng 2 1 giờ, không có giờ đi – về nên chưa biết có phải tăng ca không.
 - **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn1_hotro_huyen_before.json): người dùng xác nhận Trần Ngọc Huyền 21/12 hỗ trợ Vận Đơn Tầng 2 là tăng ca 17:00–18:00. Đã ghi from 17:00, to 18:00, ot true, otHours 1.
+
+## 21/12/2026 — Tăng ca T1 tuần 14–20/12 theo lịch duyệt (ảnh)
+- Không đổi code. Sửa dữ liệu trực tiếp trên web theo ảnh lịch T1 có dấu "TC xh ✓". Người dùng chọn "Theo ảnh (đã duyệt)": thêm lượt còn thiếu, sửa lượt khác số theo ảnh, giữ lượt chỉ có trên web.
+- Lịch công: cột `ot` + otNote "Tăng ca Vận đơn Xh (lịch duyệt)" ghi ở site có công ngày đó. Hữu Nguyên và Vinh Quý ở hn2, Mạnh Khiêm ở nx, còn lại ở hn1.
+- Đóng góp (hotro): dept "Vận Đơn Tầng 1", ot true.
+  - Sửa hours/otHours các lượt hs_ từ hiệu suất cho khớp ảnh.
+  - Lượt mới có id `lc_<yyyymmdd>_<ccbase>_van-don-tang-1`, src "lich-duyet".
+  - Tổng 30 lượt × (cc + hotro) = 60 thay đổi. Kiểm tra lại: 0 lệch.
+- Bản sao lưu nằm ở scratchpad tc/*_backup.json.
+- Còn dở:
+  - Tiến Anh 19/12 và Hữu Nguyên 16/12 vẫn giữ thêm lượt hỗ trợ NX 1h tăng ca (nhập tay trước đó), cần hỏi xem có trùng không.
+  - Ảnh có thể còn dòng bên dưới Phùng Duy Hiếu.
