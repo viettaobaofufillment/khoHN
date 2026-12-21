@@ -494,3 +494,9 @@
   - Phúc Trường 06/12 đã ghi ở hn1 từ trước nên bỏ qua.
   - Sau khi ghi: Lịch công nx có 41 ngày có tăng ca; Đóng góp nx có 37 lượt tăng ca.
   - Còn dở: từ 18/12 chưa có file phân vị trí nên chưa đối chiếu tăng ca.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad ot2/hn1_w21_before_pm.json, nx_w21_before_pm.json, nx_cc_ngocanh_21.json): cập nhật vị trí chiều 21/12 theo sơ đồ T1 người dùng gửi.
+  - hn1 lichtuan w20261221: Thùy Dương chiều chuyển từ Nhặt hàng sang B8; Minh Phương chiều chuyển từ B8 về Nhặt hàng. Các ô khác giữ nguyên: Khiêm phát hàng; M6 Huyền Trang; M4 Thu Hà; M2 Ngọc Huyền; Quyết đơn bộ; Phương Thảo và Thanh Tâm nhặt hàng; Quang Thắng B13; Xuân B9. Chiều không ai quấn bỉm.
+  - Hoàng Ngọc Anh (người Nhập xuất, sáng ở Bàn hàng hoàn BEST 1) chiều sang T1 nhặt hàng. Theo quy tắc, không thêm Ngọc Anh vào lịch T1; chỉ ghi bên nx:
+    - nx lichtuan: ô chiều đổi thành "Hỗ trợ T1 – Nhặt hàng".
+    - Lịch công nx: posPM đổi thành "Hỗ trợ T1 - Nhặt hàng · Ca HC".
+    - Chưa ghi lượt Đóng góp (chưa biết giờ cụ thể; file hiệu suất sẽ tự ghi khi nhập).
