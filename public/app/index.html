@@ -3377,11 +3377,11 @@ $("supDays").addEventListener("submit", async e => {
   H.busy = true; f.querySelector("button").disabled = true;
   try {
     const hr = Math.round(hours*100)/100, sh = shiftOf(name, date);
-    const rec = { date, name, dept, from: from||"", to: to||"", hours: hr, shift: sh, base: baseHours(name, date), ...otFields(from, to, sh, hr, staffOf(name, date)?.offs?.[date]) };   // lưu luôn ca và giờ làm của ngày đó
+    const rec = { date, name, dept, from: from||"", to: to||"", hours: hr, shift: sh, base: baseHours(name, date), ...(ownDept(dept) ? { otHours: hr, ot: true } : otFields(from, to, sh, hr, staffOf(name, date)?.offs?.[date])) };   // lưu luôn ca và giờ làm của ngày đó; ghi vào chính bộ phận mình = tăng ca
     if (H.editing && H.editing.date===date){   // đang sửa một lượt đã ghi
       const old = H.week.find(x=>x.id===H.editing.id);
       if (old){ const ref = H.col.doc(old.id), v = { ...((await ref.get()).data() || {}) };
-        if (from && to){ delete v.otHours; delete v.ot; }   // có giờ đi – về → tính lại tăng ca; không có thì giữ tăng ca cũ (vd lượt nhập từ file hiệu suất)
+        if ((from && to) || (ownDept(v.dept) && !ownDept(dept))){ delete v.otHours; delete v.ot; }   // đổi khỏi bộ phận mình hoặc có giờ đi – về → tính lại tăng ca; không có thì giữ tăng ca cũ (vd lượt nhập từ file hiệu suất)
         else if (v.otHours!=null){ v.otHours = Math.min(Number(v.otHours)||0, hr); if (v.ot && v.otHours < hr) delete v.ot; }
         await ref.set({ ...v, ...rec, updatedAt: new Date().toISOString() }); }
       H.editing = null; renderWeek();
@@ -3512,9 +3512,13 @@ $("xSup").onclick = () => {
 };
 
 /* ---------- Kết nối dữ liệu ---------- */
-const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
+// lượt ghi vào chính bộ phận của trang (T1: Vận Đơn Tầng 1 · T2: Vận Đơn Tầng 2 · NX: Nhập xuất / Hàng hoàn) là tăng ca, không trừ giờ ở bộ phận mình
+const SITE_H = location.pathname.split("/")[1] || "";
+const ownDept = d => { const f = String(d||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/\s+/g," ").trim();
+  return SITE_H==="hn1" ? f==="van don tang 1" : SITE_H==="hn2" ? f==="van don tang 2" : SITE_H==="nx" ? /^(nhap xuat|hang hoan|tra hang hoan)/.test(f) : false; };
+const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}, own = v.ot===true || ownDept(v.dept); return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
   from:String(v.from||""), to:String(v.to||""), hours:Math.max(0, Number(v.hours)||0),
-  ot: v.ot===true, otH: v.ot===true ? Math.max(0, Number(v.hours)||0) : Math.min(Math.max(0, Number(v.hours)||0), Math.max(0, Number(v.otHours)||0)), shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
+  ot: own, otH: own ? Math.max(0, Number(v.hours)||0) : Math.min(Math.max(0, Number(v.hours)||0), Math.max(0, Number(v.otHours)||0)), shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
 function subscribeWeek(){
   if (H.unsubWeek){ H.unsubWeek(); H.unsubWeek = null; }
   H.week = []; renderWeek(); if (!H.col) return;
