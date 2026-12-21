@@ -630,3 +630,4 @@
     - Sửa lượt từ bộ phận mình sang bộ phận khác thì bỏ cờ tăng ca.
   - Dữ liệu (bản sao: scratchpad sync/hn1_hotro_before_ownot.json): hn1 hotro 21/12, đặt ot true cho Huyền Trang, Mạnh Khiêm, Quang Thắng (mỗi người 1 giờ ở Vận Đơn Tầng 1). Các bộ phận mình khác (hn1 có 74 lượt, nx 36 lượt) đã đúng từ trước.
   - Còn hỏi: Trần Ngọc Huyền 21/12 hỗ trợ Vận Đơn Tầng 2 1 giờ, không có giờ đi – về nên chưa biết có phải tăng ca không.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn1_hotro_huyen_before.json): người dùng xác nhận Trần Ngọc Huyền 21/12 hỗ trợ Vận Đơn Tầng 2 là tăng ca 17:00–18:00. Đã ghi from 17:00, to 18:00, ot true, otHours 1.
