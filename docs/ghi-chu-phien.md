@@ -614,3 +614,13 @@
 - **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn1_w21_before_regen3.json): lúc 08:43 trình duyệt của người dùng vẫn chạy trang cũ (bản eea8ba3, chị Quyết quấn bỉm, do trang được lưu đệm khoảng 5 phút) và bấm Sắp xếp. Lịch bị xếp lại thành chị Quyết quấn bỉm 22–27/12.
   - Không có ô sửa tay mới. Mình đã xếp lại lúc 08:44 bằng code mới. Người quấn bỉm: Ngọc Ánh, Thanh Tâm, Huyền Trang, Ngọc Ánh, Khiêm, Huyền Trang.
   - Đã dặn người dùng tải lại trang (F5) trước khi bấm Sắp xếp.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn1_w21_before_22.json): người dùng gửi sơ đồ vị trí T1 ngày mai (22/12). Đã ghi vào hn1 w20261221 dạng ô sửa tay ✎.
+  - Phát hàng: Hữu Nguyên.
+  - B8: Thắng sáng, Khiêm chiều (Khiêm nghỉ sáng). Thắng chiều về B13.
+  - Máy: M6 Thanh Tâm, M4 Ngọc Huyền, M2 Huyền Trang.
+  - Đơn bộ: Quyết.
+  - Nhặt hàng: Minh Phương, Phương Thảo, Thu Hà, Ngọc Ánh.
+  - Bàn: B9 Xuân, B5 Thái Anh, B3 Thùy Dương. B11, B7, B1 trống.
+  - Quấn bỉm đầu giờ: Đào Thị Ngọc Ánh (sơ đồ ghi ở "Hành lang - Quấn bỉm" buổi sáng). Ghi là sáng Nhặt hàng kèm QB.
+  - Tiến Anh nghỉ.
+  - Sau đó xếp lại 23–27/12 bằng code mới, giữ các ô ✎, để luân chuyển tính tiếp từ ngày 22. Còn cảnh báo thiếu người nhặt CN 27/12.
