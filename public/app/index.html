@@ -606,7 +606,10 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 
     <div class="card">
       <div class="row"><h2>1. Nhân viên, ca và ngày nghỉ</h2><span class="spacer"></span>
+        <button class="btn sm" id="wFromCong" title="Lấy người đi làm và ngày nghỉ của tuần này từ tab Lịch công">⟳ Cập nhật từ Lịch công</button>
         <button class="btn sm" id="wFromRoster">Lấy danh sách nhân viên đã lưu</button></div>
+      <div class="status" id="wCcSt" role="status"></div>
+      <div id="wCcPv" hidden></div>
       <div class="muted" data-floor="nx" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00. Nhập danh sách Nhập xuất (cả Hàng hoàn) và ngày nghỉ, hoặc quét ảnh lịch làm việc Nhập xuất. Làm nửa ngày thì chọn "Nghỉ chiều" (chỉ làm sáng) hoặc "Nghỉ sáng" (chỉ làm chiều).</div>
       <div class="muted only-t1" data-floor="hn1" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — làm sáng + chiều. Thời vụ làm nửa ngày thì chọn "Nghỉ chiều" (ca sáng 7:30–12:00) hoặc "Nghỉ sáng" (ca chiều 13:00–18:30) ở ngày đó. <b>Loại</b>: chính thức đổi việc sau 2–3 ngày, thời vụ sau 2 ngày; tạp vụ không được tự xếp. Lịch chỉ gồm người có tên trong ảnh lịch tuần tầng 1; người tầng 2 ghi "hỗ trợ" hoặc có biểu tượng đổi sang tầng 1 thì không ghi (quét ảnh tự bỏ). <b>Việc chính</b>: ai có "Phát hàng" được ưu tiên phát hàng. <b>Cố định</b>: người đứng một chỗ cả tuần, không đổi (vd chị Xuân bàn 7, chị Quyết đơn bộ &amp; quấn bỉm).</div>
       <div class="muted only-t2" style="font-size:13px">Ca: Ca 1 = 7:00–16:30 · HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — cả 3 ca đều làm sáng + chiều, 8h/ngày (nghỉ 9:45–10:00, 12:00–13:00, 15:00–15:15). Ngày nghỉ chọn theo buổi. Bàn cố định: chỉ người đó ngồi bàn này cả tuần, trang không xếp bàn đó cho người khác; ngày đổi bàn thì sửa tay trong lịch.</div>
@@ -2439,6 +2442,64 @@ $("wStaffBody").addEventListener("click", e => {
   saveWeek(0); syncRoster(); renderStaff(); renderSched();
 });
 $("wAddStaff").onclick = () => { const p = { id:uid(), name:"", gender:"", shift:"HC", offs:{} }; W.week.staff.push(p); renderStaff(); $("sn_"+p.id)?.focus(); };
+/* ---------- Cập nhật nhân viên đi làm + ngày nghỉ từ Lịch công (chamcong) ---------- */
+// giờ trong ngày → nghỉ: 0 = cả ngày · 5,25h = 0.5C (làm chiều → nghỉ sáng) · dưới 6h khác = 0.5S (nghỉ chiều) · từ 6h = đi làm
+// cùng quy tắc với autoStaff: 0 giờ = nghỉ · đến 5,25h là nửa ngày: có vị trí sáng/chiều thì theo đó, không thì ≤4,5h là làm sáng
+const offOfHours = (h, am, pm) => h==null ? "" : h<=0 ? "full" : h<=5.25 ? (am && !pm ? "pm" : pm && !am ? "am" : h<=4.5 ? "pm" : "am") : "";
+const OFFLBL = { "":"Đi làm", am:"Nghỉ sáng", pm:"Nghỉ chiều", full:"Nghỉ" };
+let CC = null;   // bản xem trước
+$("wFromCong").onclick = async () => {
+  const st = $("wCcSt"); if (!W.db || !W.week){ st.className="status err"; st.textContent="Chưa kết nối được dữ liệu."; return; }
+  const ds = days().map(isoOf); st.className="status"; st.textContent="Đang đọc Lịch công…"; $("wFromCong").disabled = true;
+  try {
+    const snap = await W.db.collection("chamcong").where("date",">=",ds[0]).where("date","<=",ds[6]).get();
+    const cong = new Map();   // tên → {iso: giờ}
+    for (const d of snap.docs){ const v = d.data()||{}; const n = String(v.name||"").trim(); if (!n || !ds.includes(v.date)) continue;
+      const h = v.hours==null || v.hours==="" ? null : Number(v.hours)||0;
+      const m = cong.get(n) || cong.set(n, {}).get(n), o = m[v.date];
+      m[v.date] = { h: o ? (o.h==null && h==null ? null : Math.max(o.h??0, h??0)) : h, am: !!v.posAM || !!o?.am, pm: !!v.posPM || !!o?.pm }; }
+    for (const [n, m] of [...cong]) if (!Object.values(m).some(c => c.h==null || c.h>0)) cong.delete(n);   // cả tuần 0 giờ = không đi làm
+    if (!cong.size){ st.className="status err"; st.textContent=`Lịch công chưa có ai đi làm từ ${ddmm(days()[0])} đến ${ddmm(days()[6])}. Quét ảnh lịch tuần ở tab Lịch công trước.`; $("wCcPv").hidden = true; return; }
+    const staff = W.week.staff.filter(p=>(p.name||"").trim()), byName = new Map(staff.map(p=>[p.name.trim(), p])), byFold = new Map(staff.map(p=>[fold(p.name), p]));
+    const roster = new Map((W.settings.roster||[]).map(r=>[fold(r.name), r]));
+    const add = [], upd = [], same = [], seen = new Set();
+    for (const [n, m] of [...cong].sort((a,b)=>a[0].localeCompare(b[0],"vi"))){
+      const offs = {}; for (const iso of ds){ const o = iso in m ? offOfHours(m[iso].h, m[iso].am, m[iso].pm) : "full"; if (o) offs[iso] = o; }
+      const p = byName.get(n) || byFold.get(fold(n));
+      // nửa ngày mà lịch tuần đã chọn sẵn nghỉ sáng / nghỉ chiều thì giữ (giờ không phân biệt chắc chắn được buổi nào)
+      if (p) for (const iso of ds){ const cur = p.offs?.[iso]; if ((offs[iso]==="am"||offs[iso]==="pm") && (cur==="am"||cur==="pm")) offs[iso] = cur; }
+      if (!p){ add.push({ name: roster.get(fold(n))?.name || n, offs }); continue; }
+      seen.add(p.id);
+      const diff = ds.filter(iso => (p.offs?.[iso]||"") !== (offs[iso]||""));
+      (diff.length ? upd : same).push({ p, offs, diff }); }
+    const gone = staff.filter(p=>!seen.has(p.id));
+    CC = { add, upd, gone, ds };
+    const offTxt = offs => { const l = ds.filter(i=>offs[i]).map(i=>`${WDS[ds.indexOf(i)]} ${OFFLBL[offs[i]].toLowerCase()}`); return l.length ? l.join(", ") : "đi làm cả tuần"; };
+    $("wCcPv").innerHTML = `<div class="warn" style="margin-top:8px">
+      <b>Lịch công tuần ${ddmm(days()[0])}–${ddmm(days()[6])}: ${cong.size} người đi làm.</b>
+      ${add.length ? `<div style="margin-top:6px"><b>Thêm ${add.length} người:</b><ul>${add.map(a=>`<li>${esc(a.name)} — ${esc(offTxt(a.offs))}</li>`).join("")}</ul></div>` : ""}
+      ${upd.length ? `<div style="margin-top:6px"><b>Cập nhật ngày nghỉ ${upd.length} người:</b><ul>${upd.map(u=>`<li>${esc(u.p.name)} — ${u.diff.map(i=>`${WDS[ds.indexOf(i)]}: ${OFFLBL[u.p.offs?.[i]||""]} → <b>${OFFLBL[u.offs[i]||""]}</b>`).join(", ")}</li>`).join("")}</ul></div>` : ""}
+      ${gone.length ? `<div style="margin-top:6px"><label><input type="checkbox" id="wCcGone"> Bỏ khỏi lịch tuần ${gone.length} người không có trong Lịch công tuần này: ${gone.map(p=>esc(p.name)).join(", ")}</label></div>` : ""}
+      ${!add.length && !upd.length && !gone.length ? `<div style="margin-top:6px">Danh sách và ngày nghỉ đã khớp với Lịch công, không cần đổi.</div>` : ""}
+      <div class="muted" style="font-size:12px;margin-top:6px">Ngày nghỉ lấy theo giờ trên Lịch công: 0 giờ hoặc không có ngày đó = nghỉ cả ngày · ngày nửa công (đến 5,25 giờ) nghỉ buổi còn lại: theo vị trí sáng/chiều đã ghi, không có thì đến 4,5 giờ là làm sáng, trên 4,5 giờ là làm chiều; ngày nửa buổi mà lịch tuần đã chọn sẵn nghỉ sáng / chiều thì giữ nguyên. Ngày chưa có giờ (vị trí ghi từ lịch tuần) coi là đi làm.</div>
+      <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn ghost" id="wCcNo">Bỏ</button>${add.length||upd.length||gone.length?`<button class="btn primary" id="wCcOk">Áp dụng</button>`:""}</div></div>`;
+    $("wCcPv").hidden = false; st.textContent = "";
+    $("wCcNo").onclick = () => { CC = null; $("wCcPv").hidden = true; };
+    if ($("wCcOk")) $("wCcOk").onclick = applyCong;
+  } catch(e){ st.className="status err"; st.textContent = "Không đọc được Lịch công: " + (e?.message||e?.code||"lỗi"); }
+  finally { $("wFromCong").disabled = !W.db; }
+};
+function applyCong(){
+  if (!CC) return; const { add, upd, gone, ds } = CC, rm = $("wCcGone")?.checked;
+  const roster = new Map((W.settings.roster||[]).map(r=>[fold(r.name), r]));
+  for (const u of upd){ u.p.offs ??= {}; for (const iso of ds){ if (u.offs[iso]) u.p.offs[iso] = u.offs[iso]; else delete u.p.offs[iso]; } }
+  for (const a of add){ const r = roster.get(fold(a.name)); const p = r ? fromRoster(r) : fromRoster({ name:a.name }); p.offs = { ...a.offs }; W.week.staff.push(p); }
+  if (rm && gone.length){ const ids = new Set(gone.map(p=>p.id)); W.week.staff = W.week.staff.filter(p=>!ids.has(p.id)); if (W.week.plan) for (const id of ids) delete W.week.plan[id]; }
+  CC = null; $("wCcPv").hidden = true;
+  saveWeek(0); renderStaff(); renderSched();
+  $("wCcSt").className = "status ok";
+  $("wCcSt").textContent = `Đã cập nhật từ Lịch công: thêm ${add.length}, sửa ngày nghỉ ${upd.length}${rm&&gone.length?`, bỏ ${gone.length}`:""} người. Bấm "Sắp xếp lại" ở bước 2 để xếp lại lịch theo danh sách mới.`;
+}
 $("wFromRoster").onclick = () => {
   const have = new Set(W.week.staff.map(p=>(p.name||"").trim()));
   for (const r of W.settings.roster||[]) if (!have.has(r.name)) W.week.staff.push(fromRoster(r));
@@ -2610,6 +2671,7 @@ if (location.hash === "#tuan") startTab = "week";
 /* ---------- Kết nối dữ liệu ---------- */
 function subscribeWeek(){
   if (W.unsubWeek){ W.unsubWeek(); W.unsubWeek=null; }
+  CC = null; if ($("wCcPv")) { $("wCcPv").hidden = true; $("wCcSt").textContent = ""; }
   renderAll();
   if (!W.db) return;
   W.unsubWeek = W.db.doc("lichtuan/"+weekId()).onSnapshot(snap => {
