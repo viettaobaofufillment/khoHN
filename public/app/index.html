@@ -2441,7 +2441,7 @@ $("wStaffBody").addEventListener("click", e => {
   const id = b.closest("tr").dataset.id; W.week.staff = W.week.staff.filter(x=>x.id!==id); if (W.week.plan) delete W.week.plan[id];
   saveWeek(0); syncRoster(); renderStaff(); renderSched();
 });
-$("wAddStaff").onclick = () => { const p = { id:uid(), name:"", gender:"", shift:"HC", offs:{} }; W.week.staff.push(p); renderStaff(); $("sn_"+p.id)?.focus(); };
+$("wAddStaff").onclick = () => { W.week.auto = false; const p = { id:uid(), name:"", gender:"", shift:"HC", offs:{} }; W.week.staff.push(p); renderStaff(); $("sn_"+p.id)?.focus(); };
 /* ---------- Cập nhật nhân viên đi làm + ngày nghỉ từ Lịch công (chamcong) ---------- */
 // giờ trong ngày → nghỉ: 0 = cả ngày · 5,25h = 0.5C (làm chiều → nghỉ sáng) · dưới 6h khác = 0.5S (nghỉ chiều) · từ 6h = đi làm
 // cùng quy tắc với autoStaff: 0 giờ = nghỉ · đến 5,25h là nửa ngày: có vị trí sáng/chiều thì theo đó, không thì ≤4,5h là làm sáng
