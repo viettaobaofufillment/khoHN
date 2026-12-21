@@ -510,3 +510,12 @@
     - nx: tuần 14/12 và 07/12 không còn Đức Mạnh.
     - hn2: tuần 07/12 có Đức Mạnh, đúng vì tuần đó Đức Mạnh có Lịch công ở hn2.
     - Không có lệnh ghi, không lỗi trang.
+
+## 2026-12-21 — SOC: dữ liệu thật, đăng Bản tin Tết Dương lịch 2027 (commit 3b262cb, không deploy functions)
+- Người dùng gửi link Shopee Uni bài 29014 và cho phép mở máy chủ ảnh `down-vn.img.susercontent.com` trong môi trường khoHN. Claude đọc bài một lần theo yêu cầu; bản tin là ảnh.
+- Người dùng duyệt ("có") đưa lên SOC.
+- `soc/lib/mock-data.ts` được thay bằng `soc/lib/live-data.ts`: 1 thông báo, 7 sự kiện lịch vận hành, 3 nguồn.
+- Bỏ dải "DỮ LIỆU MINH HỌA" và trung tâm phê duyệt minh họa. Trang /soc/phe-duyet/ chỉ còn lời giải thích, không có trong menu.
+- Chỉ đổi `public/soc/` (qua GitHub), không deploy functions. Không sửa dữ liệu Kho HN trên web.
+- **Thêm bài mới:** sửa `soc/lib/live-data.ts`, chạy `npm run check` trong `soc/`, rồi commit và đẩy lên. Chỉ thêm bài người dùng đã duyệt trong chat.
+- Còn dở: theo dõi Google Alerts, kiểm tra lại ngày 23/12 và đánh giá ngày 27/12.
