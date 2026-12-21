@@ -654,7 +654,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
           <li>Người cố định (đơn bộ &amp; quấn bỉm, bàn riêng). Chị đơn bộ nghỉ thì một người làm cả ngày, ít lần thay nhất trong 4 tuần, làm thay cả ngày.</li>
           <li>Phát hàng: mỗi ngày ít nhất 1 người làm cả ngày; giữ người hôm qua nếu còn đi làm, không thì ưu tiên người có việc chính Phát hàng, rồi đến nam.</li>
           <li>Bàn 8 (hàng nặng): ưu tiên nam, kể cả đang trong đợt nhặt hàng.</li>
-          <li>Đủ máy (mỗi máy 1 người) và ít nhất 1 bàn thường, rồi đến đủ người nhặt. Thiếu người thì lo đóng gói trước, chỗ trống để lại và báo.</li>
+          <li>Đủ máy (mỗi máy 1 người) và ít nhất 1 bàn thường, rồi đến đủ người nhặt. Thiếu người thì lo đóng gói trước, chỗ trống để lại và báo. Buổi còn thiếu người nhặt thì người cố định bàn có chọn "nhặt khi thiếu" (vd Quang Thắng) sang nhặt, tối đa nửa ngày, ưu tiên buổi sáng; bàn của họ để trống.</li>
           <li>Người còn lại xếp theo độ đều: mỗi đợt ở một nhóm (nhặt / đóng gói), hết đợt thì sang nhóm kia; vào đóng gói thì đổi máy ↔ bàn so với lần trước, chọn máy / bàn ít đứng nhất trong 4 tuần, giữ nguyên chỗ trong cả đợt.</li>
           <li>Quấn bỉm đầu giờ (7:30–9:30, nhãn <span class="tg qb">QB</span>): một người khác sang hỗ trợ chị Quyết — ngày chị Quyết nghỉ thì người làm thay chị quấn luôn; không thì tạp vụ đi làm sáng đó; không có thì một người đang nhặt hàng hoặc ở bàn thường (không bàn 8, không người cố định), không trùng hôm qua, ai ít lần nhất trong 4 tuần.</li>
         </ol></div>
@@ -1719,8 +1719,8 @@ function saveWeek(ms){ if (!W.db || !W.week) return; const ref = W.db.doc("licht
   weekSaver.schedule(ref, () => { const { auto, cong, ...v } = clone(wk); return { ...v, weekStart: isoOf(W.monday), updatedAt: new Date().toISOString() }; }, ms); }
 function saveSettings(ms){ if (!W.db) return; const ref = W.db.doc("cauhinh/lichtuan");
   setSaver.schedule(ref, () => ({ ...clone(W.settings), updatedAt: new Date().toISOString() }), ms); }
-const rosterOf = p => ({ name:p.name.trim(), gender:p.gender||"", shift:p.shift||"HC", ...(Number(p.fixT)?{fixT:Number(p.fixT)}:{}), ...(p.type?{type:p.type}:{}), ...(p.main?{main:p.main}:{}), ...(p.fix?{fix:p.fix}:{}) });
-const fromRoster = r => ({ id:uid(), name:r.name, gender:r.gender||"", shift:r.shift||"HC", offs:{}, ...(Number(r.fixT)?{fixT:Number(r.fixT)}:{}), ...(r.type?{type:r.type}:{}), ...(r.main?{main:r.main}:{}), ...(r.fix?{fix:r.fix}:{}) });
+const rosterOf = p => ({ name:p.name.trim(), gender:p.gender||"", shift:p.shift||"HC", ...(Number(p.fixT)?{fixT:Number(p.fixT)}:{}), ...(p.type?{type:p.type}:{}), ...(p.main?{main:p.main}:{}), ...(p.fix?{fix:p.fix}:{}), ...(p.fixPick?{fixPick:true}:{}) });
+const fromRoster = r => ({ id:uid(), name:r.name, gender:r.gender||"", shift:r.shift||"HC", offs:{}, ...(Number(r.fixT)?{fixT:Number(r.fixT)}:{}), ...(r.type?{type:r.type}:{}), ...(r.main?{main:r.main}:{}), ...(r.fix?{fix:r.fix}:{}), ...(r.fixPick?{fixPick:true}:{}) });
 // tầng 1: người hỗ trợ (HT) không lưu vào danh sách nhân viên
 function syncRoster(){ W.settings.roster = W.week.staff.filter(p=>(p.name||"").trim() && !(T1 && p.type==="HT")).map(rosterOf); saveSettings(); }
 const freshStaff = () => (W.settings.roster||[]).map(fromRoster);
@@ -2089,10 +2089,10 @@ const addD = (iso, n) => { const [y,m,d] = iso.split("-").map(Number); return is
 const viCmp = (a,b) => String(a).localeCompare(String(b), "vi");
 
 function t1StaffCols(p, ro){
-  const fv = p.fix==="db" ? "db" : p.fix==="ban" ? "ban:" + (Number(p.fixT)||7) : "";
+  const fv = p.fix==="db" ? "db" : p.fix==="ban" ? (p.fixPick ? "banp:" : "ban:") + (Number(p.fixT)||7) : "";
   return `<td><select class="sel" id="st_${p.id}" data-f="type" aria-label="Loại" ${ro?"disabled":""}>${[["","—"],...T1_TYPES].map(([v,l])=>`<option value="${v}" ${(p.type||"")===v?"selected":""}>${l}</option>`).join("")}</select></td>
     <td><select class="sel" id="sm_${p.id}" data-f="main" aria-label="Việc chính" ${ro?"disabled":""}>${[...new Set([...T1_MAINS, p.main||""])].map(v=>`<option value="${esc(v)}" ${(p.main||"")===v?"selected":""}>${esc(v||"—")}</option>`).join("")}</select></td>
-    <td><select class="sel fixsel${fv?" on":""}" id="sf_${p.id}" data-f="fix" aria-label="Cố định" ${ro?"disabled":""}><option value="">—</option><option value="db" ${fv==="db"?"selected":""}>Đơn bộ &amp; quấn bỉm</option>${T1_TABLES.filter(t=>t!==8).map(t=>`<option value="ban:${t}" ${fv==="ban:"+t?"selected":""}>Bàn ${t}</option>`).join("")}</select></td>`;
+    <td><select class="sel fixsel${fv?" on":""}" id="sf_${p.id}" data-f="fix" aria-label="Cố định" ${ro?"disabled":""}><option value="">—</option><option value="db" ${fv==="db"?"selected":""}>Đơn bộ &amp; quấn bỉm</option>${T1_TABLES.filter(t=>t!==8).map(t=>`<option value="ban:${t}" ${fv==="ban:"+t?"selected":""}>Bàn ${t}</option><option value="banp:${t}" ${fv==="banp:"+t?"selected":""}>Bàn ${t} · nhặt khi thiếu</option>`).join("")}</select></td>`;
 }
 // tầng 1: màu nền cả ô theo vị trí, chữ thường
 const T1CHIP = { ban:"tb", pick:"t-pick", phat:"t-ship", other:"t-other" };
@@ -2290,6 +2290,12 @@ function generateT1(staffAll, prevPlan){
       while (pickN() < cfg.minPick && banCount() > cfg.minBan){   // kéo bớt người bàn thường dư sang nhặt
         const ex = pool.filter(p=>{ const k = asg.get(p.id); return k && isBan(k) && k!=="B8"; }).sort((x,y)=> cost(x,T1_PICK)-cost(y,T1_PICK))[0]; if (!ex) break;
         taken.delete(asg.get(ex.id)); asg.set(ex.id, T1_PICK); }
+      // người cố định bàn có đánh dấu "nhặt khi thiếu" (vd Quang Thắng): buổi thiếu người nhặt thì sang nhặt, bàn của họ để trống;
+      // tối đa nửa ngày — sáng xếp trước nên thường là buổi sáng
+      for (const p of staff.filter(p=>p.fix==="ban" && p.fixPick)){ if (pickN() >= cfg.minPick) break;
+        const c = used[s].get(p.id); if (!c || c.manual || !isBan(c.pos)) continue;
+        if (s==="pm" && used.am.get(p.id)?.pos===T1_PICK) continue;
+        occ[s].delete(c.pos); const was = c.pos; c.pos = T1_PICK; warnings.push(`${tag(s)}: thiếu người nhặt — ${nm(p)} sang nhặt hàng, ${posName(was)} để trống.`); }
       if (pickN() < cfg.minPick) warnings.push(`${tag(s)}: thiếu ${cfg.minPick - pickN()} người nhặt hàng.`);
       // e) còn lại: đóng gói theo đợt (giữ chỗ cũ, không thì máy / bàn ít đứng nhất), hết chỗ thì nhặt
       for (const p of left().sort((x,y)=> (prefOf(x)&&prefOf(x)!==T1_PICK?0:1) - (prefOf(y)&&prefOf(y)!==T1_PICK?0:1) || viCmp(nm(x),nm(y)))){
@@ -2438,7 +2444,7 @@ $("wStaffBody").addEventListener("input", e => {
   if (f==="off"){ p.offs ??= {}; if (e.target.value) p.offs[e.target.dataset.d] = e.target.value; else delete p.offs[e.target.dataset.d];
     e.target.className = "sel" + (e.target.value ? " off-"+e.target.value : ""); }
   else if (f==="fixT"){ const t = Number(e.target.value); if (t) p.fixT = t; else delete p.fixT; renderStaff(); }
-  else if (f==="fix"){ const v = e.target.value; delete p.fix; delete p.fixT; if (v==="db") p.fix = "db"; else if (v.startsWith("ban:")){ p.fix = "ban"; p.fixT = Number(v.slice(4)); } renderStaff(); }
+  else if (f==="fix"){ const v = e.target.value; delete p.fix; delete p.fixT; delete p.fixPick; if (v==="db") p.fix = "db"; else if (/^banp?:/.test(v)){ p.fix = "ban"; p.fixT = Number(v.split(":")[1]); if (v.startsWith("banp:")) p.fixPick = true; } renderStaff(); }
   else { p[f] = e.target.value; if (f==="shift") e.target.className = "sel sh " + shCls(p.shift); }
   renderStaffFoot(); saveWeek(); if (f!=="off") syncRoster();
   if (f!=="name") renderSched();
