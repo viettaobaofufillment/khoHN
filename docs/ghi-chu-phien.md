@@ -423,3 +423,90 @@
   - Ca lấy từ lịch tuần, không có thì lấy danh sách nhân viên đã lưu.
   - Bỏ qua, vì không đủ căn cứ: hn2 3/12 (Quang Hậu, Thảo Anh đi cả ngày) và 9/12 (Thảo Anh, lịch công ghi 0 giờ).
   - Bản sao trước khi sửa: scratchpad ot/{hn1,hn2,nx}_hotro_backup.json.
+
+## 2026-12-21 — chỉ sửa dữ liệu: lịch tuần 21–27/12 từ 3 ảnh (T1, T2, NX)
+- Người dùng gửi 3 ảnh "Lịch làm việc 21–27/12" (Vận đơn tầng 1 13 người, tầng 2 10 người, Nhập xuất 13 người). Số người mỗi ngày trong bản chép khớp số trên đầu cột của cả 3 ảnh.
+- Quy đổi như các lần trước: vạch đầy = 8 giờ; "sáng" = 4,25; "chiều" và "Ca 2 chiều" = 4,75. posAM/posPM ghi "Ca · Tầng". Hàng "Trực" không nhập.
+- hn1:
+  - chamcong 76 ngày (src lich-t1).
+  - Tạo lichtuan w20261221 gồm 13 người trong ảnh. Ca và ngày nghỉ theo ảnh: sáng thì "nghỉ chiều", chiều thì "nghỉ sáng". Loại, việc chính, cố định lấy từ danh sách T1. Chưa xếp ô.
+  - Người mới trên T1: Mạnh Khiêm (trước ở NX), Hữu Nguyên.
+  - Không có trong ảnh: Tố Như, Duy Hiếu, Phúc Trường (sang T2), Quyết, Đức Mạnh (sang NX).
+- nx:
+  - chamcong 56 ngày (src lich-nx).
+  - Hoàng Ngọc Anh, Nguyễn Thảo Anh, Vũ Đức Mạnh nay nằm trong lịch Nhập xuất.
+  - Không nhập Nguyễn Hữu Hoàng Hiếu và Phạm Xuân Tiến vì ảnh ghi "—" (chưa có lịch).
+- hn2:
+  - Người dùng đã tự nhập Lịch công 21–27/12 lúc khoảng 10h sáng. Mình không ghi đè.
+  - Đối chiếu với ảnh:
+    - Chỉ lệch Bảo Thy 23/12: ảnh ghi "Ca HC sáng" (4,25), web đang 3,25.
+    - Web có thêm Ngô Anh Tú và Trần Duy Nhất, ảnh không có.
+    - Trần Vinh Quý "chờ xếp ca" cả tuần, chưa có lịch công.
+  - lichtuan w20261221 trước đó lấy danh sách cũ (có Ngọc Anh, Thảo Anh, Hữu Nguyên; thiếu Phúc Trường), chưa có ô nào. Đã sửa danh sách và ngày nghỉ theo ảnh: 9 người, bỏ Thùy Trang (nghỉ cả tuần). Vinh Quý vẫn để theo lịch chờ duyệt.
+- Bản sao trước khi sửa: scratchpad w21/ (hn1/hn2/nx_cc_backup.json, hn2_w21_backup.json); bản chép ảnh nằm ở w21/sched.py.
+
+## 2026-12-21 — chỉ sửa dữ liệu: vị trí ngày 21/12 từ 3 sơ đồ (T1, T2, NX, đã duyệt)
+- Bảo Thy 23/12: người dùng chọn giữ 3,25 giờ.
+- hn1 lichtuan w20261221, ngày 21/12, 12 người, ô manual:
+  - Khiêm Phát hàng.
+  - Bàn 8: Thái Anh sáng, Minh Phương chiều (sáng Phương ở Nhặt).
+  - Máy: M6 Huyền Trang, M4 Thu Hà, M2 Ngọc Huyền.
+  - Quyết Đơn bộ: đã thêm Quyết vào danh sách tuần. Quyết không có trong ảnh lịch Vận đơn và không có Lịch công T1.
+  - Nhặt: Phương Thảo, Thanh Tâm, Thùy Dương.
+  - Quang Thắng: B13 cả ngày, kèm quấn bỉm (QB) buổi sáng.
+  - Xuân B9.
+- hn2 lichtuan w20261221, ngày 21/12, 7 người:
+  - Phúc Trường Phát hàng.
+  - Nhặt: Quang Hậu, Thị Dung, Thị Thương.
+  - Đóng gói: Hoài Thương bàn [2, 4] (B2 + máy M4); Bảo Thy bàn [3, 5] (B3 + M5).
+  - Trần Thị Hành (Ca 1): "Tập kết lô (bàn tạp vụ)". Đã thêm vào danh sách tuần, không có Lịch công.
+- nx: ghi vị trí vào posAM/posPM của Lịch công 21/12 cho 9 người, dạng "Vị trí · Ca":
+  - Tiến Sĩ: Cửa nhận - Giao hàng.
+  - Oanh: Khu kiểm hàng đến + Bàn hàng hoàn BEST 2.
+  - Lên kệ hàng đến: Đức Mạnh; Minh Chính (sáng).
+  - Bàn hàng hoàn: Thảo Anh MB 1, Ngọc Anh BEST 1, Thanh Dung MB 2.
+  - Lên kệ hàng hoàn: Đức Kiên (chiều), Văn Nam.
+- Đã kiểm tra tab Xếp lịch tuần trên hn1 và hn2: hiển thị đúng, không có lỗi trang. Bản sao trước khi sửa: scratchpad w21/hn1_w21_before_pos.json, hn2_w21_before_pos.json.
+
+## 2026-12-21 — 89315e4: tab Xếp lịch tuần cho Nhập xuất
+- Người dùng yêu cầu: "cứ xếp lịch tuần cho nhập xuất đi".
+- Code (weekView):
+  - Thêm `NX` (site nx) và `FLOOR1` (hn1); `T1 = FLOOR1 || NX`, nên nx dùng chung kiểu ô {pos, manual, note} của tầng 1.
+  - Phần riêng tầng 1 gắn data-floor="hn1": bước 2 (quy tắc, nút Sắp xếp), chú thích, thống kê, initT1, phần quét ảnh bỏ người T2.
+  - Phần của nx:
+    - Bước 1 không có cột Loại / Việc chính / Cố định.
+    - Bước 2 "Xếp vị trí", nút "Điền ô trống theo vị trí gần nhất" (`fillNx`): lấy vị trí gần nhất trong tuần này hoặc 4 tuần trước; mỗi bàn hàng hoàn một người mỗi buổi (`nxOne`).
+    - Ô chọn trong 14 vị trí `NX_POS` theo sơ đồ. Màu (`grpNx`): nhận/giao vàng, kiểm xanh, lên kệ/sắp xếp xanh lá, bàn hàng hoàn hồng, xe nâng tím.
+    - Dòng cuối đếm người theo khu (`footNx`).
+    - Quét ảnh: bỏ hàng Trực và người ghi "—".
+- Dữ liệu sửa trực tiếp (nx):
+  - Tạo lichtuan w20261221 gồm 11 người theo ảnh lịch 21–27/12; không đưa Hoàng Hiếu và Xuân Tiến (ảnh ghi "—"). Tạo cauhinh/lichtuan với danh sách này.
+  - Ô 21/12 theo sơ đồ đã duyệt (ô sửa tay ✎). Oanh: Khu kiểm hàng đến, ghi chú "+ Bàn hàng hoàn BEST 2".
+  - 22–27/12: điền theo vị trí gần nhất (88 ô, không có ✎).
+    - Hoài Nam: Lên kệ hàng đến (vị trí đứng nhiều nhất trong file phân vị trí 01–17/12).
+    - Nhật Minh: Nhận hàng hoàn, để không trùng MB 1 với Thảo Anh.
+  - Bản sao: scratchpad w21/nx_w21_before_fill.json.
+- Đã kiểm tra trên trang thật (chặn ghi): nx, hn1, hn2 đều hiển thị đúng, không có lỗi trang; hn1 vẫn có bước Quy tắc và Thống kê.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad ot2/nx_cc_backup.json, ot2/nx_hotro_backup.json): ghi tăng ca Nhập xuất còn thiếu, lấy từ file phân vị trí NX 01–17/12 (giờ tăng ca = "tăng ca đến" trừ giờ hết ca). Người dùng chọn ghi cả Lịch công lẫn Đóng góp, và chỗ nào hai nguồn lệch thì lấy số lớn hơn.
+  - Lịch công nx: 25 ngày được thêm `ot` (otNote "Tăng ca <vị trí> Xh (file phân vị trí)"); 3 ngày được nâng lên: Quang Thắng 03/12 từ 1h lên 4h (nhận hàng hoàn 18:00–22:00), Quang Thắng 09/12 từ 0,5h lên 1h, Thùy Trang 05/12 từ 1h lên 1,5h.
+  - Đóng góp nx: thêm 25 lượt tăng ca, id `pv_<ngày>_<tên>_nhap-xuat-tra-ha`, bộ phận "Nhập Xuất- Trả hàng hoàn", có giờ từ–đến, ot true, src "phan-vi-tri". Sửa 3 lượt hs_ ở trên lên số lớn hơn.
+  - Người được thêm: Thanh Dung (03, 06, 07, 08, 11, 12, 15/12), Oanh (05, 06, 08, 11, 12, 15, 16/12), Tiến Sĩ (06, 10, 11, 12, 14, 15, 16/12), Văn Nam (11, 12, 16/12), Hoài Nam 05/12.
+  - Phúc Trường 06/12 đã ghi ở hn1 từ trước nên bỏ qua.
+  - Sau khi ghi: Lịch công nx có 41 ngày có tăng ca; Đóng góp nx có 37 lượt tăng ca.
+  - Còn dở: từ 18/12 chưa có file phân vị trí nên chưa đối chiếu tăng ca.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad ot2/hn1_w21_before_pm.json, nx_w21_before_pm.json, nx_cc_ngocanh_21.json): cập nhật vị trí chiều 21/12 theo sơ đồ T1 người dùng gửi.
+  - hn1 lichtuan w20261221: Thùy Dương chiều chuyển từ Nhặt hàng sang B8; Minh Phương chiều chuyển từ B8 về Nhặt hàng. Các ô khác giữ nguyên: Khiêm phát hàng; M6 Huyền Trang; M4 Thu Hà; M2 Ngọc Huyền; Quyết đơn bộ; Phương Thảo và Thanh Tâm nhặt hàng; Quang Thắng B13; Xuân B9. Chiều không ai quấn bỉm.
+  - Hoàng Ngọc Anh (người Nhập xuất, sáng ở Bàn hàng hoàn BEST 1) chiều sang T1 nhặt hàng. Theo quy tắc, không thêm Ngọc Anh vào lịch T1; chỉ ghi bên nx:
+    - nx lichtuan: ô chiều đổi thành "Hỗ trợ T1 – Nhặt hàng".
+    - Lịch công nx: posPM đổi thành "Hỗ trợ T1 - Nhặt hàng · Ca HC".
+    - Chưa ghi lượt Đóng góp (chưa biết giờ cụ thể; file hiệu suất sẽ tự ghi khi nhập).
+- **21/12** commit 462dc13: sửa tab Xếp lịch tuần. Trước đây, tuần nào chưa lưu lịch thì hiện danh sách nhân viên đã lưu gần nhất, nên tuần 14/12 của Nhập xuất hiện cả Đức Mạnh, dù tuần đó Đức Mạnh làm ở Tầng 1.
+  - Nay tuần chưa lưu chỉ hiện người có Lịch công ở trang đó trong đúng tuần đó. Ca, giới tính, loại lấy theo danh sách đã lưu.
+  - Ngày không có công: tính là nghỉ. Ngày nửa công: nghỉ buổi còn lại, dựa vào posAM/posPM; nếu không có thì ≤4,5 giờ là làm sáng, còn lại là làm chiều.
+  - Tuần không có Lịch công nào thì vẫn dùng danh sách đã lưu.
+  - Chỉ lưu khi người dùng sửa, không tự ghi.
+  - Tuần đã lưu không đổi.
+  - Đã thử trên bản trong máy (chặn ghi):
+    - nx: tuần 14/12 và 07/12 không còn Đức Mạnh.
+    - hn2: tuần 07/12 có Đức Mạnh, đúng vì tuần đó Đức Mạnh có Lịch công ở hn2.
+    - Không có lệnh ghi, không lỗi trang.

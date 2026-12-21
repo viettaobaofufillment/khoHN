@@ -448,6 +448,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="cong" aria-selected="true">Lịch công</button>
     <button class="tab" role="tab" data-tab="week" data-floor="hn2" aria-selected="false">Xếp lịch tuần</button>
     <button class="tab" role="tab" data-tab="week" data-floor="hn1" aria-selected="false">Xếp lịch tuần</button>
+    <button class="tab" role="tab" data-tab="week" data-floor="nx" aria-selected="false">Xếp lịch tuần</button>
     <button class="tab" role="tab" data-tab="loi" aria-selected="false">Lỗi nhân viên</button>
     <button class="tab" role="tab" data-tab="hotro" aria-selected="false">Đóng góp</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
@@ -609,7 +610,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
         <button class="btn sm" id="wFromRoster">Lấy danh sách nhân viên đã lưu</button></div>
       <div class="status" id="wCcSt" role="status"></div>
       <div id="wCcPv" hidden></div>
-      <div class="muted only-t1" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — làm sáng + chiều. Thời vụ làm nửa ngày thì chọn "Nghỉ chiều" (ca sáng 7:30–12:00) hoặc "Nghỉ sáng" (ca chiều 13:00–18:30) ở ngày đó. <b>Loại</b>: chính thức đổi việc sau 2–3 ngày, thời vụ sau 2 ngày; tạp vụ không được tự xếp. Lịch chỉ gồm người có tên trong ảnh lịch tuần tầng 1; người tầng 2 ghi "hỗ trợ" hoặc có biểu tượng đổi sang tầng 1 thì không ghi (quét ảnh tự bỏ). <b>Việc chính</b>: ai có "Phát hàng" được ưu tiên phát hàng. <b>Cố định</b>: người đứng một chỗ cả tuần, không đổi (vd chị Xuân bàn 7, chị Quyết đơn bộ &amp; quấn bỉm).</div>
+      <div class="muted" data-floor="nx" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00. Nhập danh sách Nhập xuất (cả Hàng hoàn) và ngày nghỉ, hoặc quét ảnh lịch làm việc Nhập xuất. Làm nửa ngày thì chọn "Nghỉ chiều" (chỉ làm sáng) hoặc "Nghỉ sáng" (chỉ làm chiều).</div>
+      <div class="muted only-t1" data-floor="hn1" style="font-size:13px">Ca: HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — làm sáng + chiều. Thời vụ làm nửa ngày thì chọn "Nghỉ chiều" (ca sáng 7:30–12:00) hoặc "Nghỉ sáng" (ca chiều 13:00–18:30) ở ngày đó. <b>Loại</b>: chính thức đổi việc sau 2–3 ngày, thời vụ sau 2 ngày; tạp vụ không được tự xếp. Lịch chỉ gồm người có tên trong ảnh lịch tuần tầng 1; người tầng 2 ghi "hỗ trợ" hoặc có biểu tượng đổi sang tầng 1 thì không ghi (quét ảnh tự bỏ). <b>Việc chính</b>: ai có "Phát hàng" được ưu tiên phát hàng. <b>Cố định</b>: người đứng một chỗ cả tuần, không đổi (vd chị Xuân bàn 7, chị Quyết đơn bộ &amp; quấn bỉm).</div>
       <div class="muted only-t2" style="font-size:13px">Ca: Ca 1 = 7:00–16:30 · HC = 7:30–17:00 · Ca 2 = 8:30–18:00 — cả 3 ca đều làm sáng + chiều, 8h/ngày (nghỉ 9:45–10:00, 12:00–13:00, 15:00–15:15). Ngày nghỉ chọn theo buổi. Bàn cố định: chỉ người đó ngồi bàn này cả tuần, trang không xếp bàn đó cho người khác; ngày đổi bàn thì sửa tay trong lịch.</div>
       <div class="tblwrap"><table class="staff">
         <thead><tr id="wStaffHead"></tr></thead>
@@ -636,7 +638,15 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
       </div>
     </div>
 
-    <div class="card only-t1" id="t1Card">
+    <div class="card" data-floor="nx" id="nxCard">
+      <h2>2. Xếp vị trí</h2>
+      <div class="muted" style="font-size:13px">Nhập xuất đứng theo khu: Cửa nhận - Giao hàng, Khu kiểm hàng đến, Lên kệ hàng đến, Nhận hàng hoàn, Sắp xếp kho, Xe nâng, các bàn hàng hoàn (MB 1–2, BEST 1–4), Hoàn bất thường, Lên kệ hàng hoàn.
+        Bấm vào ô ở bước 3 để chọn vị trí. Nút bên dưới điền các ô còn trống của buổi có đi làm theo <b>vị trí gần nhất</b> của từng người (trong tuần này hoặc 4 tuần trước); ô đã có không bị đổi.</div>
+      <div class="row"><span class="status" id="nxSt" role="status"></span><span class="spacer"></span>
+        <button class="btn primary" id="nxFill">Điền ô trống theo vị trí gần nhất</button></div>
+    </div>
+
+    <div class="card only-t1" data-floor="hn1" id="t1Card">
       <h2>2. Quy tắc sắp xếp</h2>
       <div class="muted" style="font-size:13px">Tầng 1 xếp theo quy tắc chốt 23/11, từng buổi sáng / chiều:
         <ol style="margin:6px 0 0 18px;padding:0">
@@ -706,8 +716,10 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
         <button class="btn xbtn" id="xWeek" hidden>⬇ Xuất Excel lịch tuần</button>
         <button class="btn" id="wToCong" disabled>Ghi vị trí sang Lịch công</button></div>
       <div class="row only-t2" style="gap:6px;font-size:12px"><span class="tg sub-dbl">Ô nền vàng = đóng đơn đôi</span><span class="tg sub-mul">Ô nền cam = đóng đơn nhiều</span></div>
-      <div class="row only-t1" style="gap:6px;font-size:12px"><span class="t1sw k-ban">Bàn</span><span class="t1sw k-b8">Bàn 8</span><span class="t1sw k-may">Máy</span><span class="t1sw k-pick">Nhặt hàng</span><span class="t1sw k-phat">Phát hàng</span><span class="t1sw k-db">Đơn bộ &amp; quấn bỉm</span><span class="tg qb">QB</span> quấn bỉm đầu giờ · chỉ gồm người làm chính của tầng 1, không đưa người khu khác sang hỗ trợ</div>
-      <div class="muted only-t1" style="font-size:13px">Bấm vào một ô để sửa tay; ô sửa tay có dấu ✎. Lịch 01–19/12 chép từ bảng vị trí cũ nên đều là ô sửa tay.</div>
+      <div class="row" data-floor="nx" style="gap:6px;font-size:12px"><span class="t1sw k-phat">Nhận / giao hàng</span><span class="t1sw k-may">Kiểm hàng đến</span><span class="t1sw k-pick">Lên kệ · sắp xếp kho</span><span class="t1sw k-db">Bàn hàng hoàn</span><span class="t1sw k-ban">Xe nâng</span><span class="t1sw k-other">Việc khác</span></div>
+      <div class="muted" data-floor="nx" style="font-size:13px">Bấm vào một ô để chọn vị trí; ô đã chọn có dấu ✎.</div>
+      <div class="row only-t1" data-floor="hn1" style="gap:6px;font-size:12px"><span class="t1sw k-ban">Bàn</span><span class="t1sw k-b8">Bàn 8</span><span class="t1sw k-may">Máy</span><span class="t1sw k-pick">Nhặt hàng</span><span class="t1sw k-phat">Phát hàng</span><span class="t1sw k-db">Đơn bộ &amp; quấn bỉm</span><span class="tg qb">QB</span> quấn bỉm đầu giờ · chỉ gồm người làm chính của tầng 1, không đưa người khu khác sang hỗ trợ</div>
+      <div class="muted only-t1" data-floor="hn1" style="font-size:13px">Bấm vào một ô để sửa tay; ô sửa tay có dấu ✎. Lịch 01–19/12 chép từ bảng vị trí cũ nên đều là ô sửa tay.</div>
       <div class="muted only-t2" style="font-size:13px">Bấm vào một ô để sửa tay. Tự xếp chỉ làm nhặt hàng, đóng gói (và phát hàng theo ưu tiên). Ô sửa tay sang Nhập xuất, Hàng hoàn, Trả hàng hoàn, Vận đơn tầng 1 (có dấu ✎) được giữ nguyên khi sắp xếp lại.</div>
       <div id="wEditor"></div>
       <div class="tblwrap"><table class="sched" id="wSched"></table></div>
@@ -1484,7 +1496,9 @@ const DEFAULT_CFG = { tables: ALL_TABLES.slice(), rotateDays: 2, swap: true, pic
   pickTables: 1, packTables: 1, packExtra: [], packDouble: 2, packMulti: 2, roles: [], people: [], ca1: ["am","pm"], ca2: ["am","pm"] };
 const uid = () => Math.random().toString(36).slice(2,10);
 const clone = o => JSON.parse(JSON.stringify(o));
-const T1 = (location.pathname.split("/")[1]||"") === "hn1";   // tầng 1: bàn / máy / nhặt / phát, không đơn đôi đơn nhiều
+const SITE_ = (location.pathname.split("/")[1]||"");
+const NX = SITE_ === "nx", FLOOR1 = SITE_ === "hn1";   // Nhập xuất dùng chung kiểu ô "vị trí" của tầng 1 (không có thuật toán xếp, không thống kê)
+const T1 = FLOOR1 || NX;   // tầng 1: bàn / máy / nhặt / phát, không đơn đôi đơn nhiều
 for (const el of document.querySelectorAll(T1 ? ".only-t2" : ".only-t1")) el.hidden = true;
 
 function mondayOf(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay()+6)%7); return x; }
@@ -1700,8 +1714,8 @@ function makeSaver(onDone){
 }
 const savedMsg = e => { $("wSaved").textContent = e ? "Chưa lưu được: " + (e.message||e.code||"lỗi") : "Đã lưu " + new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}); };
 const weekSaver = makeSaver(savedMsg), setSaver = makeSaver(savedMsg);
-function saveWeek(ms){ if (!W.db || !W.week) return; const ref = W.db.doc("lichtuan/"+weekId()); const wk = W.week;
-  weekSaver.schedule(ref, () => ({ ...clone(wk), weekStart: isoOf(W.monday), updatedAt: new Date().toISOString() }), ms); }
+function saveWeek(ms){ if (!W.db || !W.week) return; const ref = W.db.doc("lichtuan/"+weekId()); const wk = W.week; wk.auto = false;
+  weekSaver.schedule(ref, () => { const { auto, cong, ...v } = clone(wk); return { ...v, weekStart: isoOf(W.monday), updatedAt: new Date().toISOString() }; }, ms); }
 function saveSettings(ms){ if (!W.db) return; const ref = W.db.doc("cauhinh/lichtuan");
   setSaver.schedule(ref, () => ({ ...clone(W.settings), updatedAt: new Date().toISOString() }), ms); }
 const rosterOf = p => ({ name:p.name.trim(), gender:p.gender||"", shift:p.shift||"HC", ...(Number(p.fixT)?{fixT:Number(p.fixT)}:{}), ...(p.type?{type:p.type}:{}), ...(p.main?{main:p.main}:{}), ...(p.fix?{fix:p.fix}:{}) });
@@ -1709,6 +1723,28 @@ const fromRoster = r => ({ id:uid(), name:r.name, gender:r.gender||"", shift:r.s
 // tầng 1: người hỗ trợ (HT) không lưu vào danh sách nhân viên
 function syncRoster(){ W.settings.roster = W.week.staff.filter(p=>(p.name||"").trim() && !(T1 && p.type==="HT")).map(rosterOf); saveSettings(); }
 const freshStaff = () => (W.settings.roster||[]).map(fromRoster);
+// Tuần chưa lưu: chỉ hiện người có Lịch công ở trang này trong đúng tuần đó (vd Đức Mạnh luân chuyển tầng nào thì hiện ở tầng đó).
+// Ca, giới tính, loại lấy theo danh sách đã lưu. Ngày không có công là nghỉ; ngày nửa công là nghỉ buổi còn lại.
+// Tuần không có Lịch công nào thì mới dùng danh sách đã lưu.
+function autoStaff(){ const wk = W.week; if (!wk?.auto) return;
+  if (!wk.cong || !wk.cong.size){ wk.staff = freshStaff(); return; }
+  const ros = W.settings.roster||[], idx = new Map(ros.map((r,i)=>[r.name,i])), ds = days().map(isoOf), old = new Map((wk.staff||[]).map(p=>[p.name,p.id]));
+  const names = [...wk.cong.keys()].sort((a,b)=>(idx.has(a)?idx.get(a):1e3)-(idx.has(b)?idx.get(b):1e3) || a.localeCompare(b,"vi"));
+  wk.staff = names.map(nm => { const r = ros.find(x=>x.name===nm), p = r ? fromRoster(r) : { id:uid(), name:nm, gender:"", shift:"HC", offs:{} };
+    if (old.has(nm)) p.id = old.get(nm);
+    const by = wk.cong.get(nm); p.offs = {};
+    for (const iso of ds){ const c = by[iso];
+      if (!c || !(c.h > 0)) p.offs[iso] = "full";
+      else if (c.h <= 5.25){ const am = !!c.am, pm = !!c.pm; p.offs[iso] = am && !pm ? "pm" : pm && !am ? "am" : c.h <= 4.5 ? "pm" : "am"; } }
+    return p; }); }
+async function congStaff(){ const wid = weekId(), ds = days().map(isoOf);
+  try { const snap = await W.db.collection("chamcong").where("date",">=",ds[0]).where("date","<=",ds[6]).get();
+    if (weekId() !== wid || !W.week?.auto || W.dirty) return;
+    const m = new Map();
+    for (const d of snap.docs){ const v = d.data()||{}, nm = String(v.name||"").trim(), h = Number(v.hours)||0; if (!nm || !(h > 0)) continue;
+      if (!m.has(nm)) m.set(nm, {}); m.get(nm)[v.date] = { h, am: !!v.posAM, pm: !!v.posPM }; }
+    W.week.cong = m; autoStaff(); renderStaff(); renderSched();
+  } catch(e){ if (weekId() === wid && W.week?.auto){ W.week.cong = null; autoStaff(); renderStaff(); renderSched(); } } }
 
 /* ---------- Giao diện: tuần ---------- */
 function renderTitle(){
@@ -1724,7 +1760,7 @@ function workingCount(iso){
 }
 function renderStaff(){
   const ds = days();
-  $("wStaffHead").innerHTML = `<th style="width:40px">STT</th><th>Họ tên</th><th>Giới tính</th><th>Ca</th>` + (T1 ? `<th>Loại</th><th>Việc chính</th><th title="Người đứng một chỗ cả tuần, không đổi vị trí" style="background:var(--lav-2);color:var(--lav-ink)">📌 Cố định</th>`
+  $("wStaffHead").innerHTML = `<th style="width:40px">STT</th><th>Họ tên</th><th>Giới tính</th><th>Ca</th>` + (NX ? "" : T1 ? `<th>Loại</th><th>Việc chính</th><th title="Người đứng một chỗ cả tuần, không đổi vị trí" style="background:var(--lav-2);color:var(--lav-ink)">📌 Cố định</th>`
     : `<th title="Bàn chỉ người này ngồi; trang không xếp bàn này cho người khác" style="background:var(--lav-2);color:var(--lav-ink)">📌 Bàn cố định</th>`) +
     ds.map((d,i)=>`<th>${WDS[i]} ${ddmm(d)}</th>`).join("") + `<th></th>`;
   const ro = !W.db;
@@ -1733,7 +1769,7 @@ function renderStaff(){
     <td><input type="text" id="sn_${p.id}" data-f="name" value="${esc(p.name)}" placeholder="Tên nhân viên" ${ro?"disabled":""}></td>
     <td><select class="sel" id="sg_${p.id}" data-f="gender" ${ro?"disabled":""}>${["","Nam","Nữ"].map(g=>`<option value="${g}" ${p.gender===g?"selected":""}>${g||"—"}</option>`).join("")}</select></td>
     <td><select class="sel sh ${shCls(p.shift)}" id="ss_${p.id}" data-f="shift" ${ro?"disabled":""}>${(T1 ? ["HC","Ca 2"] : ["HC","Ca 1","Ca 2"]).map(g=>`<option ${ (p.shift||"HC")===g?"selected":""}>${g}</option>`).join("")}</select></td>
-    ${T1 ? t1StaffCols(p, ro) : `<td>${fixSel(p, ro)}</td>`}
+    ${NX ? "" : T1 ? t1StaffCols(p, ro) : `<td>${fixSel(p, ro)}</td>`}
     ${ds.map(d=>{ const iso=isoOf(d), o=p.offs?.[iso]||""; return `<td><select class="sel ${o?"off-"+o:""}" id="so_${p.id}_${iso}" data-f="off" data-d="${iso}" aria-label="Nghỉ ${ddmm(d)}" ${ro?"disabled":""}>
       ${[["","Đi làm"],["am","Nghỉ sáng"],["pm","Nghỉ chiều"],["full","Nghỉ cả ngày"]].map(([v,l])=>`<option value="${v}" ${o===v?"selected":""}>${l}</option>`).join("")}</select></td>`; }).join("")}
     <td><button class="btn sm ghost danger" data-act="rm" aria-label="Xóa nhân viên" ${ro?"disabled":""}>✕</button></td></tr>`).join("")
@@ -1748,14 +1784,14 @@ function fixSel(p, ro){
     title="${v && used.has(v) ? "Bàn "+v+" đã gắn cho "+esc(used.get(v)) : "Bàn cố định"}"><option value="">—</option>${normal.map(t=>`<option value="${t}" ${t===v?"selected":""}>Bàn ${t}${used.has(t)?" ·đã gắn":""}</option>`).join("")}</select>`;
 }
 function renderStaffFoot(){
-  $("wStaffFoot").innerHTML = `<td colspan="${T1?7:5}">Số người đi làm</td>` + days().map(d=>{ const c=workingCount(isoOf(d)); return `<td class="num">${c.all} <span class="muted" style="font-weight:400">(S ${c.am} · C ${c.pm})</span></td>`; }).join("") + `<td></td>`;
+  $("wStaffFoot").innerHTML = `<td colspan="${NX?4:T1?7:5}">Số người đi làm</td>` + days().map(d=>{ const c=workingCount(isoOf(d)); return `<td class="num">${c.all} <span class="muted" style="font-weight:400">(S ${c.am} · C ${c.pm})</span></td>`; }).join("") + `<td></td>`;
 }
 const shCls = s => s==="Ca 1" ? "sh-c1" : s==="Ca 2" ? "sh-c2" : "sh-hc";
 const EXTRA_TASKS = ["Nhập xuất", "Hàng hoàn", "Trả hàng hoàn", "Vận đơn tầng 1"];
 const taskCls = t => t===PICK ? "t-pick" : t===PACK ? "t-pack" : /phát/i.test(t) ? "t-ship" : /nhập xuất/i.test(t) ? "t-io" : /^trả hàng hoàn/i.test(t) ? "t-ret2" : /hàng hoàn/i.test(t) ? "t-ret" : /vận đơn/i.test(t) ? "t-wb" : "t-other";
 const SUBLBL = { "đôi":"Đóng đơn đôi", "nhiều":"Đóng đơn nhiều" };
 const taskLabel = c => c.task===PACK && c.sub ? SUBLBL[c.sub] : c.task;
-const subCls = c => T1 ? (c && c.pos ? " k-" + grp1(c.pos) + (c.pos==="B8" ? " k-b8" : "") : "") : c && c.task===PACK && c.sub ? (c.sub==="đôi" ? " sub-dbl" : " sub-mul") : "";
+const subCls = c => NX ? (c && c.pos ? " k-" + grpNx(c.pos) : "") : T1 ? (c && c.pos ? " k-" + grp1(c.pos) + (c.pos==="B8" ? " k-b8" : "") : "") : c && c.task===PACK && c.sub ? (c.sub==="đôi" ? " sub-dbl" : " sub-mul") : "";
 function cellHTML(c){ if (T1) return cellT1(c); if (!c) return "";
   if (c.task===PACK && c.sub) return (c.tables||[]).map(t=>`<span class="tg tb">Bàn ${t}</span>`).join("") + (c.tables?.length?"<br>":"") + `<span class="tg t-pack">${esc(SUBLBL[c.sub])}${c.manual?" ✎":""}</span>`;
   if (c.manual && c.task!==PICK && c.task!==PACK) return (c.tables||[]).map(t=>`<span class="tg tb">Bàn ${t}</span>`).join("") + (c.tables?.length?"<br>":"") + `<span class="tg ${taskCls(c.task)}" title="Sửa tay — giữ nguyên khi sắp xếp lại">✎ ${esc(c.task)}</span>`; return (c.tables||[]).map(t=>`<span class="tg tb">Bàn ${t}</span>`).join("") + (c.tables?.length?"<br>":"") + `<span class="tg ${taskCls(c.task)}">${esc(c.task)}</span>`; }
@@ -1777,8 +1813,9 @@ function renderSched(){
       } }
     h += `</tr>`;
   });
-  if (!staff.length) h += `<tr><td colspan="17" class="empty">${T1 ? 'Nhập nhân viên ở bước 1 rồi bấm "Sắp xếp" ở bước 2.' : 'Nhập nhân viên ở bước 1, gõ quy tắc ở bước 2 rồi bấm "Xác nhận &amp; sắp xếp".'}</td></tr>`;
-  if (T1){ h += "</tbody>" + footT1(staff, ds, plan); $("wSched").innerHTML = h; $("wToCong").disabled = !W.db || !Object.keys(plan).length;
+  if (!staff.length) h += `<tr><td colspan="17" class="empty">${NX ? 'Nhập nhân viên ở bước 1, rồi bấm vào ô để chọn vị trí.' : T1 ? 'Nhập nhân viên ở bước 1 rồi bấm "Sắp xếp" ở bước 2.' : 'Nhập nhân viên ở bước 1, gõ quy tắc ở bước 2 rồi bấm "Xác nhận &amp; sắp xếp".'}</td></tr>`;
+  if (T1){ h += "</tbody>" + (NX ? footNx(staff, ds, plan) : footT1(staff, ds, plan)); $("wSched").innerHTML = h; $("wToCong").disabled = !W.db || !Object.keys(plan).length;
+    if (NX){ renderEditor(); return; }
     const w = W.week.warnings || []; $("t1Warn").hidden = !w.length; $("t1Warn").innerHTML = w.length ? `<b>Cần chú ý (${w.length})</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "";
     renderEditor(); renderStats(); return; }
   // số người làm vận đơn = nhặt hàng + đóng gói (không tính phát hàng và nhiệm vụ khác)
@@ -1994,6 +2031,46 @@ async function toCong(){
   btn.disabled = false;
 }
 
+/* ================= Nhập xuất: vị trí theo khu ================= */
+const NX_POS = ["Cửa nhận - Giao hàng", "Khu kiểm hàng đến", "Lên kệ hàng đến", "Nhận hàng hoàn", "Sắp xếp kho", "Xe nâng",
+  "Bàn hàng hoàn MB 1", "Bàn hàng hoàn MB 2", "Bàn hàng hoàn BEST 1", "Bàn hàng hoàn BEST 2", "Bàn hàng hoàn BEST 3", "Bàn hàng hoàn BEST 4",
+  "Hoàn bất thường", "Lên kệ hàng hoàn"];
+// màu ô: nhận/giao = vàng (phat) · kiểm = xanh (may) · lên kệ/sắp xếp = xanh lá (pick) · bàn hàng hoàn = hồng (db) · xe nâng = tím (ban)
+const grpNx = x => { x = String(x||"").toLowerCase();
+  return /bàn hàng hoàn|hoàn bất thường/.test(x) ? "db" : /cửa nhận|giao hàng|nhận hàng hoàn/.test(x) ? "phat" : /kiểm/.test(x) ? "may"
+    : /lên kệ|sắp xếp/.test(x) ? "pick" : /xe nâng/.test(x) ? "ban" : "other"; };
+const nxOne = x => /^Bàn hàng hoàn/.test(x||"");   // mỗi bàn hàng hoàn một người mỗi buổi
+const NX_GRPS = [["phat","Nhận / giao"],["may","Kiểm"],["pick","Lên kệ"],["db","Hàng hoàn"],["ban","Xe nâng"],["other","Khác"]];
+function footNx(staff, ds, plan){
+  const cfg = W.settings.config;
+  const cells = ds.map(d=>["am","pm"].map(s=>{ const iso = isoOf(d), n = {}; let all = 0;
+    for (const p of staff){ const c = plan[p.id]?.[iso]?.[s]; if (!c || !c.pos || !works(p,iso,s,cfg)) continue; all++; const g = grpNx(c.pos); n[g] = (n[g]||0) + 1; }
+    if (!all) return `<td></td>`;
+    return `<td style="font-weight:400;font-size:11px;text-align:left;vertical-align:top"><div><b>${all} người</b></div>${NX_GRPS.filter(([g])=>n[g]).map(([g,l])=>`<div>${l}: ${n[g]}</div>`).join("")}</td>`; }).join("")).join("");
+  return `<tfoot><tr><td colspan="3" class="muted" style="font-weight:400;vertical-align:top">Phân công</td>${cells}</tr></tfoot>`;
+}
+// điền ô trống (buổi có đi làm) bằng vị trí gần nhất của người đó: trong tuần này rồi đến 4 tuần trước
+function fillNx(){
+  const st = $("nxSt"); if (!W.db || !W.week){ return; }
+  const cfg = W.settings.config, pl = (W.week.plan ??= {}), ds = days().map(isoOf), from = addD(ds[0], -28);
+  const hist = new Map();   // tên → [{iso, s, c}] các ô đã có, cũ → mới
+  const add = (nm, iso, s, c) => { if (!c?.pos) return; if (!hist.has(nm)) hist.set(nm, []); hist.get(nm).push({ iso, s, c }); };
+  for (const w of W.all.values()) if (w.weekStart && w.weekStart < ds[0] && w.weekStart >= addD(from, -6))
+    for (const p of (w.staff||[])) for (const [iso, c] of Object.entries(w.plan?.[p.id] || {})) if (iso >= from) for (const s of ["am","pm"]) add((p.name||"").trim(), iso, s, c[s]);
+  let n = 0, miss = [], clash = [];
+  for (const p of W.week.staff){ const nm = (p.name||"").trim(); if (!nm) continue;
+    for (const iso of ds) for (const s of ["am","pm"]){ if (!works(p,iso,s,cfg) || pl[p.id]?.[iso]?.[s]?.pos) continue;
+      const mine = [...(hist.get(nm)||[]), ...Object.entries(pl[p.id]||{}).flatMap(([i,c])=>["am","pm"].map(x=>({ iso:i, s:x, c:c[x] })))]
+        .filter(r=>r.c?.pos && (r.iso < iso || (r.iso===iso && r.s==="am" && s==="pm"))).sort((a,b)=>a.iso.localeCompare(b.iso) || a.s.localeCompare(b.s));
+      const last = mine[mine.length-1];
+      if (!last){ if (!miss.includes(nm)) miss.push(nm); continue; }
+      const q = nxOne(last.c.pos) && W.week.staff.find(q=>q.id!==p.id && pl[q.id]?.[iso]?.[s]?.pos===last.c.pos);
+      if (q){ clash.push(`${nm} ${iso.slice(8)}/${iso.slice(5,7)} (${last.c.pos} đã có ${q.name})`); continue; }
+      ((pl[p.id] ??= {})[iso] ??= {})[s] = { pos: last.c.pos }; n++; } }
+  saveWeek(0); renderSched();
+  st.className = "status" + (n ? " ok" : ""); st.textContent = (n ? `Đã điền ${n} ô.` : "Không có ô trống nào điền được.") + (miss.length ? ` Chưa có vị trí trước đó: ${miss.join(", ")} — chọn tay.` : "") + (clash.length ? ` Để trống vì bàn đã có người: ${clash.slice(0,6).join("; ")}${clash.length>6?"…":""}.` : "");
+}
+
 /* ================= Tầng 1: xếp bàn / máy / nhặt / phát theo quy tắc chốt 23/11 ================= */
 const T1_TABLES = [1,3,5,7,8,9,11,13], T1_MACH = [2,4,6];
 const T1_DEF = { minB8:1, minMay:3, minBan:1, minPick:3, stCT:3, stTV:2, qb:true, keep:true };
@@ -2038,14 +2115,14 @@ function renderEditorT1(){
   const box = $("wEditor"); if (!W.sel){ box.innerHTML=""; return; }
   const p = W.week.staff.find(x=>x.id===W.sel.id); if (!p){ W.sel=null; box.innerHTML=""; return; }
   const c0 = W.week.plan?.[p.id]?.[W.sel.iso]?.[W.sel.s], c = c0 || {};
-  const opts = [...T1_TABLES.map(t=>"B"+t), ...T1_MACH.map(m=>"M"+m), T1_PICK, T1_PHAT, T1_DB, ...T1_MANUAL];
+  const opts = NX ? [...NX_POS] : [...T1_TABLES.map(t=>"B"+t), ...T1_MACH.map(m=>"M"+m), T1_PICK, T1_PHAT, T1_DB, ...T1_MANUAL];
   if (c.pos && !opts.includes(c.pos)) opts.push(c.pos);
   const [y,m,d] = W.sel.iso.split("-");
   box.innerHTML = `<div class="editor">
     <div><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">${SESS[W.sel.s]} ${d}/${m}/${y}</div></div>
     <label>Vị trí<select class="sel" id="edPos"><option value="">— Trống —</option>${opts.map(o=>`<option value="${esc(o)}" ${o===c.pos?"selected":""}>${esc(posName(o))}</option>`).join("")}<option value="__other">Việc khác…</option><option value="__off">Nghỉ buổi này</option></select></label>
     <label id="edOtherL" hidden>Việc khác<input type="text" id="edOther"></label>
-    ${W.sel.s==="am" ? `<label class="row" style="gap:4px"><input type="checkbox" id="edQB" ${c.qb?"checked":""}> Quấn bỉm đầu giờ</label>` : ""}
+    ${W.sel.s==="am" && FLOOR1 ? `<label class="row" style="gap:4px"><input type="checkbox" id="edQB" ${c.qb?"checked":""}> Quấn bỉm đầu giờ</label>` : ""}
     <label>Ghi chú<input type="text" id="edNote" value="${esc(c.note||"")}"></label>
     <button class="btn primary" id="edSave">Lưu ô</button><button class="btn ghost" id="edCancel">Đóng</button></div>`;
   $("edPos").onchange = () => { $("edOtherL").hidden = $("edPos").value!=="__other"; };
@@ -2056,7 +2133,7 @@ function renderEditorT1(){
     else if (!v){ if (pl[p.id]?.[iso]) delete pl[p.id][iso][s]; }
     else {
       if (v==="__other") v = $("edOther").value.trim(); if (!v){ err("Gõ tên việc khác."); return; }
-      if (isBan(v) || isMay(v)){ const q = W.week.staff.find(q=>q.id!==p.id && pl[q.id]?.[iso]?.[s]?.pos===v); if (q){ err(`Không lưu: ${posName(v)} buổi này đã có ${q.name}.`); return; } }
+      if (isBan(v) || isMay(v) || (NX && nxOne(v))){ const q = W.week.staff.find(q=>q.id!==p.id && pl[q.id]?.[iso]?.[s]?.pos===v); if (q){ err(`Không lưu: ${posName(v)} buổi này đã có ${q.name}.`); return; } }
       const cell = { pos:v, manual:true }; if ($("edQB")?.checked) cell.qb = true;
       const nt = $("edNote").value.trim(); if (nt) cell.note = nt;
       if (cell.qb) for (const q of W.week.staff) if (q.id!==p.id){ const x = pl[q.id]?.[iso]?.am; if (x?.qb) delete x.qb; }   // mỗi sáng một người quấn bỉm đầu giờ
@@ -2346,7 +2423,7 @@ function initT1(){
 }
 
 /* ---------- Sự kiện ---------- */
-function renderAll(){ renderTitle(); if (!W.week) W.week = { staff: freshStaff(), plan:{}, warnings:[] }; renderStaff(); renderSched(); }
+function renderAll(){ renderTitle(); if (!W.week) W.week = { staff: W.db ? [] : freshStaff(), plan:{}, warnings:[], auto: !!W.db }; renderStaff(); renderSched(); }
 $("wStaffBody").addEventListener("input", e => {
   const tr = e.target.closest("tr[data-id]"); const f = e.target.dataset.f; if (!tr || !f) return;
   const p = W.week.staff.find(x=>x.id===tr.dataset.id); if (!p) return;
@@ -2367,7 +2444,8 @@ $("wStaffBody").addEventListener("click", e => {
 $("wAddStaff").onclick = () => { const p = { id:uid(), name:"", gender:"", shift:"HC", offs:{} }; W.week.staff.push(p); renderStaff(); $("sn_"+p.id)?.focus(); };
 /* ---------- Cập nhật nhân viên đi làm + ngày nghỉ từ Lịch công (chamcong) ---------- */
 // giờ trong ngày → nghỉ: 0 = cả ngày · 5,25h = 0.5C (làm chiều → nghỉ sáng) · dưới 6h khác = 0.5S (nghỉ chiều) · từ 6h = đi làm
-const offOfHours = h => h==null ? "" : h<=0 ? "full" : Math.abs(h-5.25)<0.01 ? "am" : h<6 ? "pm" : "";
+// cùng quy tắc với autoStaff: 0 giờ = nghỉ · đến 5,25h là nửa ngày: có vị trí sáng/chiều thì theo đó, không thì ≤4,5h là làm sáng
+const offOfHours = (h, am, pm) => h==null ? "" : h<=0 ? "full" : h<=5.25 ? (am && !pm ? "pm" : pm && !am ? "am" : h<=4.5 ? "pm" : "am") : "";
 const OFFLBL = { "":"Đi làm", am:"Nghỉ sáng", pm:"Nghỉ chiều", full:"Nghỉ" };
 let CC = null;   // bản xem trước
 $("wFromCong").onclick = async () => {
@@ -2378,14 +2456,15 @@ $("wFromCong").onclick = async () => {
     const cong = new Map();   // tên → {iso: giờ}
     for (const d of snap.docs){ const v = d.data()||{}; const n = String(v.name||"").trim(); if (!n || !ds.includes(v.date)) continue;
       const h = v.hours==null || v.hours==="" ? null : Number(v.hours)||0;
-      const m = cong.get(n) || cong.set(n, {}).get(n); m[v.date] = m[v.date]==null ? h : Math.max(m[v.date]??0, h??0); }
-    for (const [n, m] of [...cong]) if (!Object.values(m).some(h => h==null || h>0)) cong.delete(n);   // cả tuần 0 giờ = không đi làm
+      const m = cong.get(n) || cong.set(n, {}).get(n), o = m[v.date];
+      m[v.date] = { h: o ? (o.h==null && h==null ? null : Math.max(o.h??0, h??0)) : h, am: !!v.posAM || !!o?.am, pm: !!v.posPM || !!o?.pm }; }
+    for (const [n, m] of [...cong]) if (!Object.values(m).some(c => c.h==null || c.h>0)) cong.delete(n);   // cả tuần 0 giờ = không đi làm
     if (!cong.size){ st.className="status err"; st.textContent=`Lịch công chưa có ai đi làm từ ${ddmm(days()[0])} đến ${ddmm(days()[6])}. Quét ảnh lịch tuần ở tab Lịch công trước.`; $("wCcPv").hidden = true; return; }
     const staff = W.week.staff.filter(p=>(p.name||"").trim()), byName = new Map(staff.map(p=>[p.name.trim(), p])), byFold = new Map(staff.map(p=>[fold(p.name), p]));
     const roster = new Map((W.settings.roster||[]).map(r=>[fold(r.name), r]));
     const add = [], upd = [], same = [], seen = new Set();
     for (const [n, m] of [...cong].sort((a,b)=>a[0].localeCompare(b[0],"vi"))){
-      const offs = {}; for (const iso of ds){ const o = iso in m ? offOfHours(m[iso]) : "full"; if (o) offs[iso] = o; }
+      const offs = {}; for (const iso of ds){ const o = iso in m ? offOfHours(m[iso].h, m[iso].am, m[iso].pm) : "full"; if (o) offs[iso] = o; }
       const p = byName.get(n) || byFold.get(fold(n));
       // nửa ngày mà lịch tuần đã chọn sẵn nghỉ sáng / nghỉ chiều thì giữ (giờ không phân biệt chắc chắn được buổi nào)
       if (p) for (const iso of ds){ const cur = p.offs?.[iso]; if ((offs[iso]==="am"||offs[iso]==="pm") && (cur==="am"||cur==="pm")) offs[iso] = cur; }
@@ -2402,7 +2481,7 @@ $("wFromCong").onclick = async () => {
       ${upd.length ? `<div style="margin-top:6px"><b>Cập nhật ngày nghỉ ${upd.length} người:</b><ul>${upd.map(u=>`<li>${esc(u.p.name)} — ${u.diff.map(i=>`${WDS[ds.indexOf(i)]}: ${OFFLBL[u.p.offs?.[i]||""]} → <b>${OFFLBL[u.offs[i]||""]}</b>`).join(", ")}</li>`).join("")}</ul></div>` : ""}
       ${gone.length ? `<div style="margin-top:6px"><label><input type="checkbox" id="wCcGone"> Bỏ khỏi lịch tuần ${gone.length} người không có trong Lịch công tuần này: ${gone.map(p=>esc(p.name)).join(", ")}</label></div>` : ""}
       ${!add.length && !upd.length && !gone.length ? `<div style="margin-top:6px">Danh sách và ngày nghỉ đã khớp với Lịch công, không cần đổi.</div>` : ""}
-      <div class="muted" style="font-size:12px;margin-top:6px">Ngày nghỉ lấy theo giờ trên Lịch công: 0 giờ hoặc không có ngày đó = nghỉ cả ngày · 5,25 giờ (0.5C) = nghỉ sáng · dưới 6 giờ khác (0.5S) = nghỉ chiều; ngày nửa buổi mà lịch tuần đã chọn sẵn nghỉ sáng / chiều thì giữ nguyên. Ngày chưa có giờ (vị trí ghi từ lịch tuần) coi là đi làm.</div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Ngày nghỉ lấy theo giờ trên Lịch công: 0 giờ hoặc không có ngày đó = nghỉ cả ngày · ngày nửa công (đến 5,25 giờ) nghỉ buổi còn lại: theo vị trí sáng/chiều đã ghi, không có thì đến 4,5 giờ là làm sáng, trên 4,5 giờ là làm chiều; ngày nửa buổi mà lịch tuần đã chọn sẵn nghỉ sáng / chiều thì giữ nguyên. Ngày chưa có giờ (vị trí ghi từ lịch tuần) coi là đi làm.</div>
       <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn ghost" id="wCcNo">Bỏ</button>${add.length||upd.length||gone.length?`<button class="btn primary" id="wCcOk">Áp dụng</button>`:""}</div></div>`;
     $("wCcPv").hidden = false; st.textContent = "";
     $("wCcNo").onclick = () => { CC = null; $("wCcPv").hidden = true; };
@@ -2453,6 +2532,7 @@ $("xWeek").onclick = () => {
     rows.push(r); });
   const vd = ["","Số người vận đơn (S + C) / 2",""], cnt = ["","Nhặt / Đóng (sáng | chiều)",""];
   for (const d of ds){ const iso = isoOf(d); const c = {am:{pick:0,pack:0}, pm:{pick:0,pack:0}};
+    if (NX){ const f = s => `${SESS[s]}: ${staff.filter(p=>plan[p.id]?.[iso]?.[s]?.pos && works(p,iso,s,cfg)).length} người`; vd.push("", ""); cnt.push(f("am"), f("pm")); continue; }
     if (T1){ const f = s => { const n = {may:0, ban:0, pick:0}; for (const p of staff){ const x = plan[p.id]?.[iso]?.[s]; if (x && works(p,iso,s,cfg)){ const g = grp1(x.pos); if (g in n) n[g]++; } }
         return `${SESS[s]}: ${n.ban} bàn / ${n.may} máy / ${n.pick} nhặt`; }; vd.push("", ""); cnt.push(f("am"), f("pm")); continue; }
     for (const p of staff) for (const s of ["am","pm"]){ const x = plan[p.id]?.[iso]?.[s];
@@ -2538,9 +2618,9 @@ Hãy lấy danh sách MỌI nhân viên trong ảnh. Với mỗi người:
 - days: nếu ảnh có các cột ngày trong tuần, ghi NGUYÊN VĂN ký hiệu trong ô của từng ngày theo thứ trong tuần, khóa "T2","T3","T4","T5","T6","T7","CN" (vd "LN", "0.5S", "0.5C", "Cả ngày"); ô trống thì null.
 Ngoài ra trả "dayNumbers": các số ngày ghi trên đầu cột theo thứ tự T2→CN (vd [19,20,21,22,23,24,25]), không có thì null.
 Không bịa thêm người, không lặp tên.
-${T1 ? `Đây là lịch tuần TẦNG 1. CHỈ lấy người của tầng 1. BỎ QUA (không đưa vào rows) người tầng 2 sang hỗ trợ: người có chữ "hỗ trợ" / "HT", có ghi chú bên cạnh tên (vd "tầng 2", "T2 cử sang", ngày được cử hỗ trợ), hoặc có biểu tượng đổi / chuyển tầng cạnh tên. Trả các tên đã bỏ vào "skipped".` : ""}
+${NX ? `Đây là lịch tuần NHẬP XUẤT. Bỏ qua hàng "Trực". Người có ô "—" (chưa có lịch) cả tuần thì không lấy.\n` : ""}${FLOOR1 ? `Đây là lịch tuần TẦNG 1. CHỈ lấy người của tầng 1. BỎ QUA (không đưa vào rows) người tầng 2 sang hỗ trợ: người có chữ "hỗ trợ" / "HT", có ghi chú bên cạnh tên (vd "tầng 2", "T2 cử sang", ngày được cử hỗ trợ), hoặc có biểu tượng đổi / chuyển tầng cạnh tên. Trả các tên đã bỏ vào "skipped".` : ""}
 ${known.length?`Tên nhân viên đã lưu (dùng đúng cách viết này nếu trùng người): ${known.join("; ")}.`:""}
-Chỉ trả về JSON: {"dayNumbers":number[]|null,${T1?'"skipped":string[],':""}"rows":[{"name":string,"shift":string|null,"gender":string|null,"days":{"T2":string|null,...}|null}]}`;
+Chỉ trả về JSON: {"dayNumbers":number[]|null,${FLOOR1?'"skipped":string[],':""}"rows":[{"name":string,"shift":string|null,"gender":string|null,"days":{"T2":string|null,...}|null}]}`;
   try {
     const out = await W.sample.json(prompt, { images: wImgs, modelTier:"default", cache:false });
     const seen = new Set();
@@ -2557,7 +2637,7 @@ Chỉ trả về JSON: {"dayNumbers":number[]|null,${T1?'"skipped":string[],':""
       <td><select class="sel" data-f="gender">${["","Nam","Nữ"].map(g=>`<option value="${g}" ${r.gender===g?"selected":""}>${g||"—"}</option>`).join("")}</select></td>
       <td><select class="sel" data-f="shift">${["HC","Ca 1","Ca 2"].map(g=>`<option ${r.shift===g?"selected":""}>${g}</option>`).join("")}</select></td>
       <td style="font-size:12px">${offsSummary(r.offs)}</td></tr>`).join("");
-    const skipped = T1 && Array.isArray(out?.skipped) ? out.skipped.map(cleanName).filter(Boolean) : [];
+    const skipped = FLOOR1 && Array.isArray(out?.skipped) ? out.skipped.map(cleanName).filter(Boolean) : [];
     $("wPvNote").textContent = [skipped.length ? `Không lấy ${skipped.length} người tầng 2 sang hỗ trợ: ${skipped.join(", ")}.` : "", mism ? `Ảnh ghi ngày ${imgNums.join(", ")}, khác tuần đang mở (${wkNums.join(", ")}) — ngày nghỉ vẫn áp theo thứ T2→CN.` : "",
       wPv.some(r=>!r.gender) ? "Có người chưa có giới tính — điền để xếp các việc theo giới tính." : ""].filter(Boolean).join(" ");
     $("wPv").hidden = false; $("wPvAdd").disabled = !W.db; wSt(`Đọc được ${wPv.length} nhân viên.`,"ok");
@@ -2597,7 +2677,7 @@ function subscribeWeek(){
   W.unsubWeek = W.db.doc("lichtuan/"+weekId()).onSnapshot(snap => {
     if (W.dirty || snap.metadata.hasPendingWrites) return;
     if (snap.exists){ const v = snap.data(); W.week = { staff: clone(v.staff||[]), plan: clone(v.plan||{}), warnings: clone(v.warnings||[]), cfgUsed: v.cfgUsed||null, counts: clone(v.counts||{}) }; }
-    else if (!W.week || !W.week.staff.length) W.week = { staff: freshStaff(), plan:{}, warnings:[] };
+    else if (!W.week || !W.week.staff.length || W.week.auto){ if (!W.week?.auto || W.week.cong === undefined){ W.week = { staff: [], plan:{}, warnings:[], auto:true }; congStaff(); } }
     if (!app.contains(document.activeElement) || !$("wStaffBody").contains(document.activeElement)) renderStaff();
     renderSched();
   }, e => { $("wSaved").textContent = "Không tải được lịch tuần: " + (e?.message||e?.code||"lỗi"); });
@@ -2611,10 +2691,11 @@ if (window.claude?.use){
       if (snap.metadata.hasPendingWrites) return;
       if (snap.exists){ const v = snap.data();
         W.settings = { rulesText: v.rulesText||"", parsedFrom: v.parsedFrom||"", config: sanitizeCfg(v.config), roster: clone(v.roster||[]), t1: clone(v.t1||{}) };
-        if (T1 && !$("t1Card")?.contains(document.activeElement)) renderT1Cfg();
+        if (FLOOR1 && !$("t1Card")?.contains(document.activeElement)) renderT1Cfg();
         if (document.activeElement !== $("wRules")) $("wRules").value = W.settings.rulesText;
         if (!$("wCfgBox").contains(document.activeElement)) renderCfg();
-        if (W.week && !W.week.staff.length && W.settings.roster.length && !W.dirty){ W.week.staff = freshStaff(); renderStaff(); renderSched(); }
+        if (W.week?.auto && !W.dirty){ if (W.week.cong !== undefined){ autoStaff(); renderStaff(); renderSched(); } }
+        else if (W.week && !W.week.staff.length && W.settings.roster.length && !W.dirty){ W.week.staff = freshStaff(); renderStaff(); renderSched(); }
       }
     });
     subscribeWeek();
@@ -2627,7 +2708,8 @@ if (window.claude?.use){
     $("wFile").accept = wLim.mediaTypes?.join(",") || "image/*"; $("wScan").disabled = !wImgs.length; });
 }
 renderCfg();
-if (T1) initT1();
+if (FLOOR1) initT1();
+if (NX) $("nxFill").onclick = fillNx;
 })();
 </script>
 <script>
