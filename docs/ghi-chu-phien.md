@@ -423,3 +423,24 @@
   - Ca lấy từ lịch tuần, không có thì lấy danh sách nhân viên đã lưu.
   - Bỏ qua, vì không đủ căn cứ: hn2 3/12 (Quang Hậu, Thảo Anh đi cả ngày) và 9/12 (Thảo Anh, lịch công ghi 0 giờ).
   - Bản sao trước khi sửa: scratchpad ot/{hn1,hn2,nx}_hotro_backup.json.
+
+## 2026-12-21 — chỉ sửa dữ liệu: lịch tuần 21–27/12 từ 3 ảnh (T1, T2, NX)
+- Người dùng gửi 3 ảnh "Lịch làm việc 21–27/12" (Vận đơn tầng 1 13 người, tầng 2 10 người, Nhập xuất 13 người). Số người mỗi ngày trong bản chép khớp số trên đầu cột của cả 3 ảnh.
+- Quy đổi như các lần trước: vạch đầy = 8 giờ; "sáng" = 4,25; "chiều" và "Ca 2 chiều" = 4,75. posAM/posPM ghi "Ca · Tầng". Hàng "Trực" không nhập.
+- hn1:
+  - chamcong 76 ngày (src lich-t1).
+  - Tạo lichtuan w20261221 gồm 13 người trong ảnh. Ca và ngày nghỉ theo ảnh: sáng thì "nghỉ chiều", chiều thì "nghỉ sáng". Loại, việc chính, cố định lấy từ danh sách T1. Chưa xếp ô.
+  - Người mới trên T1: Mạnh Khiêm (trước ở NX), Hữu Nguyên.
+  - Không có trong ảnh: Tố Như, Duy Hiếu, Phúc Trường (sang T2), Quyết, Đức Mạnh (sang NX).
+- nx:
+  - chamcong 56 ngày (src lich-nx).
+  - Hoàng Ngọc Anh, Nguyễn Thảo Anh, Vũ Đức Mạnh nay nằm trong lịch Nhập xuất.
+  - Không nhập Nguyễn Hữu Hoàng Hiếu và Phạm Xuân Tiến vì ảnh ghi "—" (chưa có lịch).
+- hn2:
+  - Người dùng đã tự nhập Lịch công 21–27/12 lúc khoảng 10h sáng. Mình không ghi đè.
+  - Đối chiếu với ảnh:
+    - Chỉ lệch Bảo Thy 23/12: ảnh ghi "Ca HC sáng" (4,25), web đang 3,25.
+    - Web có thêm Ngô Anh Tú và Trần Duy Nhất, ảnh không có.
+    - Trần Vinh Quý "chờ xếp ca" cả tuần, chưa có lịch công.
+  - lichtuan w20261221 trước đó lấy danh sách cũ (có Ngọc Anh, Thảo Anh, Hữu Nguyên; thiếu Phúc Trường), chưa có ô nào. Đã sửa danh sách và ngày nghỉ theo ảnh: 9 người, bỏ Thùy Trang (nghỉ cả tuần). Vinh Quý vẫn để theo lịch chờ duyệt.
+- Bản sao trước khi sửa: scratchpad w21/ (hn1/hn2/nx_cc_backup.json, hn2_w21_backup.json); bản chép ảnh nằm ở w21/sched.py.
