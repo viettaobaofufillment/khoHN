@@ -510,3 +510,18 @@
     - nx: tuần 14/12 và 07/12 không còn Đức Mạnh.
     - hn2: tuần 07/12 có Đức Mạnh, đúng vì tuần đó Đức Mạnh có Lịch công ở hn2.
     - Không có lệnh ghi, không lỗi trang.
+
+## 2026-12-21 — d2443ad (code 751f959 + merge f3a67c9): Xếp lịch tuần có nút "⟳ Cập nhật từ Lịch công" (mọi trang: hn1, hn2, nx)
+- Người dùng yêu cầu thêm nút cập nhật danh sách nhân viên đi làm của tuần, lấy từ Lịch công sang Xếp lịch tuần. Người dùng đã chọn "Đưa lên trang thật".
+- Nút này dùng cho **cả tuần đã lưu**. Nó bổ sung cho 462dc13 (tuần chưa lưu thì tự lấy theo Lịch công), không thay thế.
+- Code (`public/app/index.html`):
+  - Đọc `chamcong` của 7 ngày trong tuần đang xem. Ai có giờ > 0 (hoặc giờ trống) ít nhất một ngày thì tính là đi làm.
+  - Ngày nghỉ tính giống `autoStaff`:
+    - 0 giờ, hoặc không có ngày đó: nghỉ cả ngày.
+    - Nửa công (đến 5,25h): theo posAM/posPM; nếu không có thì ≤4,5h là làm sáng, còn lại là làm chiều.
+    - Nửa ngày mà lịch tuần đã chọn sẵn sáng/chiều thì giữ nguyên.
+  - Trước khi ghi có bản xem trước: thêm ai, sửa ngày nghỉ của ai, ai không có trong Lịch công. Chỉ ghi khi bấm "Áp dụng"; người không có trong Lịch công chỉ bị bỏ khi tích ô.
+  - Người mới lấy giới tính, ca, bàn cố định, loại từ danh sách đã lưu.
+  - Không tự xếp lại lịch: sau khi áp dụng phải bấm "Sắp xếp lại".
+- 18/12, 5a87acf: tab Lịch công tầng 2 có bảng "Tổng hợp đóng đơn đôi / đơn nhiều". Bảng đếm buổi có `sub` đôi/nhiều trong `lichtuan`, theo khoảng ngày; mặc định là tháng đang xem.
+- Không sửa dữ liệu trên web. Lúc thử, mọi lệnh ghi đều bị chặn.
