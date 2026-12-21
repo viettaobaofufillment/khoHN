@@ -1711,8 +1711,8 @@ function makeSaver(onDone){
 }
 const savedMsg = e => { $("wSaved").textContent = e ? "Chưa lưu được: " + (e.message||e.code||"lỗi") : "Đã lưu " + new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}); };
 const weekSaver = makeSaver(savedMsg), setSaver = makeSaver(savedMsg);
-function saveWeek(ms){ if (!W.db || !W.week) return; const ref = W.db.doc("lichtuan/"+weekId()); const wk = W.week;
-  weekSaver.schedule(ref, () => ({ ...clone(wk), weekStart: isoOf(W.monday), updatedAt: new Date().toISOString() }), ms); }
+function saveWeek(ms){ if (!W.db || !W.week) return; const ref = W.db.doc("lichtuan/"+weekId()); const wk = W.week; wk.auto = false;
+  weekSaver.schedule(ref, () => { const { auto, cong, ...v } = clone(wk); return { ...v, weekStart: isoOf(W.monday), updatedAt: new Date().toISOString() }; }, ms); }
 function saveSettings(ms){ if (!W.db) return; const ref = W.db.doc("cauhinh/lichtuan");
   setSaver.schedule(ref, () => ({ ...clone(W.settings), updatedAt: new Date().toISOString() }), ms); }
 const rosterOf = p => ({ name:p.name.trim(), gender:p.gender||"", shift:p.shift||"HC", ...(Number(p.fixT)?{fixT:Number(p.fixT)}:{}), ...(p.type?{type:p.type}:{}), ...(p.main?{main:p.main}:{}), ...(p.fix?{fix:p.fix}:{}) });
@@ -1720,6 +1720,28 @@ const fromRoster = r => ({ id:uid(), name:r.name, gender:r.gender||"", shift:r.s
 // tầng 1: người hỗ trợ (HT) không lưu vào danh sách nhân viên
 function syncRoster(){ W.settings.roster = W.week.staff.filter(p=>(p.name||"").trim() && !(T1 && p.type==="HT")).map(rosterOf); saveSettings(); }
 const freshStaff = () => (W.settings.roster||[]).map(fromRoster);
+// Tuần chưa lưu: chỉ hiện người có Lịch công ở trang này trong đúng tuần đó (vd Đức Mạnh luân chuyển tầng nào thì hiện ở tầng đó).
+// Ca, giới tính, loại lấy theo danh sách đã lưu. Ngày không có công là nghỉ; ngày nửa công là nghỉ buổi còn lại.
+// Tuần không có Lịch công nào thì mới dùng danh sách đã lưu.
+function autoStaff(){ const wk = W.week; if (!wk?.auto) return;
+  if (!wk.cong || !wk.cong.size){ wk.staff = freshStaff(); return; }
+  const ros = W.settings.roster||[], idx = new Map(ros.map((r,i)=>[r.name,i])), ds = days().map(isoOf), old = new Map((wk.staff||[]).map(p=>[p.name,p.id]));
+  const names = [...wk.cong.keys()].sort((a,b)=>(idx.has(a)?idx.get(a):1e3)-(idx.has(b)?idx.get(b):1e3) || a.localeCompare(b,"vi"));
+  wk.staff = names.map(nm => { const r = ros.find(x=>x.name===nm), p = r ? fromRoster(r) : { id:uid(), name:nm, gender:"", shift:"HC", offs:{} };
+    if (old.has(nm)) p.id = old.get(nm);
+    const by = wk.cong.get(nm); p.offs = {};
+    for (const iso of ds){ const c = by[iso];
+      if (!c || !(c.h > 0)) p.offs[iso] = "full";
+      else if (c.h <= 5.25){ const am = !!c.am, pm = !!c.pm; p.offs[iso] = am && !pm ? "pm" : pm && !am ? "am" : c.h <= 4.5 ? "pm" : "am"; } }
+    return p; }); }
+async function congStaff(){ const wid = weekId(), ds = days().map(isoOf);
+  try { const snap = await W.db.collection("chamcong").where("date",">=",ds[0]).where("date","<=",ds[6]).get();
+    if (weekId() !== wid || !W.week?.auto || W.dirty) return;
+    const m = new Map();
+    for (const d of snap.docs){ const v = d.data()||{}, nm = String(v.name||"").trim(), h = Number(v.hours)||0; if (!nm || !(h > 0)) continue;
+      if (!m.has(nm)) m.set(nm, {}); m.get(nm)[v.date] = { h, am: !!v.posAM, pm: !!v.posPM }; }
+    W.week.cong = m; autoStaff(); renderStaff(); renderSched();
+  } catch(e){ if (weekId() === wid && W.week?.auto){ W.week.cong = null; autoStaff(); renderStaff(); renderSched(); } } }
 
 /* ---------- Giao diện: tuần ---------- */
 function renderTitle(){
@@ -2398,7 +2420,7 @@ function initT1(){
 }
 
 /* ---------- Sự kiện ---------- */
-function renderAll(){ renderTitle(); if (!W.week) W.week = { staff: freshStaff(), plan:{}, warnings:[] }; renderStaff(); renderSched(); }
+function renderAll(){ renderTitle(); if (!W.week) W.week = { staff: W.db ? [] : freshStaff(), plan:{}, warnings:[], auto: !!W.db }; renderStaff(); renderSched(); }
 $("wStaffBody").addEventListener("input", e => {
   const tr = e.target.closest("tr[data-id]"); const f = e.target.dataset.f; if (!tr || !f) return;
   const p = W.week.staff.find(x=>x.id===tr.dataset.id); if (!p) return;
@@ -2593,7 +2615,7 @@ function subscribeWeek(){
   W.unsubWeek = W.db.doc("lichtuan/"+weekId()).onSnapshot(snap => {
     if (W.dirty || snap.metadata.hasPendingWrites) return;
     if (snap.exists){ const v = snap.data(); W.week = { staff: clone(v.staff||[]), plan: clone(v.plan||{}), warnings: clone(v.warnings||[]), cfgUsed: v.cfgUsed||null, counts: clone(v.counts||{}) }; }
-    else if (!W.week || !W.week.staff.length) W.week = { staff: freshStaff(), plan:{}, warnings:[] };
+    else if (!W.week || !W.week.staff.length || W.week.auto){ if (!W.week?.auto || W.week.cong === undefined){ W.week = { staff: [], plan:{}, warnings:[], auto:true }; congStaff(); } }
     if (!app.contains(document.activeElement) || !$("wStaffBody").contains(document.activeElement)) renderStaff();
     renderSched();
   }, e => { $("wSaved").textContent = "Không tải được lịch tuần: " + (e?.message||e?.code||"lỗi"); });
@@ -2610,7 +2632,8 @@ if (window.claude?.use){
         if (FLOOR1 && !$("t1Card")?.contains(document.activeElement)) renderT1Cfg();
         if (document.activeElement !== $("wRules")) $("wRules").value = W.settings.rulesText;
         if (!$("wCfgBox").contains(document.activeElement)) renderCfg();
-        if (W.week && !W.week.staff.length && W.settings.roster.length && !W.dirty){ W.week.staff = freshStaff(); renderStaff(); renderSched(); }
+        if (W.week?.auto && !W.dirty){ if (W.week.cong !== undefined){ autoStaff(); renderStaff(); renderSched(); } }
+        else if (W.week && !W.week.staff.length && W.settings.roster.length && !W.dirty){ W.week.staff = freshStaff(); renderStaff(); renderSched(); }
       }
     });
     subscribeWeek();
