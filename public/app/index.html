@@ -656,7 +656,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
           <li>Bàn 8 (hàng nặng): ưu tiên nam, kể cả đang trong đợt nhặt hàng.</li>
           <li>Đủ máy (mỗi máy 1 người) và ít nhất 1 bàn thường, rồi đến đủ người nhặt. Thiếu người thì lo đóng gói trước, chỗ trống để lại và báo.</li>
           <li>Người còn lại xếp theo độ đều: mỗi đợt ở một nhóm (nhặt / đóng gói), hết đợt thì sang nhóm kia; vào đóng gói thì đổi máy ↔ bàn so với lần trước, chọn máy / bàn ít đứng nhất trong 4 tuần, giữ nguyên chỗ trong cả đợt.</li>
-          <li>Quấn bỉm đầu giờ (7:30–9:30, nhãn <span class="tg qb">QB</span>): tạp vụ đi làm sáng đó; không có thì một người bàn thường (không bàn 8, không người cố định), không trùng hôm qua, ít lần nhất trong 4 tuần.</li>
+          <li>Quấn bỉm đầu giờ (7:30–9:30, nhãn <span class="tg qb">QB</span>): tạp vụ đi làm sáng đó (chị Quyết đi làm thì chị quấn); không có thì một người đang nhặt hàng hoặc ở bàn thường (không bàn 8, không người cố định), không trùng hôm qua, ai ít lần nhất trong 4 tuần.</li>
         </ol></div>
       <div class="cfg" style="margin-top:10px">
         <div><span class="lbl">Mỗi buổi tối thiểu</span>
@@ -2240,7 +2240,7 @@ function generateT1(staffAll, prevPlan){
       if (st.grp && st.run < max){ g = st.grp; slot = st.slot; run = st.run; }                   // còn trong đợt: giữ nhóm và chỗ
       else if (!h.sess) g = mainHas(p,T1_PICK) && !mainHas(p,"Đóng gói") ? "pick" : mainHas(p,"Đóng gói") && !mainHas(p,T1_PICK) ? altKind() : (r("pick") <= 0 ? "pick" : altKind());   // ngày đầu: theo việc chính
       else if (st.grp==="pick") g = altKind();                                                     // hết đợt nhặt → đóng gói
-      else if (st.grp==="may" || st.grp==="ban"){ const o = st.grp==="may" ? "ban" : "may"; g = r("pick") <= r(o) ? "pick" : o; }   // hết đợt đóng gói → nhóm còn thiếu nhất
+      else if (st.grp==="may" || st.grp==="ban") g = "pick";                                     // hết đợt đóng gói → sang nhặt (mỗi đợt một nhóm, hết đợt đổi nhóm)
       else g = ["pick","may","ban"].sort((a,b)=> r(a)-r(b))[0];
       const w = { grp: g==="pick" ? "pick" : "pack", kind: g==="pick" ? null : g, slot, run };
       wantM.set(p.id, w); return w; };
@@ -2302,13 +2302,15 @@ function generateT1(staffAll, prevPlan){
     }
     // 4) quấn bỉm đầu giờ (sáng)
     if (cfg.qb && !staff.some(p=>used.am.get(p.id)?.qb)){
-      let q = staff.find(p=>p.type==="TP" && !p.fix && used.am.has(p.id));
-      if (!q) q = staff.filter(p=>rot(p) && isBan(used.am.get(p.id)?.pos) && used.am.get(p.id).pos!=="B8" && !used.am.get(p.id).ht && !hp(p).qbDay.has(addD(iso,-1)))
-        .sort((a,b)=> hp(a).qb-hp(b).qb || viCmp(nm(a),nm(b)))[0];
-      if (!q){ q = staff.filter(p=>rot(p) && isBan(used.am.get(p.id)?.pos) && used.am.get(p.id).pos!=="B8" && !used.am.get(p.id).ht).sort((a,b)=> hp(a).qb-hp(b).qb || viCmp(nm(a),nm(b)))[0];
-        if (q) warnings.push(`${tag("am")}: chỉ có ${nm(q)} ở bàn thường nên quấn bỉm đầu giờ 2 ngày liền.`); }
+      // tạp vụ đi làm sáng đó (kể cả chị Quyết cố định đơn bộ & quấn bỉm); không có thì người nhặt hàng hoặc bàn thường, ai ít lần nhất
+      let q = staff.find(p=>p.type==="TP" && used.am.has(p.id));
+      const qOk = p => { const c = used.am.get(p.id); return rot(p) && c && !c.ht && (c.pos===T1_PICK || (isBan(c.pos) && c.pos!=="B8")); };
+      const qSort = (a,b)=> hp(a).qb-hp(b).qb || viCmp(nm(a),nm(b));
+      if (!q) q = staff.filter(p=>qOk(p) && !hp(p).qbDay.has(addD(iso,-1))).sort(qSort)[0];
+      if (!q){ q = staff.filter(qOk).sort(qSort)[0];
+        if (q) warnings.push(`${tag("am")}: chỉ có ${nm(q)} phù hợp nên quấn bỉm đầu giờ 2 ngày liền.`); }
       if (q) used.am.get(q.id).qb = true;
-      else if (staff.some(p=>wk(p,iso,"am"))) warnings.push(`${tag("am")}: chưa có người quấn bỉm đầu giờ (không có tạp vụ hay người bàn thường phù hợp).`);
+      else if (staff.some(p=>wk(p,iso,"am"))) warnings.push(`${tag("am")}: chưa có người quấn bỉm đầu giờ (không có tạp vụ, người nhặt hàng hay bàn thường phù hợp).`);
     }
     for (const p of staff) for (const s of ["am","pm"]){ const c = plan[p.id]?.[iso]?.[s]; if (c && c.pos && !c.ht) histAdd(hp(p), iso, s, c); }
   }
