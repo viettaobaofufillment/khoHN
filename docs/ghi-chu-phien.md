@@ -467,3 +467,23 @@
   - Bàn hàng hoàn: Thảo Anh MB 1, Ngọc Anh BEST 1, Thanh Dung MB 2.
   - Lên kệ hàng hoàn: Đức Kiên (chiều), Văn Nam.
 - Đã kiểm tra tab Xếp lịch tuần trên hn1 và hn2: hiển thị đúng, không có lỗi trang. Bản sao trước khi sửa: scratchpad w21/hn1_w21_before_pos.json, hn2_w21_before_pos.json.
+
+## 2026-12-21 — 89315e4: tab Xếp lịch tuần cho Nhập xuất
+- Người dùng yêu cầu: "cứ xếp lịch tuần cho nhập xuất đi".
+- Code (weekView):
+  - Thêm `NX` (site nx) và `FLOOR1` (hn1); `T1 = FLOOR1 || NX`, nên nx dùng chung kiểu ô {pos, manual, note} của tầng 1.
+  - Phần riêng tầng 1 gắn data-floor="hn1": bước 2 (quy tắc, nút Sắp xếp), chú thích, thống kê, initT1, phần quét ảnh bỏ người T2.
+  - Phần của nx:
+    - Bước 1 không có cột Loại / Việc chính / Cố định.
+    - Bước 2 "Xếp vị trí", nút "Điền ô trống theo vị trí gần nhất" (`fillNx`): lấy vị trí gần nhất trong tuần này hoặc 4 tuần trước; mỗi bàn hàng hoàn một người mỗi buổi (`nxOne`).
+    - Ô chọn trong 14 vị trí `NX_POS` theo sơ đồ. Màu (`grpNx`): nhận/giao vàng, kiểm xanh, lên kệ/sắp xếp xanh lá, bàn hàng hoàn hồng, xe nâng tím.
+    - Dòng cuối đếm người theo khu (`footNx`).
+    - Quét ảnh: bỏ hàng Trực và người ghi "—".
+- Dữ liệu sửa trực tiếp (nx):
+  - Tạo lichtuan w20261221 gồm 11 người theo ảnh lịch 21–27/12; không đưa Hoàng Hiếu và Xuân Tiến (ảnh ghi "—"). Tạo cauhinh/lichtuan với danh sách này.
+  - Ô 21/12 theo sơ đồ đã duyệt (ô sửa tay ✎). Oanh: Khu kiểm hàng đến, ghi chú "+ Bàn hàng hoàn BEST 2".
+  - 22–27/12: điền theo vị trí gần nhất (88 ô, không có ✎).
+    - Hoài Nam: Lên kệ hàng đến (vị trí đứng nhiều nhất trong file phân vị trí 01–17/12).
+    - Nhật Minh: Nhận hàng hoàn, để không trùng MB 1 với Thảo Anh.
+  - Bản sao: scratchpad w21/nx_w21_before_fill.json.
+- Đã kiểm tra trên trang thật (chặn ghi): nx, hn1, hn2 đều hiển thị đúng, không có lỗi trang; hn1 vẫn có bước Quy tắc và Thống kê.
