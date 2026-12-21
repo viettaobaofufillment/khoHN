@@ -1,0 +1,425 @@
+# Ghi chú giữa các phiên
+
+Đọc file này trước khi làm. Đẩy commit xong thì thêm một mục vào phần **Nhật ký**, mục mới nhất ở dưới cùng.
+
+## Hệ thống
+- Web: https://khohn.pages.dev/hn1/ (tầng 1, ZYVN-HN1) và /hn2/ (tầng 2, ZYVN-HN2). Repo công khai, người dùng đã đồng ý đẩy dữ liệu nhân viên lên công khai.
+- Cloudflare Pages project `khohn` (deploy dạng direct upload, không gắn Git) + D1 `kho-hn` (id 506d7933-f4a3-4005-90ae-beca3b65e45b), binding `AI` (Workers AI).
+- Trang tĩnh lấy từ GitHub raw, nhánh `claude/adoring-pascal-k6jx2b`, thư mục `public/`, cache khoảng 5 phút. **Sửa `public/` thì chỉ cần git push.** Sửa `functions/` thì phải deploy lại Cloudflare: build `npx wrangler pages functions build --outfile=… --minify`, rồi POST deployment kèm `_worker.bundle` và `_routes.json`. Direct upload không bấm retry được.
+- API: `/api/<tầng>/db/<bảng>[/<id>]` (GET/PUT/PATCH/DELETE), không cần mật khẩu. Các bảng được phép nằm trong `COLS` của `functions/api/[[path]].js`: chamcong, lichtuan, loi, hotro, gopy, cauhinh, posdays, suco, vattu. Thêm bảng mới thì phải thêm vào `COLS` và deploy lại.
+- Một trang chung cho cả 2 tầng: `public/app/index.html`. Phần chỉ có ở một tầng thì đánh dấu `data-floor="hn1|hn2"`. Mỗi tab là một khối `<script>` IIFE riêng.
+- Đọc ảnh: dùng Claude nếu có `ANTHROPIC_API_KEY`, không thì Workers AI `@cf/google/gemma-4-26b-a4b-it` (miễn phí 10.000 Neurons/ngày).
+
+## Quy ước dữ liệu
+- chamcong (Lịch công): id `<slug tên ≤48>-<hash tên base36>_<yyyymmdd>`, các trường {date, name, hours, posAM, posPM}. Cả ngày 8 giờ; sáng ca HC 4,25 (Ca 1 4,75 · Ca 2 3,25); chiều 5,25. **Ngày công: từ 5,25 giờ trở xuống là 0,5 công, 0 giờ là 0.**
+- Tầng 1 dùng tên đầy đủ trong Lịch công. Lịch vị trí (posdays) dùng tên ngắn ("Thùy Trang").
+- loi: id `<yyyymmdd>_<slug tên>-<hash>_<slug lỗi>-<hash>`. Lỗi nhặt hàng sai / đóng gói sai kèm mã đơn thì tự thêm dòng vào `suco`, gộp theo mã đơn.
+- hotro (Đóng góp), vattu (phiếu vật tư: tầng 1 hệ thống BEST, tầng 2 MABANG).
+
+## Quy tắc người dùng đã dặn
+- Nửa ngày tính 0,5 công.
+- Nguyễn Thị Tố Như làm chiều thì tính 14h–19h, tức 4,75 giờ (người dùng sẽ báo nếu đổi).
+- Ghi lỗi **nghỉ đột xuất** thì ngày đó không tính giờ (Lịch công về 0, lưu giờ cũ ở `hoursBefore`; xóa lỗi thì trả lại).
+- File hiệu suất công ty: người có bộ phận hồ sơ khác bộ phận công việc thì tính là đi hỗ trợ. Không tính Văn phòng và Tạp vụ.
+  - **Hàng hoàn thuộc Nhập xuất.** "Nhận hàng hoàn" (thường trên hệ thống APP) là việc được giao, không tính hỗ trợ.
+  - Hệ thống BEST = tầng 1, MABANG = tầng 2, APP tính theo tầng của người đó.
+  - Ngưỡng dưới 20 đơn (đơn xuất kho của khách) chỉ áp cho việc Vận đơn. Vận đơn sang Nhập xuất / hàng hoàn thì lượt nào cũng tính, kể cả rất ngắn.
+  - Nguyễn Quang Thắng là người hàng hoàn, chuyển sang Vận đơn từ 13/12 (quy tắc trong `HS_MOVES`).
+- Văn phòng (Bùi Thu Giang, Nguyễn Thị Hường, Đào Bá Dương…) chỉ trực hoặc xử lý ngoài, không tính là nhân viên vận đơn.
+- **"TV" sau tên = thời vụ** (loại hợp đồng), không phải một phần của tên.
+- Ảnh lịch tuần tầng 1: vạch màu = làm cả ngày theo ca thường; "sáng"/"chiều" = nửa ngày; xám = nghỉ (không ghi); "—" = chưa có lịch (không ghi). Hàng Trực không nhập vào Lịch công.
+
+## Nhật ký
+- **18/12 06:38–07:48** (39ad299 → fe10a7f): chuyển artifact sang repo; Cloudflare Pages + D1; bỏ mật khẩu nhóm; tách 2 tầng, gộp thành một trang chung (theme pastel của tầng 1, tab của tầng 2, "Thành tích" đổi thành "Đóng góp"); thêm chế độ tối.
+- **18/12 08:22** (6653f80): đọc ảnh miễn phí bằng Workers AI. Đã deploy functions.
+- **18/12 08:37** (18c73b7): Đóng góp có thêm "Nhập file hiệu suất". Chưa nhập dữ liệu thật; người dùng tự chọn file rồi lưu.
+- **18/12 08:33** (5a87acf, phiên khác): tầng 2, tổng hợp số buổi đóng đơn đôi / đơn nhiều trong tab Lịch công.
+- **18/12 08:44** (11bb4e9): bảng sự cố nhặt/đóng sai (tab Lỗi) và tab Vật tư tiêu hao. Đã deploy functions (thêm suco, vattu).
+- **18/12 08:50–08:52** (0af1726, 9703770, merge 3b86ced): nửa ngày tính 0,5 công; bảng sự cố gộp theo mã đơn; nghỉ đột xuất thì không tính giờ.
+  - Dữ liệu sửa trực tiếp trên web (tầng 1):
+    - Lịch công 07–20/12 theo ảnh (167 ngày); Tố Như chiều 4,75 giờ.
+    - Nghỉ đột xuất 07/12 (Phương, Tố Như) và 10/12 (Thái Anh) về 0 giờ.
+    - suco: 11 dòng từ ảnh đóng sai; xóa 4 dòng trùng ngày 09/12 và dòng "KH 8030".
+  - Còn dở: dòng ảnh không có ngày/mã (14000, SPXVN06340160584C) chưa nhập. Chưa chắc Hiếu ("Sáng") và Quý ("Chiều") làm cả ngày hay nửa ngày; đang tính vạch màu là cả ngày.
+- **18/12 ~09:10** (commit thêm CLAUDE.md và file ghi chú này): thêm quy tắc ghi chú sau mỗi lần đẩy commit.
+  - Dữ liệu sửa trên web (tầng 1): Lịch công tuần 30/11–06/12 theo ảnh. Ghi 79 ngày, xóa 2 ngày mà ảnh ghi nghỉ (Lê Huyền Trang 05/12, Nguyễn Thị Thanh Tâm 04/12).
+  - Thanh Tâm CN 06/12 có cả T1 và T2: tính cả ngày 8 giờ.
+  - Không đụng đến Đào Bá Dương (văn phòng; Lịch công đang có 8 giờ cả 7 ngày, không rõ nguồn).
+  - Khiêm chưa có lịch nên chưa ghi.
+- **18/12 ~09:30** (1f3fb56): nghỉ đột xuất áp dụng cho cả 2 tầng, tính ngay khi hiển thị.
+  - Lịch công (tổng hợp tháng, xem ngày, xuất Excel) và Đóng góp (giờ làm trong ngày) tự đọc tab Lỗi của khoảng ngày đang xem. Ai có lỗi "nghỉ đột xuất" ngày nào thì ngày đó tính 0 giờ, 0 công, có nhãn "nghỉ đột xuất".
+  - Không phụ thuộc thứ tự nhập (quét ảnh sau khi ghi lỗi vẫn tính 0). Khớp tên bỏ qua hoa/thường và chữ "TV" ở cuối.
+  - Giờ gốc vẫn giữ trong chamcong; xóa lỗi thì công tự quay lại.
+  - Không sửa dữ liệu trên web.
+- **18/12 ~09:45** (3df9fc0): bỏ chữ "TV" (thời vụ) khỏi tên.
+  - Tab Lỗi, Đóng góp, Lịch công gộp "X TV" với "X" khi hiển thị và tổng hợp. Ghi mới tự bỏ "TV".
+  - Không sửa dữ liệu cũ: tầng 2 vẫn còn 26 lượt lỗi và 1 dòng Lịch công (Ngô Thị Dung) lưu tên có "TV".
+  - Việc dở: gộp hẳn dữ liệu cũ (đổi tên, cộng dồn lượt trùng). Script mẫu ở phiên này, chưa chạy vì cần người dùng đồng ý.
+- **18/12 ~10:10** (afd7bb4): sửa phần nhập file hiệu suất theo file đầy đủ hieu-suat-2026-12-01-2026-12-17.xlsx (có BEST, MABANG, APP; có Vận đơn, Nhập xuất, Hàng hoàn).
+  - Thử với file đó: tầng 1 ra 24 lượt / 15 người; tầng 2 ra 33 lượt / 18 người (nhiều lượt tầng 2 đã ghi tay nên tự bỏ tick).
+  - Chưa lưu gì lên web; người dùng tự chọn file và lưu.
+  - Lưu ý: người tầng 2 (Lê Thị Thương, Lê Thị Bảo Thy) làm Nhập xuất trên BEST sẽ hiện ở trang tầng 1. Việc Vận đơn khác tầng (người tầng 2 làm Vận đơn BEST) chưa được tính là hỗ trợ vì cùng bộ phận.
+- **18/12 ~10:30** (chỉ ghi chú): lưu thẳng lên web tầng 1, bảng hotro, 9 lượt từ file hiệu suất đầy đủ, theo danh sách người dùng chọn. id dạng `hs_<ngày>_<tên>-<hash>_<bộ phận>`, src "hieu-suat".
+  - Hỗ trợ "Nhập Xuất": Ngô Tiến Anh 05/12 1,94h; Thùy Dương 04/12 1,06h; Minh Phương 04/12 0,73h; Tố Như 04/12 0,25h.
+  - Hỗ trợ "Nhập Xuất- Trả hàng hoàn": Duy Hiếu 12/12 2,05h; Ngọc Huyền 12/12 1,77h; Huyền Trang 12/12 1,5h; Tố Như 03/12 0,73h và 04/12 0,34h.
+  - Tạo cauhinh/hotro của tầng 1 với 2 bộ phận trên.
+  - Chưa lưu (người dùng không chọn): 6 người Nhập Xuất → Vận Đơn Tầng 1 (Trang, Kiên, Thắng, Khiêm, Chính, Hoài Nam); Lê Thị Thương, Lê Thị Bảo Thy (người tầng 2); Tiến Anh 04/12 (0 giờ).
+- **19/12** — commit 4e8abcb: thêm **giờ tăng ca**.
+  - chamcong có thêm trường `ot` (giờ) và `otNote`. Tăng ca tính riêng, không cộng vào ngày công hay tổng giờ.
+  - Lịch công: cột "Tăng ca" ở trang ngày và tổng hợp tháng, ô nhập "Tăng ca (giờ)". Excel thêm cột Giờ tăng ca và Ghi chú tăng ca. saveRow giữ nguyên ot đã có nếu không nhập.
+  - Đóng góp: hotro có `ot:true` thì hiện nhãn "tăng ca" và không trừ vào giờ ở bộ phận gốc.
+  - Dữ liệu sửa trên web (tầng 1, 12/12): 3 lượt hotro "Nhập Xuất- Trả hàng hoàn" của Duy Hiếu 2,05, Ngọc Huyền 1,77, Huyền Trang 1,5 được đánh `ot:true`; chamcong cùng ngày ghi ot tương ứng.
+  - Lưu ý: chamcong 12/12 của Duy Hiếu chỉ có 4,25 giờ (nửa ngày) mà vẫn có tăng ca. Chưa hỏi lại người dùng.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng xác nhận Phùng Duy Hiếu làm cả ngày 12/12. Đã sửa chamcong tầng 1 từ 4,25 lên 8 giờ (giữ tăng ca 2,05) và hotro base thành 8. Ảnh lịch "Sáng" của Hiếu trước đây có thể bị đọc nhầm, nên kiểm tra các ngày khác nếu có nghi ngờ.
+- **19/12** (không sửa gì): người dùng xác nhận các ngày khác của Duy Hiếu ghi nửa ngày (4,25 giờ) là đúng, giữ nguyên: 30/11, 01, 04, 05, 06, 07, 08, 11 và 13/12. Chỉ ngày 12/12 là cả ngày.
+- **19/12** — commit 50ba7ec: tính cả **tăng ca ở chính Vận đơn**, theo người dùng: "tăng ca cho vận đơn thì cũng nên tính".
+  - Nhập file hiệu suất (tab Đóng góp) có thêm bảng **Tăng ca**:
+    - Lấy các dòng cột "Trong ca / tăng ca" = Tăng ca, ở mọi bộ phận, theo tầng như phần hỗ trợ, bỏ Văn phòng và Tạp vụ.
+    - Cộng theo người và ngày, lưu vào `chamcong.ot`; `otNote` ghi "Tăng ca <bộ phận> Xh, …".
+    - Người chưa có trên Lịch công ngày đó mặc định không chọn; nếu chọn thì sẽ tạo mới với giờ làm lấy từ baseHours.
+  - Lượt hỗ trợ có phần tăng ca: lưu `otHours`, và `ot:true` nếu toàn bộ là tăng ca. Phần tăng ca không trừ vào giờ ở bộ phận gốc.
+  - Dữ liệu sửa trên web (tầng 1): lưu tăng ca 69 lượt từ file 01–17/12 (tổng file 89 lượt / 99,15 giờ).
+    - Hiếu 12/12 thành 2,5 giờ tăng ca (2,05 hàng hoàn + 0,45 vận đơn). Ngọc Huyền 12/12 thành 2 giờ.
+    - 20 lượt không lưu vì người đó không có trên Lịch công tầng 1 ngày đó: người Nhập Xuất (Kiên, Thùy Trang, Thắng trước 13/12, Văn Nam, Chính, Khiêm), Vinh Quý 01/12, Phúc Trường 10/12, Thái Anh 13/12, Thắng 12–13/12, Bích Ngọc 06/12, Lê Thị Thương 06/12.
+- **19/12** (chỉ sửa dữ liệu trên web): theo người dùng, lưu thêm tăng ca cho 3 người chưa có trên Lịch công. Tạo mới chamcong tầng 1, 8 giờ cộng tăng ca, src "hieu-suat"; lịch vị trí (posdays) cho thấy cả 3 làm cả ngày.
+  - Phúc Trường 10/12: tăng ca 1 giờ.
+  - Trần Thái Anh 13/12: tăng ca 0,5 giờ.
+  - Đinh Bích Ngọc 06/12: tăng ca 1 giờ. Bích Ngọc (thời vụ) trước đó không có ngày nào trên Lịch công tầng 1. Theo file hiệu suất, chị ấy còn làm BEST các ngày 03, 04, 05, 08, 15, 17/12 nhưng chưa có trên Lịch công; chưa nhập.
+  - 17 lượt còn lại không lưu, theo người dùng.
+- **19/12** (chỉ sửa dữ liệu trên web): thêm 6 ngày Lịch công tầng 1 cho Đinh Bích Ngọc (thời vụ), theo file hiệu suất. Vị trí lấy từ posdays nếu có; src "hieu-suat".
+  - 03/12: 4,25 giờ (posdays không có).
+  - 04/12: 4,25 giờ, sáng M4.
+  - 05/12: 8 giờ, Nhặt hàng.
+  - 08/12, 15/12, 17/12: 4,25 giờ, sáng Nhặt hàng (posdays đánh dấu HT).
+- **19/12** — commit 6304706, và nhập dữ liệu vào Đóng góp tầng 1.
+  - Đã lưu 14 lượt hỗ trợ còn lại từ file 01–17/12:
+    - Nhập Xuất → Vận Đơn Tầng 1: Đức Kiên 02, 12/12; Thùy Trang 07, 09, 10/12; Minh Chính 11, 13, 16/12; Quang Thắng 12/12; Hoài Nam 14/12; Mạnh Khiêm 17/12.
+    - Vận Đơn → Nhập Xuất trên BEST: Lê Thị Thương 04, 05/12; Bảo Thy 05/12.
+  - Quy tắc mới (người dùng: "tăng ca cho vận đơn thì ai tăng ca vẫn ghi nhận vào đóng góp"):
+    - Người Vận đơn tăng ca ngay ở Vận đơn cũng được ghi vào hotro, bộ phận "Vận Đơn Tầng N", `ot:true`, giờ = giờ tăng ca, không áp ngưỡng số đơn.
+    - Importer hiện "Tăng ca tại …" cho các dòng này.
+  - Đã lưu 72 lượt tăng ca Vận đơn. Bỏ Vinh Quý 01/12, Lê Thị Thương 06/12, Quang Thắng 13/12 (người dùng không lưu tăng ca của 3 lượt này).
+  - Tổng hotro src hieu-suat tầng 1: 95 lượt / 148 giờ, trong đó 76 lượt tăng ca / 85,57 giờ.
+- **19/12** — commit 745d076, deploy Cloudflare 7d87082c (functions đổi): thêm **trang Nhập xuất** `/nx/`, làm như một tầng.
+  - Người dùng (bực): "đều của nhập xuất đừng có đẩy vào vận đơn nói bao lần rồi?", "làm như cái tầng 1 tầng 2 ấy".
+  - **QUY TẮC:** người hồ sơ Nhập xuất (kể cả Hàng hoàn) KHÔNG BAO GIỜ ghi vào trang tầng 1 / tầng 2. Mọi đóng góp, tăng ca của họ ghi ở trang `/nx/`.
+  - Thay đổi code:
+    - SITES có thêm "nx"; FLOOR_PAGE nhận /nx/; tang.json thêm { id:"nx", name:"Nhập xuất" } để chọn trong danh sách tầng.
+    - Trang nx không có tab Vị trí Tầng 1 và Xếp lịch tuần, vì các tab đó gắn data-floor.
+  - Importer:
+    - Trang tầng bỏ dòng của người Nhập xuất. Trang nx chỉ lấy người Nhập xuất, lấy cả BEST lẫn MABANG; bộ phận Vận Đơn Tầng 1/2 theo hệ thống.
+    - Tăng ca ngay ở bộ phận mình: trang tầng tính cho Vận đơn, trang nx tính cho Nhập xuất/Hàng hoàn (kể cả bước "Nhận hàng hoàn" khi là tăng ca).
+  - Dữ liệu đã sửa trên web:
+    - Xóa 11 lượt hotro của người Nhập xuất ở hn1 (Kiên, Thùy Trang, Minh Chính, Quang Thắng 12/12, Hoài Nam, Mạnh Khiêm). Bản sao lưu ở scratchpad nx_moved_backup.json; không có trong repo.
+    - Nhập file 01–17/12 vào nx: 30 lượt / 104,98 giờ (12 lượt là tăng ca), gồm cả việc Vận đơn tầng 2 (MABANG).
+    - hn1 và hn2 không còn lượt nào của người Nhập xuất.
+- **19/12** — Lịch công trang Nhập xuất, và commit d3e2f54.
+  - **Lịch công nx:** nhập từ 3 ảnh lịch Nhập xuất (30/11–20/12), tổng 201 ngày công, src "lich-nx". Số người mỗi ngày khớp số trên đầu cột ảnh.
+    - Quy đổi giờ: vạch đầy = 8 giờ (đúng lịch thường = cả ngày, file hiệu suất xác nhận); "sáng" = 4,25; "chiều" và "Ca 2 chiều" = 4,75 (file: ca 13:00–18:00 = 4,75); Hoài Nam tuần 30/11 đổi "Ca HC" = 8.
+    - posAM/posPM ghi "Ca · Tầng". Nguyễn Hữu Hoàng Hiếu chưa có lịch nên không nhập. Hàng "Trực" (người văn phòng) không nhập.
+    - Ngày 19 và 20/12 là lịch dự kiến, đã nhập luôn.
+  - **Đóng góp nx:** cập nhật base của các lượt hotro theo Lịch công (Kiên 02/12 4,75; Thùy Trang 10/12 4,25; Chính 11/12, 16/12 4,75). Lưu tăng ca nx: 16 lượt / 15,5 giờ vào chamcong.ot.
+  - **Lệch giữa lịch và file hiệu suất (chưa sửa):**
+    - Văn Nam 05/12 lịch nghỉ, file có 3,41 giờ.
+    - Hoài Nam 06/12 lịch nghỉ, file có 6,23 giờ.
+    - Thanh Dung 13/12 lịch nghỉ, file có 19 giờ (lạ).
+    - Thắng 14–17/12 có giờ trong file nhưng không có trong lịch nx, vì đã chuyển sang Vận đơn.
+  - **Người dùng:** "lê thương với bảo thy là của tầng 2, nếu ghi hỗ trợ thì theo tầng 2 kh cần chèn vào t1".
+    - Đã chuyển 3 lượt hotro (Thương 04/12 và 05/12, Bảo Thy 05/12) từ hn1 sang hn2.
+    - **QUY TẮC:** người Vận đơn sang Nhập xuất / hàng hoàn thì ghi theo tầng của người đó (hệ thống họ làm Vận đơn nhiều nhất), không theo hệ thống của dòng đó. Việc Vận đơn vẫn theo hệ thống.
+    - Hệ quả trên hn1 khi nhập lại: thêm Tiến Anh 12/12 hàng hoàn MABANG, Phúc Trường 12/12, Hữu Nguyên 13/12. Chưa lưu.
+- **19/12** — commit c5e596f: đổi tên hiển thị theo người dùng. tang.json và tiêu đề tab trình duyệt: hn1 = "BEST - Tầng 1", hn2 = "MABANG - Tầng 2", nx = "Nhập xuất"; bỏ tên ZYVN-HN1/2. Đường dẫn /hn1/, /hn2/ và dữ liệu giữ nguyên.
+- **19/12** — commit 52782ef.
+  - **QUY TẮC** (người dùng: "lịch hôm đó work bộ phận nào thì ghi theo bộ phận đó"): người Vận đơn sang Nhập xuất / hàng hoàn ghi theo tầng có lịch công (chamcong > 0) hôm đó. Importer gọi `/api/hn1` và `/api/hn2` để đọc chamcong. Không có lịch thì theo tầng của người đó.
+  - Dữ liệu sửa trên web (tầng 1):
+    - Thêm hotro Tiến Anh 12/12 "Nhập Xuất- Trả hàng hoàn" 2,5 giờ, toàn bộ tăng ca; chamcong Tiến Anh 12/12 ghi ot 2,5.
+    - Thêm hotro Phúc Trường 12/12 "Nhập Xuất" 1,25 giờ.
+    - Hữu Nguyên 13/12 có lịch tầng 2 và đã có lượt ghi tay ở hn2 (1 giờ), nên không thêm.
+  - Dữ liệu sửa trên web (nx): người dùng bảo "5-6/12 cứ ghi như tính công". Đã thêm chamcong Văn Nam 05/12 (8 giờ) và Hoài Nam 06/12 (8 giờ), có ghi note. Thanh Dung 13/12 chưa ghi: file 19,01 giờ, không có ca, nghi là lỗi dữ liệu.
+  - **QUY TẮC MỚI, CHƯA ÁP DỤNG:** "ai có lịch đi làm mà kh có dấu hiệu suất tức là hôm đó nghỉ đột xuất, tính vào lỗi", "vận đơn cũng vậy". Đã lập danh sách 01–17/12 (absent_list.txt trong scratchpad) và chờ người dùng xác nhận vì danh sách có điểm lạ:
+    - nx: 24 lượt, trong đó Tiến Sĩ 9 ngày.
+    - hn1: 16 lượt, trong đó Đào Bá Dương (Văn phòng) 6 ngày.
+    - hn2: 9 lượt, nhưng Lịch công hn2 thiếu nhiều ngày (lịch tầng 2 nằm ở Xếp lịch tuần), cần đối chiếu lichtuan.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng gửi 3 ảnh lịch tầng 1 bản chốt (tuần 14–20, 07–13, 30/11–06/12).
+  - Cách đọc ảnh:
+    - Ô có "đã sửa · NV: X" thì X là điều nhân viên đăng ký; nội dung hiển thị là lịch chốt.
+    - Người có nhãn T2 là người tầng 2; ô "⇄T1" hoặc "T1" là ngày được cử sang tầng 1.
+  - Lịch công hn1 cũ (nhập từ ảnh trước) lệch so với bản chốt. Đã sửa (bản sao lưu ở scratchpad hn1_cc_fix_backup.json):
+    - Xóa: Xuân 05/12; Thu Hà 06/12, 17/12; Thùy Dương 09/12; Tố Như 10/12; Vinh Quý 13/12 (lịch chốt ghi Nghỉ).
+    - Xuân 16/12, 17/12: Ốm, hours 0, hoursBefore 8.
+    - Thêm: Thùy Dương 11/12 (8 giờ), Thu Hà 15/12 (Ca 2, 8 giờ).
+  - Nghỉ đột xuất theo quy tắc (có lịch đi làm mà không có hiệu suất), chờ xác nhận: Thái Anh 03/12, Thùy Dương 05/12, Bích Ngọc 02/12 (sáng, cử sang T1).
+  - Tầng 2 (chưa sửa):
+    - Thảo Anh 09–13/12: lịch tầng 1 ghi Nghỉ, nhưng Lịch công hn2 lại có giờ.
+    - Bích Ngọc 09/12: lịch tầng 1 ghi sáng ⇄T1, nhưng hn2 đã có lỗi "nghỉ ốm không có ảnh xác nhận".
+    - Hữu Nguyên 08/12, Vũ Đức Mạnh 09/12, Thảo Linh 11/12, Ngô Thị Dung 13/12: không có trong ảnh tầng 1 tuần 07–13, chưa đối chiếu được.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý): ghi lỗi "nghỉ đột xuất" vào loi hn1 cho Trần Thái Anh 03/12, Hoàng Thị Thùy Dương 05/12 và Đinh Bích Ngọc 02/12.
+  - Lịch công các ngày đó: hours 0, absent true.
+    - Thái Anh, Thùy Dương: hoursBefore 8.
+    - Bích Ngọc: hoursBefore 4,25; tạo mới vì trước đó chưa có, src "lich-t1".
+  - Còn dở:
+    - Chưa hỏi lại có ghi lỗi "nghỉ ốm" cho Xuân 16, 17/12 không.
+    - Danh sách nghỉ đột xuất của nx (24 lượt, đề xuất bỏ Tiến Sĩ) và hn2 chưa được xác nhận.
+- **19/12** (chỉ sửa dữ liệu trên web): Nguyễn Thị Xuân nghỉ ốm 16, 17, 18/12.
+  - Lỗi: ghi "nghỉ ốm" vào loi hn1, id dạng `202612dd_nguyen-thi-xuan-1sekaoc_nghi-om-z2trk2`.
+  - Lịch công 3 ngày: hours 0, hoursBefore 8, ghi chú "Nghỉ ốm". Ngày 18/12 trước đó còn 8 giờ.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng gửi 3 ảnh lịch Nhập xuất bản chốt (tuần 30/11–06/12, 07–13/12, 14–20/12; số người mỗi ngày khớp tiêu đề ảnh). Lịch công nx đã sửa 18 ngày cho khớp (bản sao: scratchpad nx_cc_fix_backup.json; script nxfinal.py chứa lịch đã mã hóa):
+  - Xóa 10 ngày lịch ghi Nghỉ: Hoài Nam 01, 16; Thùy Trang 01, 08, 19; Văn Nam 06, 09; Kiên 11, 15; Tiến Sĩ 20.
+  - Tiến Sĩ 13/12: Phép → hours 0, hoursBefore 8.
+  - Kiên 04/12 → chiều Ca 2, 4,75 giờ (base của hotro ngày này cũng đổi 8 → 4,75); Kiên 14/12 → sáng, 4,25 giờ.
+  - Thêm: Kiên 01/12 sáng, Kiên 19/12, Văn Nam 12/12 (Ca HC · T2), Tiến Sĩ 17/12, Hoài Nam 19/12.
+  - Phạm Như Quỳnh, Nguyễn Quang Thắng, Nguyễn Văn Hùng không có trong ảnh mới nhưng vẫn có công trên nx (từ ảnh cũ). Chưa động vào, cần hỏi người dùng.
+  - Chưa ghi nghỉ đột xuất nx. Ứng viên còn lại (01–17/12):
+    - Kiên 01 (sáng), 14 (sáng)
+    - Văn Nam 07, 12, 16 (12 và 16 lịch có tăng ca đã duyệt)
+    - Oanh 14, 17
+    - Chính 17 (chiều)
+    - Tiến Sĩ: lịch có tăng ca đã duyệt dù không có hiệu suất, đề xuất không ghi lỗi.
+- **19/12** (không sửa dữ liệu): người dùng xác nhận Phạm Như Quỳnh và Nguyễn Quang Thắng là Hàng hoàn, Nguyễn Văn Hùng là Nhập xuất. Cả ba thuộc nhóm Nhập xuất nên giữ nguyên Lịch công trên trang nx.
+  - Quang Thắng: lịch nx đến 13/12; từ 14/12 sang Vận đơn tầng 1 (có Lịch công hn1), khớp với HS_MOVES.
+  - Ứng viên nghỉ đột xuất thêm: Quỳnh 03/12 và 14/12, Thắng 10/12. Chưa đối chiếu được với lịch chốt vì 3 ảnh không có người Hàng hoàn.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý): ghi 11 lỗi "nghỉ đột xuất" vào loi nx. Lịch công các ngày này: hours 0, absent true, hoursBefore = giờ cũ.
+  - Kiên 01/12 (sáng 4,25), 14/12 (sáng 4,25)
+  - Văn Nam 07/12, 12/12, 16/12
+  - Oanh 14/12, 17/12
+  - Chính 17/12 (chiều 4,75)
+  - Quỳnh 03/12, 14/12
+  - Quang Thắng 10/12
+  - Không ghi lỗi cho Tiến Sĩ: có tăng ca đã duyệt dù không có hiệu suất.
+  - Còn dở:
+    - Thắng 13/12 đã làm Vận đơn (8,5 giờ) nhưng ngày công đang nằm ở trang nx. Đã hỏi có chuyển sang hn1 không.
+    - Danh sách nghỉ đột xuất hn2 chưa xử lý.
+  - Thêm cauhinh/loi cho nx (danh sách loại lỗi giống hn1, trước đó trống). Đã kiểm tra trên khohn.pages.dev/nx: tab Lỗi hiện các lỗi nghỉ đột xuất, không có lỗi trang.
+- **19/12 QUY TẮC** (người dùng dặn): **ai đổi lịch nghỉ thì không tính nghỉ đột xuất**. Trước khi ghi nghỉ đột xuất cho một ngày có lịch mà không có hiệu suất, phải loại những trường hợp có dấu hiệu đổi lịch:
+  - có lỗi "đổi lịch" trong tab Lỗi;
+  - lịch có dấu "xin đổi" hoặc "đã sửa";
+  - hiệu suất cho thấy người đó đi làm bù vào một ngày lịch ghi nghỉ (trong khoảng ±7 ngày).
+  - Ứng dụng vốn chỉ trừ công với lỗi "nghỉ đột xuất"; lỗi "đổi lịch" không trừ công.
+  - Đã rà 17 lỗi nghỉ đột xuất từ 01/12 trên hn1 và nx: không có lỗi "đổi lịch" nào trùng, không có ngày làm bù nào trong file hiệu suất (file chỉ đến 17/12, nên các ngày 14–17/12 chưa kiểm tra được việc làm bù vào 18–20/12).
+  - Cách nhận biết đổi lịch nghỉ trên ảnh lịch (người dùng chỉ, ví dụ Tiến Sĩ tuần 14/12):
+    - Ngày ghi "đã sửa · NV: Nghỉ" mà vẫn đi làm (17/12, có tăng ca 2 giờ), và ngày khác trong tuần ghi "Nghỉ · đã sửa · NV: Cả ngày" (20/12), là đổi ngày nghỉ.
+    - Ngày làm tính công bình thường; ngày nghỉ không có công và không ghi lỗi.
+  - Các ô "đã sửa" khác trong ảnh NX: Tiến Sĩ 05/12 (Nghỉ, NV cả ngày), 13/12 (Phép, NV cả ngày); Văn Nam 13/12 (làm, NV Nghỉ); Nhật Minh 14/12 (làm, NV Nghỉ). Lịch công nx đã khớp các ô này; không ngày nào bị ghi lỗi.
+- **19/12 QUY TẮC** (người dùng dặn): **ngày lịch ghi Phép không tính công**. Lịch công để hours 0 (hoursBefore = giờ cũ, posAM/posPM "Phép") và không ghi lỗi. Tiến Sĩ 13/12 (nx) đã đúng như vậy.
+- **19/12** (không sửa dữ liệu): người dùng chọn giữ ngày công 13/12 của Quang Thắng ở trang nx, không chuyển sang hn1.
+  - Còn dở: 9 lượt hn2 có lịch mà không có hiệu suất (Thảo Anh 09, 10, 12, 13; Hữu Nguyên 08; Vũ Đức Mạnh 09; Bích Ngọc 09, đã có lỗi nghỉ ốm; Thảo Linh 11; Ngô Thị Dung 13). Cần lịch tầng 2 bản chốt để đối chiếu.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý): người dùng gửi file "Phân vị trí Nhập xuất kho HN 01-17.12.2026.xlsx". File có sheet theo tuần và sheet "Chi tiết": ngày, người, ca, vị trí, từ giờ, đến giờ, tăng ca đến.
+  - File cho thấy 8 lượt đã ghi nghỉ đột xuất trên nx thực ra có đi làm (đứng ở các vị trí như lên kệ, kiểm hàng đến, bàn hoàn; những việc này không có hiệu suất). Đã xóa 8 lỗi và trả lại công (hours = hoursBefore, note "Có đi làm (theo file phân vị trí NX)"):
+    - Văn Nam 07/12, 12/12, 16/12
+    - Thắng 10/12
+    - Oanh 14/12, 17/12
+    - Kiên 14/12 (sáng)
+    - Chính 17/12 (chiều)
+  - Còn 3 lỗi trên nx: Kiên 01/12, Quỳnh 03/12 và 14/12. Không có trong file vị trí; file không đầy đủ và Quỳnh không có trong file ngày nào.
+  - **BÀI HỌC:** không có hiệu suất chưa chắc là nghỉ. Trước khi ghi nghỉ đột xuất, hỏi hoặc đối chiếu thêm file phân vị trí (người làm lên kệ, kiểm hàng, bàn hoàn thường không có hiệu suất).
+  - Hỗ trợ NX từ file vị trí:
+    - Chưa ghi: Phúc Trường 06/12, lên kệ hàng đến 13:00–17:00, tăng ca đến 18:00.
+    - Đã có trong Đóng góp hn1/hn2: Hậu 03/12, 08/12, 17/12; Tố Như 03/12; Bảo Thy 08/12; Hữu Nguyên 08/12; Ngô Thị Dung 08/12.
+    - Hữu Nguyên 08/12 có đi làm (hỗ trợ NX buổi chiều), nên bỏ khỏi danh sách nghỉ đột xuất của hn2.
+- **19/12** (chỉ sửa dữ liệu trên web): ghi hotro hn1 cho Phúc Trường 06/12.
+  - id `pv_20261206_nguyen-phuc-truong-6vq2sp_nhap-xuat`; bộ phận Nhập Xuất, 13:00–18:00, 5 giờ (trong đó 1 giờ tăng ca), src "phan-vi-tri"; không đặt base (lấy theo Lịch công).
+  - Còn dở: Lịch công hn1 chưa có ngày 06/12 của Phúc Trường, dù file hiệu suất ghi anh ấy làm Vận đơn 8 giờ hôm đó (nhặt 2,16 giờ, phát 5,84 giờ). Đã hỏi người dùng có thêm không.
+- **19/12** (chỉ sửa dữ liệu trên web): thêm Lịch công hn1 cho Phúc Trường 06/12: 8 giờ, tăng ca 1 giờ (otNote "Tăng ca Nhập xuất 1h"), src "hieu-suat".
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad pvt/nhom_backup.json): người dùng dán bảng tóm tắt tin xin nghỉ, đổi lịch từ nhóm "Thời vụ VIETTAOBAO" (01–19/12). Đã làm:
+  - Nghỉ ốm: Xuân 19/12 (hn1) và Kiên 19/12 (nx). Ghi lỗi "nghỉ ốm", Lịch công về 0 (hoursBefore 8).
+  - Thảo Anh 09, 10, 12, 13/12 (hn2): Lịch công về 0, ghi chú "xin nghỉ cả tuần ôn thi, có minh chứng". Không ghi lỗi.
+  - Về sớm (trừ giờ):
+    - Chính 06/12 (nx): 8 → 6 giờ, về lúc 15h.
+    - Kiên 04/12, 17/12 (nx): 4,75 → 3,75 giờ, về lúc 17h. Base hotro ngày 04/12 → 3,75.
+    - Thu Hà 04/12 (hn1): 8 → 7,5 giờ.
+  - Đi muộn: Quỳnh 16/12 (nx).
+  - **QUY TẮC** (người dùng chọn):
+    - Ai xin nghỉ trước, có minh chứng hoặc đã đổi lịch trên web: ngày nghỉ 0 công, không ghi lỗi.
+    - Xin về sớm: trừ giờ về sớm. Ca HC 7:30–17:00 = 8 giờ (nghỉ trưa 1,5 giờ); Ca 2 chiều 13:00–18:00 = 4,75 giờ.
+    - "Thanh Nhộng" trong nhóm Zalo là Ngô Thị Thanh Dung.
+  - Đã có sẵn, không đổi: Thái Anh 03/12, 10/12; Tố Như 07/12; Ngọc Anh 14/12 (nghỉ đột xuất); Thảo Anh 07/12; Bích Ngọc 09/12 (nghỉ ốm hn2); Thu Hà 03/12 (đi muộn); Thùy Trang 08/12, 19/12; Hoài Nam 16/12 (lịch đã ghi nghỉ); Thanh Dung 13/12 (lịch đã ghi nghỉ).
+  - Tin nhắn mâu thuẫn với hiệu suất, chưa sửa:
+    - Bảo Thy xin nghỉ 04/12 nhưng hiệu suất ghi 8 giờ Vận đơn.
+    - Phúc Trường xin nghỉ chiều 08/12 nhưng hiệu suất ghi 9 giờ.
+    - Thanh Dung xin nghỉ sáng 01/12 nhưng hiệu suất ghi 7,75 giờ.
+    - Thanh Dung xin nghỉ 14, 15/12 nhưng hiệu suất và file vị trí đều ghi có đi làm.
+    - Quỳnh xin nghỉ 15/12 không được duyệt; hiệu suất ghi 8 giờ.
+    - Hoài Nam 16/12 hiệu suất ghi 9,58 giờ, không có ca (giống trường hợp Thanh Dung 13/12, nghi dữ liệu lỗi).
+  - Bích Ngọc 09/12: hn2 có lỗi nghỉ ốm nhưng Lịch công hn2 vẫn 4 giờ; hn1 lại có lỗi "không chấm vân tay" cùng ngày. Chưa sửa.
+- **19/12** (không sửa dữ liệu): người dùng xác nhận Bích Ngọc 09/12 có 4 giờ trên hn2 tức là chỉ nghỉ nửa ngày, nên giữ nguyên 4 giờ và lỗi nghỉ ốm. Trên hn2, 4 giờ = nửa ngày.
+- **19/12** (chỉ sửa dữ liệu trên web): người dùng dán bảng đi muộn từ báo cáo ngày nhóm "Quản Lý Kho Fulfillment AMACAO" (30/11–18/12, 29 lượt, 14 người; muộn 1–2 phút cũng tính).
+  - 20 lượt đã có sẵn trên tab Lỗi.
+  - Ghi thêm 9 lượt "đi muộn" (có thêm trường minutes và note):
+    - hn1: Bích Ngọc 05/12, Phúc Trường 06/12.
+    - hn2: Bích Ngọc 11/12, Vinh Quý 02/12 (hôm đó làm MABANG).
+    - nx: Quỳnh 01/12; Oanh 16/12, 17/12; Văn Nam 12/12, 14/12.
+  - Lỗi đi muộn ghi ở trang mà người đó làm hôm đó (theo Lịch công hoặc hệ thống trong hiệu suất).
+  - Chưa sửa:
+    - Bích Ngọc 08/12: lỗi đi muộn có trên cả hn1 và hn2 (báo cáo chỉ 1 lần).
+    - Bích Ngọc 16/12: lỗi ghi ở hn1, nhưng Lịch công hôm đó ở hn2.
+    - Thảo Anh 02/12: hn2 Lịch công 0 giờ, nhưng hiệu suất ghi 4,75 giờ buổi chiều và báo cáo ghi đi muộn 3 phút.
+- **19/12** (chỉ sửa dữ liệu trên web, người dùng đồng ý; bản sao: scratchpad pvt/fix3_backup.json):
+  - Xóa lỗi đi muộn trùng của Bích Ngọc 08/12 trên hn2 (giữ bản ở hn1, sáng hôm đó làm tầng 1).
+  - Chuyển lỗi đi muộn Bích Ngọc 16/12 từ hn1 sang hn2.
+  - Thảo Anh 02/12 (hn2): Lịch công 0 → 4 giờ, làm chiều.
+- **19/12 VIỆC SẮP LÀM** (chưa code): đổi tab "Vị trí Tầng 1" (hn1, collection posdays, khối `posView`) thành **"Xếp lịch tuần"**.
+  - Bố cục giống tab Xếp lịch tuần hn2 (`weekView`, collection lichtuan), nhưng dùng dữ liệu tầng 1.
+  - **Không** có đơn đôi / đơn nhiều (và không có thẻ `dbCard`).
+  - Người dùng đã trả lời:
+    - Danh sách nhân viên ở bước 1 làm như tầng 2 (danh sách đã lưu, quét ảnh, gõ tay).
+    - "Quấn bỉm đầu giờ" là nhãn nhỏ "QB" trong ô, ngoài vị trí chính.
+    - Logic tự xếp cho tầng 1: người dùng sẽ gửi file logic, chờ file rồi mới làm.
+  - Còn hỏi: dữ liệu posdays 01–19/12 và bảng "Thống kê vị trí" xử lý ra sao.
+  - Người dùng dặn: chỗ nào chưa hiểu thì hỏi trước khi làm.
+  - Người dùng chọn: **giữ hết** dữ liệu vị trí 01–19/12 (chép posdays sang lịch tuần mới) và **giữ bảng "Thống kê vị trí"** ở cuối tab mới. Vẫn chờ file logic tự xếp rồi mới code.
+- **19/12** commit 6696abd: bảng "Thống kê vị trí" tầng 1 **không đếm lượt HT** (người khu khác sang hỗ trợ).
+  - Quang Thắng chỉ được đếm từ 13/12, qua bảng `JOINED` trong code.
+  - Người dùng chọn: Bích Ngọc, Hữu Nguyên, Vinh Quý, Đức Mạnh chỉ bỏ lượt HT, lượt không HT vẫn đếm.
+  - Kiểm tra trên trang (Playwright, chạy bản HTML trong máy với dữ liệu thật): danh sách từ 28 người còn 19, không có lỗi trang.
+  - **QUY TẮC:** thống kê tầng 1 không đếm người hỗ trợ. Lịch tuần mới của tầng 1 cũng phải giữ đúng như vậy.
+- **19/12** commit effd237: tab "Vị trí Tầng 1" của hn1 đổi tên thành **"Xếp lịch tuần"** (chỉ đổi tên, bên trong vẫn là bảng vị trí cũ). Bố cục giống tầng 2 và phần tự xếp vẫn chờ file logic của người dùng.
+- **19/12** commit dc4c4f7: làm xong tab **"Xếp lịch tuần" tầng 1** theo file quy tắc "Quy tắc phân công vị trí – Vận đơn Tầng 1 (bản chốt 23/11)".
+  - Dùng chung khối `weekView` và collection `lichtuan` với tầng 2; bật phần tầng 1 bằng `T1` (đường dẫn `/hn1`). Phần tử `.only-t1` / `.only-t2` ẩn theo tầng. Khối `posView` cũ và phần JS của nó đã bỏ.
+  - Người dùng chọn:
+    - Gộp "Đơn bộ" và "Hành lang – Quấn bỉm" thành một vị trí: **Đơn bộ & quấn bỉm** (mã ô `Đơn bộ`).
+    - Bước 2 là **luật cố định theo file**, không gõ quy tắc bằng lời: tối thiểu bàn 8 = 1, máy = 3, bàn thường = 1, nhặt = 3; một đợt CT 3 ngày, TV 2 ngày. Lưu ở `cauhinh/lichtuan.t1`.
+    - Tôi điền sẵn Loại / Việc chính / Cố định, người dùng sửa trên trang.
+    - Bỏ phần chuông báo phát hàng 85%.
+  - Ô lịch tầng 1: `{pos, qb?, ht?, manual?, note?}`. `pos` là B1…B13, M2/M4/M6, "Nhặt hàng", "Phát hàng", "Đơn bộ" hoặc việc khác.
+  - Nhân viên có thêm `type` (CT/TV/TP/HT), `main` (việc chính), `fix` ("db" hoặc "ban" kèm `fixT`).
+    - Tạp vụ và HT không được tự xếp.
+    - HT không lưu vào danh sách nhân viên đã lưu.
+  - Thuật toán `generateT1`, theo thứ tự:
+    1. Ô sửa tay.
+    2. Người cố định; người thay đơn bộ khi chị Quyết nghỉ.
+    3. Phát hàng: ưu tiên người hôm qua có việc chính Phát hàng → việc chính → người hôm qua → nam.
+    4. Bàn 8 (ưu tiên nam).
+    5. 3 máy, rồi bàn thường, rồi nhặt.
+    6. Người còn lại theo đợt nhặt / máy / bàn: hết đợt nhặt thì sang đóng gói, đổi máy ↔ bàn so với lần trước; hết đợt đóng gói thì sang nhóm thiếu nhất. Lịch sử lấy 4 tuần trong `lichtuan`.
+    7. Quấn bỉm đầu giờ.
+  - Bảng "Thống kê vị trí" chuyển vào cuối tab, đọc từ `lichtuan` (hàm `itemsOf`, có ở `window.KhoT1`). Vẫn bỏ lượt HT; Quang Thắng chỉ đếm từ 13/12.
+  - Cột "Lịch vị trí" ở phần nhập hiệu suất tầng 1 giờ đọc `lichtuan` thay vì `posdays`.
+  - **Dữ liệu sửa trực tiếp trên web (hn1):**
+    - Ghi `lichtuan/w20261130`, `w20261207`, `w20261214`, chép từ `posdays` 01–19/12. Mọi ô là ô sửa tay (✎).
+    - Ngày nghỉ lấy theo Lịch công (0 giờ = nghỉ, 4,25 = làm sáng, 5,25/4,75 = làm chiều).
+    - Nếu một buổi có 2 vị trí thì giữ vị trí ghi riêng buổi, vị trí còn lại ghi vào ghi chú ô.
+    - Ghi `cauhinh/lichtuan` với danh sách 15 người tầng 1. Xuân cố định bàn 7; Quyết là tạp vụ, cố định đơn bộ; Phúc Trường có việc chính Phát hàng.
+    - `posdays` giữ nguyên làm bản sao. Script và dữ liệu: scratchpad `t1/migrate.py`, `t1/migrated.json`.
+  - Đã kiểm tra bằng Playwright (bản HTML trong máy; chặn mọi lệnh ghi): không lỗi trang. Đã thử tuần 21/12 với các trường hợp chị Quyết nghỉ, người làm nửa ngày, Phúc Trường nghỉ, Xuân nghỉ.
+  - Còn dở: **giới tính** của phần lớn người tầng 1 đang trống, nên bàn 8 và phát hàng chưa ưu tiên nam được. Cần người dùng điền ở bước 1.
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad `t1/w14_backup_before_1819.json`): ghi vị trí tầng 1 ngày 18/12 và 19/12 vào `lichtuan/w20261214`, theo 3 ảnh người dùng gửi (ảnh "hôm nay" = 19/12; 2 ảnh "hôm qua" = sáng và chiều 18/12). Mọi ô là ô sửa tay.
+  - 18/12:
+    - Cả ngày: Đức Mạnh phát hàng, Tiến Anh bàn 8, Ngọc Huyền máy 6, Thanh Tâm máy 4, Minh Phương máy 2.
+    - Thu Hà và Thái Anh nhặt cả ngày.
+    - Phương Thảo: sáng nhặt, chiều bàn 7.
+    - Quang Thắng: sáng hành lang – quấn bỉm (ghi chú "lịch ghi thêm Bàn 13"), chiều bàn 13.
+    - Chị Quyết: sáng đơn bộ, chiều để nghỉ (ảnh chiều ô Đơn bộ trống).
+    - Phúc Trường chiều nhặt; Tố Như chiều bàn 5.
+    - Bích Ngọc sáng nhặt (HT). Vinh Quý chiều nhặt (HT), thêm vào tuần với loại HT.
+  - 19/12:
+    - Đức Mạnh phát hàng, Phúc Trường bàn 8, Thái Anh máy 6, Tố Như máy 4, Ngọc Huyền máy 2.
+    - Chị Quyết đơn bộ cả ngày.
+    - Minh Phương, Huyền Trang, Tiến Anh, Duy Hiếu nhặt.
+    - Thu Hà: sáng hành lang – quấn bỉm kèm QB, chiều nhặt.
+    - Thùy Dương bàn 5.
+  - Chưa ghi, đã hỏi người dùng:
+    - Ảnh 19/12 có chị Xuân ở bàn 9, nhưng Lịch công ghi nghỉ ốm (nằm viện).
+    - Phương Thảo có 8 giờ Lịch công ngày 19/12 nhưng không có trong ảnh.
+- **19/12** commit a444e1e: người dùng dặn **lịch tuần tầng 1 chỉ gồm người làm chính, không đưa người hỗ trợ vào**, và muốn đổi màu nền ô.
+  - Bỏ loại "Hỗ trợ (HT)" ở bước 1 và ô chọn HT khi sửa ô. Chú thích ghi rõ lịch không gồm người khu khác sang hỗ trợ.
+  - Ô lịch tầng 1 tô màu nền cả ô theo vị trí (bàn tím nhạt, bàn 8 tím đậm hơn, máy xanh dương, nhặt xanh lá, phát hàng vàng, đơn bộ hồng). Màu qua biến CSS `--k-*`, có bản cho chế độ tối.
+  - **Dữ liệu sửa trực tiếp trên web (hn1)**, bản sao: scratchpad `t1/lichtuan_backup_before_noHT.json`. Trong 3 tuần `lichtuan` đã bỏ:
+    - 40 ô HT.
+    - Người loại HT, và người ngoài danh sách tầng 1 không còn ô nào trong tuần: Thị Dung, Đức Kiên, Thảo Anh, Thị Hành, Vinh Quý, Hữu Nguyên, Thùy Trang, Quang Hậu, Hoài Thương, Bích Ngọc, Minh Chính, Mạnh Khiêm.
+    - Người tầng 2 có lượt làm chính ở tầng 1 vẫn giữ (vd Đức Mạnh phát hàng).
+  - Hệ quả: cột "Lịch vị trí" khi nhập hiệu suất không còn thấy lượt HT trên lịch tầng 1.
+- **19/12 ~15:13 giờ VN — SỰ CỐ**: dự án Cloudflare `khohn` bị một lần triển khai khác đè lên (031c1944, ghi chú "Triển khai trực tiếp lên Cloudflare Pages bằng một Worker chứa toàn bộ website", commit 7d2944c không thuộc repo này). Khi đó khohn.pages.dev hiện ứng dụng "Seller Operation Center", mọi trang kho và API báo 404. D1 `kho-hn` không bị ảnh hưởng.
+  - Bản chính thức đã được đưa về 7d87082c (bản 09:52 giờ VN). Lúc tôi kiểm tra thì Cloudflare đã đưa về rồi, có thể do người dùng làm. Web và API chạy lại bình thường.
+  - **QUY TẮC**: dự án Cloudflare Pages `khohn` chỉ dành cho web kho. Dự án khác phải dùng dự án Cloudflare riêng.
+    - Ngoại lệ do người dùng yêu cầu: Seller Operation Center được **gộp vào web kho** như một tính năng, ở `/soc/` (code trong repo này). Xem mục 6ddafff bên dưới. Cấm ghi đè cả dự án bằng một web khác.
+- **19/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad `t1/xuan1912_backup.json`): người dùng xác nhận **chị Xuân có đi làm 19/12** (ảnh vị trí: bàn 9).
+  - Lịch công hn1: 0 → 8 giờ, vị trí bàn 9, ghi chú "Có đi làm".
+  - Xóa lỗi "nghỉ ốm" ngày 19/12 của chị Xuân. Nghỉ ốm 16–18/12 giữ nguyên.
+  - Lịch tuần `w20261214`: bàn 9 cả ngày, bỏ nghỉ.
+  - Còn hỏi: Phương Thảo 19/12 có 8 giờ ở Lịch công nhưng không có trong ảnh vị trí.
+
+## 2026-12-19 — 75581fb: T1 chỉ ghi người tầng 1
+- Người dùng dặn: "ở xếp lịch tuần, ảnh tuần có tên ai tầng 1 thì ghi tên người đấy thôi; ai tầng 2 mà ghi hỗ trợ hay có icon đổi tầng 1 thì không ghi".
+- Code: ở hn1, nút quét ảnh bước 1 dặn AI bỏ người có chữ "hỗ trợ"/HT, có ghi chú cạnh tên hoặc có icon đổi/chuyển tầng. Tên bị bỏ hiện ở dòng ghi chú xem trước ("Không lấy N người tầng 2 sang hỗ trợ: …"). Câu giải thích bước 1 cũng được sửa theo.
+- Dữ liệu sửa trực tiếp (hn1 lichtuan), bỏ người không thuộc danh sách tầng 1:
+  - w20261130: Quang Thắng, Hữu Nguyên, Đức Mạnh, Bích Ngọc.
+  - w20261207: Quang Thắng (13/12 của Thắng vẫn ở nx), Vinh Quý.
+  - w20261214: Đức Mạnh.
+  - Bản sao trước khi sửa: scratchpad t1/lichtuan_backup_before_t2out.json.
+- Hệ quả: những ngày Đức Mạnh đứng Phát hàng (có 18–19/12) giờ ô Phát hàng tầng 1 bị trống.
+- Còn dở:
+  - Chưa biết 19/12 Phương Thảo đứng vị trí nào.
+  - Giới tính phần lớn nhân viên T1 còn trống.
+
+## 2026-12-19 — chỉ sửa dữ liệu: danh sách lịch tuần T2 cũ, Đức Mạnh theo lịch công
+- Nguyên nhân:
+  - Danh sách nhân viên của "Xếp lịch tuần" tầng 2 (cauhinh/lichtuan) là bản từ tháng 10, khi Phương Thảo và Thanh Tâm còn ở T2 (nay đã ở T1).
+  - Lê Thị Thương vào T2 từ tháng 12 nên chưa có trong danh sách.
+  - Tuần 14/12 được tạo ngày 18/12 từ danh sách cũ đó.
+- Người dùng chọn "cập nhật theo lịch công".
+- Quy tắc mới (người dùng dặn): nhân sự luân chuyển, "có lịch (công) tầng nào thì ở tầng đấy".
+- hn2, tuần w20261214 và danh sách cauhinh/lichtuan:
+  - Bỏ Phương Thảo, Thanh Tâm, Như Thông, Đức Mạnh (bỏ cả ô của họ).
+  - Thêm Lê Thị Thương, Ngô Thị Dung, Nguyễn Hữu Nguyên, Đinh Bích Ngọc, Trần Vinh Quý. Ô của 5 người này còn trống. Ngày không có lịch công T2 được đánh dấu nghỉ cả ngày.
+  - Giới tính của Lê Thương và Bích Ngọc để trống.
+  - Bản sao trước khi sửa: scratchpad t2/hn2_w14_backup_before_roster.json, t2/hn2_cfg_backup_before_roster.json.
+- hn1: đưa Vũ Đức Mạnh trở lại tuần w20261130 và w20261214 (lấy từ bản sao, Phát hàng 14–19/12). Thêm anh vào danh sách T1: TV, việc chính Phát hàng.
+- Còn dở:
+  - Có nên áp quy tắc "theo lịch công" cho Hữu Nguyên, Bích Ngọc, Vinh Quý ở T1 không? (họ có lịch công T1 một số ngày).
+  - Ô T2 của người mới tuần 14/12 cần xếp.
+
+## 2026-12-19 ~15:40 giờ VN — a32d72b, merge 6ddafff; deploy Cloudflare 2e1ec369 (functions đổi): gộp Seller Operation Center vào web kho tại `/soc/`
+- Sự cố đè khohn lúc 15:13 (031c1944) là do phiên SOC này làm, đã rollback về 7d87082c. Người dùng nói rõ: *"yêu cầu gộp web để bổ sung tính năng chứ kh phải ghi đè"*, rồi chọn **"Gộp qua kho khoHN"**.
+- Thay đổi code:
+  - `soc/`: mã nguồn SOC (Next.js 16, xuất tĩnh, `basePath: "/soc"`, `trailingSlash: true`). Có README/PROJECT_STATUS riêng.
+  - `public/soc/`: bản xuất tĩnh. **Không sửa tay**: trong `soc/` chạy `npm run check` (hoặc `npm run export:khohn`), rồi commit và push. Không cần deploy Cloudflare.
+  - `functions/[[path]].js`: thêm nhánh `soc(path)` cho đường dẫn bắt đầu bằng `soc/`. Luật riêng cho tên file Next.js (có `_`, `$`, chữ hoa), thêm `.txt`/`.woff2`, không có file thì trả `soc/404.html` mã 404, cache dài cho `soc/_next/static/`. **Phần cũ cho trang kho giữ nguyên**: đã so sánh bản cũ và mới trên 15 đường dẫn kho, kết quả y hệt.
+  - `public/kho-runtime.js`: nút **📣 Seller Operation Center** cạnh ô chọn tầng (ô `.kho-fl` thêm `flex-wrap`/`gap`). SOC có nút "Về Kho HN".
+- Deploy: `_worker.bundle` và `_routes.json` (build bằng `wrangler pages functions build --outfile=…/_worker.bundle --output-routes-path=…/_routes.json --minify`), POST với `manifest={}`, branch main.
+  - Trước đó thử bản preview `fee1aaca` (nhánh soc-thu), cùng code.
+  - Nếu cần quay lại: 7d87082c (bản trước, không có /soc).
+  - **Phiên nào deploy functions sau này phải pull trước**, nếu không thì /soc/ hỏng.
+- Kiểm tra sau deploy: `/`, `/hn1/`, `/hn2/`, `/nx/`, `/kho-runtime.js`, `/tang.json`, `/api/config`, `/api/hn1/version` trả như trước. Bản trang tầng khác chỉ vì đã lấy commit 75581fb của phiên kia. Kiểm thử Playwright trên web thật (`npm run test:live` trong `soc/`): 39 đạt.
+- Không sửa dữ liệu trên web. SOC không đọc hay ghi D1, hiện chỉ có dữ liệu minh họa (Giai đoạn 1).
+- Còn dở: chờ người dùng xem /soc/ và góp ý. Giai đoạn 2 (database, đăng nhập cho phần duyệt; web kho đang không có mật khẩu) chưa làm, cần người dùng đồng ý.
+
+## 2026-12-19 — chỉ sửa dữ liệu: giới tính
+- hn2: điền giới tính Nữ cho Lê Thị Thương và Đinh Bích Ngọc, cả trong tuần w20261214 lẫn danh sách cauhinh/lichtuan.
+
+## 2026-12-19 — chỉ sửa dữ liệu: Hữu Nguyên, Bích Ngọc, Vinh Quý vào lịch tuần T1 theo lịch công
+- Người dùng chọn "Đưa theo lịch công", tức là có lịch công tầng 1 ngày nào thì ghi ở tầng 1 ngày đó.
+- Lấy lại ô vị trí từ bản sao (t1/lichtuan_backup_before_noHT.json), chỉ giữ những ngày có lịch công hn1. Đổi loại thành TV, bỏ dấu ht nên các lượt này giờ được tính vào thống kê T1. Ngày không có lịch công T1 được đánh dấu nghỉ.
+  - w20261130:
+    - Hữu Nguyên: Phát hàng 1, 3, 4, 6/12; B8 ngày 5/12.
+    - Bích Ngọc: M4 sáng 4/12; Nhặt 5/12; B5 sáng 6/12, chiều Nhặt.
+  - w20261207:
+    - Vinh Quý: Phát hàng 8, 10, 11, 12/12; B8 sáng 9/12.
+    - Bích Ngọc: Nhặt sáng 8/12.
+  - w20261214: Bích Ngọc Nhặt sáng 15/12 và 17/12.
+- Không thêm 3 người vào danh sách T1 vì họ đang ở T2. Bản sao trước khi sửa: t1/lichtuan_backup_before_rotate3.json.
+
+## 2026-12-20 — Seller Operation Center: bỏ Giai đoạn 2 (không sửa code web, không deploy)
+- Người dùng: SOC "chỉ dùng để cập nhật thông tin từ sàn nên không cần tạo tài khoản hay cấp quyền quản trị, chỉ cần tạo nút click để chuyển sang là được, những phần nào dự định build thì bỏ qua".
+- **QUY TẮC:** không thêm đăng nhập, tài khoản hay phân quyền cho SOC. Không tự làm tiếp các giai đoạn của SOC khi người dùng chưa yêu cầu.
+- Đã tạo D1 `soc` (bfa75998-58c6-4763-9ac1-1927810aa14f), trống, **chưa gắn binding** vào project Pages. Giữ lại phòng khi cần; xóa được.
+- Không sửa dữ liệu trên web. Cập nhật `soc/PROJECT_STATUS.md`.
+- **20/12** (không sửa code web, không deploy): người dùng chọn xóa D1 `soc` (bfa75998…). Trước khi xóa đã kiểm tra: 0 bảng, không gắn binding. Đã xóa; tài khoản Cloudflare chỉ còn D1 `kho-hn`. Kiểm tra lại /hn2/, /api/config, /soc/ đều 200.
+- **20/12** (không sửa code web): khảo sát nguồn thật cho SOC (người dùng chọn cách A: Claude kiểm tra theo lịch, duyệt trong chat).
+  - Phiên chuyển sang môi trường "khoHN" và thêm mạng cho trang người bán của Shopee/TikTok cùng các máy chủ phụ. Môi trường này không có khóa Cloudflare: deploy `functions/` phải làm từ môi trường Default.
+  - **Điều khoản Shopee 3.1 cấm robot hoặc thiết bị tự động theo dõi, thu thập nội dung khi chưa có văn bản đồng ý.** Đã dừng, chưa tạo lịch tự động, chờ người dùng quyết định. Chi tiết trong `soc/PROJECT_STATUS.md`.
+- **20/12** (không sửa code web): đọc điều khoản TikTok (cũng cấm thu thập tự động khi chưa có văn bản chấp thuận). Tìm thấy API chính thức Shopee `v2.shop.get_shop_notification`. Môi trường khoHN được thêm www.tiktok.com và open.shopee.com. Chưa tạo lịch tự động. Chi tiết trong `soc/PROJECT_STATUS.md`.
+- **20/12, commit cf8235f** (không sửa code web, không deploy, không sửa dữ liệu trên web): Shopee Open Platform chưa dùng được vì người dùng chưa có công ty, giấy phép hay shop Yêu Thích/Mall. Đang thử Google Alerts từ 20/12 đến 27/12 với 3 cảnh báo: Shopee Uni, TikTok seller, tin báo chí. Claude chỉ đọc RSS của Google, không truy cập trang sàn. Link RSS không ghi vào repo. Đã hẹn phiên tự kiểm tra lúc 9h07 sáng ngày 23/12 và 27/12. Chi tiết trong `soc/PROJECT_STATUS.md`.
+
+## 2026-12-21 — e504d98: nút sửa ở Đóng góp và Lỗi; hỗ trợ ngoài ca tính là tăng ca
+- Người dùng yêu cầu: "bật sửa ở mục đóng góp và lỗi", và hỏi vì sao Tiến Anh đi hỗ trợ 18h thứ 7 (ca HC đến 17h) mà web tính ở bộ phận mình 7h.
+- Code:
+  - Mỗi lượt trong ô ngày (Đóng góp → hỗ trợ; Lỗi nhân viên) có thêm nút ✎. Bấm thì nạp lượt đó vào form của ngày, nút + đổi thành "Lưu", kèm nút "Hủy sửa".
+  - Lỗi: đổi người hoặc lỗi thì chuyển sang bản ghi mới; trùng bản có sẵn thì gộp. Bảng sự cố (mã đơn nhặt/đóng sai) và nghỉ đột xuất trên Lịch công được cập nhật theo. Khi sửa, mỗi ô mã đơn giữ nguyên là một mã.
+  - Đóng góp: sửa thì ghi đè cả bản ghi, giữ các trường cũ (src, home, createdAt…). Có giờ đi – về thì tính lại tăng ca; không có thì giữ tăng ca cũ.
+  - Hàm mới `otFields`: phần giờ hỗ trợ nằm ngoài ca (Ca 1 7:00–16:30, HC 7:30–17:00, Ca 2 8:30–18:00) lưu thành `otHours` (đủ cả lượt thì thêm `ot:true`) và không trừ vào giờ ở bộ phận mình. Nghỉ sáng thì khung là 13:00–18:30; nghỉ chiều thì hết ca lúc 12:00.
+- Dữ liệu sửa trực tiếp (hotro): ghi `otHours` cho 18 lượt ghi tay có giờ ngoài ca:
+  - hn1: Tiến Anh 19/12 (18–19h).
+  - hn2: 17 lượt, phần lớn 17:00–18:00 của người ca HC, từ 6/12 đến 20/12.
+  - Ca lấy từ lịch tuần, không có thì lấy danh sách nhân viên đã lưu.
+  - Bỏ qua, vì không đủ căn cứ: hn2 3/12 (Quang Hậu, Thảo Anh đi cả ngày) và 9/12 (Thảo Anh, lịch công ghi 0 giờ).
+  - Bản sao trước khi sửa: scratchpad ot/{hn1,hn2,nx}_hotro_backup.json.

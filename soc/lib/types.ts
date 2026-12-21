@@ -1,0 +1,145 @@
+// Kiểu dữ liệu dùng chung cho toàn website.
+// Bám theo thiết kế database trong KE_HOACH_DU_AN.md để Giai đoạn 2 (Supabase)
+// chỉ cần thay nguồn dữ liệu, không phải viết lại giao diện.
+
+export type Platform = "shopee" | "tiktok";
+
+export type Category =
+  | "seller_policy" // Chính sách nhà bán
+  | "shipping" // Vận chuyển
+  | "order_processing" // Xử lý đơn
+  | "returns" // Trả hàng/hoàn tiền
+  | "violations" // Vi phạm
+  | "fees" // Biểu phí
+  | "general" // Thông báo chung
+  | "holiday"; // Lịch nghỉ lễ / vận hành
+
+/** Mức độ ảnh hưởng (mục 7.1 của đặc tả). */
+export type ImpactLevel = "urgent" | "important" | "notice" | "info";
+
+/** Trạng thái của phiếu trong hàng chờ duyệt (mục 4 của đặc tả). */
+export type ReviewStatus =
+  | "discovered"
+  | "analyzing"
+  | "pending_review"
+  | "needs_verification"
+  | "approved"
+  | "rejected";
+
+/** Trạng thái hiệu lực của bài đã công bố. */
+export type PolicyStatus = "published" | "superseded" | "expired";
+
+export type SourceType = "sitemap" | "web_page" | "manual";
+
+export type FetchHealth = "ok" | "error" | "never" | "manual_only";
+
+export interface Source {
+  id: string;
+  platform: Platform;
+  name: string;
+  url: string;
+  source_type: SourceType;
+  enabled: boolean;
+  last_checked_at: string | null;
+  last_success_at: string | null;
+  last_error: string | null;
+  health: FetchHealth;
+  note?: string;
+}
+
+/**
+ * Ba mốc ngày luôn tách riêng:
+ * - published_at: ngày sàn đăng bài (null = nguồn không ghi rõ)
+ * - discovered_at: thời điểm hệ thống phát hiện
+ * - effective_from / effective_until: ngày hiệu lực (null = chưa xác minh)
+ */
+export interface DateFields {
+  published_at: string | null;
+  discovered_at: string;
+  effective_from: string | null;
+  effective_until: string | null;
+}
+
+export interface DiscoveredUpdate extends DateFields {
+  id: string;
+  source_id: string;
+  platform: Platform;
+  title_original: string;
+  content_original: string;
+  title_vi: string;
+  translation_vi: string;
+  summary_vi: string;
+  operational_impact: string;
+  category: Category;
+  impact_level: ImpactLevel;
+  fetched_at: string;
+  previous_content: string | null;
+  comparison_with_previous: string | null;
+  uncertainty_notes: string[];
+  source_url: string;
+  review_status: ReviewStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  rejection_reason: string | null;
+}
+
+export interface PublishedPolicy extends DateFields {
+  id: string;
+  discovered_update_id: string;
+  platform: Platform;
+  title: string;
+  summary: string;
+  content: string;
+  operational_impact: string;
+  category: Category;
+  impact_level: ImpactLevel;
+  uncertainty_notes: string[];
+  source_url: string;
+  fetched_at: string;
+  status: PolicyStatus;
+  approved_by: string;
+  approved_at: string;
+}
+
+export type HolidayEventType =
+  | "day_off" // Ngày nghỉ
+  | "pickup_pause" // Ngừng lấy hàng
+  | "delivery_schedule" // Lịch giao hàng
+  | "processing_deadline" // Hạn xử lý đơn
+  | "resume"; // Hoạt động trở lại
+
+export type VerificationStatus = "verified" | "unverified" | "needs_verification";
+
+export interface HolidayEvent {
+  id: string;
+  platform: Platform;
+  title: string;
+  event_type: HolidayEventType;
+  start_date: string;
+  end_date: string | null;
+  /** Ai áp dụng: sàn, nhà bán, hay một đơn vị vận chuyển cụ thể. */
+  affected_party: string;
+  operational_notes: string;
+  uncertainty_notes: string[];
+  source_url: string;
+  verification_status: VerificationStatus;
+  approved_by: string | null;
+}
+
+export interface ChangeRecord {
+  id: string;
+  policy_id: string;
+  platform: Platform;
+  title: string;
+  version_from: number;
+  version_to: number;
+  old_content: string;
+  new_content: string;
+  detected_at: string;
+  source_updated_at: string | null;
+  approved_by: string;
+  approved_at: string;
+  edited_fields: string[];
+  status_after: PolicyStatus;
+  source_url: string;
+}

@@ -1,7 +1,8 @@
 {
   "default": "hn2",
   "floors": [
-    { "id": "hn1", "name": "ZYVN-HN1" },
-    { "id": "hn2", "name": "ZYVN-HN2" }
+    { "id": "hn1", "name": "BEST - Tầng 1" },
+    { "id": "hn2", "name": "MABANG - Tầng 2" },
+    { "id": "nx", "name": "Nhập xuất" }
   ]
 }

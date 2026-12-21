@@ -4,7 +4,7 @@ Trang lịch công, xếp lịch tuần, vị trí, lỗi nhân viên và đóng
 
 Hai tầng **dùng chung một trang** (`public/app/index.html`) và cùng cách ghi dữ liệu; **dữ liệu vẫn tách riêng theo tầng**. Đổi tầng bằng ô chọn ở góc trên bên phải trang.
 
-| Tab | Tầng 1 (`hn1`, ZYVN-HN1) | Tầng 2 (`hn2`, ZYVN-HN2) |
+| Tab | BEST - Tầng 1 (`hn1`) | MABANG - Tầng 2 (`hn2`) |
 |---|---|---|
 | Lịch công (quét ảnh, tổng hợp tháng) | có | có |
 | Xếp lịch tuần | — | có |
@@ -21,15 +21,23 @@ Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-fl
 | `public/app/index.html` | Trang chung mọi tầng; `/hn1/`, `/hn2/` đều mở trang này, trang tự biết tầng qua đường dẫn |
 | `public/kho-runtime.js` | Dùng chung mọi tầng: lưu dữ liệu theo tầng, đọc ảnh, tải Excel, ô chọn tầng |
 | `functions/api/[[path]].js` | Máy chủ nhỏ (API) chạy trên Cloudflare, dữ liệu tách theo tầng |
-| `functions/[[path]].js` | Phục vụ file trong `public/` |
+| `functions/[[path]].js` | Phục vụ file trong `public/` (có nhánh riêng cho `/soc/`) |
 | `schema.sql` | Cấu trúc bảng dữ liệu D1 (cột `site` = tầng) |
 | `data/hn1/*.json` | Dữ liệu tầng 1: lỗi (`loi`), vị trí theo ngày (`posdays`), danh sách loại lỗi (`cauhinh`) |
 | `data/hn2/*.json` | Dữ liệu tầng 2 xuất từ claude.ai |
 | `scripts/make-seed.py` | Tạo `seed.sql` từ `data/<tầng>/` để nạp vào D1 |
+| `soc/` | Mã nguồn **Seller Operation Center** (Next.js), xem `soc/README.md` |
+| `public/soc/` | Bản xuất tĩnh của Seller Operation Center, phục vụ ở `/soc/`. Không sửa tay: tạo bằng `npm run export:khohn` trong `soc/` |
+
+## Seller Operation Center (`/soc/`)
+
+Khu vực theo dõi thông báo, chính sách nhà bán và lịch nghỉ lễ của Shopee và TikTok Shop: **https://khohn.pages.dev/soc/**. Trên trang Kho HN có nút **📣 Seller Operation Center** cạnh ô chọn tầng. Hiện SOC mới có **dữ liệu minh họa** (Giai đoạn 1) và không đọc hay ghi dữ liệu D1 của Kho HN.
+
+Sửa SOC: làm trong `soc/`, chạy `npm run check` (lệnh này chép bản mới sang `public/soc/`), commit rồi đẩy lên GitHub. Tiến độ: `soc/PROJECT_STATUS.md`.
 
 ## Thêm một tầng (ví dụ tầng 3)
 
-1. Thêm tầng vào `public/tang.json`, ví dụ `{ "id": "hn3", "name": "ZYVN-HN3" }`, và thêm `"hn3"` vào `SITES` trong `functions/api/[[path]].js`.
+1. Thêm tầng vào `public/tang.json`, ví dụ `{ "id": "hn3", "name": "Tầng 3" }`, và thêm `"hn3"` vào `SITES` trong `functions/api/[[path]].js`.
 2. Nếu tầng cần tab riêng: thêm nút tab và phần trang với `data-floor="hn3"` trong `public/app/index.html`.
 3. Nếu có dữ liệu cũ: đặt vào `data/hn3/<bảng>.json` rồi chạy `python3 scripts/make-seed.py hn3 > seed-hn3.sql` và nạp vào D1.
 4. Đẩy lên GitHub và đăng lại máy chủ.
