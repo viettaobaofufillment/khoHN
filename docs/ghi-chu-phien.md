@@ -444,3 +444,26 @@
     - Trần Vinh Quý "chờ xếp ca" cả tuần, chưa có lịch công.
   - lichtuan w20261221 trước đó lấy danh sách cũ (có Ngọc Anh, Thảo Anh, Hữu Nguyên; thiếu Phúc Trường), chưa có ô nào. Đã sửa danh sách và ngày nghỉ theo ảnh: 9 người, bỏ Thùy Trang (nghỉ cả tuần). Vinh Quý vẫn để theo lịch chờ duyệt.
 - Bản sao trước khi sửa: scratchpad w21/ (hn1/hn2/nx_cc_backup.json, hn2_w21_backup.json); bản chép ảnh nằm ở w21/sched.py.
+
+## 2026-12-21 — chỉ sửa dữ liệu: vị trí ngày 21/12 từ 3 sơ đồ (T1, T2, NX, đã duyệt)
+- Bảo Thy 23/12: người dùng chọn giữ 3,25 giờ.
+- hn1 lichtuan w20261221, ngày 21/12, 12 người, ô manual:
+  - Khiêm Phát hàng.
+  - Bàn 8: Thái Anh sáng, Minh Phương chiều (sáng Phương ở Nhặt).
+  - Máy: M6 Huyền Trang, M4 Thu Hà, M2 Ngọc Huyền.
+  - Quyết Đơn bộ: đã thêm Quyết vào danh sách tuần. Quyết không có trong ảnh lịch Vận đơn và không có Lịch công T1.
+  - Nhặt: Phương Thảo, Thanh Tâm, Thùy Dương.
+  - Quang Thắng: B13 cả ngày, kèm quấn bỉm (QB) buổi sáng.
+  - Xuân B9.
+- hn2 lichtuan w20261221, ngày 21/12, 7 người:
+  - Phúc Trường Phát hàng.
+  - Nhặt: Quang Hậu, Thị Dung, Thị Thương.
+  - Đóng gói: Hoài Thương bàn [2, 4] (B2 + máy M4); Bảo Thy bàn [3, 5] (B3 + M5).
+  - Trần Thị Hành (Ca 1): "Tập kết lô (bàn tạp vụ)". Đã thêm vào danh sách tuần, không có Lịch công.
+- nx: ghi vị trí vào posAM/posPM của Lịch công 21/12 cho 9 người, dạng "Vị trí · Ca":
+  - Tiến Sĩ: Cửa nhận - Giao hàng.
+  - Oanh: Khu kiểm hàng đến + Bàn hàng hoàn BEST 2.
+  - Lên kệ hàng đến: Đức Mạnh; Minh Chính (sáng).
+  - Bàn hàng hoàn: Thảo Anh MB 1, Ngọc Anh BEST 1, Thanh Dung MB 2.
+  - Lên kệ hàng hoàn: Đức Kiên (chiều), Văn Nam.
+- Đã kiểm tra tab Xếp lịch tuần trên hn1 và hn2: hiển thị đúng, không có lỗi trang. Bản sao trước khi sửa: scratchpad w21/hn1_w21_before_pos.json, hn2_w21_before_pos.json.
