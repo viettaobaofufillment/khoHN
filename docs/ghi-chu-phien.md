@@ -588,3 +588,11 @@
     - Quấn bỉm: chị Quyết các ngày chị đi làm; Thanh Tâm (nhặt) 23/12, Thái Anh (nhặt) 24/12.
     - Không lỗi trang.
   - Còn dở: lịch tuần 21/12 trên web được xếp lúc 08:27 bằng luật cũ, chưa xếp lại; chờ người dùng.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn1_w21_before_regen.json, hn1_w21_before_anh.json, nx_w21_before_revert.json): người dùng bảo "Xếp lại tuần này".
+  - Đã xếp lại hn1 w20261221 bằng luật mới (eea8ba3), giữ các ô sửa tay ✎. Chạy bằng bản HTML trong máy trên dữ liệu thật; chỉ cho ghi tài liệu tuần, chặn ghi cauhinh.
+    - Kết quả: chị Quyết quấn bỉm 22–27/12; Dương M2 22–24/12 rồi nhặt 25–26/12.
+    - Còn cảnh báo thiếu 1 người nhặt hàng ngày CN 27/12.
+  - Sửa lại vị trí chiều 21/12: "Ngọc Ánh TV" trong sơ đồ T1 là Đào Thị Ngọc Ánh (thời vụ T1, người dùng mới thêm vào lịch tuần), không phải Hoàng Ngọc Anh bên NX.
+    - hn1: Ngọc Ánh 21/12 nghỉ sáng, chiều Nhặt hàng ✎. Sơ đồ sáng không có Ngọc Ánh nên mình suy ra chị bắt đầu từ buổi chiều.
+    - nx: trả Hoàng Ngọc Anh chiều 21/12 về "Bàn hàng hoàn BEST 1", cả ô lịch tuần và posPM trong Lịch công.
+  - Còn dở: Đào Thị Ngọc Ánh chưa có Lịch công hn1.
