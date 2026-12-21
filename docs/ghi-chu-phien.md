@@ -409,3 +409,17 @@
   - **Điều khoản Shopee 3.1 cấm robot hoặc thiết bị tự động theo dõi, thu thập nội dung khi chưa có văn bản đồng ý.** Đã dừng, chưa tạo lịch tự động, chờ người dùng quyết định. Chi tiết trong `soc/PROJECT_STATUS.md`.
 - **20/12** (không sửa code web): đọc điều khoản TikTok (cũng cấm thu thập tự động khi chưa có văn bản chấp thuận). Tìm thấy API chính thức Shopee `v2.shop.get_shop_notification`. Môi trường khoHN được thêm www.tiktok.com và open.shopee.com. Chưa tạo lịch tự động. Chi tiết trong `soc/PROJECT_STATUS.md`.
 - **20/12, commit cf8235f** (không sửa code web, không deploy, không sửa dữ liệu trên web): Shopee Open Platform chưa dùng được vì người dùng chưa có công ty, giấy phép hay shop Yêu Thích/Mall. Đang thử Google Alerts từ 20/12 đến 27/12 với 3 cảnh báo: Shopee Uni, TikTok seller, tin báo chí. Claude chỉ đọc RSS của Google, không truy cập trang sàn. Link RSS không ghi vào repo. Đã hẹn phiên tự kiểm tra lúc 9h07 sáng ngày 23/12 và 27/12. Chi tiết trong `soc/PROJECT_STATUS.md`.
+
+## 2026-12-21 — e504d98: nút sửa ở Đóng góp và Lỗi; hỗ trợ ngoài ca tính là tăng ca
+- Người dùng yêu cầu: "bật sửa ở mục đóng góp và lỗi", và hỏi vì sao Tiến Anh đi hỗ trợ 18h thứ 7 (ca HC đến 17h) mà web tính ở bộ phận mình 7h.
+- Code:
+  - Mỗi lượt trong ô ngày (Đóng góp → hỗ trợ; Lỗi nhân viên) có thêm nút ✎. Bấm thì nạp lượt đó vào form của ngày, nút + đổi thành "Lưu", kèm nút "Hủy sửa".
+  - Lỗi: đổi người hoặc lỗi thì chuyển sang bản ghi mới; trùng bản có sẵn thì gộp. Bảng sự cố (mã đơn nhặt/đóng sai) và nghỉ đột xuất trên Lịch công được cập nhật theo. Khi sửa, mỗi ô mã đơn giữ nguyên là một mã.
+  - Đóng góp: sửa thì ghi đè cả bản ghi, giữ các trường cũ (src, home, createdAt…). Có giờ đi – về thì tính lại tăng ca; không có thì giữ tăng ca cũ.
+  - Hàm mới `otFields`: phần giờ hỗ trợ nằm ngoài ca (Ca 1 7:00–16:30, HC 7:30–17:00, Ca 2 8:30–18:00) lưu thành `otHours` (đủ cả lượt thì thêm `ot:true`) và không trừ vào giờ ở bộ phận mình. Nghỉ sáng thì khung là 13:00–18:30; nghỉ chiều thì hết ca lúc 12:00.
+- Dữ liệu sửa trực tiếp (hotro): ghi `otHours` cho 18 lượt ghi tay có giờ ngoài ca:
+  - hn1: Tiến Anh 19/12 (18–19h).
+  - hn2: 17 lượt, phần lớn 17:00–18:00 của người ca HC, từ 6/12 đến 20/12.
+  - Ca lấy từ lịch tuần, không có thì lấy danh sách nhân viên đã lưu.
+  - Bỏ qua, vì không đủ căn cứ: hn2 3/12 (Quang Hậu, Thảo Anh đi cả ngày) và 9/12 (Thảo Anh, lịch công ghi 0 giờ).
+  - Bản sao trước khi sửa: scratchpad ot/{hn1,hn2,nx}_hotro_backup.json.
