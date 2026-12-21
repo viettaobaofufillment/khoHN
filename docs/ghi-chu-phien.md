@@ -607,3 +607,7 @@
     - 25/12 Ngọc Ánh (nhặt); 26/12 Khiêm (nhặt); 27/12 Huyền Trang (B1).
     - Ô sửa tay 21/12 giữ nguyên: Quang Thắng.
   - Bài học: hỏi người dùng về luật thì trích đúng câu trong file quy tắc, tránh hỏi mơ hồ.
+- **21/12** commit 670fbd9: người dùng muốn "luân phiên cho Thắng nhặt hàng nửa ngày, chủ yếu là sáng". Người dùng đã chọn: sang nhặt khi thiếu người nhặt; buổi đó để trống B13.
+  - Cột Cố định của T1 thêm lựa chọn "Bàn N · nhặt khi thiếu" (lưu fix ban, fixT, fixPick true). Danh sách đã lưu (roster) cũng giữ fixPick.
+  - generateT1: sau khi đã kéo người bàn thường dư sang nhặt mà vẫn thiếu người nhặt, người fixPick sang nhặt, bàn của họ để trống, có cảnh báo. Tối đa nửa ngày: sáng đã nhặt thì chiều không kéo nữa. Buổi sáng xếp trước nên thường là sáng.
+  - Dữ liệu web (bản sao: scratchpad sync/hn1_w21_before_fixpick.json, hn1_cfg_before_fixpick.json): bật fixPick cho Quang Thắng trong tuần w20261221 và trong roster hn1. Đã xếp lại tuần: sáng CN 27/12 Thắng nhặt hàng, B13 để trống.
