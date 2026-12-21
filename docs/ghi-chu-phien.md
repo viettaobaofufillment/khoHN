@@ -538,3 +538,14 @@
   - Thêm: bấm "+ Thêm nhân viên" ở tuần chưa lưu thì tắt chế độ tự lấy, để dòng mới không bị ghi đè.
   - Đã thử nx tuần 14/12: danh sách 12 người; bấm Cập nhật từ Lịch công thì báo "đã khớp"; không có lệnh ghi, không lỗi trang.
   - Nút sắp xếp ở mỗi tầng: T2 là "Sắp xếp lại" (thẻ Quy tắc); T1 là "Sắp xếp" (thẻ 2, t1Card); NX là "Điền ô trống theo vị trí gần nhất".
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/bk/*_lichtuan_backup.json): người dùng bảo "đồng bộ lại". Đã đồng bộ các tuần đã lưu (từ 30/11) với Lịch công, theo cùng luật của nút "Cập nhật từ Lịch công".
+  - Cách làm: so tên kiểu bỏ dấu (nên "Đình Bích Ngọc" khớp với "Đinh Bích Ngọc", "Nguyên Phúc Trường" khớp với "Nguyễn Phúc Trường"); bỏ qua tạp vụ (Quyết) và người hỗ trợ; không xóa ai.
+  - hn1:
+    - w20261130: thêm Đào Bá Dương, sửa 10 ngày nghỉ.
+    - w20261207: Vinh Quý 12/12 làm chiều.
+    - w20261214: Phương Thảo nghỉ 17/12.
+  - hn2:
+    - w20261214: sửa 21 ngày nghỉ.
+    - w20261221: thêm Ngô Anh Tú, Trần Duy Nhất. Giữ nguyên Trần Vinh Quý (chờ xếp ca, chưa có công) và Trần Thị Hành (đã có vị trí 21/12).
+  - Không đụng: hn2 w20261019 (Lịch công tháng 10 lệch nhiều so với lịch tuần cũ); hn2 w20261109 và w20261123 (không có Lịch công); nx w20261221 đã khớp.
+  - Còn dở: Lịch công hn2 có tên viết sai "Đình Bích Ngọc", "Nguyên Phúc Trường" (sẽ thành hai người khác nhau trong thống kê). Chưa sửa, chờ người dùng đồng ý.
