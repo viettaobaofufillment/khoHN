@@ -596,3 +596,14 @@
     - hn1: Ngọc Ánh 21/12 nghỉ sáng, chiều Nhặt hàng ✎. Sơ đồ sáng không có Ngọc Ánh nên mình suy ra chị bắt đầu từ buổi chiều.
     - nx: trả Hoàng Ngọc Anh chiều 21/12 về "Bàn hàng hoàn BEST 1", cả ô lịch tuần và posPM trong Lịch công.
   - Còn dở: Đào Thị Ngọc Ánh chưa có Lịch công hn1.
+- **21/12** commit ded58c3: người dùng báo "quấn đầu giờ là người khác hỗ trợ, đọc sai rule rồi xếp sai luôn". Đã đọc lại file quy tắc chốt 23/11, mục 3 và mục 8.
+  - Luật đúng:
+    - Chị Quyết làm "hỗ trợ đơn bộ & quấn bỉm" cả ngày; chị không phải người quấn bỉm đầu giờ.
+    - Ngày chị Quyết nghỉ: người làm thay chị quấn luôn, không chọn thêm.
+    - Ngày thường: tạp vụ không cố định đi làm sáng; không có thì người đang nhặt hàng hoặc bàn thường (người dùng muốn có cả người nhặt hàng), không trùng hôm qua, ít lần nhất.
+  - Đã bỏ phần "chị Quyết quấn" thêm ở eea8ba3. Đã sửa chữ quy tắc trong thẻ 2.
+  - Đã xếp lại hn1 w20261221 trên web (bản sao: scratchpad sync/hn1_w21_before_regen2.json). Người quấn bỉm:
+    - 22/12 Ngọc Ánh (nhặt); 23/12 Thanh Tâm (nhặt); 24/12 Huyền Trang (B1).
+    - 25/12 Ngọc Ánh (nhặt); 26/12 Khiêm (nhặt); 27/12 Huyền Trang (B1).
+    - Ô sửa tay 21/12 giữ nguyên: Quang Thắng.
+  - Bài học: hỏi người dùng về luật thì trích đúng câu trong file quy tắc, tránh hỏi mơ hồ.
