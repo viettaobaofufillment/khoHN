@@ -643,3 +643,14 @@
 - Còn dở:
   - Tiến Anh 19/12 và Hữu Nguyên 16/12 vẫn giữ thêm lượt hỗ trợ NX 1h tăng ca (nhập tay trước đó), cần hỏi xem có trùng không.
   - Ảnh có thể còn dòng bên dưới Phùng Duy Hiếu.
+
+## 21/12/2026 — Hoàn tác tăng ca theo ảnh
+- **QUY TẮC** (người dùng dặn): giờ trong lịch duyệt (ảnh "TC xh ✓") chỉ là **giờ đề xuất**. **Giờ tăng ca thực tế căn cứ theo file hiệu suất.** Không nhập tăng ca từ ảnh lịch.
+- Đã hoàn tác cả 60 thay đổi của mục trước:
+  - chamcong trả về bản sao lưu;
+  - hotro hs_ trả về số từ hiệu suất;
+  - xóa các lượt `lc_`.
+- Đối chiếu 14–17/12 sau khi hoàn tác: hn1 và nx khớp file hiệu suất.
+- Còn dở:
+  - Tăng ca MABANG (hn2) trong file hiệu suất chưa từng nhập lên hn2, ví dụ Hữu Nguyên 14/12 1h và 16/12 1,5h, Vinh Quý 15/12 1h. Chờ người dùng quyết.
+  - 18–20/12 chưa có file hiệu suất (file hiện có chỉ đến 17/12).
