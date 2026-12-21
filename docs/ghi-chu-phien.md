@@ -611,3 +611,6 @@
   - Cột Cố định của T1 thêm lựa chọn "Bàn N · nhặt khi thiếu" (lưu fix ban, fixT, fixPick true). Danh sách đã lưu (roster) cũng giữ fixPick.
   - generateT1: sau khi đã kéo người bàn thường dư sang nhặt mà vẫn thiếu người nhặt, người fixPick sang nhặt, bàn của họ để trống, có cảnh báo. Tối đa nửa ngày: sáng đã nhặt thì chiều không kéo nữa. Buổi sáng xếp trước nên thường là sáng.
   - Dữ liệu web (bản sao: scratchpad sync/hn1_w21_before_fixpick.json, hn1_cfg_before_fixpick.json): bật fixPick cho Quang Thắng trong tuần w20261221 và trong roster hn1. Đã xếp lại tuần: sáng CN 27/12 Thắng nhặt hàng, B13 để trống.
+- **21/12** (chỉ sửa dữ liệu trên web; bản sao: scratchpad sync/hn1_w21_before_regen3.json): lúc 08:43 trình duyệt của người dùng vẫn chạy trang cũ (bản eea8ba3, chị Quyết quấn bỉm, do trang được lưu đệm khoảng 5 phút) và bấm Sắp xếp. Lịch bị xếp lại thành chị Quyết quấn bỉm 22–27/12.
+  - Không có ô sửa tay mới. Mình đã xếp lại lúc 08:44 bằng code mới. Người quấn bỉm: Ngọc Ánh, Thanh Tâm, Huyền Trang, Ngọc Ánh, Khiêm, Huyền Trang.
+  - Đã dặn người dùng tải lại trang (F5) trước khi bấm Sắp xếp.
