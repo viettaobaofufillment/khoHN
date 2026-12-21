@@ -534,3 +534,7 @@
 - Chỉ đổi `public/soc/` (qua GitHub), không deploy functions. Không sửa dữ liệu Kho HN trên web.
 - **Thêm bài mới:** sửa `soc/lib/live-data.ts`, chạy `npm run check` trong `soc/`, rồi commit và đẩy lên. Chỉ thêm bài người dùng đã duyệt trong chat.
 - Còn dở: theo dõi Google Alerts, kiểm tra lại ngày 23/12 và đánh giá ngày 27/12.
+- **21/12** commit 872b74e: đã gộp nút "⟳ Cập nhật từ Lịch công" của phiên khác (751f959); không có xung đột với phần tự lấy danh sách theo Lịch công.
+  - Thêm: bấm "+ Thêm nhân viên" ở tuần chưa lưu thì tắt chế độ tự lấy, để dòng mới không bị ghi đè.
+  - Đã thử nx tuần 14/12: danh sách 12 người; bấm Cập nhật từ Lịch công thì báo "đã khớp"; không có lệnh ghi, không lỗi trang.
+  - Nút sắp xếp ở mỗi tầng: T2 là "Sắp xếp lại" (thẻ Quy tắc); T1 là "Sắp xếp" (thẻ 2, t1Card); NX là "Điền ô trống theo vị trí gần nhất".
