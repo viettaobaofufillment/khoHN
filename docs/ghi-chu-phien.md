@@ -500,3 +500,13 @@
     - nx lichtuan: ô chiều đổi thành "Hỗ trợ T1 – Nhặt hàng".
     - Lịch công nx: posPM đổi thành "Hỗ trợ T1 - Nhặt hàng · Ca HC".
     - Chưa ghi lượt Đóng góp (chưa biết giờ cụ thể; file hiệu suất sẽ tự ghi khi nhập).
+- **21/12** commit 462dc13: sửa tab Xếp lịch tuần. Trước đây, tuần nào chưa lưu lịch thì hiện danh sách nhân viên đã lưu gần nhất, nên tuần 14/12 của Nhập xuất hiện cả Đức Mạnh, dù tuần đó Đức Mạnh làm ở Tầng 1.
+  - Nay tuần chưa lưu chỉ hiện người có Lịch công ở trang đó trong đúng tuần đó. Ca, giới tính, loại lấy theo danh sách đã lưu.
+  - Ngày không có công: tính là nghỉ. Ngày nửa công: nghỉ buổi còn lại, dựa vào posAM/posPM; nếu không có thì ≤4,5 giờ là làm sáng, còn lại là làm chiều.
+  - Tuần không có Lịch công nào thì vẫn dùng danh sách đã lưu.
+  - Chỉ lưu khi người dùng sửa, không tự ghi.
+  - Tuần đã lưu không đổi.
+  - Đã thử trên bản trong máy (chặn ghi):
+    - nx: tuần 14/12 và 07/12 không còn Đức Mạnh.
+    - hn2: tuần 07/12 có Đức Mạnh, đúng vì tuần đó Đức Mạnh có Lịch công ở hn2.
+    - Không có lệnh ghi, không lỗi trang.
