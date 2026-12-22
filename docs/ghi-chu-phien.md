@@ -733,3 +733,11 @@
 - app.vtbfulfillment.com phải đăng nhập, chưa xem được số liệu. Theo mã giao diện công khai: báo cáo Tăng ca và báo cáo Hiệu suất đều có nút tải Excel. Đã thêm trang này vào danh sách mạng được phép của môi trường khoHN.
 - Người dùng chọn **chưa nhập** tăng ca tầng 2 ngày 01–17/12.
 - Còn dở: chờ file hiệu suất từ 18/12.
+
+## 22/12/2026 — SOC: nhãn hiệu lực theo ngày + bước 2 (commit b31f3bf, ĐÃ LÊN WEB)
+- Người dùng nói "Sửa nhãn và làm bước 2".
+- Nhãn hiệu lực tự đổi theo ngày xem (giờ Việt Nam): bản tin Tết hiện "Sắp hiệu lực", từ 28/12 thành "Đang hiệu lực", sau 12/01 thành "Hết hiệu lực". Bộ lọc Trạng thái ở Tra cứu theo cùng cách tính.
+- Bước 2: thêm lịch 10 hãng vận chuyển (lấy/giao/trả và bưu cục) và 4 bảng hạn bàn giao vào `soc/lib/live-data.ts`, đọc lại từng ô từ ảnh bản tin gốc. Chưa hiển thị trên web, dùng cho bước 3, 5, 6.
+- Khi thêm bài mới có bảng: thêm dữ liệu vào hai danh sách trên và thêm phần đối chiếu trong `soc/tests/unit/tables.test.ts`.
+- Kiểm thử: 36 kiểm thử dữ liệu, 40 kiểm thử giao diện, đạt cả trên web thật. Không đăng lại functions, không sửa dữ liệu trên web Kho HN.
+- Còn dở: bước 3–6 chờ người dùng bảo làm.
