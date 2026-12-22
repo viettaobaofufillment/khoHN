@@ -759,3 +759,8 @@
 - Kiểm thử: 51 kiểm thử dữ liệu, 48 kiểm thử giao diện, đạt cả trên web thật. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
 - Lưu ý: không chạy lint cùng lúc với `test:e2e` (tranh thư mục `test-results`). Nếu mở web ngay trước khi đẩy thì bản cũ có thể còn trong bộ nhớ đệm khoảng 5 phút.
 - Còn dở: bước 6 (bản in A4) chờ người dùng bảo làm và chọn 1 hay 2 trang.
+
+## 22/12/2026 — SOC bước 6: bản in A4 (commit 6e8bb3c, ĐÃ LÊN WEB)
+- Người dùng chọn bản in 2 trang (theo hình mẫu k6). Trang 1: hãng vận chuyển, bưu cục, hạn kênh Nhanh, mốc khác. Trang 2: Hàng cồng kềnh, Tự vận chuyển, cần nhớ cho kho, điểm chưa xác minh. Nút "Bản in A4" ở /soc/lich-van-hanh/.
+- Kiểm thử: 52 kiểm thử dữ liệu, 50 kiểm thử giao diện, đạt cả trên web thật; xuất thử PDF từ web thật ra đúng 2 trang A4. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
+- Kế hoạch làm lại giao diện SOC (bước 0–6) đã xong. Còn dở: xem lại thử nghiệm Google Alerts ngày 23/12 và 27/12.

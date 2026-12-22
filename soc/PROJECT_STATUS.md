@@ -136,7 +136,8 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
 - Bước 3 đã xong (2fdf395): trang Lịch vận hành có 3 cách xem: bảng hãng vận chuyển × ngày (mặc định), danh sách, lịch tháng. Có khung "Cần nhớ cho kho" (`REMINDERS` trong `live-data.ts`). Điện thoại dùng ký hiệu ✕ △ ✓. Mỗi sự kiện cần thêm `short_title` để hiện trong ô lịch.
 - Bước 4 đã xong (628f3fc): Tổng quan có lịch 14 ngày tới (người dùng chọn 14), thẻ đếm ngược, thông báo mới và nguồn dữ liệu dạng gọn. Điện thoại hiện danh sách việc sắp tới thay cho lịch. Khi thêm sự kiện mới: `day_labels` là nhãn riêng từng ngày trong ô lịch, `countdown` là thẻ đếm ngược; không có `countdown` thì sự kiện không có thẻ. Số liệu tính theo ngày xem trong `lib/overview.ts`.
 - Bước 5 đã xong (a187bcb): trang chi tiết có bảng thật thay cho gạch đầu dòng, mục lục, mục thu gọn được (3 mục đầu mở sẵn), mở thẳng được link `#muc-5`. Khi thêm bài mới: chia `content` thành các mục "1. …", "2. …" cách nhau một dòng trống, ghi `toc` (tên gọn từng mục), gắn bảng vào mục bằng `section`. Mục có bảng thì bảng thay phần chữ, nên phải có kiểm thử đối chiếu bảng với phần chữ. `effective_is_derived` là khoảng hiệu lực do tổng hợp, hiện dấu *.
-- Còn lại (chờ người dùng bảo làm): bước 6 (bản in A4, kèm nút in ở Lịch vận hành). Câu hỏi chờ người dùng: bản in 1 hay 2 trang.
+- Bước 6 đã xong (6e8bb3c): bản in A4 2 trang (người dùng chọn 2) ở `/soc/lich-van-hanh/in/<mã bài>/`, có nút "Bản in A4" ở trang Lịch vận hành. Chỉ bài có lịch hãng vận chuyển mới có bản in. Khi thêm bài mới: ghi `print_notes` cho phần "Mốc khác" (có kiểm thử đối chiếu giờ, ngày với nội dung bài). Kiểm thử báo lỗi nếu bản in quá 2 trang hoặc bị cắt chữ.
+- **Kế hoạch làm lại giao diện (bước 0–6) đã xong hết.** Không tự làm thêm khi người dùng chưa yêu cầu.
 
 ## Lệnh chạy dự án
 ```bash
