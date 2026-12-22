@@ -46,7 +46,7 @@ test("trang chi tiết hiển thị đủ ba mốc ngày, điểm chưa xác min
   const dates = page.locator("dl").first();
   await expect(dates).toContainText("Ngày đăng");
   await expect(dates).toContainText("14/12/2026");
-  await expect(dates).toContainText("Phát hiện");
+  await expect(dates).toContainText("Phát hiện và thu thập");
   await expect(dates).toContainText("21/12/2026");
   await expect(dates).toContainText("Hiệu lực");
   await expect(dates).toContainText("28/12/2026");
@@ -62,6 +62,21 @@ test("bộ lọc danh mục trên trang Shopee hoạt động", async ({ page })
   await page.getByRole("group", { name: "Lọc theo danh mục" }).getByRole("button", { name: /Lịch nghỉ lễ/ }).click();
   await expect(page.getByText("Hiển thị 1 thông báo")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Tết Dương lịch 2027/ })).toBeVisible();
+});
+
+test("danh mục chưa có bài được ẩn; không còn chữ cũ \"quản trị viên\"", async ({ page }) => {
+  await page.goto(at("/shopee"));
+  await expect(page.getByRole("group", { name: "Lọc theo danh mục" }).getByRole("button")).toHaveCount(2);
+  for (const path of ["/shopee", "/tiktok-shop", "/tra-cuu", "/lich-su"]) {
+    await page.goto(at(path));
+    await expect(page.locator("body")).not.toContainText("quản trị viên");
+  }
+});
+
+test("ô chọn ngày ghi lại ngày theo thứ tự ngày/tháng/năm", async ({ page }) => {
+  await page.goto(at("/tra-cuu"));
+  await page.getByLabel("Từ ngày").fill("2027-01-02");
+  await expect(page.getByText("Đã chọn: 02/01/2027 (ngày/tháng/năm)")).toBeVisible();
 });
 
 test("TikTok Shop chưa có bài thì báo rõ, không hiện bài giả", async ({ page }) => {

@@ -81,7 +81,7 @@ export default async function PolicyDetailPage({ params }: PageProps<"/thong-bao
       <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-slate-600">
           <p>
-            Phê duyệt bởi <strong className="text-slate-800">{policy.approved_by}</strong> lúc{" "}
+            Duyệt bởi <strong className="text-slate-800">{policy.approved_by}</strong> lúc{" "}
             {formatDateTime(policy.approved_at)}
           </p>
           <p className="mt-0.5 break-all text-xs text-slate-500">Nguồn: {policy.source_url}</p>

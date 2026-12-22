@@ -3,11 +3,18 @@
 // Tra cứu thông tin ĐÃ DUYỆT theo từ khóa, nền tảng, danh mục, ngày và trạng thái.
 import { useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
+import { formatDate } from "@/lib/format";
 import { CATEGORY_LABEL, POLICY_STATUS_LABEL } from "@/lib/labels";
 import { DATE_KIND_LABEL, EMPTY_QUERY, filterPolicies, type DateKind } from "@/lib/search";
 import type { Category, Platform, PolicyStatus, PublishedPolicy } from "@/lib/types";
 import { PolicyCard } from "./policy-card";
 import { EmptyState, Field, inputClass } from "./ui";
+
+// Ô ngày hiện theo ngôn ngữ của trình duyệt (có máy hiện tháng trước ngày),
+// nên luôn ghi lại ngày đã chọn theo thứ tự ngày/tháng/năm.
+function dateHint(value: string) {
+  return value ? `Đã chọn: ${formatDate(value)} (ngày/tháng/năm)` : "Bấm vào ô để chọn ngày trên lịch";
+}
 
 export function SearchPanel({ policies }: { policies: PublishedPolicy[] }) {
   const [q, setQ] = useState(EMPTY_QUERY);
@@ -88,16 +95,16 @@ export function SearchPanel({ policies }: { policies: PublishedPolicy[] }) {
               ))}
             </select>
           </Field>
-          <Field label="Từ ngày">
+          <Field label="Từ ngày" hint={dateHint(q.from)}>
             <input type="date" className={inputClass} value={q.from} onChange={(e) => setQ({ ...q, from: e.target.value })} />
           </Field>
-          <Field label="Đến ngày">
+          <Field label="Đến ngày" hint={dateHint(q.to)}>
             <input type="date" className={inputClass} value={q.to} onChange={(e) => setQ({ ...q, to: e.target.value })} />
           </Field>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-slate-500">
-            Chỉ tìm trong nội dung <strong>đã được quản trị viên phê duyệt</strong>.
+            Chỉ tìm trong nội dung <strong>đã được người dùng duyệt</strong>.
           </p>
           <button
             type="button"

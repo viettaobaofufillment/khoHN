@@ -14,7 +14,7 @@ export default function ChangeHistoryPage() {
     <>
       <PageHeader
         title="Lịch sử thay đổi"
-        description="Phiên bản cũ và mới của từng thông báo, thời điểm phát hiện, thời điểm nguồn cập nhật, người phê duyệt, nội dung đã chỉnh sửa và trạng thái hiệu lực."
+        description="Phiên bản cũ và mới của từng thông báo, thời điểm phát hiện, thời điểm nguồn cập nhật, người duyệt, nội dung đã chỉnh sửa và trạng thái hiệu lực."
         icon={<FileClock className="h-5 w-5" />}
       />
       {changes.length === 0 && <EmptyState>Chưa có thay đổi nào. Khi sàn sửa một thông báo đã đăng, bản cũ và bản mới sẽ hiện ở đây.</EmptyState>}
@@ -51,13 +51,13 @@ export default function ChangeHistoryPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Người phê duyệt</dt>
+                  <dt className="text-xs text-slate-500">Người duyệt</dt>
                   <dd className="font-medium text-slate-900">
                     {c.approved_by} · {formatDateTime(c.approved_at)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Nội dung quản trị viên đã chỉnh sửa</dt>
+                  <dt className="text-xs text-slate-500">Nội dung đã chỉnh sửa khi duyệt</dt>
                   <dd className="font-medium text-slate-900">
                     {c.edited_fields.length > 0 ? c.edited_fields.join("; ") : "Không chỉnh sửa"}
                   </dd>

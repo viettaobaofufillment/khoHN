@@ -25,18 +25,28 @@ export function DateFields({
   fetchedAt?: string;
   layout?: "inline" | "grid";
 }) {
+  const discovered = formatDateTime(dates.discovered_at);
+  const fetched = fetchedAt ? formatDateTime(fetchedAt) : null;
+  // Phát hiện và thu thập cùng lúc thì gộp một ô cho khỏi trùng; dữ liệu gốc vẫn giữ hai mốc riêng.
+  const same = fetched !== null && fetched === discovered && fetched !== UNVERIFIED;
   const items: { label: string; value: string }[] = [
     { label: "Ngày đăng", value: formatDate(dates.published_at) },
-    { label: "Phát hiện", value: formatDateTime(dates.discovered_at) },
+    { label: same ? "Phát hiện và thu thập" : "Phát hiện", value: discovered },
     { label: "Hiệu lực", value: effectiveText(dates.effective_from, dates.effective_until) },
   ];
-  if (fetchedAt) items.push({ label: "Thu thập", value: formatDateTime(fetchedAt) });
+  if (fetched && !same) items.push({ label: "Thu thập", value: fetched });
 
   if (layout === "grid") {
     return (
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <dl className={cn("grid grid-cols-2 gap-3 text-sm", items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
         {items.map((i) => (
-          <div key={i.label} className="rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200">
+          <div
+            key={i.label}
+            className={cn(
+              "rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200",
+              items.length === 3 && "max-sm:last:col-span-2",
+            )}
+          >
             <dt className="text-xs text-slate-500">{i.label}</dt>
             <dd className="mt-0.5">
               <Value text={i.value} />

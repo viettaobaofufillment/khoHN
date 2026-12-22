@@ -33,7 +33,9 @@ export function PolicyList({ policies }: { policies: PublishedPolicy[] }) {
       value: c,
       label: CATEGORY_LABEL[c],
       count: visibleBase.filter((p) => p.category === c).length,
-    })),
+    }))
+      // Ẩn danh mục chưa có bài; giữ lại danh mục đang chọn để người xem còn bỏ chọn được.
+      .filter((o) => o.count > 0 || o.value === category),
   ];
 
   const inactiveCount = policies.length - policies.filter((p) => p.status === "published").length;
@@ -41,7 +43,9 @@ export function PolicyList({ policies }: { policies: PublishedPolicy[] }) {
   return (
     <div className="space-y-4">
       <div className="space-y-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-        <ChipGroup label="Lọc theo danh mục" options={categoryOptions} value={category} onChange={setCategory} />
+        {categoryOptions.length > 1 && (
+          <ChipGroup label="Lọc theo danh mục" options={categoryOptions} value={category} onChange={setCategory} />
+        )}
         <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" aria-hidden />

@@ -12,7 +12,7 @@ export function PlatformPage({ platform }: { platform: Platform }) {
     <>
       <PageHeader
         title={PLATFORM_LABEL[platform]}
-        description={`Thông báo, chính sách và quy định của ${PLATFORM_LABEL[platform]} Việt Nam đã được quản trị viên phê duyệt. Bấm vào từng thông báo để xem chi tiết và nguồn gốc.`}
+        description={`Thông báo, chính sách và quy định của ${PLATFORM_LABEL[platform]} Việt Nam đã được người dùng duyệt. Bấm vào từng thông báo để xem chi tiết và nguồn gốc.`}
         icon={platform === "shopee" ? <ShoppingBag className="h-5 w-5" /> : <Store className="h-5 w-5" />}
       />
       <PolicyList policies={policies} />
