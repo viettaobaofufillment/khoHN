@@ -714,3 +714,11 @@
 - Đã thử trên trang thật (chặn ghi): chọn file là tải PDF 100×150, mã vạch đọc được; hn1, hn2 không đổi.
 - Không sửa dữ liệu trên web.
 - Còn dở: chưa thử với file Excel xuất kho thật, chưa in thử trên máy in của kho.
+
+## 22/12/2026 — SOC bước 0: đồng bộ giao diện với Kho HN (commit 576dbdc, ĐÃ LÊN WEB)
+- Người dùng duyệt kế hoạch có hình mẫu (k0–k6) và nói "Duyệt, làm bước 0".
+- Đã đổi: biến màu Kho HN (sáng/tối), phông Nunito, menu nút tròn (bỏ thanh bên trái và menu trượt điện thoại), thẻ bo 20 px, nút "Giao diện" dùng chung khóa `kho-theme` với Kho HN (chọn tối ở Kho thì SOC cũng tối). Mục menu "Lịch sử thay đổi" rút thành "Lịch sử".
+- Chỉ sửa `soc/` và `public/soc/`. Không sửa web Kho HN, không đăng lại functions.
+- Kiểm thử 34/34 trong máy và trên khohn.pages.dev; /, /hn1/, /hn2/ vẫn 200.
+- Không sửa dữ liệu trên web.
+- Còn dở: bước 1–6 của kế hoạch SOC, chờ người dùng bảo làm tiếp. 3 câu hỏi chưa trả lời: lịch 14 hay 7 ngày, bản in 1 hay 2 trang, thứ tự bước.

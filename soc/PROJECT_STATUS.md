@@ -124,6 +124,14 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
 - Ngày hiệu lực 28/12/2026 – 12/01/2027 là Claude tổng hợp từ các bảng của bản tin. Điều này đã ghi trong "Điểm chưa xác minh" của bài.
 - 21/12: Google Alerts lúc sáng có 2 tin báo chí không liên quan (Dân trí: gian hàng bán hàng giả; 1thegioi: thuế hàng nhập giá rẻ). Đến 13h57 nguồn cấp lại trống, vì Google chỉ giữ tin mới gần đây.
 
+## Giao diện đồng bộ Kho HN (22/12/2026) – bước 0 của kế hoạch cải tiến giao diện
+
+- Người dùng duyệt kế hoạch có hình minh họa, yêu cầu "cần đồng bộ với giao diện kho".
+- Đã làm: dùng đúng biến màu của Kho HN (sáng + tối), phông Nunito, menu nút tròn thay thanh bên trái, thẻ bo 20 px, nút "Giao diện" sáng/tối dùng chung khóa `kho-theme` với Kho HN. Nút "← Về Kho HN" ở góc phải trên.
+- Cách làm: `soc/app/globals.css` ánh xạ tên màu Tailwind cũ (slate, teal, amber, red, emerald…) sang biến Kho HN, nên các trang tự đổi màu mà không phải sửa từng thành phần.
+- Không sửa web Kho HN. Kiểm thử: 34/34 trong máy và trên web thật.
+- Còn lại (chờ làm tiếp theo kế hoạch): bước 1–6 (sửa nhỏ, dữ liệu có cấu trúc, bảng ĐVVC, 14 ngày tới + đếm ngược, bảng trong bài, bản in A4). Còn 3 câu hỏi chờ người dùng: 14 hay 7 ngày, bản in 1 hay 2 trang, thứ tự bước.
+
 ## Lệnh chạy dự án
 ```bash
 npm install          # cài thư viện (lần đầu)
