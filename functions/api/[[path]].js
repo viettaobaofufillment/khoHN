@@ -14,8 +14,9 @@
 
 const SITES = new Set(["hn1", "hn2", "nx"]);   // thêm tầng mới vào đây; "nx" = bộ phận Nhập xuất (trang riêng như một tầng)
 // Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1;
-// "suco" là bảng sự cố nhặt/đóng sai theo mã đơn; "vattu" là phiếu đề xuất vật tư tiêu hao.
-const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays", "suco", "vattu"]);
+// "suco" là bảng sự cố nhặt/đóng sai theo mã đơn; "vattu" là phiếu đề xuất vật tư tiêu hao;
+// "kiemton" là lịch kiểm tồn kho và số đếm (trang Nhập xuất).
+const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays", "suco", "vattu", "kiemton"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
 const WAI_MODEL = "@cf/google/gemma-4-26b-a4b-it";   // mô hình đọc ảnh miễn phí trên Cloudflare

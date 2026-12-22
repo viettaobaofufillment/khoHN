@@ -441,6 +441,32 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .pdform label{display:flex;gap:6px;align-items:center;color:var(--muted)}
 .pdbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #app:not([data-tab="cong"]) #dbCard{display:none!important}
+/* ---------- Nhập xuất: tem thùng, kiểm tồn ---------- */
+#app:is([data-tab="tem"],[data-tab="kiemton"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
+#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView{display:none!important}
+#temView,#ktView,.nxform{display:flex;flex-direction:column;gap:18px}
+.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden]{display:none!important}
+.nxopts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.nxopts label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.nxopts label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;padding-bottom:7px}
+.nxopts select,.nxopts input:not([type=checkbox]){border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;font-size:14px;max-width:100%}
+.nxstat{display:flex;flex-wrap:wrap;gap:8px 28px}.nxstat div{display:flex;flex-direction:column}.nxstat b{font-size:22px;line-height:1.2}.nxstat span{font-size:12px;color:var(--muted)}
+#tmBody td{vertical-align:top}
+.tmgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.tmprev{display:flex;flex-direction:column;gap:8px}.tmprev canvas{width:100%;height:auto;border:1px solid var(--line);background:#fff}
+@media (max-width:760px){.tmgrid{grid-template-columns:1fr}}
+.nxchip{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:99px;padding:4px 12px;font-size:13px}
+.nxchip[aria-pressed="true"]{background:var(--mint);color:var(--mint-ink);border-color:var(--mint-line);font-weight:700}
+.nxchip button{border:0;background:none;color:var(--danger);font-weight:700;padding:0 2px}
+.kttbl td{padding:4px 8px}.kttbl input{width:90px;font-size:16px;text-align:right}
+@media (max-width:640px){   /* điện thoại: mỗi dòng gọn trong màn hình, ô đếm luôn thấy */
+  .kttbl,.kttbl tbody{display:block;min-width:0;width:100%}.kttbl thead{display:none}
+  .kttbl tr[data-i]{display:grid;grid-template-columns:minmax(0,1fr) 46px 76px 64px;align-items:center;column-gap:6px;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .kttbl tr[data-i] td{border:0;padding:0}.kttbl input{width:76px}
+  .kttbl td:nth-child(1){grid-area:1/1;font-weight:700}.kttbl td:nth-child(2){grid-area:2/1;overflow-wrap:anywhere;font-size:13px}
+  .kttbl td:nth-child(3){grid-area:1/2/3/3}.kttbl td:nth-child(4){grid-area:1/3/3/4}.kttbl td:nth-child(6){grid-area:1/4;text-align:right}.kttbl td:nth-child(5){grid-area:2/4;text-align:center}
+}
+#tmMapBox summary{cursor:pointer;font-size:13px;color:var(--lav-ink);font-weight:700}
 .dbdet td{background:var(--paper2,#faf7ff);font-size:12px}.dbdet .tg{margin:2px 4px 2px 0}
 </style>
 
@@ -453,6 +479,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="loi" aria-selected="false">Lỗi nhân viên</button>
     <button class="tab" role="tab" data-tab="hotro" aria-selected="false">Đóng góp</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
+    <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
+    <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button>
     <button class="themebtn" type="button" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối">Giao diện</button>
   </nav>
   <div id="notice" class="banner" hidden></div>
@@ -944,6 +972,9 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     </div>
     <datalist id="dlVtLoai"></datalist><datalist id="dlVtPhan"></datalist><datalist id="dlVtDv"></datalist>
   </section>
+  <!-- ===== Nhập xuất: tem thùng, kiểm tồn (nội dung và xử lý ở /nhapxuat.js) ===== -->
+  <section id="temView" data-floor="nx" aria-label="Tem thùng"></section>
+  <section id="ktView" data-floor="nx" aria-label="Kiểm tồn"></section>
 </div>
 
 <script>
@@ -4000,4 +4031,5 @@ monthRange(...calMonth()); render();
 if (window.claude?.use) claude.use("db").then(db => { if (!db) return; D.db = db; subscribe(); });
 })();
 </script>
+<script>if (location.pathname.split("/")[1] === "nx"){ const s = document.createElement("script"); s.src = "/nhapxuat.js"; document.body.appendChild(s); }</script>
 </body></html>
