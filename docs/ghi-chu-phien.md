@@ -753,3 +753,9 @@
 - Nhãn trong ô lịch giờ ghi riêng cho từng ngày, lấy từ bảng hạn của bản tin và có kiểm thử đối chiếu. Lịch tháng ở trang Lịch vận hành dùng chung nên cũng đổi theo.
 - Kiểm thử: 46 kiểm thử dữ liệu, 46 kiểm thử giao diện, đạt cả trên web thật; có thử giả lập ngày xem 01/01, 03/01, 09/01, 20/01. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
 - Còn dở: bước 5–6 chờ người dùng bảo làm. Trước bước 6 cần biết bản in 1 hay 2 trang.
+
+## 22/12/2026 — SOC bước 5: trang chi tiết bài (commit a187bcb, ĐÃ LÊN WEB)
+- Người dùng nói "Làm bước 5" (theo hình mẫu k3). Trang chi tiết có bảng thật, ô hồng cho hạn rơi vào sau ngày lễ, mục lục bên phải (điện thoại: thu gọn ở trên), từng mục mở/thu gọn được. Không đổi nội dung đã duyệt.
+- Kiểm thử: 51 kiểm thử dữ liệu, 48 kiểm thử giao diện, đạt cả trên web thật. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
+- Lưu ý: không chạy lint cùng lúc với `test:e2e` (tranh thư mục `test-results`). Nếu mở web ngay trước khi đẩy thì bản cũ có thể còn trong bộ nhớ đệm khoảng 5 phút.
+- Còn dở: bước 6 (bản in A4) chờ người dùng bảo làm và chọn 1 hay 2 trang.
