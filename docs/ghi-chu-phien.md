@@ -682,3 +682,10 @@
 - Còn dở:
   - hn2 trước 18/12: 11 lượt tăng ca ghi tay ở Đóng góp chưa có trên Lịch công, và 4 lượt 06/12 không có công trên Lịch công. Chờ người dùng quyết việc nhập tăng ca tầng 2 từ file hiệu suất 01–17/12.
   - Người có tăng ca ghi tay nhưng file hiệu suất không có tăng ca: số ghi tay không tự mất, phải xóa tay.
+
+## 2026-12-22 — SOC: kế hoạch cải tiến giao diện (chưa sửa code, không deploy)
+- **QUY TẮC ƯU TIÊN SỐ 1 (người dùng dặn):** kiểm tra kỹ và lên kế hoạch trước khi sửa. Kế hoạch phải có **hình minh họa**. Chờ người dùng đồng ý rồi mới làm.
+- Đã khảo sát dự án mở làm tham khảo: shadcn/ui, shadcn-admin, big-calendar, full-calendar (MIT); upptime (MIT), gatus, miniflux (Apache); Open Terms Archive (EUPL) và openstatus, FreshRSS (AGPL) chỉ lấy ý tưởng, không chép mã.
+- Đã kiểm tra 6 trang SOC trên máy tính và điện thoại. Lập kế hoạch 6 bước kèm 5 hình mẫu: Tổng quan 14 ngày tới + đếm ngược, bảng ĐVVC × ngày, bảng trong bài + mục lục, bản in A4, giao diện điện thoại.
+- Kế hoạch và hình chỉ nằm trong phiên (thư mục `/home/user/soc-mau/`), chưa đưa vào repo. Đang chờ người dùng duyệt.
+- Không sửa dữ liệu trên web.
