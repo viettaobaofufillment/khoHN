@@ -876,7 +876,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
         <thead><tr><th>Nhân viên</th><th>Ca</th><th>Đã hỗ trợ</th><th class="r">Số lần</th><th class="r">Số ngày đi HT</th><th class="r">Giờ hỗ trợ</th><th class="r" title="Trong những ngày đi hỗ trợ: giờ ở bộ phận mình / giờ làm">Ở BP mình<br>(ngày đi HT)</th><th class="r">Tổng giờ làm<br>cả kỳ</th><th class="r">Ở BP mình<br>cả kỳ</th><th class="r">% hỗ trợ</th></tr></thead>
         <tbody id="sSumBody"></tbody>
       </table></div>
-      <div class="muted" style="font-size:12px">Giờ làm mỗi ngày: lấy giờ trên tab Lịch công nếu có; nếu không, theo Xếp lịch tuần — đi làm 8 giờ; chỉ làm sáng (0.5S) tính từ giờ vào ca đến 12:00 (Ca 1 4,75h · HC 4,25h · Ca 2 3,25h); chỉ làm chiều (0.5C) 13:00–18:30 = 5,25h; nghỉ cả ngày 0. Ca lấy theo lịch tuần của từng tuần (đổi ca tuần nào hiện tuần đó). Giờ ở bộ phận mình = giờ làm − giờ đi hỗ trợ trong giờ làm. Khi ghi: bỏ trống giờ đi – về thì tính là tăng ca, cộng thêm và không trừ giờ làm; có giờ đi – về thì phần ngoài ca (Ca 1 7:00–16:30 · HC 7:30–17:00 · Ca 2 8:30–18:00) cộng, phần trong ca trừ. Mỗi lượt ghi lưu luôn ca và giờ làm của ngày đó, nên cuối tháng xem lại vẫn đúng. Ngày chưa có lịch tuần không tính vào tổng cả kỳ.</div>
+      <div class="muted" style="font-size:12px">Giờ làm mỗi ngày: lấy giờ trên tab Lịch công nếu có; nếu không, theo Xếp lịch tuần — đi làm 8 giờ; chỉ làm sáng (0.5S) tính từ giờ vào ca đến 12:00 (Ca 1 4,75h · HC 4,25h · Ca 2 3,25h); chỉ làm chiều (0.5C) 13:00–18:30 = 5,25h; nghỉ cả ngày 0. Ca lấy theo lịch tuần của từng tuần (đổi ca tuần nào hiện tuần đó). Giờ ở bộ phận mình = giờ làm − giờ đi hỗ trợ trong giờ làm. Khi ghi: bỏ trống giờ đi – về thì tính là tăng ca, cộng thêm và không trừ giờ làm; có giờ đi – về thì phần ngoài ca (Ca 1 7:00–16:30 · HC 7:30–17:00 · Ca 2 8:30–18:00) cộng, phần trong ca trừ. Giờ tăng ca tự ghi sang cột Tăng ca của Lịch công; ngày đã có số từ file hiệu suất hoặc sửa tay trên Lịch công thì giữ nguyên. Mỗi lượt ghi lưu luôn ca và giờ làm của ngày đó, nên cuối tháng xem lại vẫn đúng. Ngày chưa có lịch tuần không tính vào tổng cả kỳ.</div>
       <h3 style="font-size:18px;margin-top:4px">Theo bộ phận được hỗ trợ</h3>
       <div class="tblwrap"><table>
         <thead><tr><th>Bộ phận</th><th class="r">Số lượt</th><th class="r">Tổng giờ</th><th>Ai hỗ trợ</th></tr></thead>
@@ -1206,7 +1206,9 @@ $("dayBody").onclick = async e => {
     if (act==="edit"){ S.editing=id; S.confirmDel=null; }
     else if (act==="ecancel"){ S.editing=null; }
     else if (act==="esave"){
-      const nr = { name:$("e_name").value, hours:$("e_hours").value, ot:$("e_ot").value||0, otNote:row?.otNote, posAM:$("e_am").value, posPM:$("e_pm").value };
+      const nr = { name:$("e_name").value, hours:$("e_hours").value, ot:$("e_ot").value||0,
+        otNote: row && (Number($("e_ot").value)||0)!==(Number(row.ot)||0) ? String(row.otNote||"").replace(/\s*\(ghi ở Đóng góp\)$/,"") : row?.otNote,   // sửa tay giờ tăng ca → Đóng góp không ghi đè nữa
+        posAM:$("e_am").value, posPM:$("e_pm").value };
       if (!nr.name.trim()) return;
       b.disabled = true;
       const newId = docId(nr.name.trim())+"_"+S.date.replace(/-/g,"");
@@ -3385,9 +3387,10 @@ $("supDays").addEventListener("submit", async e => {
     const hr = Math.round(hours*100)/100, sh = shiftOf(name, date);
     const base = baseHours(name, date), rec = { date, name, dept, from: from||"", to: to||"", hours: hr, shift: sh, base };   // lưu luôn ca và giờ làm của ngày đó
     const ruled = otRule(from, to, sh, hr, staffOf(name, date)?.offs?.[date], base);
+    let oldName = "";
     if (H.editing && H.editing.date===date){   // đang sửa một lượt đã ghi
       const old = H.week.find(x=>x.id===H.editing.id);
-      if (old){ const ref = H.col.doc(old.id), v = { ...((await ref.get()).data() || {}) };
+      if (old){ oldName = old.name; const ref = H.col.doc(old.id), v = { ...((await ref.get()).data() || {}) };
         if (v.src && !from && !to){   // lượt nhập từ file không có giờ đi – về: số giờ trong ca là số thật của file → giữ phần tăng ca cũ
           if (ownDept(dept)){ v.otHours = hr; v.ot = true; }
           else if (ownDept(v.dept)){ delete v.otHours; delete v.ot; }
@@ -3399,7 +3402,7 @@ $("supDays").addEventListener("submit", async e => {
       const id = `${date.replace(/-/g,"")}_${slug(name)}-${hash(name)}_${Date.now().toString(36)}`;
       await H.col.doc(id).set({ ...rec, ...ruled, createdAt: new Date().toISOString() });
     }
-    await rememberDept(dept); saved(null);
+    await rememberDept(dept); await savedOT([name, oldName], date);
     keep[date] = { who:name, dept:"", from:"", to:"", hrs:"" };
     const nf = document.querySelector(`#supDays .eday[data-d="${date}"] form`);
     if (nf){ const G = nf.elements; G.who.value = name; G.dept.value = ""; G.from.value = ""; G.to.value = ""; G.hrs.value = ""; G.dept.focus(); }
@@ -3419,8 +3422,8 @@ $("supDays").addEventListener("click", e => {
 $("supDays").addEventListener("click", async e => {
   const b = e.target.closest('[data-act="rm"]'); if (!b || !H.col) return;
   if (b.dataset.confirm !== "1"){ b.dataset.confirm = "1"; b.textContent = "Xóa?"; setTimeout(()=>{ if (b.isConnected){ b.dataset.confirm=""; b.textContent="✕"; } }, 3000); return; }
-  b.disabled = true; const id = b.closest("li").dataset.id; if (H.editing?.id===id) H.editing = null;
-  try { await H.col.doc(id).delete(); saved(null); } catch(err){ saved(err); }
+  b.disabled = true; const id = b.closest("li").dataset.id, r = H.week.find(x=>x.id===id); if (H.editing?.id===id) H.editing = null;
+  try { await H.col.doc(id).delete(); if (r) await savedOT([r.name], r.date); else saved(null); } catch(err){ saved(err); }
 });
 $("sDepts").addEventListener("click", async e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
@@ -3712,6 +3715,27 @@ $("hsBody").addEventListener("change", e => {
 $("hsAll").addEventListener("change", e => { for (const r of HS.rows) r.on = e.target.checked && r.hours>0; hsRender(); });
 $("hsCancel").addEventListener("click", () => { HS.rows = []; HS.skipped = []; HS.excluded = new Map(); HS.ot = []; hsRender(); otRender(); hsSt(""); $("hsSkip").textContent = ""; });
 
+/* ---------- Tăng ca ghi tay ở Đóng góp → chamcong.ot ----------
+   Ghi / sửa / xóa lượt thì tính lại tổng tăng ca của người đó trong ngày và ghi sang Lịch công, đánh dấu ở otNote.
+   Giờ thực tế là theo file hiệu suất: ô tăng ca đã có số từ file hoặc sửa tay trên Lịch công (không có dấu) thì giữ nguyên. */
+const OT_MARK = "(ghi ở Đóng góp)", isOtMark = t => String(t||"").endsWith(OT_MARK);
+async function syncOT(name, date){
+  const rows = toRows(await H.col.where("date","==",date).get()).filter(r=>r.name===name && r.otH>0);
+  const ot = Math.round(rows.reduce((a,r)=>a+r.otH,0)*100)/100, ref = H.db.collection("chamcong").doc(ccDocId(name, date)), snap = await ref.get();
+  if (!snap.exists) return ot ? `${name} chưa có công ngày này trên Lịch công nên chưa ghi tăng ca sang` : "";
+  const v = snap.data() || {}, cur = Number(v.ot) || 0;
+  if (cur && !isOtMark(v.otNote)) return cur===ot ? "" : `Lịch công giữ tăng ca ${fmtH(cur)}h của ${name} (theo file hiệu suất hoặc sửa tay)`;
+  if (!cur && !ot) return "";
+  const by = new Map(); for (const r of rows) by.set(r.dept, (by.get(r.dept)||0) + r.otH);
+  const otNote = ot ? "Tăng ca " + [...by].map(([k,x])=>`${k} ${fmtH(x)}h`).join(", ") + " " + OT_MARK : "";
+  if (cur!==ot || v.otNote!==otNote) await ref.update({ ot, otNote, updatedAt: new Date().toISOString() });
+  return ot ? `Lịch công: ${name} tăng ca ${fmtH(ot)}h` : `Lịch công: đã bỏ tăng ca của ${name}`;
+}
+async function savedOT(names, date){ saved(null);
+  try { const m = []; for (const n of new Set(names.filter(Boolean))){ const t = await syncOT(n, date); if (t) m.push(t); }
+    if (m.length) $("sSaved").textContent += " · " + m.join(" · "); }
+  catch(err){ $("sSaved").textContent = "Đã lưu lượt, nhưng chưa ghi được tăng ca sang Lịch công: " + (err?.message||err?.code||"lỗi"); } }
+
 /* ---------- Tăng ca từ file hiệu suất → chamcong.ot ---------- */
 const ccDocId = (name, date) => `${String(name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48) || "nv"}-${hash(name)}_${date.replace(/-/g,"")}`;
 async function otPrepare(list){
@@ -3726,7 +3750,7 @@ async function otPrepare(list){
     const note = "Tăng ca " + [...o.by.entries()].sort((a,b)=>b[1]-a[1]).map(([k,x])=>`${k} ${fmtH(Math.round(x*100)/100)}h`).join(", ");
     const cur = v ? (Number(v.ot)||0) : null;
     return { id, date:o.date, name, full:o.full, h, note, has: !!v, cur, hours: v ? Number(v.hours)||0 : null,
-      on: !!v && Math.abs((cur||0) - h) > 0.001 };
+      on: !!v && (Math.abs((cur||0) - h) > 0.001 || isOtMark(v.otNote)) };   // số ghi tay từ Đóng góp → thay bằng số của file
   });
   otRender();
 }
