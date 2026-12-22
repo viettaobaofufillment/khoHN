@@ -695,3 +695,8 @@
   - Bảng `kiemton`: đợt (type "ky") + từng ngày (type "ngay"); số đếm dòng i ở trường `c<i>`. rows chỉ thêm vào cuối, không đổi thứ tự.
   - "Còn lệch" = chênh lệch SKU bù số đóng băng: là suy đoán (3 SKU trong ảnh lệch -1 đều nằm trong 库存冻结), chưa hỏi người dùng.
 - Dữ liệu trên web: không sửa gì.
+
+## 22/12/2026 11:48 — Tem thùng: khổ tem (commit f4cedef, nhánh claude/clever-franklin-2gbnpc)
+- Người dùng: tem sẵn ở kho là **100×150 mm**, nhưng để sẵn vài khổ để chọn. Mặc định 100×150; có thêm 150×100 (ngang), 100×100, 100×80, 80×80. Khổ đã chọn nhớ theo từng máy (localStorage `kho-kho-tem`).
+- Đã thử cả 5 khổ: đúng cỡ trang, mã vạch đọc được bằng phần mềm. Chưa in thử trên máy in của kho.
+- Không sửa dữ liệu trên web. Vẫn **chưa lên web thật**, chờ người dùng đồng ý.
