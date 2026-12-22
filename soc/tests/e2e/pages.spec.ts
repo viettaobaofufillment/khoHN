@@ -97,6 +97,33 @@ test("TikTok Shop chưa có bài thì báo rõ, không hiện bài giả", async
   await expect(page.getByText("Chưa có thông báo nào được duyệt.")).toBeVisible();
 });
 
+test("tổng quan: lịch 14 ngày và đếm ngược đổi theo ngày xem", async ({ page, isMobile }) => {
+  await page.clock.setFixedTime(new Date("2026-12-22T09:00:00+07:00"));
+  await page.goto(at("/"));
+  const todo = page.getByRole("region", { name: "Việc sắp tới" }).getByRole("listitem");
+  await expect(todo).toHaveCount(4);
+  await expect(todo.first()).toContainText("còn 10 ngày");
+  await expect(todo.first()).toContainText("SPX nghỉ");
+  const calendar = page.getByRole("heading", { name: /14 ngày tới/i });
+  if (isMobile) {
+    await expect(calendar).toBeHidden();
+  } else {
+    await expect(calendar).toContainText("22/12 – 04/01");
+    await page.getByRole("button", { name: /^Thứ 6 01\/01\/2027/ }).click();
+    await expect(page.getByRole("heading", { name: "SPX nghỉ lấy/giao/trả hàng" })).toBeVisible();
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.clock.setFixedTime(new Date("2027-01-01T00:05:00+07:00"));
+  await page.reload();
+  await expect(todo.first()).toContainText("hôm nay");
+  await page.clock.setFixedTime(new Date("2027-01-20T09:00:00+07:00"));
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Xem lịch đầy đủ" })).toBeVisible();
+  await expect(todo).toHaveCount(0);
+});
+
 test("lịch vận hành: bảng hãng vận chuyển, đổi sang bưu cục, vừa màn hình", async ({ page }) => {
   await page.goto(at("/lich-van-hanh"));
   const row = (name: string) => page.getByRole("row", { name: new RegExp(`^${name}`) });

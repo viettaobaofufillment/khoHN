@@ -1,6 +1,6 @@
 // Quy tắc cho dữ liệu thật: có nguồn, có người duyệt, không đoán ngày.
 import { describe, expect, it } from "vitest";
-import { getDashboardStats, getPolicies, getUpcomingHolidays } from "@/lib/data";
+import { getPolicies } from "@/lib/data";
 import { CHANGES, HOLIDAYS, POLICIES, SOURCES } from "@/lib/live-data";
 
 const realUrl = (u: string) => /^https:\/\/(banhang\.shopee\.vn|seller-vn\.tiktok\.com)\//.test(u);
@@ -48,11 +48,5 @@ describe("Dữ liệu thật", () => {
 
   it("trang công khai mặc định không hiện bài đã bị thay thế hoặc gỡ", () => {
     expect(getPolicies().every((p) => p.status === "published")).toBe(true);
-  });
-
-  it("lịch sắp tới và thống kê tính theo ngày tham chiếu", () => {
-    expect(getUpcomingHolidays(10, "2026-12-21").length).toBe(HOLIDAYS.length);
-    expect(getUpcomingHolidays(10, "2027-02-01").length).toBe(0);
-    expect(getDashboardStats("2026-12-21").upcomingHolidays).toBe(HOLIDAYS.length);
   });
 });

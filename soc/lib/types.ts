@@ -37,6 +37,8 @@ export interface Source {
   id: string;
   platform: Platform;
   name: string;
+  /** Tên gọn cho trang Tổng quan. */
+  short_name: string;
   url: string;
   source_type: SourceType;
   enabled: boolean;
@@ -116,6 +118,10 @@ export interface HolidayEvent {
   title: string;
   /** Tên ngắn để hiện trong ô lịch; phải đúng cho mọi ngày của sự kiện. */
   short_title: string;
+  /** Nhãn riêng cho từng ngày (khóa là ngày). Có mục này thì ô lịch chỉ hiện nhãn ở những ngày được ghi. */
+  day_labels?: Record<string, string>;
+  /** Có mục này thì sự kiện có thẻ đếm ngược ở trang Tổng quan. */
+  countdown?: { title: string; detail: string };
   event_type: HolidayEventType;
   start_date: string;
   end_date: string | null;

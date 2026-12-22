@@ -14,7 +14,7 @@ function DateBlock({ date }: { date: string }) {
   );
 }
 
-export function HolidayItem({ event, compact }: { event: HolidayEvent; compact?: boolean }) {
+export function HolidayItem({ event }: { event: HolidayEvent }) {
   return (
     <article className="flex gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <DateBlock date={event.start_date} />
@@ -35,16 +35,12 @@ export function HolidayItem({ event, compact }: { event: HolidayEvent; compact?:
             {event.affected_party}
           </span>
         </p>
-        {!compact && (
-          <>
-            <p className="text-sm text-slate-600">
-              <span className="font-medium text-slate-700">Lưu ý vận hành: </span>
-              {event.operational_notes}
-            </p>
-            <UncertaintyBox notes={event.uncertainty_notes} compact />
-            <SourceLink url={event.source_url} label="Thông báo nguồn" />
-          </>
-        )}
+        <p className="text-sm text-slate-600">
+          <span className="font-medium text-slate-700">Lưu ý vận hành: </span>
+          {event.operational_notes}
+        </p>
+        <UncertaintyBox notes={event.uncertainty_notes} compact />
+        <SourceLink url={event.source_url} label="Thông báo nguồn" />
       </div>
     </article>
   );

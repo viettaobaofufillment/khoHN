@@ -30,3 +30,25 @@ export function monthCells(ym: string): (string | null)[] {
 export function eventsOn<T extends Pick<HolidayEvent, "start_date" | "end_date">>(events: T[], day: string): T[] {
   return events.filter((e) => e.start_date <= day && day <= (e.end_date ?? e.start_date));
 }
+
+/** Cộng (hoặc trừ) số ngày. */
+export function addDays(day: string, n: number): string {
+  return new Date(utc(day).getTime() + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Số ngày từ a đến b. */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((utc(b).getTime() - utc(a).getTime()) / 86_400_000);
+}
+
+/** Các ô của lịch n ngày tính từ `from`, thêm ngày hai đầu cho đủ tuần (Thứ 2 → Chủ nhật). */
+export function rangeCells(from: string, n: number): string[] {
+  const start = addDays(from, -((utc(from).getUTCDay() + 6) % 7));
+  const weeks = Math.ceil((daysBetween(start, from) + n) / 7);
+  return Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
+}
+
+/** Nhãn của sự kiện trong ô ngày; null nếu ngày đó không có gì cần ghi. */
+export function labelOn(e: Pick<HolidayEvent, "short_title" | "day_labels">, day: string): string | null {
+  return e.day_labels ? (e.day_labels[day] ?? null) : e.short_title;
+}

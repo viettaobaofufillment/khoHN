@@ -146,7 +146,7 @@ export const HEALTH_LABEL: Record<FetchHealth, string> = {
   ok: "Hoạt động",
   error: "Lỗi",
   never: "Chưa chạy",
-  manual_only: "Chỉ nhập thủ công",
+  manual_only: "Gửi link/ảnh",
 };
 
 export const HEALTH_STYLE: Record<FetchHealth, string> = {
@@ -155,10 +155,3 @@ export const HEALTH_STYLE: Record<FetchHealth, string> = {
   never: "bg-slate-100 text-slate-600 ring-slate-200",
   manual_only: "bg-sky-50 text-sky-700 ring-sky-200",
 };
-
-export const SOURCE_TYPE_LABEL = {
-  sitemap: "Sitemap",
-  web_page: "Trang web công khai",
-  rss: "Nguồn cấp RSS",
-  manual: "Nhập thủ công",
-} as const;

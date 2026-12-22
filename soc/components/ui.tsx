@@ -64,15 +64,6 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-base font-semibold text-slate-900">{children}</h2>
-      {action}
-    </div>
-  );
-}
-
 export function PageHeader({
   title,
   description,
