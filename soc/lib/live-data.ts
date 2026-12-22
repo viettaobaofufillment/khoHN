@@ -3,7 +3,7 @@
 // Thông tin nguồn không nêu thì để null hoặc ghi vào uncertainty_notes ("Chưa xác minh"), không đoán.
 // Chỉ ghi tóm tắt kèm link, không chép nguyên văn cả bài.
 
-import type { ChangeRecord, HolidayEvent, PublishedPolicy, Source } from "./types";
+import type { CarrierSchedule, ChangeRecord, DeadlineTable, HolidayEvent, PublishedPolicy, Source } from "./types";
 
 const TET_DL_2027 = "https://banhang.shopee.vn/edu/article/29014";
 const TET_DL_2027_READ = "2026-12-21T13:30:00+07:00";
@@ -227,6 +227,115 @@ export const HOLIDAYS: HolidayEvent[] = [
     uncertainty_notes: [],
     verification_status: "verified",
   }),
+];
+
+const TET_ID = "shopee-tet-duong-lich-2027";
+const tetTable = { policy_id: TET_ID, platform: "shopee", source_url: TET_DL_2027 } as const;
+
+// Đọc từng ô từ ảnh bản tin (đối chiếu lại ngày 22/12/2026). Ô đỏ = nghỉ, (*) = hạn chế, ô trống = bình thường.
+export const CARRIER_SCHEDULES: CarrierSchedule[] = [
+  {
+    ...tetTable,
+    id: "tet27-lay-giao-tra",
+    title: "Lịch lấy/giao/trả hàng của đơn vị vận chuyển",
+    kind: "pickup_delivery",
+    dates: ["2027-01-01", "2027-01-02"],
+    rows: [
+      { carrier: "SPX", cells: ["off", "normal"] },
+      { carrier: "Giao Hàng Nhanh", cells: ["limited", "normal"] },
+      { carrier: "Viettel Post", cells: ["limited", "normal"], note: "Ngày 01/01 vẫn lấy/giao hàng nhưng không trả hàng." },
+      { carrier: "Vietnam Post", cells: ["normal", "normal"] },
+      { carrier: "BEST Express", cells: ["limited", "normal"] },
+      { carrier: "Grab Express", cells: ["normal", "normal"] },
+      { carrier: "SPX Instant", cells: ["normal", "normal"] },
+      { carrier: "Be Delivery", cells: ["normal", "normal"] },
+      { carrier: "Ahamove", cells: ["normal", "normal"] },
+      { carrier: "Green SM", cells: ["limited", "limited"] },
+    ],
+    notes: [
+      "Ngày hãng nghỉ, Shopee không phân bổ đơn mới cho hãng đó và tự gia hạn đơn có hạn chót rơi vào ngày này.",
+    ],
+  },
+  {
+    ...tetTable,
+    id: "tet27-lich-buu-cuc",
+    title: "Lịch hoạt động của bưu cục",
+    kind: "post_office",
+    dates: ["2027-01-01", "2027-01-02", "2027-01-03"],
+    rows: [
+      { carrier: "SPX", cells: ["off", "normal", "normal"] },
+      { carrier: "Giao Hàng Nhanh", cells: ["limited", "normal", "normal"] },
+      { carrier: "Viettel Post", cells: ["limited", "normal", "normal"] },
+      { carrier: "Vietnam Post", cells: ["normal", "normal", "normal"] },
+      { carrier: "BEST Express", cells: ["limited", "normal", "normal"] },
+      { carrier: "Grab Express", cells: ["off", "normal", "normal"] },
+      { carrier: "SPX Instant", cells: ["limited", "limited", "limited"] },
+      { carrier: "Be Delivery", cells: ["off", "off", "off"] },
+      { carrier: "Ahamove", cells: ["off", "normal", "normal"] },
+      { carrier: "Green SM", cells: ["off", "limited", "normal"] },
+    ],
+    notes: ["Bưu cục nghỉ mà đơn có hạn chót vào ngày đó và ảnh hưởng nhãn/tạ: người bán gửi khiếu nại."],
+  },
+];
+
+const HANDOVER_COLUMNS = [
+  "Bàn giao để không trễ hạn",
+  "Nhấn chuẩn bị hàng để không bị hủy",
+  "Bàn giao để không bị hủy",
+];
+
+export const DEADLINE_TABLES: DeadlineTable[] = [
+  {
+    ...tetTable,
+    id: "tet27-han-nhanh",
+    title: "Hạn bàn giao: kênh Nhanh, tủ nhận hàng, điểm nhận hàng",
+    columns: HANDOVER_COLUMNS,
+    rows: [
+      { order_date: "2026-12-30", order_time: "Trước 14h", deadlines: ["2026-12-30", "2027-01-02", "2027-01-03"] },
+      { order_date: "2026-12-30", order_time: "Từ 14h", deadlines: ["2026-12-31", "2027-01-02", "2027-01-03"] },
+      { order_date: "2026-12-31", order_time: "Trước 14h", deadlines: ["2026-12-31", "2027-01-02", "2027-01-03"] },
+      { order_date: "2026-12-31", order_time: "Từ 14h", deadlines: ["2027-01-02", "2027-01-04", "2027-01-05"] },
+      { order_date: "2027-01-01", order_time: "Cả ngày", deadlines: ["2027-01-02", "2027-01-05", "2027-01-06"] },
+    ],
+  },
+  {
+    ...tetTable,
+    id: "tet27-han-cong-kenh",
+    title: "Hạn bàn giao: kênh Hàng cồng kềnh",
+    columns: HANDOVER_COLUMNS,
+    rows: [
+      { order_date: "2026-12-29", order_time: "Trước 14h", deadlines: ["2026-12-31", "2027-01-02", "2027-01-04"] },
+      { order_date: "2026-12-29", order_time: "Từ 14h", deadlines: ["2027-01-02", "2027-01-02", "2027-01-04"] },
+      { order_date: "2026-12-30", order_time: "Cả ngày", deadlines: ["2027-01-02", "2027-01-04", "2027-01-06"] },
+      { order_date: "2026-12-31", order_time: "Trước 14h", deadlines: ["2027-01-04", "2027-01-05", "2027-01-07"] },
+      { order_date: "2026-12-31", order_time: "Từ 14h", deadlines: ["2027-01-05", "2027-01-05", "2027-01-07"] },
+      { order_date: "2027-01-01", order_time: "Cả ngày", deadlines: ["2027-01-05", "2027-01-05", "2027-01-08"] },
+    ],
+  },
+  {
+    ...tetTable,
+    id: "tet27-han-tu-van-chuyen",
+    title: "Hạn bàn giao: kênh Người bán tự vận chuyển",
+    columns: HANDOVER_COLUMNS,
+    rows: [
+      { order_date: "2026-12-28", order_time: null, deadlines: ["2026-12-30", "2026-12-30", "2027-01-02"] },
+      { order_date: "2026-12-29", order_time: null, deadlines: ["2026-12-31", "2026-12-31", "2027-01-02"] },
+      { order_date: "2026-12-30", order_time: null, deadlines: ["2027-01-02", "2027-01-02", "2027-01-04"] },
+      { order_date: "2026-12-31", order_time: null, deadlines: ["2027-01-04", "2027-01-04", "2027-01-06"] },
+      { order_date: "2027-01-01", order_time: null, deadlines: ["2027-01-04", "2027-01-04", "2027-01-06"] },
+    ],
+  },
+  {
+    ...tetTable,
+    id: "tet27-han-giao-nhanh",
+    title: "Hạn bàn giao để được tính \"Giao hàng nhanh\"",
+    columns: ["Hạn bàn giao"],
+    rows: [
+      { order_date: "2026-12-31", order_time: "Trước 18h", deadlines: ["2026-12-31T23:59"] },
+      { order_date: "2026-12-31", order_time: "Từ 18h", deadlines: ["2027-01-02T11:59"] },
+      { order_date: "2027-01-01", order_time: "Cả ngày", deadlines: ["2027-01-02T23:59"] },
+    ],
+  },
 ];
 
 export const CHANGES: ChangeRecord[] = [];

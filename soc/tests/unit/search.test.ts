@@ -36,8 +36,17 @@ describe("Tra cứu", () => {
   });
 
   it("lọc theo nền tảng và trạng thái", () => {
-    const r = filterPolicies(all, { ...EMPTY_QUERY, platform: "tiktok", status: "expired" });
+    const r = filterPolicies(all, { ...EMPTY_QUERY, platform: "tiktok", status: "ended" });
     expect(r.map((p) => p.id)).toEqual(["b"]);
+  });
+
+  it("trạng thái hiệu lực tính theo ngày xem", () => {
+    const ids = (status: "upcoming" | "active" | "unverified", t: string) =>
+      filterPolicies(all, { ...EMPTY_QUERY, status }, t).map((p) => p.id);
+    expect(ids("upcoming", "2026-12-31")).toEqual(["a"]);
+    expect(ids("active", "2026-12-31")).toEqual([]);
+    expect(ids("active", "2027-01-01")).toEqual(["a"]);
+    expect(ids("unverified", "2027-01-01")).toEqual(["c"]);
   });
 
   it("lọc theo ngày hiệu lực bỏ qua bài có ngày 'Chưa xác minh'", () => {

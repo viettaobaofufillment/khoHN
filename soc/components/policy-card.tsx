@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ChevronRight, CircleExclamationPoint, Warehouse } from "lucide-react";
 import type { PublishedPolicy } from "@/lib/types";
 import { DateFields } from "./date-fields";
-import { CategoryBadge, ImpactBadge, PlatformBadge, PolicyStatusBadge, cn } from "./ui";
+import { EffectBadge } from "./effect-badge";
+import { CategoryBadge, ImpactBadge, PlatformBadge, cn } from "./ui";
 
 export function PolicyCard({ policy, showPlatform = true }: { policy: PublishedPolicy; showPlatform?: boolean }) {
   const inactive = policy.status !== "published";
@@ -18,7 +19,7 @@ export function PolicyCard({ policy, showPlatform = true }: { policy: PublishedP
         {showPlatform && <PlatformBadge platform={policy.platform} />}
         <ImpactBadge level={policy.impact_level} />
         <CategoryBadge category={policy.category} />
-        {inactive && <PolicyStatusBadge status={policy.status} />}
+        <EffectBadge policy={policy} />
         {policy.uncertainty_notes.length > 0 && (
           <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
             <CircleExclamationPoint className="h-3.5 w-3.5" aria-hidden />

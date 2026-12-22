@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileClock, Warehouse } from "lucide-react";
 import { DateFields } from "@/components/date-fields";
+import { EffectBadge } from "@/components/effect-badge";
 import {
   Card,
   CategoryBadge,
   ImpactBadge,
   PlatformBadge,
-  PolicyStatusBadge,
   SourceLink,
   UncertaintyBox,
 } from "@/components/ui";
@@ -48,7 +48,7 @@ export default async function PolicyDetailPage({ params }: PageProps<"/thong-bao
           <PlatformBadge platform={policy.platform} />
           <ImpactBadge level={policy.impact_level} />
           <CategoryBadge category={policy.category} />
-          <PolicyStatusBadge status={policy.status} />
+          <EffectBadge policy={policy} />
         </div>
         <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900">{policy.title}</h1>
         <p className="text-xs text-slate-500">

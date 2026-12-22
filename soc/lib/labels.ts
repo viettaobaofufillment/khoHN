@@ -1,4 +1,5 @@
 // Nhãn tiếng Việt và màu sắc cho các giá trị trong hệ thống.
+import type { EffectState } from "./effect";
 import type {
   Category,
   FetchHealth,
@@ -85,7 +86,7 @@ export const REVIEW_STATUS_STYLE: Record<ReviewStatus, string> = {
 };
 
 export const POLICY_STATUS_LABEL: Record<PolicyStatus, string> = {
-  published: "Đang hiệu lực",
+  published: "Đã đăng",
   superseded: "Đã thay thế",
   expired: "Hết hiệu lực",
 };
@@ -94,6 +95,23 @@ export const POLICY_STATUS_STYLE: Record<PolicyStatus, string> = {
   published: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   superseded: "bg-slate-100 text-slate-600 ring-slate-200",
   expired: "bg-slate-100 text-slate-500 ring-slate-200",
+};
+
+/** Nhãn hiệu lực theo ngày xem (xem lib/effect.ts). */
+export const EFFECT_LABEL: Record<EffectState, string> = {
+  upcoming: "Sắp hiệu lực",
+  active: "Đang hiệu lực",
+  ended: "Hết hiệu lực",
+  superseded: "Đã thay thế",
+  unverified: "Hiệu lực: chưa xác minh",
+};
+
+export const EFFECT_STYLE: Record<EffectState, string> = {
+  upcoming: "bg-violet-50 text-violet-700 ring-violet-200",
+  active: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  ended: "bg-slate-100 text-slate-500 ring-slate-200",
+  superseded: "bg-slate-100 text-slate-600 ring-slate-200",
+  unverified: "bg-amber-50 text-amber-800 ring-amber-200",
 };
 
 export const EVENT_TYPE_LABEL: Record<HolidayEventType, string> = {

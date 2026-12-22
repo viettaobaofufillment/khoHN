@@ -1,19 +1,20 @@
 // Lớp truy cập dữ liệu. Giao diện chỉ gọi các hàm ở đây.
 // Dữ liệu thật nằm trong live-data.ts, chỉ gồm bài người dùng đã duyệt trong chat.
 
-import { CHANGES, HOLIDAYS, POLICIES, SOURCES } from "./live-data";
+import { todayVN } from "./effect";
+import { CARRIER_SCHEDULES, CHANGES, DEADLINE_TABLES, HOLIDAYS, POLICIES, SOURCES } from "./live-data";
 import type { Platform, PublishedPolicy } from "./types";
 
 /** Ngày tham chiếu (giờ Việt Nam) cho "sắp tới", "7 ngày qua". Trang tĩnh nên tính lúc đóng gói. */
 export function today(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+  return todayVN();
 }
 
 function byNewest(a: PublishedPolicy, b: PublishedPolicy) {
   return b.discovered_at.localeCompare(a.discovered_at);
 }
 
-/** Bài đã duyệt, mặc định chỉ bài đang hiệu lực. */
+/** Bài đã duyệt, mặc định bỏ bài đã bị thay thế hoặc gỡ. */
 export function getPolicies(opts: { platform?: Platform; includeInactive?: boolean } = {}) {
   return POLICIES.filter(
     (p) =>
@@ -40,6 +41,16 @@ export function getUpcomingHolidays(limit = 4, t = today()) {
   return getHolidays()
     .filter((h) => (h.end_date ?? h.start_date) >= t)
     .slice(0, limit);
+}
+
+/** Lịch hãng vận chuyển × ngày, lấy đúng các ngày bản tin nêu. */
+export function getCarrierSchedules(policyId?: string) {
+  return CARRIER_SCHEDULES.filter((s) => !policyId || s.policy_id === policyId);
+}
+
+/** Các bảng hạn bàn giao. */
+export function getDeadlineTables(policyId?: string) {
+  return DEADLINE_TABLES.filter((t) => !policyId || t.policy_id === policyId);
 }
 
 export function getSources() {

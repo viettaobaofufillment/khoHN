@@ -46,7 +46,7 @@ describe("Dữ liệu thật", () => {
     expect(JSON.stringify(SOURCES)).not.toContain("google.com/alerts/feeds");
   });
 
-  it("trang công khai mặc định chỉ hiện bài đang hiệu lực", () => {
+  it("trang công khai mặc định không hiện bài đã bị thay thế hoặc gỡ", () => {
     expect(getPolicies().every((p) => p.status === "published")).toBe(true);
   });
 

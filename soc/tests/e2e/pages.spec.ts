@@ -64,6 +64,19 @@ test("bộ lọc danh mục trên trang Shopee hoạt động", async ({ page })
   await expect(page.getByRole("heading", { name: /Tết Dương lịch 2027/ })).toBeVisible();
 });
 
+test("nhãn hiệu lực tự đổi theo ngày xem (giờ Việt Nam)", async ({ page }) => {
+  for (const [now, label] of [
+    ["2026-12-27T23:59:00+07:00", "Sắp hiệu lực"],
+    ["2026-12-28T00:01:00+07:00", "Đang hiệu lực"],
+    ["2027-01-12T23:59:00+07:00", "Đang hiệu lực"],
+    ["2027-01-13T00:01:00+07:00", "Hết hiệu lực"],
+  ]) {
+    await page.clock.setFixedTime(new Date(now));
+    await page.goto(at("/thong-bao/shopee-tet-duong-lich-2027"));
+    await expect(page.locator("article header").getByText(label, { exact: true }), now).toBeVisible();
+  }
+});
+
 test("danh mục chưa có bài được ẩn; không còn chữ cũ \"quản trị viên\"", async ({ page }) => {
   await page.goto(at("/shopee"));
   await expect(page.getByRole("group", { name: "Lọc theo danh mục" }).getByRole("button")).toHaveCount(2);

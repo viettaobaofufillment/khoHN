@@ -3,10 +3,11 @@
 // Tra cứu thông tin ĐÃ DUYỆT theo từ khóa, nền tảng, danh mục, ngày và trạng thái.
 import { useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
+import type { EffectState } from "@/lib/effect";
 import { formatDate } from "@/lib/format";
-import { CATEGORY_LABEL, POLICY_STATUS_LABEL } from "@/lib/labels";
+import { CATEGORY_LABEL, EFFECT_LABEL } from "@/lib/labels";
 import { DATE_KIND_LABEL, EMPTY_QUERY, filterPolicies, type DateKind } from "@/lib/search";
-import type { Category, Platform, PolicyStatus, PublishedPolicy } from "@/lib/types";
+import type { Category, Platform, PublishedPolicy } from "@/lib/types";
 import { PolicyCard } from "./policy-card";
 import { EmptyState, Field, inputClass } from "./ui";
 
@@ -70,12 +71,12 @@ export function SearchPanel({ policies }: { policies: PublishedPolicy[] }) {
             <select
               className={inputClass}
               value={q.status}
-              onChange={(e) => setQ({ ...q, status: e.target.value as PolicyStatus | "all" })}
+              onChange={(e) => setQ({ ...q, status: e.target.value as EffectState | "all" })}
             >
               <option value="all">Tất cả</option>
-              {(Object.keys(POLICY_STATUS_LABEL) as PolicyStatus[]).map((s) => (
+              {(Object.keys(EFFECT_LABEL) as EffectState[]).map((s) => (
                 <option key={s} value={s}>
-                  {POLICY_STATUS_LABEL[s]}
+                  {EFFECT_LABEL[s]}
                 </option>
               ))}
             </select>

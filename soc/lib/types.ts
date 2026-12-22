@@ -26,7 +26,7 @@ export type ReviewStatus =
   | "approved"
   | "rejected";
 
-/** Trạng thái hiệu lực của bài đã công bố. */
+/** Trạng thái của bài đã công bố. Còn hiệu lực hay chưa thì tính theo ngày, xem lib/effect.ts. */
 export type PolicyStatus = "published" | "superseded" | "expired";
 
 export type SourceType = "sitemap" | "web_page" | "rss" | "manual";
@@ -124,6 +124,35 @@ export interface HolidayEvent {
   source_url: string;
   verification_status: VerificationStatus;
   approved_by: string | null;
+}
+
+/** off = nghỉ, limited = hoạt động nhưng hạn chế nhân sự (dấu (*) trong bản tin), normal = bình thường. */
+export type CarrierStatus = "off" | "limited" | "normal";
+
+/** Lịch hãng vận chuyển × ngày. Chỉ có những ngày nguồn nêu, không thêm ngày khác. */
+export interface CarrierSchedule {
+  id: string;
+  policy_id: string;
+  platform: Platform;
+  title: string;
+  kind: "pickup_delivery" | "post_office";
+  dates: string[];
+  /** cells xếp theo đúng thứ tự dates. */
+  rows: { carrier: string; cells: CarrierStatus[]; note?: string }[];
+  notes: string[];
+  source_url: string;
+}
+
+/** Bảng hạn bàn giao theo ngày phát sinh đơn. */
+export interface DeadlineTable {
+  id: string;
+  policy_id: string;
+  platform: Platform;
+  title: string;
+  columns: string[];
+  /** order_time null = nguồn không chia theo giờ. deadlines xếp theo columns, dạng YYYY-MM-DD hoặc YYYY-MM-DDTHH:mm (giờ Việt Nam). */
+  rows: { order_date: string; order_time: string | null; deadlines: string[] }[];
+  source_url: string;
 }
 
 export interface ChangeRecord {
