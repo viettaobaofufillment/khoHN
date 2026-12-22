@@ -669,3 +669,16 @@
 - Lượt nhập từ file (có src) mà không có giờ đi – về: giữ cách tính cũ, vì số giờ trong ca của file là số thật.
 - Không sửa dữ liệu trên web. Đã đối chiếu mọi lượt đang có ở hn1, hn2, nx: không lượt nào đổi cách tính.
 - Còn dở: tăng ca ghi ở Đóng góp chưa tự ghi sang cột tăng ca của Lịch công, đang hỏi người dùng.
+
+## 22/12/2026 — Tăng ca ở Đóng góp tự ghi sang Lịch công (commit bfef369)
+- Người dùng chọn "Tự ghi sang Lịch công". Code: syncOT() / savedOT() trong public/app/index.html.
+  - Ghi, sửa hoặc xóa lượt ở Đóng góp → tính lại tổng tăng ca của người đó trong ngày, ghi vào chamcong `ot` cùng site; otNote kết thúc bằng "(ghi ở Đóng góp)".
+  - Ô đã có số mà không có dấu này (từ file hiệu suất, hoặc sửa tay trên Lịch công) → giữ nguyên, web báo ra.
+  - Nhập file hiệu suất: dòng tăng ca đang mang dấu này được chọn sẵn để thay bằng số của file.
+  - Người chưa có công ngày đó trên Lịch công → không tạo công, chỉ báo.
+- Dữ liệu sửa trực tiếp (9 lượt từ 18/12, chưa có file hiệu suất; bản sao: scratchpad p21/*_cc_backup.json):
+  - hn1: Tiến Anh 19/12; Minh Phương, Huyền Trang, Mạnh Khiêm, Quang Thắng, Thanh Tâm, Ngọc Huyền 21/12 (mỗi người 1h).
+  - hn2: Ngô Thị Dung 19/12 1h, Thảo Anh 20/12 0,5h.
+- Còn dở:
+  - hn2 trước 18/12: 11 lượt tăng ca ghi tay ở Đóng góp chưa có trên Lịch công, và 4 lượt 06/12 không có công trên Lịch công. Chờ người dùng quyết việc nhập tăng ca tầng 2 từ file hiệu suất 01–17/12.
+  - Người có tăng ca ghi tay nhưng file hiệu suất không có tăng ca: số ghi tay không tự mất, phải xóa tay.
