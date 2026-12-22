@@ -876,7 +876,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
         <thead><tr><th>Nhân viên</th><th>Ca</th><th>Đã hỗ trợ</th><th class="r">Số lần</th><th class="r">Số ngày đi HT</th><th class="r">Giờ hỗ trợ</th><th class="r" title="Trong những ngày đi hỗ trợ: giờ ở bộ phận mình / giờ làm">Ở BP mình<br>(ngày đi HT)</th><th class="r">Tổng giờ làm<br>cả kỳ</th><th class="r">Ở BP mình<br>cả kỳ</th><th class="r">% hỗ trợ</th></tr></thead>
         <tbody id="sSumBody"></tbody>
       </table></div>
-      <div class="muted" style="font-size:12px">Giờ làm mỗi ngày: lấy giờ trên tab Lịch công nếu có; nếu không, theo Xếp lịch tuần — đi làm 8 giờ; chỉ làm sáng (0.5S) tính từ giờ vào ca đến 12:00 (Ca 1 4,75h · HC 4,25h · Ca 2 3,25h); chỉ làm chiều (0.5C) 13:00–18:30 = 5,25h; nghỉ cả ngày 0. Ca lấy theo lịch tuần của từng tuần (đổi ca tuần nào hiện tuần đó). Giờ ở bộ phận mình = giờ làm − giờ đi hỗ trợ. Mỗi lượt ghi lưu luôn ca và giờ làm của ngày đó, nên cuối tháng xem lại vẫn đúng. Ngày chưa có lịch tuần không tính vào tổng cả kỳ.</div>
+      <div class="muted" style="font-size:12px">Giờ làm mỗi ngày: lấy giờ trên tab Lịch công nếu có; nếu không, theo Xếp lịch tuần — đi làm 8 giờ; chỉ làm sáng (0.5S) tính từ giờ vào ca đến 12:00 (Ca 1 4,75h · HC 4,25h · Ca 2 3,25h); chỉ làm chiều (0.5C) 13:00–18:30 = 5,25h; nghỉ cả ngày 0. Ca lấy theo lịch tuần của từng tuần (đổi ca tuần nào hiện tuần đó). Giờ ở bộ phận mình = giờ làm − giờ đi hỗ trợ trong giờ làm. Khi ghi: bỏ trống giờ đi – về thì tính là tăng ca, cộng thêm và không trừ giờ làm; có giờ đi – về thì phần ngoài ca (Ca 1 7:00–16:30 · HC 7:30–17:00 · Ca 2 8:30–18:00) cộng, phần trong ca trừ. Mỗi lượt ghi lưu luôn ca và giờ làm của ngày đó, nên cuối tháng xem lại vẫn đúng. Ngày chưa có lịch tuần không tính vào tổng cả kỳ.</div>
       <h3 style="font-size:18px;margin-top:4px">Theo bộ phận được hỗ trợ</h3>
       <div class="tblwrap"><table>
         <thead><tr><th>Bộ phận</th><th class="r">Số lượt</th><th class="r">Tổng giờ</th><th>Ai hỗ trợ</th></tr></thead>
@@ -3192,6 +3192,12 @@ function otFields(from, to, shift, hours, off){ const x = toMin(from), y = toMin
   if (off==="am") [a,b] = [780,1110]; else if (off==="pm") b = 720;   // chỉ làm chiều 13:00–18:30 · chỉ làm sáng đến 12:00
   const out = Math.max(0, Math.min(y,a) - x) + Math.max(0, y - Math.max(x,b));
   const ot = Math.min(hours, Math.round(out/60*100)/100); return ot>0 ? { otHours: ot, ...(ot>=hours ? { ot:true } : {}) } : {}; }
+/* quy tắc cộng / trừ của một lượt ghi tay: bỏ trống giờ đi – về → tăng ca, cộng thêm · có giờ đi – về → phần ngoài giờ làm chính thức cộng, phần trong giờ làm trừ (kể cả khi ghi vào chính bộ phận mình).
+   Chỉ gõ một đầu giờ thì suy đầu kia từ số giờ. Hôm đó nghỉ cả ngày thì không có giờ làm chính thức → cộng hết */
+function otRule(from, to, shift, hours, off, base){
+  if ((!from && !to) || base===0) return { otHours: hours, ot: true };
+  const hm = m => m>=0 && m<1440 ? `${pad(Math.floor(m/60))}:${pad(Math.round(m)%60)}` : "";
+  return otFields(from || hm(toMin(to) - Math.round(hours*60)), to || hm(toMin(from) + Math.round(hours*60)), shift, hours, off); }
 
 const H = { monday: mondayOf(new Date()), db:null, col:null, week:[], range:[], cong:[], depts:[], roster:[], congNames:[], weekNames:[],
   from:null, to:null, unsubWeek:null, unsubRange:null, unsubCong:null, unsubWk:null, unsubAbs:null, absent:new Set(), unsubNames:[], busy:false, editDept:null, editVal:null,
@@ -3214,13 +3220,13 @@ function baseHours(name, iso){ if (H.absent.has(absKey(name)+"|"+iso)) return 0;
 function datesIn(a, b){ const out = [], x = fromIso(a); while (isoOf(x) <= b){ out.push(isoOf(x)); x.setDate(x.getDate()+1); } return out; }
 /* dòng tóm tắt từng người trong ô ngày: ca, giờ ở bộ phận mình / giờ làm */
 function dayPeople(rows, iso){
-  return [...new Set(rows.map(r=>r.name))].map(n=>{ const rs = rows.filter(r=>r.name===n), sup = rs.reduce((a,r)=>a+r.hours-r.otH,0);
+  return [...new Set(rows.map(r=>r.name))].map(n=>{ const rs = rows.filter(r=>r.name===n), sup = rs.reduce((a,r)=>a+r.hours-r.otH,0), ot = rs.reduce((a,r)=>a+r.otH,0);
     const base = rs.find(r=>r.base!=null)?.base ?? baseHours(n, iso), sh = rs.find(r=>r.shift)?.shift || shiftOf(n, iso);
-    return { name:n, sup, base, sh, home: Math.max(0, base - sup) }; });
+    return { name:n, sup, ot, base, sh, home: Math.max(0, base - sup) }; });
 }
 function sumHtml(rows, iso){ if (!rows.length) return "";
   return `<div class="sumline">${dayPeople(rows, iso).map(p=>`<div><b>${esc(p.name)}</b>${p.sh?` <span class="tg sh ${shc(p.sh)}">${esc(p.sh)}</span>`:""}
-    · ở bộ phận mình <b>${fmtH(p.home)}h</b> / ${fmtH(p.base)}h</div>`).join("")}</div>`; }
+    · ở bộ phận mình <b>${fmtH(p.home)}h</b> / ${fmtH(p.base)}h${p.ot?` · tăng ca <b>+${fmtH(p.ot)}h</b>`:""}</div>`).join("")}</div>`; }
 const saved = e => { $("sSaved").textContent = e ? "Chưa lưu được: " + (e.message||e.code||"lỗi") : "Đã lưu " + new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}); };
 
 /* ---------- Ghi theo ngày ---------- */
@@ -3249,7 +3255,7 @@ function renderWeek(){
         <input type="text" name="dept" list="dlDepts" placeholder="Bộ phận hỗ trợ" aria-label="Bộ phận ${ddmm(d)}" required ${ro?"disabled":""} class="w3">
         <label class="w2">Đi<input type="text" name="from" inputmode="decimal" placeholder="vd 8:30" title="Gõ kiểu 24 giờ: dưới 12 là sáng, 13, 14… là chiều" ${ro?"disabled":""}></label>
         <label class="w2">Về<input type="text" name="to" inputmode="decimal" placeholder="vd 15:30" title="Gõ kiểu 24 giờ: dưới 12 là sáng, 13, 14… là chiều" ${ro?"disabled":""}></label>
-        <label class="w1">Giờ<input type="number" name="hrs" min="0" max="24" step="0.25" ${ro?"disabled":""}></label>
+        <label class="w1" title="Chỉ nhập số giờ, bỏ trống Đi – Về: tính là tăng ca (cộng thêm)">Giờ<input type="number" name="hrs" min="0" max="24" step="0.25" ${ro?"disabled":""}></label>
         <button class="btn primary w1" type="submit" aria-label="${H.editing?.date===iso?"Lưu sửa":"Thêm lượt hỗ trợ"}" ${ro?"disabled":""}>${H.editing?.date===iso?"Lưu":"+"}</button>
         ${H.editing?.date===iso?`<div class="edhint">Đang sửa lượt đã ghi <button type="button" class="btn sm" data-act="cancel">Hủy sửa</button></div>`:""}
       </form></div>`; }).join("");
@@ -3377,17 +3383,21 @@ $("supDays").addEventListener("submit", async e => {
   H.busy = true; f.querySelector("button").disabled = true;
   try {
     const hr = Math.round(hours*100)/100, sh = shiftOf(name, date);
-    const rec = { date, name, dept, from: from||"", to: to||"", hours: hr, shift: sh, base: baseHours(name, date), ...(ownDept(dept) ? { otHours: hr, ot: true } : otFields(from, to, sh, hr, staffOf(name, date)?.offs?.[date])) };   // lưu luôn ca và giờ làm của ngày đó; ghi vào chính bộ phận mình = tăng ca
+    const base = baseHours(name, date), rec = { date, name, dept, from: from||"", to: to||"", hours: hr, shift: sh, base };   // lưu luôn ca và giờ làm của ngày đó
+    const ruled = otRule(from, to, sh, hr, staffOf(name, date)?.offs?.[date], base);
     if (H.editing && H.editing.date===date){   // đang sửa một lượt đã ghi
       const old = H.week.find(x=>x.id===H.editing.id);
       if (old){ const ref = H.col.doc(old.id), v = { ...((await ref.get()).data() || {}) };
-        if ((from && to) || (ownDept(v.dept) && !ownDept(dept))){ delete v.otHours; delete v.ot; }   // đổi khỏi bộ phận mình hoặc có giờ đi – về → tính lại tăng ca; không có thì giữ tăng ca cũ (vd lượt nhập từ file hiệu suất)
-        else if (v.otHours!=null){ v.otHours = Math.min(Number(v.otHours)||0, hr); if (v.ot && v.otHours < hr) delete v.ot; }
+        if (v.src && !from && !to){   // lượt nhập từ file không có giờ đi – về: số giờ trong ca là số thật của file → giữ phần tăng ca cũ
+          if (ownDept(dept)){ v.otHours = hr; v.ot = true; }
+          else if (ownDept(v.dept)){ delete v.otHours; delete v.ot; }
+          else if (v.otHours!=null){ v.otHours = Math.min(Number(v.otHours)||0, hr); if (v.ot && v.otHours < hr) delete v.ot; }
+        } else { delete v.otHours; delete v.ot; Object.assign(v, ruled); }
         await ref.set({ ...v, ...rec, updatedAt: new Date().toISOString() }); }
       H.editing = null; renderWeek();
     } else {
       const id = `${date.replace(/-/g,"")}_${slug(name)}-${hash(name)}_${Date.now().toString(36)}`;
-      await H.col.doc(id).set({ ...rec, createdAt: new Date().toISOString() });
+      await H.col.doc(id).set({ ...rec, ...ruled, createdAt: new Date().toISOString() });
     }
     await rememberDept(dept); saved(null);
     keep[date] = { who:name, dept:"", from:"", to:"", hrs:"" };
@@ -3512,11 +3522,11 @@ $("xSup").onclick = () => {
 };
 
 /* ---------- Kết nối dữ liệu ---------- */
-// lượt ghi vào chính bộ phận của trang (T1: Vận Đơn Tầng 1 · T2: Vận Đơn Tầng 2 · NX: Nhập xuất / Hàng hoàn) là tăng ca, không trừ giờ ở bộ phận mình
+// lượt không có giờ đi – về mà ghi tay, hoặc ghi vào chính bộ phận của trang (T1: Vận Đơn Tầng 1 · T2: Vận Đơn Tầng 2 · NX: Nhập xuất / Hàng hoàn), là tăng ca: cộng thêm, không trừ giờ ở bộ phận mình
 const SITE_H = location.pathname.split("/")[1] || "";
 const ownDept = d => { const f = String(d||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/\s+/g," ").trim();
   return SITE_H==="hn1" ? f==="van don tang 1" : SITE_H==="hn2" ? f==="van don tang 2" : SITE_H==="nx" ? /^(nhap xuat|hang hoan|tra hang hoan)/.test(f) : false; };
-const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}, own = v.ot===true || ownDept(v.dept); return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
+const toRows = snap => snap.docs.map(d=>{ const v = d.data()||{}, own = v.ot===true || (!v.from && !v.to && (!v.src || ownDept(v.dept))); return { id:d.id, date:String(v.date||""), name:stripTV(v.name), dept:String(v.dept||"").trim(),
   from:String(v.from||""), to:String(v.to||""), hours:Math.max(0, Number(v.hours)||0),
   ot: own, otH: own ? Math.max(0, Number(v.hours)||0) : Math.min(Math.max(0, Number(v.hours)||0), Math.max(0, Number(v.otHours)||0)), shift:String(v.shift||""), base: v.base!=null && v.base!=="" && !isNaN(Number(v.base)) ? Number(v.base) : null }; }).filter(r=>r.date && r.name && r.dept);
 function subscribeWeek(){
