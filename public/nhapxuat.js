@@ -150,7 +150,7 @@ $("temView").innerHTML = `
       <label class="btn primary">⬆ Chọn file<input type="file" id="tmFile" accept=".xlsx,.xls,.csv" hidden></label></div>
     <div class="nxopts">
       <label>Loại phiếu<select id="tmKind"><option value="xuat">Xuất kho</option><option value="nhap">Nhập kho</option></select></label>
-      <label>Khổ tem<select id="tmSize"><option value="100x100">100 × 100 mm</option><option value="100x150">100 × 150 mm</option><option value="100x80">100 × 80 mm</option><option value="80x80">80 × 80 mm</option></select></label>
+      <label>Khổ tem<select id="tmSize"><option value="100x150">100 × 150 mm</option><option value="150x100">150 × 100 mm (ngang)</option><option value="100x100">100 × 100 mm</option><option value="100x80">100 × 80 mm</option><option value="80x80">80 × 80 mm</option></select></label>
       <label class="ck"><input type="checkbox" id="tmSum" checked> In dòng tổng SKU / PCS cuối tem</label>
       <label class="ck"><input type="checkbox" id="tmAuto" checked> Tự tải PDF khi chọn file</label>
     </div>
@@ -358,6 +358,8 @@ async function tmLoad(file){
 $("tmFile").onchange = e => { tmLoad(e.target.files[0]); e.target.value = ""; };
 function dropZone(id, fn){ const d = $(id); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over"); d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); fn(e.dataTransfer.files[0]); }; }
 dropZone("tmDrop", tmLoad);
+try { const v = localStorage.getItem("kho-kho-tem"); if ([...$("tmSize").options].some(o => o.value === v)) $("tmSize").value = v; } catch(_){}   // khổ tem nhớ theo từng máy
+$("tmSize").addEventListener("change", () => { try { localStorage.setItem("kho-kho-tem", $("tmSize").value); } catch(_){} });
 // vẽ lại ngay khi gõ (không đợi rời ô), để trang không xê dịch đúng lúc bấm nút
 for (const id of ["tmCust", "tmCustN", "tmOrd", "tmSize", "tmSum"]) $(id).addEventListener("input", () => { clearTimeout(tmT); tmT = setTimeout(() => { tmT = 0; if (T.head) tmRender(); }, 250); });
 $("tmMap").addEventListener("change", e => { const f = e.target.dataset.f; if (!f) return; if (e.target.value === "") delete T.map[f]; else T.map[f] = +e.target.value; tmRender(); });
