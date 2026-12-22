@@ -722,3 +722,8 @@
 - Kiểm thử 34/34 trong máy và trên khohn.pages.dev; /, /hn1/, /hn2/ vẫn 200.
 - Không sửa dữ liệu trên web.
 - Còn dở: bước 1–6 của kế hoạch SOC, chờ người dùng bảo làm tiếp. 3 câu hỏi chưa trả lời: lịch 14 hay 7 ngày, bản in 1 hay 2 trang, thứ tự bước.
+
+## 22/12/2026 — SOC bước 1: sửa nhỏ (commit 63459cb, ĐÃ LÊN WEB)
+- Người dùng nói "Làm bước 1". Đã sửa: chữ "quản trị viên" thành "người dùng duyệt"; ẩn nút danh mục có 0 bài; dưới ô chọn ngày ở Tra cứu ghi lại ngày đã chọn theo ngày/tháng/năm; gộp ô "Phát hiện" và "Thu thập" khi cùng giờ (dữ liệu vẫn giữ hai mốc riêng).
+- Chỉ sửa `soc/` và `public/soc/`. Không đăng lại functions, không sửa dữ liệu trên web. Kiểm thử 38/38 trong máy và trên web thật.
+- Còn dở: nhãn "Đang hiệu lực" hiện cả khi bài chưa tới ngày hiệu lực (bản tin Tết từ 28/12), chờ người dùng đồng ý sửa. Bước 2–6 chờ người dùng bảo làm.
