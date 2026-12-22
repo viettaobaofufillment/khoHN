@@ -682,3 +682,16 @@
 - Còn dở:
   - hn2 trước 18/12: 11 lượt tăng ca ghi tay ở Đóng góp chưa có trên Lịch công, và 4 lượt 06/12 không có công trên Lịch công. Chờ người dùng quyết việc nhập tăng ca tầng 2 từ file hiệu suất 01–17/12.
   - Người có tăng ca ghi tay nhưng file hiệu suất không có tăng ca: số ghi tay không tự mất, phải xóa tay.
+
+## 22/12/2026 11:07 — Nhập xuất: tab Tem thùng và Kiểm tồn (commit 79b2af5, nhánh claude/clever-franklin-2gbnpc)
+- **CHƯA LÊN WEB THẬT.** Muốn lên: merge vào nhánh `claude/adoring-pascal-k6jx2b` và đăng lại functions (COLS có thêm `kiemton`). Đang chờ người dùng đồng ý.
+- Người dùng cần: (1) lịch kiểm tồn kho; (2) import file nhập/xuất là có PDF để in, ghi rõ từng thùng có SKU nào, bao nhiêu.
+- Code: `public/nhapxuat.js` (chỉ trang nx), khung và CSS trong `public/app/index.html`.
+- Tem thùng: theo tem mẫu người dùng gửi: mã vạch Code 128 `<mã khách>-<mã phiếu>-<số thùng>`, số thùng/tổng thùng, mã khách-tên khách, bảng SKU + tên + PCS.
+  - Khổ mặc định 100×100 mm là ước lượng từ ảnh. Dòng tổng SKU/PCS cuối tem là phần thêm so với mẫu, tắt được.
+  - Tự nhận tên cột Việt/Trung/Anh, dải thùng "1-5", ô gộp, nhiều phiếu trong một file. Có lỗi thì không tạo PDF. Không lưu gì lên web; tên khách nhớ trên từng máy (localStorage `kho-khach`).
+  - Chưa có file Excel nhập/xuất thật của người dùng để thử, mới thử với file tự dựng.
+- Kiểm tồn: đọc file theo mẫu Excel của kho (STT, SKU, Location, Qty hệ thống, SLTT, Chênh lệch, Nhóm; sheet 库存冻结, 系统无库存). Chia đều theo vị trí kệ, xếp người có đi làm theo Xếp lịch tuần.
+  - Bảng `kiemton`: đợt (type "ky") + từng ngày (type "ngay"); số đếm dòng i ở trường `c<i>`. rows chỉ thêm vào cuối, không đổi thứ tự.
+  - "Còn lệch" = chênh lệch SKU bù số đóng băng: là suy đoán (3 SKU trong ảnh lệch -1 đều nằm trong 库存冻结), chưa hỏi người dùng.
+- Dữ liệu trên web: không sửa gì.
