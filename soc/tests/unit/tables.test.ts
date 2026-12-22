@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getCarrierSchedules, getDeadlineTables, getPolicy } from "@/lib/data";
 import { effectState } from "@/lib/effect";
 import { CARRIER_SCHEDULES, DEADLINE_TABLES } from "@/lib/live-data";
+import { sentences, splitSections } from "@/lib/sections";
 
 const ID = "shopee-tet-duong-lich-2027";
 const content = getPolicy(ID)!.content;
@@ -67,6 +68,42 @@ describe("Hạn bàn giao", () => {
   });
 });
 
+describe("Các mục của trang chi tiết", () => {
+  const { intro, sections } = splitSections(content);
+
+  it("tách đủ 9 mục, không mất chữ nào", () => {
+    expect(intro).toBe("");
+    expect(sections.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(sections.map((s) => `${s.number}. ${s.title}\n${s.body}`).join("\n\n")).toBe(content);
+    expect(getPolicy(ID)!.toc).toHaveLength(sections.length);
+    expect(splitSections("Bài không chia mục.")).toEqual({ intro: "Bài không chia mục.", sections: [] });
+  });
+
+  it("bảng gắn đúng mục", () => {
+    const title = (n: number) => sections.find((s) => s.number === n)!.title;
+    for (const [id, word] of [["tet27-han-nhanh", "Nhanh"], ["tet27-han-cong-kenh", "cồng kềnh"], ["tet27-han-tu-van-chuyen", "tự vận chuyển"], ["tet27-han-giao-nhanh", "giao hàng nhanh"]])
+      expect(title(table(id).section), id).toContain(word);
+    expect(CARRIER_SCHEDULES.map((s) => title(s.section))).toEqual([expect.stringContaining("lấy/giao/trả"), "Lịch bưu cục"]);
+  });
+
+  it("ghi chú trong phần chữ mục 1, 2 vẫn còn dưới bảng", () => {
+    expect(section(1)).toContain("Shopee không phân bổ đơn mới");
+    expect(CARRIER_SCHEDULES[0].notes[0]).toContain("Shopee không phân bổ đơn mới");
+    expect(section(2)).toContain(CARRIER_SCHEDULES[1].notes[0]);
+  });
+
+  it("tách câu phần ảnh hưởng, giữ nguyên chữ", () => {
+    const text = getPolicy(ID)!.operational_impact;
+    expect(sentences(text).join(" ")).toBe(text);
+    expect(sentences(text)).toHaveLength(4);
+  });
+
+  it("khoảng hiệu lực do tổng hợp thì phải có ghi chú chưa xác minh", () => {
+    expect(getPolicy(ID)!.effective_is_derived).toBe(true);
+    expect(getPolicy(ID)!.uncertainty_notes.join(" ")).toContain("ngày hiệu lực chung");
+  });
+});
+
 describe("Mọi bảng", () => {
   it("đủ ô, có bài gốc, link nguồn trùng với bài, hạn không trước ngày phát sinh đơn", () => {
     for (const s of CARRIER_SCHEDULES) {
@@ -78,6 +115,7 @@ describe("Mọi bảng", () => {
       expect(getPolicy(t.policy_id)?.source_url, t.id).toBe(t.source_url);
       for (const r of t.rows) {
         expect(r.deadlines, t.id).toHaveLength(t.columns.length);
+        expect(t.short_columns, t.id).toHaveLength(t.columns.length);
         for (const d of r.deadlines) expect(d.slice(0, 10) >= r.order_date, `${t.id} ${r.order_date}`).toBe(true);
       }
     }

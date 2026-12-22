@@ -20,36 +20,40 @@ export function DateFields({
   dates,
   fetchedAt,
   layout = "inline",
+  derived = false,
 }: {
   dates: DateFieldsType;
   fetchedAt?: string;
-  layout?: "inline" | "grid";
+  layout?: "inline" | "large";
+  /** Khoảng hiệu lực do tổng hợp, thêm dấu *. */
+  derived?: boolean;
 }) {
-  const discovered = formatDateTime(dates.discovered_at);
-  const fetched = fetchedAt ? formatDateTime(fetchedAt) : null;
+  // Trang chi tiết ghi ngày; giờ chính xác nằm ở khung nguồn cuối bài.
+  const format = layout === "large" ? formatDate : formatDateTime;
+  const discovered = format(dates.discovered_at);
+  const fetched = fetchedAt ? format(fetchedAt) : null;
   // Phát hiện và thu thập cùng lúc thì gộp một ô cho khỏi trùng; dữ liệu gốc vẫn giữ hai mốc riêng.
   const same = fetched !== null && fetched === discovered && fetched !== UNVERIFIED;
   const items: { label: string; value: string }[] = [
     { label: "Ngày đăng", value: formatDate(dates.published_at) },
     { label: same ? "Phát hiện và thu thập" : "Phát hiện", value: discovered },
-    { label: "Hiệu lực", value: effectiveText(dates.effective_from, dates.effective_until) },
+    { label: "Hiệu lực", value: effectiveText(dates.effective_from, dates.effective_until) + (derived ? "*" : "") },
   ];
   if (fetched && !same) items.push({ label: "Thu thập", value: fetched });
 
-  if (layout === "grid") {
+  if (layout === "large") {
     return (
-      <dl className={cn("grid grid-cols-2 gap-3 text-sm", items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
+      <dl className="flex flex-wrap gap-x-8 gap-y-3">
         {items.map((i) => (
-          <div
-            key={i.label}
-            className={cn(
-              "rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200",
-              items.length === 3 && "max-sm:last:col-span-2",
-            )}
-          >
-            <dt className="text-xs text-slate-500">{i.label}</dt>
-            <dd className="mt-0.5">
-              <Value text={i.value} />
+          <div key={i.label} className="flex flex-col-reverse">
+            <dt className="text-xs uppercase tracking-wide text-slate-500">{i.label}</dt>
+            <dd
+              className={cn(
+                "text-lg font-extrabold leading-tight sm:text-xl",
+                i.value === UNVERIFIED ? "text-amber-700" : "text-slate-900",
+              )}
+            >
+              {i.value}
             </dd>
           </div>
         ))}

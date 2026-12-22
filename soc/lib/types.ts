@@ -101,6 +101,10 @@ export interface PublishedPolicy extends DateFields {
   status: PolicyStatus;
   approved_by: string;
   approved_at: string;
+  /** Tên gọn từng mục cho mục lục, đúng thứ tự các mục "1.", "2."… trong content. */
+  toc?: string[];
+  /** Nguồn không ghi khoảng hiệu lực chung, khoảng này do Claude tổng hợp: hiện dấu * và phải có ghi chú chưa xác minh. */
+  effective_is_derived?: boolean;
 }
 
 export type HolidayEventType =
@@ -143,6 +147,8 @@ export interface CarrierSchedule {
   policy_id: string;
   platform: Platform;
   title: string;
+  /** Mục trong bài mà bảng này thay cho phần chữ. */
+  section: number;
   kind: "pickup_delivery" | "post_office";
   dates: string[];
   /** cells xếp theo đúng thứ tự dates. */
@@ -159,6 +165,12 @@ export interface DeadlineTable {
   platform: Platform;
   title: string;
   columns: string[];
+  /** Tên cột gọn cho màn nhỏ. */
+  short_columns: string[];
+  /** Mục trong bài mà bảng này thay cho phần chữ. */
+  section: number;
+  /** Ngày lễ: hạn ở cột đầu rơi vào sau ngày này thì tô hồng. */
+  holiday: string;
   /** order_time null = nguồn không chia theo giờ. deadlines xếp theo columns, dạng YYYY-MM-DD hoặc YYYY-MM-DDTHH:mm (giờ Việt Nam). */
   rows: { order_date: string; order_time: string | null; deadlines: string[] }[];
   source_url: string;

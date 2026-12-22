@@ -57,6 +57,37 @@ test("trang chi tiết hiển thị đủ ba mốc ngày, điểm chưa xác min
   );
 });
 
+test("trang chi tiết: bảng thật, mục lục mở đúng mục, thu gọn được, vừa màn hình", async ({ page, isMobile }) => {
+  await page.goto(at(TET));
+  const open = page.locator("details[id^=muc-][open]");
+  await expect(page.locator("details[id^=muc-]")).toHaveCount(9);
+  await expect(open).toHaveCount(3);
+  await expect(page.locator("#muc-1").getByRole("row", { name: /^SPX (Nghỉ|✕)/ })).toBeVisible();
+  const nhanh = page.locator("#muc-3").getByRole("row", { name: /^01\/01/ });
+  await expect(nhanh).toContainText("02/01");
+  await expect(nhanh).toContainText("06/01");
+
+  if (isMobile) await page.getByText("Trong bài này (9 mục)").click();
+  await page.getByRole("navigation", { name: "Trong bài này" }).getByRole("link", { name: "5. Tự vận chuyển" }).click();
+  await expect(page.locator("#muc-5").getByRole("row", { name: /^28\/12/ })).toBeInViewport();
+  await expect(open).toHaveCount(4);
+
+  await page.getByRole("button", { name: "Mở tất cả" }).click();
+  await expect(open).toHaveCount(9);
+  for (const t of await page.getByRole("table").all())
+    expect(await t.evaluate((x) => x.parentElement!.scrollWidth - x.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "Thu gọn tất cả" }).click();
+  await expect(open).toHaveCount(0);
+
+  // Mở thẳng link có #muc-8
+  await page.goto("about:blank");
+  await page.goto(at(TET) + "#muc-8");
+  await expect(page.locator("#muc-8")).toContainText("trước 23h ngày 02/01/2027");
+  await expect(page.locator("#muc-8 li").first()).toBeVisible();
+});
+
 test("bộ lọc danh mục trên trang Shopee hoạt động", async ({ page }) => {
   await page.goto(at("/shopee"));
   await page.getByRole("group", { name: "Lọc theo danh mục" }).getByRole("button", { name: /Lịch nghỉ lễ/ }).click();

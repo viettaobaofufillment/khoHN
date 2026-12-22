@@ -135,6 +135,18 @@ export const POLICIES: PublishedPolicy[] = [
     status: "published",
     approved_by: USER_APPROVED,
     approved_at: "2026-12-21T13:56:00+07:00",
+    toc: [
+      "Lịch hãng vận chuyển",
+      "Lịch bưu cục",
+      "Hạn bàn giao: Nhanh",
+      "Hàng cồng kềnh",
+      "Tự vận chuyển",
+      "Trong Ngày, Hỏa Tốc",
+      "Tỷ lệ giao nhanh",
+      "Trả hàng/hoàn tiền",
+      "Hành chính, nhãn",
+    ],
+    effective_is_derived: true,
   },
 ];
 
@@ -279,6 +291,7 @@ export const CARRIER_SCHEDULES: CarrierSchedule[] = [
     ...tetTable,
     id: "tet27-lay-giao-tra",
     title: "Lịch lấy/giao/trả hàng của đơn vị vận chuyển",
+    section: 1,
     kind: "pickup_delivery",
     dates: ["2027-01-01", "2027-01-02"],
     rows: [
@@ -301,6 +314,7 @@ export const CARRIER_SCHEDULES: CarrierSchedule[] = [
     ...tetTable,
     id: "tet27-lich-buu-cuc",
     title: "Lịch hoạt động của bưu cục",
+    section: 2,
     kind: "post_office",
     dates: ["2027-01-01", "2027-01-02", "2027-01-03"],
     rows: [
@@ -335,12 +349,17 @@ const HANDOVER_COLUMNS = [
   "Bàn giao để không bị hủy",
 ];
 
+const HANDOVER_SHORT = ["Không trễ hạn", "Nhấn chuẩn bị", "Không bị hủy"];
+
 export const DEADLINE_TABLES: DeadlineTable[] = [
   {
     ...tetTable,
     id: "tet27-han-nhanh",
     title: "Hạn bàn giao: kênh Nhanh, tủ nhận hàng, điểm nhận hàng",
+    section: 3,
     columns: HANDOVER_COLUMNS,
+    short_columns: HANDOVER_SHORT,
+    holiday: "2027-01-01",
     rows: [
       { order_date: "2026-12-30", order_time: "Trước 14h", deadlines: ["2026-12-30", "2027-01-02", "2027-01-03"] },
       { order_date: "2026-12-30", order_time: "Từ 14h", deadlines: ["2026-12-31", "2027-01-02", "2027-01-03"] },
@@ -353,7 +372,10 @@ export const DEADLINE_TABLES: DeadlineTable[] = [
     ...tetTable,
     id: "tet27-han-cong-kenh",
     title: "Hạn bàn giao: kênh Hàng cồng kềnh",
+    section: 4,
     columns: HANDOVER_COLUMNS,
+    short_columns: HANDOVER_SHORT,
+    holiday: "2027-01-01",
     rows: [
       { order_date: "2026-12-29", order_time: "Trước 14h", deadlines: ["2026-12-31", "2027-01-02", "2027-01-04"] },
       { order_date: "2026-12-29", order_time: "Từ 14h", deadlines: ["2027-01-02", "2027-01-02", "2027-01-04"] },
@@ -367,7 +389,10 @@ export const DEADLINE_TABLES: DeadlineTable[] = [
     ...tetTable,
     id: "tet27-han-tu-van-chuyen",
     title: "Hạn bàn giao: kênh Người bán tự vận chuyển",
+    section: 5,
     columns: HANDOVER_COLUMNS,
+    short_columns: HANDOVER_SHORT,
+    holiday: "2027-01-01",
     rows: [
       { order_date: "2026-12-28", order_time: null, deadlines: ["2026-12-30", "2026-12-30", "2027-01-02"] },
       { order_date: "2026-12-29", order_time: null, deadlines: ["2026-12-31", "2026-12-31", "2027-01-02"] },
@@ -380,7 +405,10 @@ export const DEADLINE_TABLES: DeadlineTable[] = [
     ...tetTable,
     id: "tet27-han-giao-nhanh",
     title: "Hạn bàn giao để được tính \"Giao hàng nhanh\"",
+    section: 7,
     columns: ["Hạn bàn giao"],
+    short_columns: ["Hạn bàn giao"],
+    holiday: "2027-01-01",
     rows: [
       { order_date: "2026-12-31", order_time: "Trước 18h", deadlines: ["2026-12-31T23:59"] },
       { order_date: "2026-12-31", order_time: "Từ 18h", deadlines: ["2027-01-02T11:59"] },
