@@ -660,3 +660,12 @@
 - Nguyên nhân: lượt được lưu 21/12 17:01 từ trang còn mở bản cũ (trước 2adb691) nên thiếu ot/otHours. Lần sửa dữ liệu hôm đó chưa có lượt này.
 - Dữ liệu sửa trực tiếp: hn1 hotro `20261221_hoang-minh-phuong-b1wi8u_mxx3urfh`, đặt ot true, otHours 1. Bản sao: scratchpad p21/phuong_before.json. Không đổi code.
 - Còn dở: tab mở lâu vẫn chạy bản cũ, có thể ghi thiếu hoặc đè dữ liệu (đã gặp 2 lần). Đã đề xuất cho web tự báo khi có bản mới, chờ người dùng.
+
+## 22/12/2026 — Quy tắc cộng / trừ giờ khi ghi Đóng góp (commit c974ea2)
+- **QUY TẮC** (người dùng dặn): lượt ghi tay ở tab Đóng góp:
+  - bỏ trống giờ đi – về (bộ phận mình hay bộ phận khác) → tăng ca, cộng thêm, không trừ giờ làm bình thường;
+  - có giờ đi – về → phần ngoài giờ làm chính thức cộng, phần trong giờ làm trừ. Áp dụng cả khi ghi vào chính bộ phận mình.
+- Code: hàm otRule() trong public/app/index.html. Chỉ gõ một đầu giờ thì suy đầu kia từ số giờ. Ngày có giờ làm 0 thì cộng hết. Dòng tóm tắt mỗi ngày thêm "tăng ca +Xh".
+- Lượt nhập từ file (có src) mà không có giờ đi – về: giữ cách tính cũ, vì số giờ trong ca của file là số thật.
+- Không sửa dữ liệu trên web. Đã đối chiếu mọi lượt đang có ở hn1, hn2, nx: không lượt nào đổi cách tính.
+- Còn dở: tăng ca ghi ở Đóng góp chưa tự ghi sang cột tăng ca của Lịch công, đang hỏi người dùng.
