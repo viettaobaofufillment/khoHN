@@ -5,9 +5,10 @@ import { formatMonth, monthKey } from "@/lib/format";
 import { EVENT_TYPE_LABEL } from "@/lib/labels";
 import type { HolidayEvent, HolidayEventType, Platform } from "@/lib/types";
 import { HolidayItem } from "./holiday-item";
+import { MonthCalendar } from "./month-calendar";
 import { ChipGroup, EmptyState, inputClass } from "./ui";
 
-export function HolidayBoard({ events }: { events: HolidayEvent[] }) {
+export function HolidayBoard({ events, mode }: { events: HolidayEvent[]; mode: "list" | "month" }) {
   const [platform, setPlatform] = useState<Platform | "all">("all");
   const [type, setType] = useState<HolidayEventType | "all">("all");
 
@@ -49,7 +50,9 @@ export function HolidayBoard({ events }: { events: HolidayEvent[] }) {
         </select>
       </div>
 
-      {filtered.length === 0 ? (
+      {mode === "month" ? (
+        <MonthCalendar events={filtered} />
+      ) : filtered.length === 0 ? (
         <EmptyState>Không có sự kiện nào khớp bộ lọc.</EmptyState>
       ) : (
         [...groups.entries()].map(([key, items]) => (

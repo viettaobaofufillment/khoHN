@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { CalendarDays, Info } from "lucide-react";
-import { HolidayBoard } from "@/components/holiday-board";
-import { PageHeader } from "@/components/ui";
-import { getHolidays } from "@/lib/data";
+import { Info } from "lucide-react";
+import { OperationsView } from "@/components/operations-view";
+import { getCarrierSchedules, getHolidays, getPolicies, getReminders } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Lịch vận hành" };
 
 export default function OperationsCalendarPage() {
+  const groups = getPolicies()
+    .map((policy) => ({
+      policy,
+      schedules: getCarrierSchedules(policy.id),
+      reminders: getReminders(policy.id),
+    }))
+    .filter((g) => g.schedules.length > 0);
+
   return (
     <>
-      <PageHeader
-        title="Lịch vận hành và nghỉ lễ"
-        description="Ngày nghỉ, lịch lấy hàng, lịch giao hàng, hạn xử lý đơn và ngày hoạt động trở lại, kèm phạm vi áp dụng và nguồn thông báo."
-        icon={<CalendarDays className="h-5 w-5" />}
-      />
-      <div className="mb-5 flex gap-2 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+      <OperationsView groups={groups} events={getHolidays()} />
+      <div className="mt-6 flex gap-2 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden />
         <p>
           <strong>Nguyên tắc:</strong> lịch của sàn, của nhà bán và của từng đơn vị vận chuyển có thể khác nhau.
@@ -23,7 +26,6 @@ export default function OperationsCalendarPage() {
           nghỉ.
         </p>
       </div>
-      <HolidayBoard events={getHolidays()} />
     </>
   );
 }

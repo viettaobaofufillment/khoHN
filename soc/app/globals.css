@@ -143,3 +143,21 @@ h1, h2, h3 {
 input[type="date"] {
   color-scheme: inherit;
 }
+
+/* Gáy lịch giấy, chép từ .binding và .rings của Kho HN */
+.calendar-binding {
+  display: flex;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 6%;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--lav), var(--pink-soft) 50%, var(--mint));
+}
+.calendar-binding i {
+  width: 10px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--lav-2), var(--lav) 45%, var(--lav-2));
+  box-shadow: 0 2px 2px rgba(91, 73, 168, 0.2);
+}

@@ -114,6 +114,8 @@ export interface HolidayEvent {
   id: string;
   platform: Platform;
   title: string;
+  /** Tên ngắn để hiện trong ô lịch; phải đúng cho mọi ngày của sự kiện. */
+  short_title: string;
   event_type: HolidayEventType;
   start_date: string;
   end_date: string | null;
@@ -138,7 +140,8 @@ export interface CarrierSchedule {
   kind: "pickup_delivery" | "post_office";
   dates: string[];
   /** cells xếp theo đúng thứ tự dates. */
-  rows: { carrier: string; cells: CarrierStatus[]; note?: string }[];
+  /** cell_notes: ghi chú riêng của một ô, khóa là ngày. */
+  rows: { carrier: string; cells: CarrierStatus[]; cell_notes?: Record<string, string> }[];
   notes: string[];
   source_url: string;
 }

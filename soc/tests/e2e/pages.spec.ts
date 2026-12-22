@@ -97,8 +97,39 @@ test("TikTok Shop chưa có bài thì báo rõ, không hiện bài giả", async
   await expect(page.getByText("Chưa có thông báo nào được duyệt.")).toBeVisible();
 });
 
+test("lịch vận hành: bảng hãng vận chuyển, đổi sang bưu cục, vừa màn hình", async ({ page }) => {
+  await page.goto(at("/lich-van-hanh"));
+  const row = (name: string) => page.getByRole("row", { name: new RegExp(`^${name}`) });
+  await expect(page.getByRole("columnheader")).toHaveCount(3);
+  await expect(row("SPX Nghỉ|SPX ✕").getByRole("cell").first()).toContainText("Nghỉ");
+  await expect(row("Viettel Post").getByRole("cell").first()).toContainText("không trả hàng");
+  await expect(row("Be Delivery").getByRole("cell").first()).toContainText("Bình thường");
+  await expect(page.getByRole("heading", { name: "Cần nhớ cho kho" })).toBeVisible();
+  await page.getByRole("button", { name: "Bưu cục", exact: true }).click();
+  await expect(page.getByRole("columnheader")).toHaveCount(4);
+  await expect(row("Be Delivery").getByRole("cell", { name: /Nghỉ/ })).toHaveCount(3);
+  // Bảng không phải kéo ngang, kể cả trên điện thoại
+  const table = page.getByRole("table");
+  expect(await table.evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("lịch vận hành: xem theo tháng, bấm vào ngày ra chi tiết", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-22T09:00:00+07:00"));
+  await page.goto(at("/lich-van-hanh"));
+  await page.getByRole("button", { name: "Tháng", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Tháng 12 2026" })).toBeVisible();
+  await page.getByRole("button", { name: "Tháng sau" }).click();
+  await expect(page.getByRole("heading", { name: "Tháng 1 2027" })).toBeVisible();
+  await page.getByRole("button", { name: /^Thứ 6 01\/01\/2027/ }).click();
+  await expect(page.getByRole("heading", { name: "SPX nghỉ lấy/giao/trả hàng" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "SPX lấy/giao hàng trở lại" })).toHaveCount(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test("lịch vận hành có ngày SPX nghỉ 01/01/2027", async ({ page }) => {
   await page.goto(at("/lich-van-hanh"));
+  await page.getByRole("button", { name: "Danh sách", exact: true }).click();
   await expect(page.getByRole("heading", { name: "SPX nghỉ lấy/giao/trả hàng" })).toBeVisible();
 });
 

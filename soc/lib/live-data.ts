@@ -146,6 +146,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-han-ban-giao",
     title: "Tết Dương lịch 2027: hạn bàn giao đơn thay đổi",
+    short_title: "Hạn bàn giao Tết",
     event_type: "processing_deadline",
     start_date: "2026-12-28",
     end_date: "2027-01-08",
@@ -158,6 +159,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-trong-ngay",
     title: "Kênh Trong Ngày không phát sinh đơn",
+    short_title: "Ngưng đơn Trong Ngày",
     event_type: "pickup_pause",
     start_date: "2026-12-31",
     end_date: "2027-01-01",
@@ -170,6 +172,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-giao-nhanh",
     title: "Mốc bàn giao để tính Tỷ lệ giao hàng nhanh",
+    short_title: "Mốc giao hàng nhanh",
     event_type: "processing_deadline",
     start_date: "2026-12-31",
     end_date: "2027-01-02",
@@ -182,6 +185,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-spx-nghi",
     title: "SPX nghỉ lấy/giao/trả hàng",
+    short_title: "SPX nghỉ",
     event_type: "day_off",
     start_date: "2027-01-01",
     end_date: null,
@@ -194,6 +198,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-buu-cuc",
     title: "Bưu cục nghỉ dịp Tết Dương lịch",
+    short_title: "Một số bưu cục nghỉ",
     event_type: "day_off",
     start_date: "2027-01-01",
     end_date: "2027-01-03",
@@ -206,6 +211,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-khieu-nai-hoan",
     title: "Hạn khiếu nại hàng hoàn / quyết định hoàn tiền",
+    short_title: "Hạn khiếu nại hàng hoàn",
     event_type: "processing_deadline",
     start_date: "2027-01-02",
     end_date: null,
@@ -219,6 +225,7 @@ export const HOLIDAYS: HolidayEvent[] = [
   tet({
     id: "tet27-spx-tro-lai",
     title: "SPX lấy/giao hàng trở lại",
+    short_title: "SPX chạy lại",
     event_type: "resume",
     start_date: "2027-01-02",
     end_date: null,
@@ -243,7 +250,7 @@ export const CARRIER_SCHEDULES: CarrierSchedule[] = [
     rows: [
       { carrier: "SPX", cells: ["off", "normal"] },
       { carrier: "Giao Hàng Nhanh", cells: ["limited", "normal"] },
-      { carrier: "Viettel Post", cells: ["limited", "normal"], note: "Ngày 01/01 vẫn lấy/giao hàng nhưng không trả hàng." },
+      { carrier: "Viettel Post", cells: ["limited", "normal"], cell_notes: { "2027-01-01": "không trả hàng" } },
       { carrier: "Vietnam Post", cells: ["normal", "normal"] },
       { carrier: "BEST Express", cells: ["limited", "normal"] },
       { carrier: "Grab Express", cells: ["normal", "normal"] },
@@ -277,6 +284,16 @@ export const CARRIER_SCHEDULES: CarrierSchedule[] = [
     notes: ["Bưu cục nghỉ mà đơn có hạn chót vào ngày đó và ảnh hưởng nhãn/tạ: người bán gửi khiếu nại."],
   },
 ];
+
+/** "Cần nhớ cho kho": tóm tắt từ phần Ảnh hưởng vận hành và các bảng của bài đã duyệt. */
+export const REMINDERS: Record<string, string[]> = {
+  [TET_ID]: [
+    "01/01: không giao đơn cho SPX",
+    "02/01: bàn giao dồn đơn kênh Nhanh (đơn từ 14h 31/12 và cả ngày 01/01)",
+    "Be Delivery: bưu cục nghỉ 01–03/01",
+    "Khiếu nại hàng hoàn trước 23h 02/01",
+  ],
+};
 
 const HANDOVER_COLUMNS = [
   "Bàn giao để không trễ hạn",

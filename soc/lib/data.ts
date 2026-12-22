@@ -2,7 +2,7 @@
 // Dữ liệu thật nằm trong live-data.ts, chỉ gồm bài người dùng đã duyệt trong chat.
 
 import { todayVN } from "./effect";
-import { CARRIER_SCHEDULES, CHANGES, DEADLINE_TABLES, HOLIDAYS, POLICIES, SOURCES } from "./live-data";
+import { CARRIER_SCHEDULES, CHANGES, DEADLINE_TABLES, HOLIDAYS, POLICIES, REMINDERS, SOURCES } from "./live-data";
 import type { Platform, PublishedPolicy } from "./types";
 
 /** Ngày tham chiếu (giờ Việt Nam) cho "sắp tới", "7 ngày qua". Trang tĩnh nên tính lúc đóng gói. */
@@ -46,6 +46,11 @@ export function getUpcomingHolidays(limit = 4, t = today()) {
 /** Lịch hãng vận chuyển × ngày, lấy đúng các ngày bản tin nêu. */
 export function getCarrierSchedules(policyId?: string) {
   return CARRIER_SCHEDULES.filter((s) => !policyId || s.policy_id === policyId);
+}
+
+/** Việc cần nhớ cho kho của một bài. */
+export function getReminders(policyId: string): string[] {
+  return REMINDERS[policyId] ?? [];
 }
 
 /** Các bảng hạn bàn giao. */
