@@ -1,6 +1,7 @@
 // Nhãn tiếng Việt và màu sắc cho các giá trị trong hệ thống.
 import type { EffectState } from "./effect";
 import type {
+  CarrierStatus,
   Category,
   FetchHealth,
   HolidayEventType,
@@ -154,4 +155,11 @@ export const HEALTH_STYLE: Record<FetchHealth, string> = {
   error: "bg-red-50 text-red-700 ring-red-200",
   never: "bg-slate-100 text-slate-600 ring-slate-200",
   manual_only: "bg-sky-50 text-sky-700 ring-sky-200",
+};
+
+/** Trạng thái hãng vận chuyển trong bảng; ký hiệu dùng cho màn nhỏ và bản in. */
+export const CARRIER_STATUS: Record<CarrierStatus, { label: string; symbol: string; className: string }> = {
+  off: { label: "Nghỉ", symbol: "✕", className: "bg-red-50 font-extrabold text-red-700" },
+  limited: { label: "Hạn chế nhân sự", symbol: "△", className: "bg-amber-50 font-bold text-amber-800" },
+  normal: { label: "Bình thường", symbol: "✓", className: "text-emerald-700" },
 };

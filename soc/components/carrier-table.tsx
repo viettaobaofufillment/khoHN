@@ -3,18 +3,13 @@
 // Bảng hãng vận chuyển × ngày. Màn nhỏ dùng ký hiệu ✕ △ ✓ để không phải kéo ngang.
 import { useState } from "react";
 import Link from "next/link";
-import { CircleExclamationPoint } from "lucide-react";
+import { CircleExclamationPoint, Printer } from "lucide-react";
 import { weekday } from "@/lib/calendar";
 import { formatDate } from "@/lib/format";
-import type { CarrierSchedule, CarrierStatus, PublishedPolicy } from "@/lib/types";
+import { CARRIER_STATUS as STATUS } from "@/lib/labels";
+import type { CarrierSchedule, PublishedPolicy } from "@/lib/types";
 import { useToday, EffectBadge } from "./effect-badge";
 import { Badge, Card, ChipGroup, PlatformBadge, SourceLink, cn } from "./ui";
-
-const STATUS: Record<CarrierStatus, { label: string; symbol: string; className: string }> = {
-  off: { label: "Nghỉ", symbol: "✕", className: "bg-red-50 font-extrabold text-red-700" },
-  limited: { label: "Hạn chế nhân sự", symbol: "△", className: "bg-amber-50 font-bold text-amber-800" },
-  normal: { label: "Bình thường", symbol: "✓", className: "text-emerald-700" },
-};
 
 const KIND_LABEL: Record<CarrierSchedule["kind"], string> = {
   pickup_delivery: "Lấy/giao/trả",
@@ -112,6 +107,13 @@ export function CarrierSection({ group }: { group: CarrierGroup }) {
           </h2>
           <PlatformBadge platform={policy.platform} />
           <EffectBadge policy={policy} />
+          <Link
+            href={`/lich-van-hanh/in/${policy.id}`}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3.5 py-1.5 text-sm font-bold text-teal-700 hover:brightness-95"
+          >
+            <Printer className="h-4 w-4" aria-hidden />
+            Bản in A4
+          </Link>
         </div>
         <p className="text-xs text-slate-500">
           Bài đăng {formatDate(policy.published_at)} · đọc nguồn {formatDate(policy.fetched_at)} · duyệt{" "}

@@ -4,7 +4,7 @@ import type { DeadlineTable as DeadlineTableType } from "@/lib/types";
 import { cn } from "./ui";
 
 /** "02/01" hoặc "11h59 ngày 02/01" */
-function deadlineText(value: string): string {
+export function deadlineText(value: string): string {
   const day = formatDate(value.slice(0, 10)).slice(0, 5);
   return value.length > 10 ? `${value.slice(11).replace(":", "h")} ngày ${day}` : day;
 }

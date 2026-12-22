@@ -98,6 +98,14 @@ describe("Các mục của trang chi tiết", () => {
     expect(sentences(text)).toHaveLength(4);
   });
 
+  it("mốc khác trên bản in: mọi giờ và ngày đều có trong mục 6, 7, 8 của bài", () => {
+    const source = [6, 7, 8].map(section).join("\n");
+    const notes = getPolicy(ID)!.print_notes!;
+    const marks = notes.join(" ").match(/\d{1,2}h(\d{2})?|\d{2}\/\d{2}/g)!;
+    expect(marks.length).toBeGreaterThan(10);
+    for (const m of marks) expect(source, m).toContain(m);
+  });
+
   it("khoảng hiệu lực do tổng hợp thì phải có ghi chú chưa xác minh", () => {
     expect(getPolicy(ID)!.effective_is_derived).toBe(true);
     expect(getPolicy(ID)!.uncertainty_notes.join(" ")).toContain("ngày hiệu lực chung");

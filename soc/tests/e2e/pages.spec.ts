@@ -171,6 +171,29 @@ test("lịch vận hành: bảng hãng vận chuyển, đổi sang bưu cục, v
   expect(await table.evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+test("bản in A4: đúng 2 trang, không dính menu, không bị cắt chữ", async ({ page, isMobile }) => {
+  await page.goto(at("/lich-van-hanh"));
+  await page.getByRole("link", { name: "Bản in A4" }).click();
+  await expect(page).toHaveURL(/\/lich-van-hanh\/in\/shopee-tet-duong-lich-2027\/$/);
+  await expect(page.getByRole("button", { name: "In hoặc lưu PDF" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  if (isMobile) return;
+
+  const one = page.getByRole("region", { name: "Trang 1" });
+  const be = one.getByRole("row", { name: /^Be Delivery/ }).getByRole("cell");
+  await expect(be).toHaveText(["✓", "✓", "✕ NGHỈ", "✕ NGHỈ", "✕ NGHỈ"]);
+  await expect(page.getByRole("region", { name: "Trang 2" }).getByRole("table")).toHaveCount(2);
+
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("navigation", { name: "Điều hướng chính" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "In hoặc lưu PDF" })).toBeHidden();
+  for (const sheet of await page.locator(".a4").all())
+    expect(await sheet.evaluate((x) => x.scrollHeight - x.clientHeight)).toBeLessThanOrEqual(0);
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
+});
+
 test("lịch vận hành: xem theo tháng, bấm vào ngày ra chi tiết", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-22T09:00:00+07:00"));
   await page.goto(at("/lich-van-hanh"));

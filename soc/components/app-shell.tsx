@@ -92,7 +92,7 @@ function ThemeButton() {
 function NavTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Điều hướng chính" className="flex flex-wrap items-center gap-2">
+    <nav aria-label="Điều hướng chính" className="flex flex-wrap items-center gap-2 print:hidden">
       {NAV.map(({ href, label }) => {
         const active = isActive(pathname, href);
         return (
@@ -118,15 +118,15 @@ function NavTabs() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen px-4 pb-10 pt-5">
-      <div className="mx-auto flex max-w-[1040px] flex-col gap-4">
-        <header className="flex flex-wrap items-center justify-end gap-2">
+    <div className="min-h-screen px-4 pb-10 pt-5 print:min-h-0 print:p-0">
+      <div className="mx-auto flex max-w-[1040px] flex-col gap-4 print:block print:max-w-none">
+        <header className="flex flex-wrap items-center justify-end gap-2 print:hidden">
           <span className="mr-auto text-sm font-bold text-[var(--muted)]">📣 Seller Operation Center</span>
           <BackToKho />
         </header>
         <NavTabs />
-        <main className="pt-1">{children}</main>
-        <footer className="pt-4 text-xs leading-relaxed text-[var(--muted)]">
+        <main className="pt-1 print:p-0">{children}</main>
+        <footer className="pt-4 print:hidden text-xs leading-relaxed text-[var(--muted)]">
           Theo dõi thông báo công khai của Shopee và TikTok Shop Việt Nam. Mọi nội dung đều được người dùng duyệt
           trước khi công bố.
         </footer>

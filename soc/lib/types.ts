@@ -103,6 +103,8 @@ export interface PublishedPolicy extends DateFields {
   approved_at: string;
   /** Tên gọn từng mục cho mục lục, đúng thứ tự các mục "1.", "2."… trong content. */
   toc?: string[];
+  /** "Mốc khác" ở trang 1 bản in A4: rút gọn từ các mục không có bảng trên bản in. */
+  print_notes?: string[];
   /** Nguồn không ghi khoảng hiệu lực chung, khoảng này do Claude tổng hợp: hiện dấu * và phải có ghi chú chưa xác minh. */
   effective_is_derived?: boolean;
 }

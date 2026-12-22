@@ -146,6 +146,11 @@ export const POLICIES: PublishedPolicy[] = [
       "Trả hàng/hoàn tiền",
       "Hành chính, nhãn",
     ],
+    print_notes: [
+      "Kênh Trong Ngày: không phát sinh đơn từ 14h 31/12 đến 13h59 01/01. Kênh Hỏa Tốc như ngày thường.",
+      "Tỷ lệ giao hàng nhanh: đơn 31/12 trước 18h bàn giao trước 23h59 31/12; đơn 31/12 từ 18h trước 11h59 02/01; đơn 01/01 trước 23h59 02/01.",
+      "Khiếu nại hàng hoàn / quyết định hoàn tiền: trước 23h ngày 02/01/2027.",
+    ],
     effective_is_derived: true,
   },
 ];
