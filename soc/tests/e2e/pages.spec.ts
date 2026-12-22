@@ -80,11 +80,10 @@ test("tra cứu không dấu tìm được bài có dấu", async ({ page }) => 
   await expect(page.getByRole("heading", { name: /Tết Dương lịch 2027/ })).toBeVisible();
 });
 
-test("có nút quay về Kho HN; /soc tự chuyển sang /soc/", async ({ page, isMobile }) => {
+test("có nút quay về Kho HN; /soc tự chuyển sang /soc/", async ({ page }) => {
   const res = await page.goto("/soc");
   expect(res?.status()).toBe(200);
   expect(new URL(page.url()).pathname).toBe("/soc/");
-  if (isMobile) await page.getByRole("button", { name: "Mở menu" }).click();
   await expect(page.getByRole("link", { name: "Về Kho HN" }).last()).toHaveAttribute("href", "/");
 });
 

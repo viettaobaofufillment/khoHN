@@ -7,7 +7,7 @@ import { Badge, PlatformBadge, SourceLink, UncertaintyBox } from "./ui";
 function DateBlock({ date }: { date: string }) {
   const [, m, d] = date.split("-");
   return (
-    <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-slate-900 text-white">
+    <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-teal-700 text-white">
       <span className="text-lg font-bold leading-none">{d}</span>
       <span className="mt-0.5 text-[11px] uppercase text-slate-300">Th{Number(m)}</span>
     </div>

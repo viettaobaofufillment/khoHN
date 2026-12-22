@@ -1,13 +1,145 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+/*
+  Đồng bộ giao diện với web Kho HN (22/12/2026).
+  Các biến màu dưới đây chép nguyên từ public/app/index.html của Kho HN
+  (bản sáng, bản tối, và chế độ "theo máy"). Lựa chọn sáng/tối lưu chung
+  khóa localStorage "kho-theme" với Kho HN.
+  Thêm 3 biến riêng cho SOC: --qb-ink, --qb-line, --bad-line (chữ/viền của ô vàng và ô đỏ).
+*/
+:root {
+  --bg: #f6f3fa; --paper: #ffffff; --paper-2: #f8f5fd; --ink: #2d2942; --muted: #7b7594; --line: #e9e3f3;
+  --today: #7b61d9; --danger: #c0392b;
+  --lav: #efe9fb; --lav-ink: #5b49a8; --lav-2: #d9d0f7;
+  --pink: #ffc6d8; --pink-ink: #4a1d33; --pink-soft: #ffe7ef;
+  --mint: #d6f1e6; --mint-ink: #1f6b50; --mint-line: #b5e3cf;
+  --qb: #fff7e6; --qb-ink: #7a5200; --qb-line: #f5dca6;
+  --bad-soft: #fde8e8; --bad-line: #f5c2c2;
+  --faint: #c9c3da; --on-strong: #ffffff;
+  --shadow: 0 2px 10px rgba(91, 73, 168, 0.08);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16131e; --paper: #211d2c; --paper-2: #29243a; --ink: #ece8f6; --muted: #a59fbd; --line: #3a3350;
+    --today: #a08cff; --danger: #ff8a7e;
+    --lav: #2f2848; --lav-ink: #c6b9ff; --lav-2: #3d3466;
+    --pink: #6b2f48; --pink-ink: #ffd6e4; --pink-soft: #432234;
+    --mint: #1f4436; --mint-ink: #9fe3c5; --mint-line: #2f6b55;
+    --qb: #3a3020; --qb-ink: #ffd98a; --qb-line: #5a4a26;
+    --bad-soft: #4a2224; --bad-line: #6b3236;
+    --faint: #5a5370; --on-strong: #1b1630;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16131e; --paper: #211d2c; --paper-2: #29243a; --ink: #ece8f6; --muted: #a59fbd; --line: #3a3350;
+  --today: #a08cff; --danger: #ff8a7e;
+  --lav: #2f2848; --lav-ink: #c6b9ff; --lav-2: #3d3466;
+  --pink: #6b2f48; --pink-ink: #ffd6e4; --pink-soft: #432234;
+  --mint: #1f4436; --mint-ink: #9fe3c5; --mint-line: #2f6b55;
+  --qb: #3a3020; --qb-ink: #ffd98a; --qb-line: #5a4a26;
+  --bad-soft: #4a2224; --bad-line: #6b3236;
+  --faint: #5a5370; --on-strong: #1b1630;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }
 
-html {
-  color-scheme: light;
+/*
+  Ánh xạ tên màu Tailwind cũ sang biến Kho HN, để toàn bộ trang đổi màu
+  (và tự đổi theo sáng/tối) mà không phải sửa từng thành phần.
+*/
+@theme inline {
+  --font-sans: var(--font-nunito), "Segoe UI", system-ui, sans-serif;
+
+  --color-white: var(--paper);
+
+  --color-slate-50: var(--bg);
+  --color-slate-100: var(--paper-2);
+  --color-slate-200: var(--line);
+  --color-slate-300: var(--faint);
+  --color-slate-400: var(--muted);
+  --color-slate-500: var(--muted);
+  --color-slate-600: var(--muted);
+  --color-slate-700: var(--ink);
+  --color-slate-800: var(--ink);
+  --color-slate-900: var(--ink);
+  --color-slate-950: var(--ink);
+
+  /* Màu nhấn chính (trước là xanh ngọc) → tím Kho HN */
+  --color-teal-50: var(--lav);
+  --color-teal-100: var(--lav-2);
+  --color-teal-200: var(--lav-2);
+  --color-teal-300: var(--lav-2);
+  --color-teal-500: var(--lav-ink);
+  --color-teal-600: var(--lav-ink);
+  --color-teal-700: var(--lav-ink);
+  --color-teal-800: var(--lav-ink);
+  --color-teal-900: var(--lav-ink);
+  --color-teal-950: var(--lav-ink);
+  --color-violet-50: var(--lav);
+  --color-violet-200: var(--lav-2);
+  --color-violet-700: var(--lav-ink);
+  --color-sky-50: var(--lav);
+  --color-sky-200: var(--lav-2);
+  --color-sky-700: var(--lav-ink);
+  --color-sky-950: var(--lav-ink);
+
+  /* Shopee, "cần xác minh" → hồng Kho HN */
+  --color-orange-50: var(--pink-soft);
+  --color-orange-200: var(--pink);
+  --color-orange-700: var(--pink-ink);
+
+  /* Quan trọng, hạn chót, chưa xác minh → vàng kem */
+  --color-amber-50: var(--qb);
+  --color-amber-200: var(--qb-line);
+  --color-amber-700: var(--qb-ink);
+  --color-amber-800: var(--qb-ink);
+  --color-amber-900: var(--qb-ink);
+
+  /* Nghỉ, khẩn, lỗi → đỏ */
+  --color-red-50: var(--bad-soft);
+  --color-red-100: var(--bad-soft);
+  --color-red-200: var(--bad-line);
+  --color-red-400: var(--danger);
+  --color-red-500: var(--danger);
+  --color-red-600: var(--danger);
+  --color-red-700: var(--danger);
+  --color-red-800: var(--danger);
+  --color-red-900: var(--danger);
+  --color-rose-50: var(--bad-soft);
+  --color-rose-200: var(--bad-line);
+  --color-rose-700: var(--danger);
+
+  /* Hoạt động lại, đã kiểm tra → xanh bạc hà */
+  --color-emerald-50: var(--mint);
+  --color-emerald-100: var(--mint);
+  --color-emerald-200: var(--mint-line);
+  --color-emerald-700: var(--mint-ink);
+  --color-emerald-900: var(--mint-ink);
+
+  /* Bo góc và bóng như Kho HN: thẻ 20px, bảng/ô 14px */
+  --radius-xl: 20px;
+  --radius-lg: 14px;
+  --shadow-sm: var(--shadow);
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-weight: 800;
+}
+
+:focus-visible {
+  outline: 2px solid var(--today);
+  outline-offset: 2px;
+}
+
+input[type="date"] {
+  color-scheme: inherit;
 }
