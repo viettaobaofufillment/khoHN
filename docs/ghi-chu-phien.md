@@ -707,3 +707,10 @@
 - Đã kiểm tra 6 trang SOC trên máy tính và điện thoại. Lập kế hoạch 6 bước kèm 5 hình mẫu: Tổng quan 14 ngày tới + đếm ngược, bảng ĐVVC × ngày, bảng trong bài + mục lục, bản in A4, giao diện điện thoại.
 - Kế hoạch và hình chỉ nằm trong phiên (thư mục `/home/user/soc-mau/`), chưa đưa vào repo. Đang chờ người dùng duyệt.
 - Không sửa dữ liệu trên web.
+
+## 22/12/2026 11:55 — ĐÃ LÊN WEB: tab Tem thùng ở /nx/ (commit 7e731e2, đã đẩy vào claude/adoring-pascal-k6jx2b)
+- Người dùng xem hình giao diện rồi dặn: "làm phần tem xuất kho trước". Chỉ đưa Tem thùng lên; không đăng lại functions vì tab này không lưu gì lên máy chủ.
+- **Kiểm tồn đang ẩn**, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú HTML ở nút tab và ở #ktView trong `public/app/index.html`, rồi đăng lại functions (bảng `kiemton`).
+- Đã thử trên trang thật (chặn ghi): chọn file là tải PDF 100×150, mã vạch đọc được; hn1, hn2 không đổi.
+- Không sửa dữ liệu trên web.
+- Còn dở: chưa thử với file Excel xuất kho thật, chưa in thử trên máy in của kho.
