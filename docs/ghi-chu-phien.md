@@ -741,3 +741,9 @@
 - Khi thêm bài mới có bảng: thêm dữ liệu vào hai danh sách trên và thêm phần đối chiếu trong `soc/tests/unit/tables.test.ts`.
 - Kiểm thử: 36 kiểm thử dữ liệu, 40 kiểm thử giao diện, đạt cả trên web thật. Không đăng lại functions, không sửa dữ liệu trên web Kho HN.
 - Còn dở: bước 3–6 chờ người dùng bảo làm.
+
+## 22/12/2026 — SOC bước 3: Lịch vận hành (commit 2fdf395, ĐÃ LÊN WEB)
+- Người dùng nói "Làm bước 3" (theo hình mẫu k2). Trang /soc/lich-van-hanh/ có 3 cách xem: bảng hãng vận chuyển × ngày (mặc định), danh sách (như cũ), lịch tháng kiểu lịch giấy của Kho HN.
+- Có khung "Cần nhớ cho kho" và phần nguồn. Nút "Bản in A4" trong hình mẫu để dành cho bước 6.
+- Kiểm thử: 41 kiểm thử dữ liệu, 44 kiểm thử giao diện, đạt cả trên web thật. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
+- Còn dở: bước 4–6 chờ người dùng bảo làm. Trước bước 4 cần biết Tổng quan hiện 14 hay 7 ngày.

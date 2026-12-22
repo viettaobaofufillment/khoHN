@@ -133,7 +133,8 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
 - Bước 1 đã xong (63459cb): bỏ chữ "quản trị viên", ẩn danh mục 0 bài, ghi lại ngày đã chọn theo ngày/tháng/năm, gộp ô "Phát hiện" và "Thu thập" khi trùng giờ. Kiểm thử 38/38 trên web thật.
 - Nhãn hiệu lực (b31f3bf): tự đổi theo ngày xem, giờ Việt Nam: Sắp hiệu lực, Đang hiệu lực, Hết hiệu lực; không có ngày thì "Hiệu lực: chưa xác minh". Tính ở `soc/lib/effect.ts`, chạy trên trình duyệt. Bộ lọc Trạng thái ở Tra cứu dùng cùng cách tính.
 - Bước 2 đã xong (b31f3bf): `CARRIER_SCHEDULES` (2 bảng, 10 hãng) và `DEADLINE_TABLES` (4 bảng) trong `soc/lib/live-data.ts`. Kiểm thử đối chiếu từng ô: `soc/tests/unit/tables.test.ts`. Chưa hiển thị trên web, dùng ở bước 3, 5, 6.
-- Còn lại (chờ làm tiếp theo kế hoạch): bước 3–6 (bảng ĐVVC, 14 ngày tới + đếm ngược, bảng trong bài, bản in A4). Còn 3 câu hỏi chờ người dùng: 14 hay 7 ngày, bản in 1 hay 2 trang, thứ tự bước.
+- Bước 3 đã xong (2fdf395): trang Lịch vận hành có 3 cách xem: bảng hãng vận chuyển × ngày (mặc định), danh sách, lịch tháng. Có khung "Cần nhớ cho kho" (`REMINDERS` trong `live-data.ts`). Điện thoại dùng ký hiệu ✕ △ ✓. Mỗi sự kiện cần thêm `short_title` để hiện trong ô lịch.
+- Còn lại (chờ người dùng bảo làm): bước 4 (Tổng quan: những ngày tới + đếm ngược), bước 5 (bảng trong bài), bước 6 (bản in A4, kèm nút in ở Lịch vận hành). Câu hỏi chờ người dùng: Tổng quan 14 hay 7 ngày (bước 4), bản in 1 hay 2 trang (bước 6).
 
 ## Lệnh chạy dự án
 ```bash
