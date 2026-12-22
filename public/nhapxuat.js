@@ -368,6 +368,7 @@ $("tmTpl").onclick = () => KhoExport.save("Mau_nhap_xuat_theo_thung.xlsx", [{ na
   layout:{ head:[0], plain:true, headFill:"D9E1F2" } }], $("tmSt"), $("tmTpl"));
 
 /* ================= KIỂM TỒN ================= */
+if (!$("ktView")) return;   // tab đang tạm ẩn trong app/index.html
 $("ktView").innerHTML = `
   <div class="card">
     <div class="row"><h2>Lịch kiểm tồn</h2><span class="spacer"></span><label class="efl">Đợt <select id="ktCy" class="sel" aria-label="Đợt kiểm"></select></label><button class="btn primary" id="ktNew">+ Tạo lịch mới</button></div>

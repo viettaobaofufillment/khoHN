@@ -700,3 +700,10 @@
 - Người dùng: tem sẵn ở kho là **100×150 mm**, nhưng để sẵn vài khổ để chọn. Mặc định 100×150; có thêm 150×100 (ngang), 100×100, 100×80, 80×80. Khổ đã chọn nhớ theo từng máy (localStorage `kho-kho-tem`).
 - Đã thử cả 5 khổ: đúng cỡ trang, mã vạch đọc được bằng phần mềm. Chưa in thử trên máy in của kho.
 - Không sửa dữ liệu trên web. Vẫn **chưa lên web thật**, chờ người dùng đồng ý.
+
+## 2026-12-22 — SOC: kế hoạch cải tiến giao diện (chưa sửa code, không deploy)
+- **QUY TẮC ƯU TIÊN SỐ 1 (người dùng dặn):** kiểm tra kỹ và lên kế hoạch trước khi sửa. Kế hoạch phải có **hình minh họa**. Chờ người dùng đồng ý rồi mới làm.
+- Đã khảo sát dự án mở làm tham khảo: shadcn/ui, shadcn-admin, big-calendar, full-calendar (MIT); upptime (MIT), gatus, miniflux (Apache); Open Terms Archive (EUPL) và openstatus, FreshRSS (AGPL) chỉ lấy ý tưởng, không chép mã.
+- Đã kiểm tra 6 trang SOC trên máy tính và điện thoại. Lập kế hoạch 6 bước kèm 5 hình mẫu: Tổng quan 14 ngày tới + đếm ngược, bảng ĐVVC × ngày, bảng trong bài + mục lục, bản in A4, giao diện điện thoại.
+- Kế hoạch và hình chỉ nằm trong phiên (thư mục `/home/user/soc-mau/`), chưa đưa vào repo. Đang chờ người dùng duyệt.
+- Không sửa dữ liệu trên web.

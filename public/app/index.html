@@ -480,7 +480,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="hotro" aria-selected="false">Đóng góp</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
     <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
-    <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button>
+    <!-- Kiểm tồn: tạm ẩn, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú ở dòng này và ở #ktView, rồi đăng lại functions (bảng kiemton)
+    <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button> -->
     <button class="themebtn" type="button" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối">Giao diện</button>
   </nav>
   <div id="notice" class="banner" hidden></div>
@@ -974,7 +975,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
   </section>
   <!-- ===== Nhập xuất: tem thùng, kiểm tồn (nội dung và xử lý ở /nhapxuat.js) ===== -->
   <section id="temView" data-floor="nx" aria-label="Tem thùng"></section>
-  <section id="ktView" data-floor="nx" aria-label="Kiểm tồn"></section>
+  <!-- <section id="ktView" data-floor="nx" aria-label="Kiểm tồn"></section> -->
 </div>
 
 <script>

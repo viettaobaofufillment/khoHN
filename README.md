@@ -12,7 +12,7 @@ Hai tầng **dùng chung một trang** (`public/app/index.html`) và cùng cách
 | Lỗi nhân viên | có | có |
 | Đóng góp (hỗ trợ bộ phận khác, góp ý cải tiến, nhập file hiệu suất của công ty) | có | có |
 
-Trang Nhập xuất (`/nx/`) có thêm hai tab, mã nguồn ở `public/nhapxuat.js`: **Tem thùng** (chọn file Excel nhập/xuất → PDF tem dán thùng và bảng kê A4; file không gửi lên máy chủ) và **Kiểm tồn** (lịch kiểm theo vị trí kệ, đếm trên web hoặc phiếu in; lưu ở bảng `kiemton`).
+Trang Nhập xuất (`/nx/`) có thêm hai tab, mã nguồn ở `public/nhapxuat.js`: **Tem thùng** (chọn file Excel nhập/xuất → PDF tem dán thùng và bảng kê A4; file không gửi lên máy chủ) và **Kiểm tồn** (lịch kiểm theo vị trí kệ, đếm trên web hoặc phiếu in; lưu ở bảng `kiemton`; **đang tạm ẩn**, chưa đăng functions).
 
 Tab chỉ của một tầng được đánh dấu `data-floor="hn1"` / `data-floor="hn2"` trong trang. So sánh hai tầng trước khi gộp: `docs/bao-cao-so-sanh-tang1-tang2.md`.
 
