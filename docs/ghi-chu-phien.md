@@ -747,3 +747,9 @@
 - Có khung "Cần nhớ cho kho" và phần nguồn. Nút "Bản in A4" trong hình mẫu để dành cho bước 6.
 - Kiểm thử: 41 kiểm thử dữ liệu, 44 kiểm thử giao diện, đạt cả trên web thật. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
 - Còn dở: bước 4–6 chờ người dùng bảo làm. Trước bước 4 cần biết Tổng quan hiện 14 hay 7 ngày.
+
+## 22/12/2026 — SOC bước 4: Tổng quan 14 ngày tới (commit 628f3fc, ĐÃ LÊN WEB)
+- Người dùng chọn lịch 14 ngày (theo hình mẫu k1, điện thoại theo k5). Trang /soc/ có lịch giấy 14 ngày tới, 4 thẻ đếm ngược, thông báo mới và nguồn dữ liệu dạng gọn (bấm vào nguồn để xem ghi chú).
+- Nhãn trong ô lịch giờ ghi riêng cho từng ngày, lấy từ bảng hạn của bản tin và có kiểm thử đối chiếu. Lịch tháng ở trang Lịch vận hành dùng chung nên cũng đổi theo.
+- Kiểm thử: 46 kiểm thử dữ liệu, 46 kiểm thử giao diện, đạt cả trên web thật; có thử giả lập ngày xem 01/01, 03/01, 09/01, 20/01. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
+- Còn dở: bước 5–6 chờ người dùng bảo làm. Trước bước 6 cần biết bản in 1 hay 2 trang.
