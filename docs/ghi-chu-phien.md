@@ -654,3 +654,9 @@
 - Còn dở:
   - Tăng ca MABANG (hn2) trong file hiệu suất chưa từng nhập lên hn2, ví dụ Hữu Nguyên 14/12 1h và 16/12 1,5h, Vinh Quý 15/12 1h. Chờ người dùng quyết.
   - 18–20/12 chưa có file hiệu suất (file hiện có chỉ đến 17/12).
+
+## 22/12/2026 — Đóng góp 21/12: Minh Phương vẫn bị trừ giờ
+- Người dùng báo "vẫn sai?": Minh Phương 21/12 ghi 1h ở Vận Đơn Tầng 1 nhưng không có nhãn tăng ca, "ở bộ phận mình 7h / 8h".
+- Nguyên nhân: lượt được lưu 21/12 17:01 từ trang còn mở bản cũ (trước 2adb691) nên thiếu ot/otHours. Lần sửa dữ liệu hôm đó chưa có lượt này.
+- Dữ liệu sửa trực tiếp: hn1 hotro `20261221_hoang-minh-phuong-b1wi8u_mxx3urfh`, đặt ot true, otHours 1. Bản sao: scratchpad p21/phuong_before.json. Không đổi code.
+- Còn dở: tab mở lâu vẫn chạy bản cũ, có thể ghi thiếu hoặc đè dữ liệu (đã gặp 2 lần). Đã đề xuất cho web tự báo khi có bản mới, chờ người dùng.
