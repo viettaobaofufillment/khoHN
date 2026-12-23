@@ -764,3 +764,10 @@
 - Người dùng chọn bản in 2 trang (theo hình mẫu k6). Trang 1: hãng vận chuyển, bưu cục, hạn kênh Nhanh, mốc khác. Trang 2: Hàng cồng kềnh, Tự vận chuyển, cần nhớ cho kho, điểm chưa xác minh. Nút "Bản in A4" ở /soc/lich-van-hanh/.
 - Kiểm thử: 52 kiểm thử dữ liệu, 50 kiểm thử giao diện, đạt cả trên web thật; xuất thử PDF từ web thật ra đúng 2 trang A4. Chỉ sửa `soc/` và `public/soc/`, không đăng lại functions, không sửa dữ liệu trên web Kho HN.
 - Kế hoạch làm lại giao diện SOC (bước 0–6) đã xong. Còn dở: xem lại thử nghiệm Google Alerts ngày 23/12 và 27/12.
+
+## 23/12/2026 — Vị trí tầng 1 ngày 23/12 theo sơ đồ (chỉ sửa dữ liệu trên web)
+- hn1 lichtuan w20261221: nhập ô ngày 23/12 theo ảnh sơ đồ (manual). Ảnh không ghi ngày; khớp 23/12 theo người đi làm (Thái Anh sáng, Mạnh Khiêm chiều, Phương Thảo và Tiến Anh nghỉ).
+  - B8 Thái Anh sáng / Mạnh Khiêm chiều; M6 Thanh Tâm; M4 Ngọc Huyền; M2 Huyền Trang; B9 Xuân; B7 Ngọc Ánh; Đơn bộ Quyết; Phát Hữu Nguyên; Nhặt: Minh Phương, Thùy Dương, Quang Thắng, Thu Hà.
+- Quang Thắng: lịch tuần và Lịch công đang ghi nghỉ 23/12 nhưng sơ đồ có tên. Đã bỏ nghỉ trong lịch tuần. **Lịch công chưa sửa**, đang hỏi người dùng (đi làm thật không, đổi nghỉ sang ngày nào).
+- Quấn bỉm đầu giờ 23/12: sơ đồ chỉ có chị Quyết ở Hành Lang, không có người hỗ trợ → không gán ai (trước đó máy xếp Thái Anh, nay ở B8).
+- Giữ nguyên 24–27/12: thử xếp lại thì Ngọc Huyền đóng gói 6 ngày liền nên không dùng. Bản sao: scratchpad p21/hn1_w21_before_23.json.
