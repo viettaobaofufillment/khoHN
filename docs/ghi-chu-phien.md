@@ -783,3 +783,7 @@
   - Bấm vào ô đang có một mục trong danh sách → tạm để trống, chữ cũ hiện mờ, danh sách hiện đủ. Không chọn mà rời ô → trả lại chữ cũ. Phím ← → Esc lấy lại chữ để sửa; Backspace xóa hẳn.
   - Đọc giá trị các ô này trong lúc đang bấm thì dùng pickVal(el).
 - Không sửa dữ liệu trên web.
+
+## 23/12/2026 — Đóng góp tầng 1: hai lượt lên kệ hàng hoàn (chỉ sửa dữ liệu trên web)
+- Theo ảnh người dùng gửi (ảnh không ghi ngày, ghi theo ngày gửi 23/12): Thanh Tâm và Ngọc Huyền 14:30–17:00 sang Nhập xuất, lên kệ hàng hoàn.
+- hn1 hotro: mỗi người 2,25h (trừ nghỉ 15:00–15:15), bộ phận "Nhập Xuất- Trả hàng hoàn", trong giờ làm nên trừ giờ ở bộ phận mình, không có tăng ca.
