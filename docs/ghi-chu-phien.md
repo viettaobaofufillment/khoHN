@@ -771,3 +771,4 @@
 - Quang Thắng: lịch tuần và Lịch công đang ghi nghỉ 23/12 nhưng sơ đồ có tên. Đã bỏ nghỉ trong lịch tuần. **Lịch công chưa sửa**, đang hỏi người dùng (đi làm thật không, đổi nghỉ sang ngày nào).
 - Quấn bỉm đầu giờ 23/12: sơ đồ chỉ có chị Quyết ở Hành Lang, không có người hỗ trợ → không gán ai (trước đó máy xếp Thái Anh, nay ở B8).
 - Giữ nguyên 24–27/12: thử xếp lại thì Ngọc Huyền đóng gói 6 ngày liền nên không dùng. Bản sao: scratchpad p21/hn1_w21_before_23.json.
+- **23/12, bổ sung** (người dùng xác nhận): Quang Thắng **đổi lịch nghỉ 23/12 sang 24/12**. Đã sửa hn1: Lịch công 23/12 làm 8h, 24/12 nghỉ; lịch tuần 24/12 nghỉ (B13 để trống). Không tính nghỉ đột xuất. Bản sao: scratchpad p21/thang_before.json.
