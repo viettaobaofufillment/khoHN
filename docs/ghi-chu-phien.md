@@ -776,3 +776,10 @@
 ## 23/12/2026 — SOC: kiểm tra giữa kỳ Google Alerts (không sửa code, không deploy)
 - 09:07: cả 3 nguồn cấp đọc được, đều trống (0 mục). Nguồn cấp không giữ tin cũ lâu nên có thể đã sót tin giữa hai lần kiểm tra. Không truy cập trang Shopee/TikTok.
 - Còn dở: đánh giá cuối ngày 27/12.
+
+## 23/12/2026 — Ô chọn từ danh sách (commit 2cd66c5)
+- Người dùng báo: ô nhân viên đã có tên thì phải xóa mới chọn được người khác (trình duyệt chỉ gợi ý mục khớp chữ đang có).
+- Code: khối "Ô chọn từ danh sách" ở đầu phần script của public/app/index.html, áp dụng cho mọi ô có danh sách (Lỗi, Đóng góp, Lịch công, Vật tư…).
+  - Bấm vào ô đang có một mục trong danh sách → tạm để trống, chữ cũ hiện mờ, danh sách hiện đủ. Không chọn mà rời ô → trả lại chữ cũ. Phím ← → Esc lấy lại chữ để sửa; Backspace xóa hẳn.
+  - Đọc giá trị các ô này trong lúc đang bấm thì dùng pickVal(el).
+- Không sửa dữ liệu trên web.
