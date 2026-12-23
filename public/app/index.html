@@ -979,6 +979,29 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 </div>
 
 <script>
+/* ================= Ô chọn từ danh sách (tên nhân viên, lỗi, bộ phận, vị trí…) =================
+   Trình duyệt chỉ gợi ý những mục khớp với chữ đang có, nên ô đã chọn sẵn thì không hiện tên khác.
+   Bấm vào ô đang có một mục trong danh sách → tạm để trống (chữ cũ hiện mờ) để danh sách hiện đủ.
+   Không chọn gì mà rời ô → trả lại chữ cũ. Gõ dở / chữ ngoài danh sách thì không đụng tới. Phím ← → Esc: lấy lại chữ cũ để sửa. */
+(() => {
+  const held = new WeakMap();
+  const drop = el => { const h = held.get(el); if (!h) return null; held.delete(el); el.placeholder = h.ph; return h; };
+  const back = el => { const h = drop(el); if (h && el.value==="") el.value = h.v; };
+  const isPick = el => el instanceof HTMLInputElement && el.hasAttribute("list");
+  window.pickVal = el => el.value==="" && held.has(el) ? held.get(el).v : el.value;   // giá trị thật khi ô đang tạm để trống
+  document.addEventListener("pointerdown", e => { const el = e.target;
+    const a = document.activeElement; if (a!==el && isPick(a)) back(a);
+    if (!isPick(el) || el.disabled || el.readOnly || e.button || held.has(el) || !el.value || !el.list) return;
+    if (![...el.list.options].some(o => o.value===el.value)) return;
+    held.set(el, { v: el.value, ph: el.placeholder }); el.placeholder = el.value; el.value = ""; }, true);
+  document.addEventListener("input", e => { if (isPick(e.target)) drop(e.target); }, true);
+  document.addEventListener("focusout", e => { if (isPick(e.target)) back(e.target); }, true);
+  document.addEventListener("keydown", e => { const el = e.target; if (!isPick(el) || !held.has(el)) return;
+    if (["Enter","Escape","ArrowLeft","ArrowRight"].includes(e.key)) back(el);
+    else if (e.key==="Backspace" || e.key==="Delete"){ drop(el); el.dispatchEvent(new Event("input", { bubbles:true })); el.dispatchEvent(new Event("change", { bubbles:true })); } }, true);
+})();
+</script>
+<script>
 /* ================= Tầng: mỗi tầng chỉ hiện tab của mình ================= */
 (() => {
   const site = location.pathname.split("/")[1] || "";
@@ -2794,7 +2817,7 @@ const ordVal = f => [...f.querySelectorAll(".ordin")].map(x=>x.value).join(" ");
 function ordRow(v, i, ro){ return `<div class="ordrow" style="display:flex;gap:6px;align-items:center"><input type="text" class="ordin" value="${esc(v||"")}" placeholder="Mã đơn ${i+1}" aria-label="Mã đơn ${i+1}" style="flex:1" ${ro?"disabled":""}>${i>0?`<button type="button" class="btn sm ghost danger" data-act="delord" aria-label="Bỏ mã đơn ${i+1}">✕</button>`:""}</div>`; }
 function setOrds(f, vals, ro){ const list = vals && vals.length ? vals : [""]; f.querySelector(".ordrows").innerHTML = list.map((v,i)=>ordRow(v,i,ro)).join(""); }
 function renderWeek(){
-  for (const f of document.querySelectorAll("#eDays form")){ const d = f.closest(".eday").dataset.d, F = f.elements; keep[d] = { who:F.who.value, err:F.err.value, cnt:F.cnt.value, ord:[...f.querySelectorAll(".ordin")].map(x=>x.value) }; }
+  for (const f of document.querySelectorAll("#eDays form")){ const d = f.closest(".eday").dataset.d, F = f.elements; keep[d] = { who:pickVal(F.who), err:pickVal(F.err), cnt:F.cnt.value, ord:[...f.querySelectorAll(".ordin")].map(x=>x.value) }; }
   const act = document.activeElement, actDay = act?.closest?.(".eday")?.dataset.d, actName = act?.name;
   const ds = days();
   $("eTitle").textContent = `Lỗi tuần ${ddmm(ds[0])} – ${ddmm(ds[6])}/${ds[6].getFullYear()}`;
@@ -3267,7 +3290,7 @@ const saved = e => { $("sSaved").textContent = e ? "Chưa lưu được: " + (e.
 const keep = {};
 function renderWeek(){
   for (const f of document.querySelectorAll("#supDays form")){ const d = f.closest(".eday").dataset.d, F = f.elements;
-    keep[d] = { who:F.who.value, dept:F.dept.value, from:F.from.value, to:F.to.value, hrs:F.hrs.value }; }
+    keep[d] = { who:pickVal(F.who), dept:pickVal(F.dept), from:F.from.value, to:F.to.value, hrs:F.hrs.value }; }
   const act = document.activeElement, actDay = act?.closest?.(".eday")?.dataset.d, actName = act?.name;
   const ds = days();
   $("sTitle").textContent = `Hỗ trợ tuần ${ddmm(ds[0])} – ${ddmm(ds[6])}/${ds[6].getFullYear()}`;
