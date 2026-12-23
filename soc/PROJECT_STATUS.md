@@ -123,6 +123,7 @@ Người dùng chọn "Cách A": Claude kiểm tra theo lịch, người dùng d
 - Ngày "hôm nay" giờ lấy theo lúc đóng gói (giờ VN), nên mỗi lần cập nhật dữ liệu thì số "sắp tới" mới đổi.
 - Ngày hiệu lực 28/12/2026 – 12/01/2027 là Claude tổng hợp từ các bảng của bản tin. Điều này đã ghi trong "Điểm chưa xác minh" của bài.
 - 21/12: Google Alerts lúc sáng có 2 tin báo chí không liên quan (Dân trí: gian hàng bán hàng giả; 1thegioi: thuế hàng nhập giá rẻ). Đến 13h57 nguồn cấp lại trống, vì Google chỉ giữ tin mới gần đây.
+- 23/12 09:07 (kiểm tra giữa kỳ): cả 3 nguồn cấp đọc được nhưng đều trống (0 mục). Vì nguồn cấp không giữ tin cũ lâu, trống lúc kiểm tra không chứng minh là không có tin giữa hai lần. Đánh giá cuối ngày 27/12.
 
 ## Giao diện đồng bộ Kho HN (22/12/2026) – bước 0 của kế hoạch cải tiến giao diện
 

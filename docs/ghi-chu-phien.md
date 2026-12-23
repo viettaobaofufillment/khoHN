@@ -772,3 +772,7 @@
 - Quấn bỉm đầu giờ 23/12: sơ đồ chỉ có chị Quyết ở Hành Lang, không có người hỗ trợ → không gán ai (trước đó máy xếp Thái Anh, nay ở B8).
 - Giữ nguyên 24–27/12: thử xếp lại thì Ngọc Huyền đóng gói 6 ngày liền nên không dùng. Bản sao: scratchpad p21/hn1_w21_before_23.json.
 - **23/12, bổ sung** (người dùng xác nhận): Quang Thắng **đổi lịch nghỉ 23/12 sang 24/12**. Đã sửa hn1: Lịch công 23/12 làm 8h, 24/12 nghỉ; lịch tuần 24/12 nghỉ (B13 để trống). Không tính nghỉ đột xuất. Bản sao: scratchpad p21/thang_before.json.
+
+## 23/12/2026 — SOC: kiểm tra giữa kỳ Google Alerts (không sửa code, không deploy)
+- 09:07: cả 3 nguồn cấp đọc được, đều trống (0 mục). Nguồn cấp không giữ tin cũ lâu nên có thể đã sót tin giữa hai lần kiểm tra. Không truy cập trang Shopee/TikTok.
+- Còn dở: đánh giá cuối ngày 27/12.
