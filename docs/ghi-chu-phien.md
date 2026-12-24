@@ -787,3 +787,15 @@
 ## 23/12/2026 — Đóng góp tầng 1: hai lượt lên kệ hàng hoàn (chỉ sửa dữ liệu trên web)
 - Theo ảnh người dùng gửi (ảnh không ghi ngày, ghi theo ngày gửi 23/12): Thanh Tâm và Ngọc Huyền 14:30–17:00 sang Nhập xuất, lên kệ hàng hoàn.
 - hn1 hotro: mỗi người 2,25h (trừ nghỉ 15:00–15:15), bộ phận "Nhập Xuất- Trả hàng hoàn", trong giờ làm nên trừ giờ ở bộ phận mình, không có tăng ca.
+
+## 24/12/2026 — Nhập xuất: đóng thùng bằng PDA, BẢN CHẠY THỬ (commit a533d7f, chỉ ở nhánh claude/clever-franklin-2gbnpc, CHƯA LÊN WEB)
+- Người dùng cần: xuất toàn bộ kho, nhiều người đi lấy hàng, biết ai đóng thùng nào, báo xong là web tự thống kê SKU và số lượng. Chọn dùng PDA; kệ và sản phẩm đều có mã vạch. Duyệt làm bản thử, **chưa duyệt đưa lên web thật**.
+- Code:
+  - `/dong-thung/` (public/dong-thung/): màn hình PDA. Quét tem thùng → kệ → SKU → gõ số hoặc quét từng cái → quét lại tem thùng là đóng xong. Viết JavaScript cũ, không dùng `?.` và `??`, vì trình duyệt PDA có thể cũ.
+  - Tab "Đóng thùng" ở /nx/ (public/dongthung.js): tạo đợt từ file, chia dãy, theo dõi, in tem, Excel. Dùng lại hàm của nhapxuat.js qua `window.NX`.
+  - public/dongthung-chung.js: cộng dồn nhật ký, nhận mã quét. Dùng chung cho cả hai trang.
+  - lib/dongthung.js: máy chủ, `/api/nx/pack/*`. Mỗi thao tác là một dòng trong pack_ev, chỉ thêm, có uid nên gửi lại không tính hai lần. Bảng pack_* nằm trong schema.sql.
+- Quy tắc: mỗi người một PIN, phiên 16 giờ; mỗi người mở một thùng một lúc; mở thùng phải có mạng, còn lại mất mạng vẫn làm được; thùng đã đóng chỉ quản lý mở lại; tem chỉ in số thùng, không in tổng. Quên PIN thì quản lý đổi; nên có 2 quản lý.
+- Đã thử trên máy (dữ liệu giả lập và file xuất thật của người dùng): 56 kiểm tra máy chủ, 41 kiểm tra giao diện, tải 30 máy cùng lúc, đều đạt. Chưa thử trên PDA thật và chưa biết mã quét ra có trùng SKU / mã kệ trong file không.
+- Muốn đưa lên web thật (khi người dùng đồng ý): chạy schema.sql trên D1 kho-hn, đăng lại functions, rồi merge vào nhánh claude/adoring-pascal-k6jx2b. Đăng lại functions sẽ bật luôn bảng kiemton (tab Kiểm tồn vẫn ẩn).
+- Không sửa dữ liệu nào trên web.
