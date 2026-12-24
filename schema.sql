@@ -12,3 +12,17 @@ CREATE INDEX IF NOT EXISTS docs_date ON docs (site, col, json_extract(data, '$.d
 CREATE INDEX IF NOT EXISTS docs_week ON docs (site, col, json_extract(data, '$.weekStart'));
 -- Số phiên bản tăng mỗi lần ghi (khóa 'version:<tầng>'): trang dùng để biết có dữ liệu mới
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL);
+
+-- Đóng thùng bằng PDA (lib/dongthung.js). Dữ liệu tách hẳn khỏi bảng docs.
+CREATE TABLE IF NOT EXISTS pack_user (id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL, salt TEXT NOT NULL, pin TEXT NOT NULL, active INTEGER NOT NULL, fails INTEGER NOT NULL, lock_until INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS pack_sess (token TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS pack_job (id TEXT PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL, rev INTEGER NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pack_line (job TEXT NOT NULL, id INTEGER NOT NULL, loc TEXT NOT NULL, sku TEXT NOT NULL, qty INTEGER NOT NULL, zone TEXT NOT NULL, PRIMARY KEY (job, id));
+CREATE TABLE IF NOT EXISTS pack_box (job TEXT NOT NULL, no INTEGER NOT NULL, user TEXT NOT NULL, status TEXT NOT NULL, luid TEXT NOT NULL, PRIMARY KEY (job, no));
+-- mỗi người chỉ mở một thùng một lúc
+CREATE UNIQUE INDEX IF NOT EXISTS pack_box_open ON pack_box (job, user) WHERE status = 'open';
+-- nhật ký thao tác: chỉ thêm, không sửa
+CREATE TABLE IF NOT EXISTS pack_ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL UNIQUE, job TEXT NOT NULL, at TEXT NOT NULL, user TEXT NOT NULL, type TEXT NOT NULL, box INTEGER, line INTEGER, qty INTEGER, ref TEXT, note TEXT);
+CREATE INDEX IF NOT EXISTS pack_ev_job ON pack_ev (job, seq);
+CREATE INDEX IF NOT EXISTS pack_ev_box ON pack_ev (job, box);
+CREATE UNIQUE INDEX IF NOT EXISTS pack_ev_void ON pack_ev (ref) WHERE type = 'void';

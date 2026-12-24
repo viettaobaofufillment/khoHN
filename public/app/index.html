@@ -442,10 +442,10 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .pdbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #app:not([data-tab="cong"]) #dbCard{display:none!important}
 /* ---------- Nhập xuất: tem thùng, kiểm tồn ---------- */
-#app:is([data-tab="tem"],[data-tab="kiemton"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
-#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView{display:none!important}
-#temView,#ktView,.nxform{display:flex;flex-direction:column;gap:18px}
-.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden]{display:none!important}
+#app:is([data-tab="tem"],[data-tab="kiemton"],[data-tab="dong"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
+#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView,#app:not([data-tab="dong"]) #dtView{display:none!important}
+#temView,#ktView,#dtView,.nxform{display:flex;flex-direction:column;gap:18px}
+.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden],#dtView [hidden]{display:none!important}
 .nxopts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .nxopts label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
 .nxopts label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;padding-bottom:7px}
@@ -480,6 +480,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="hotro" aria-selected="false">Đóng góp</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
     <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
+    <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng</button>
     <!-- Kiểm tồn: tạm ẩn, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú ở dòng này và ở #ktView, rồi đăng lại functions (bảng kiemton)
     <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button> -->
     <button class="themebtn" type="button" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối">Giao diện</button>
@@ -975,6 +976,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
   </section>
   <!-- ===== Nhập xuất: tem thùng, kiểm tồn (nội dung và xử lý ở /nhapxuat.js) ===== -->
   <section id="temView" data-floor="nx" aria-label="Tem thùng"></section>
+  <section id="dtView" data-floor="nx" aria-label="Đóng thùng"></section>
   <!-- <section id="ktView" data-floor="nx" aria-label="Kiểm tồn"></section> -->
 </div>
 
@@ -4055,5 +4057,5 @@ monthRange(...calMonth()); render();
 if (window.claude?.use) claude.use("db").then(db => { if (!db) return; D.db = db; subscribe(); });
 })();
 </script>
-<script>if (location.pathname.split("/")[1] === "nx"){ const s = document.createElement("script"); s.src = "/nhapxuat.js"; document.body.appendChild(s); }</script>
+<script>if (location.pathname.split("/")[1] === "nx"){ for (const f of ["/dongthung-chung.js", "/nhapxuat.js", "/dongthung.js"]){ const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s); } }</script>
 </body></html>

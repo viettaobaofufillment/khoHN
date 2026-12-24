@@ -285,7 +285,8 @@ function labelPages(O, B, W, H, sum){
   return chunks.map((ch, ci) => ({ w:W, h:H, bars, mw, draw: g => {
     const t = (s, x, y, px, b, a = "left") => { g.font = font(px, b, F_LABEL); g.textAlign = a; g.textBaseline = "alphabetic"; g.fillText(s, x, y); };
     const cx = W - 8.5*k0, big = Math.max(String(B.n).length, String(O.total).length) > 3 ? 4 : 5;
-    t(String(B.n), cx, 6.5, big, true, "center"); t("--", cx, 10.2, 4.3, true, "center"); t(String(O.total), cx, 14.6, big, true, "center");
+    if (O.total){ t(String(B.n), cx, 6.5, big, true, "center"); t("--", cx, 10.2, 4.3, true, "center"); t(String(O.total), cx, 14.6, big, true, "center"); }
+    else t(String(B.n), cx, 11.5, String(B.n).length > 3 ? 6 : 8, true, "center");   // đợt đóng dở: chưa biết tổng nên chỉ in số thùng
     let y = 3 + bh + 4.2; g.font = font(4.3, true, F_LABEL); const fw = Math.min(4.3, 4.3 * (W - 2*M) / g.measureText(code).width); t(code, bx, y, fw, true);
     y += .6; for (const l of who){ y += 4.6; t(l, M, y, 4.3, true); } y = top;
     const x0 = M, x1 = W - M, line = (yy, w = .12) => { g.lineWidth = w; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); }, y0 = y;
@@ -358,6 +359,7 @@ async function tmLoad(file){
 $("tmFile").onchange = e => { tmLoad(e.target.files[0]); e.target.value = ""; };
 function dropZone(id, fn){ const d = $(id); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over"); d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); fn(e.dataTransfer.files[0]); }; }
 dropZone("tmDrop", tmLoad);
+window.NX = { readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js
 try { const v = localStorage.getItem("kho-kho-tem"); if ([...$("tmSize").options].some(o => o.value === v)) $("tmSize").value = v; } catch(_){}   // khổ tem nhớ theo từng máy
 $("tmSize").addEventListener("change", () => { try { localStorage.setItem("kho-kho-tem", $("tmSize").value); } catch(_){} });
 // vẽ lại ngay khi gõ (không đợi rời ô), để trang không xê dịch đúng lúc bấm nút

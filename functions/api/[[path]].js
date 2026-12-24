@@ -5,12 +5,15 @@
 //   GET  /api/:tầng/db/:col?w=[[f,op,v]]   → danh sách tài liệu theo điều kiện
 //   GET|PUT|PATCH|DELETE /api/:tầng/db/:col/:id
 //   POST /api/:tầng/ai                     → đọc ảnh, trả JSON
+//   GET|POST /api/nx/pack/:việc            → đóng thùng bằng PDA (lib/dongthung.js)
 // Mỗi tầng (hn1, hn2, ...) có dữ liệu riêng, không đọc/ghi lẫn nhau.
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn),
 //   ANTHROPIC_API_KEY (tuỳ chọn: có thì đọc ảnh bằng Claude, tính phí theo tài khoản Anthropic),
 //   AI (binding Workers AI: dùng khi không có key Anthropic, miễn phí trong hạn mức ngày của Cloudflare),
 //   AI_MODEL (tuỳ chọn: đổi mô hình Workers AI, mặc định WAI_MODEL bên dưới),
 //   AI_THINKING (tuỳ chọn: "1" để mô hình Workers AI suy nghĩ trước khi trả lời; chậm và tốn hạn mức hơn).
+
+import { handlePack } from "../../lib/dongthung.js";
 
 const SITES = new Set(["hn1", "hn2", "nx"]);   // thêm tầng mới vào đây; "nx" = bộ phận Nhập xuất (trang riêng như một tầng)
 // Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1;
@@ -176,6 +179,7 @@ export async function onRequest({ request, env, params }) {
       const r = await env.DB.prepare("SELECT v FROM meta WHERE k = ?").bind("version:" + site).first();
       return json({ v: r?.v ?? 0 });
     }
+    if (area === "pack" && site === "nx") return await handlePack(request, env, col);
     if (area === "db") return await handleDb(request, env, site, col, parts.length > 3 ? parts.slice(3).join("/") : undefined);
     if (area === "ai" && request.method === "POST") return await handleAi(request, env);
     return fail(404, "not_found", "Không có đường dẫn này");
