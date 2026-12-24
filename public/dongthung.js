@@ -8,7 +8,7 @@ const nf = n => (Number(n) || 0).toLocaleString("vi-VN"), cmp = (a, b) => a.loca
 const hm = t => new Date(t).toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" }), dhm = t => hm(t) + " " + new Date(t).toLocaleDateString("vi-VN", { day:"2-digit", month:"2-digit" });
 const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
 const st = (id, t, c) => { const e = $(id); if (e){ e.textContent = t || ""; e.className = "status" + (c ? " " + c : ""); } };
-const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], q:"", tmp:uid(), open:new Set() };
+const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], q:"", tmp:uid(), open:new Set(), ros:null, pick:new Set(), known:new Set(), wide:new Set() };
 try { Q.token = localStorage.getItem("dt-ql"); } catch(_){}
 const keep = t => { Q.token = t; try { t ? localStorage.setItem("dt-ql", t) : localStorage.removeItem("dt-ql"); } catch(_){} };
 
@@ -37,26 +37,71 @@ async function vLogin(msg){
   $("dlF").onsubmit = async e => { e.preventDefault(); try { const j = await call(w.setup ? "setup" : "login", w.setup ? { name:$("dlN").value, pin:$("dlP").value } : { user:$("dlU").value, pin:$("dlP").value }); keep(j.token); Q.me = j.me; await home(); } catch(x){ st("dlSt", x.message, "err"); } };
 }
 
+/* ---------- Danh sách nhân viên, chỉ đọc từ Xếp lịch tuần của 3 khu ---------- */
+const AREAS = [["nx", "Nhập xuất"], ["hn1", "Tầng 1"], ["hn2", "Tầng 2"]], OFF = { full:"nghỉ hôm nay", am:"nghỉ sáng nay", pm:"nghỉ chiều nay" };
+const clean = s => String(s || "").normalize("NFC").replace(/\s+/g, " ").trim(), key = s => clean(s).toLowerCase();
+const isoOf = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+async function readStaff(){
+  const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
+  const get = async (site, path) => { const r = await fetch(`/api/${site}/db/${path}`, { cache:"no-store" }); if (!r.ok) throw new Error("lỗi " + r.status); return (await r.json()).data; };
+  const out = await Promise.all(AREAS.map(async ([site, label]) => { try {
+    let l = (await get(site, "lichtuan/w" + isoOf(mon).replace(/-/g, "")))?.staff, old = false;
+    if (!Array.isArray(l) || !l.some(p => clean(p?.name))){ old = true; l = (await get(site, "cauhinh/lichtuan"))?.roster || []; }
+    return { site, label, old, list:l.filter(p => clean(p?.name)).map(p => ({ name:clean(p.name), off: old ? "" : OFF[p.offs?.[isoOf(now)]] ? p.offs[isoOf(now)] : "" })) };
+  } catch(_){ return { site, label, err:true, list:[] }; } }));
+  const seen = new Set(); for (const a of out) a.list = a.list.filter(p => !seen.has(key(p.name)) && seen.add(key(p.name)));   // một người ở hai khu thì chỉ hiện một lần
+  for (const a of out) for (const p of a.list){ const k = key(p.name); if (!Q.known.has(k)){ Q.known.add(k); if (a.site === "nx" && !a.old && p.off !== "full") Q.pick.add(k); } }
+  Q.ros = out;
+}
+const chip = (u, note) => `<span class="nxchip">${esc(u.name)}${note ? ` <span style="color:var(--danger)">${note}</span>` : ""} <button data-pin="${esc(u.id)}" title="Cấp mã PIN mới" style="color:var(--lav-ink)">Đổi PIN</button>${u.role === "nv" ? ` <button data-off="${esc(u.id)}" aria-label="Khóa ${esc(u.name)}">×</button>` : ""}</span>`;
+/* Vẽ danh sách đánh dấu và nhóm đã có PIN. Trạng thái đánh dấu nằm ở Q.pick, nên vẽ lại không mất. */
+function drawStaff(all){
+  if (!$("dRos")) return; const has = new Map(all.map(u => [key(u.name), u])), ros = Q.ros || [], free = ros.flatMap(a => a.list).filter(p => !has.has(key(p.name))), okAll = Q.ros && !ros.some(a => a.err), inRos = new Set(ros.flatMap(a => a.list.map(p => key(p.name))));
+  $("dRos").innerHTML = !Q.ros ? `<div class="status">Đang đọc danh sách…</div>` : ros.map(a => { const more = a.site !== "nx" && !Q.wide.has(a.site) && a.list.length > 6, l = more ? a.list.slice(0, 6) : a.list;
+    return `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div class="row" style="flex-wrap:wrap"><b>${a.label} (${a.list.length})</b>${a.list.some(p => !has.has(key(p.name)) && p.off !== "full") ? `<button class="btn sm" data-all="${a.site}">${a.old ? "Chọn hết" : "Chọn hết người đi làm hôm nay"}</button>` : ""}</div>
+      ${a.err ? `<div class="status err">Chưa đọc được danh sách khu này, bấm “Đọc lại danh sách”.</div>` : a.old && a.list.length ? `<div class="muted" style="font-size:13px">Tuần này chưa xếp lịch, đang lấy danh sách nhân viên chung nên chưa biết ai nghỉ.</div>` : !a.list.length ? `<div class="muted" style="font-size:13px">Chưa có ai trong lịch tuần.</div>` : ""}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px;margin-top:4px">${l.map(p => { const k = key(p.name), u = has.get(k); return `<label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;color:var(--ink)"><input type="checkbox" data-k="${esc(k)}" style="width:18px;height:18px;flex:none" ${u ? "checked disabled" : Q.pick.has(k) ? "checked" : ""}><span>${esc(p.name)}</span>${u ? `<span style="color:var(--mint-ink);font-size:12px;font-weight:700">${u.role === "ql" ? "quản lý" : "đã có PIN"}</span>` : p.off ? `<span class="muted" style="font-size:12px">${OFF[p.off]}</span>` : ""}</label>`; }).join("")}</div>
+      ${more ? `<button class="btn sm" data-wide="${a.site}" style="margin-top:6px">Xem thêm ${a.list.length - 6} người${n(a.list.slice(6))}</button>` : ""}</div>`; }).join("");
+  function n(l){ const c = l.filter(p => Q.pick.has(key(p.name)) && !has.has(key(p.name))).length; return c ? ` (${c} đã chọn)` : ""; }
+  const us = all.filter(u => u.role === "nv"), sel = () => free.filter(p => Q.pick.has(key(p.name))), go = () => { const c = sel().length; $("dGo").disabled = !c; $("dGo").textContent = c ? `Cấp mã PIN cho ${c} người đã chọn` : "Cấp mã PIN"; };
+  $("dHas").innerHTML = us.length ? `<div class="row" style="flex-wrap:wrap;margin-top:12px"><b style="font-size:13px">Đã có mã PIN (${us.length})</b>${us.map(u => chip(u, okAll && !inRos.has(key(u.name)) ? "không có trong lịch tuần" : "")).join("")}</div>` : "";
+  go();
+  for (const c of $("dRos").querySelectorAll("[data-k]")) c.onchange = () => { Q.pick[c.checked ? "add" : "delete"](c.dataset.k); go(); };
+  for (const b of $("dRos").querySelectorAll("[data-wide]")) b.onclick = () => { Q.wide.add(b.dataset.wide); drawStaff(all); };
+  for (const b of $("dRos").querySelectorAll("[data-all]")) b.onclick = () => { for (const p of ros.find(a => a.site === b.dataset.all).list) if (p.off !== "full") Q.pick.add(key(p.name)); Q.wide.add(b.dataset.all); drawStaff(all); };
+  run("dGo", "dUs", () => addUsers(sel().map(p => p.name), "nv"));
+  bindUsers(all);
+}
+async function addUsers(names, role){ const j = await call("users", { names, role }); Q.pins = j.added; await home(); st("dUs", `Đã thêm ${j.added.length} người.` + (j.skipped ? ` ${j.skipped} tên đã có, bỏ qua.` : ""), "ok"); if (j.added.length) $("dPins").scrollIntoView({ block:"center" }); }
+function bindUsers(all){
+  for (const b of V.querySelectorAll("[data-pin]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.pin); if (!confirm(`Cấp mã PIN mới cho ${u.name}? Mã cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; try { Q.pins = [{ name:u.name, pin:(await call("pin", { user:u.id })).pin }]; pins(); $("dPins").scrollIntoView({ block:"center" }); } catch(e){ st("dUs", e.message, "err"); } };
+  for (const b of V.querySelectorAll("[data-off]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.off); if (!confirm(`Khóa ${u.name}? Người này không đăng nhập được nữa, các thùng đã đóng vẫn giữ tên.`)) return; try { await call("off", { user:u.id }); Q.pick.delete(key(u.name)); await home(); } catch(e){ st("dUs", e.message, "err"); } };
+}
+
 /* ---------- Danh sách đợt, nhân viên ---------- */
 async function home(){
-  if (!Q.me) Q.me = (await call("me")).me; Q.job = null; Q.jobs = (await call("jobs")).jobs; const all = (await call("who")).users, us = all.filter(u => u.role === "nv"), qs = all.filter(u => u.role === "ql");
+  if (!Q.me) Q.me = (await call("me")).me; Q.job = null; Q.jobs = (await call("jobs")).jobs; const all = (await call("who")).users, qs = all.filter(u => u.role === "ql");
   V.innerHTML = `<div class="card"><div class="row"><h2>Đợt xuất kho</h2><span class="spacer"></span><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a><button class="btn sm" id="dOut">Thoát</button></div>
       ${Q.jobs.length ? `<div class="tblwrap"><table><thead><tr><th>Đợt</th><th>Tạo lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>${Q.jobs.map(j => `<tr><td><b>${esc(j.name)}</b></td><td>${dhm(j.created_at)}</td><td>${j.status === "mo" ? "Đang làm" : "Đã kết thúc"}</td><td class="r"><button class="btn sm" data-j="${esc(j.id)}">Mở</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Chưa có đợt nào. Chọn file tồn kho ở dưới để tạo.</div>`}</div>
     <div class="card"><h2>Tạo đợt mới từ file</h2><div class="muted" style="font-size:13px">File cần có SKU, mã kệ và số lượng. Nhận cả kiểu một ô nhiều kệ (<b>500-01-02*59, 500-02-01*117</b>) và thùng đã ghi sẵn (<b>k7-50, k8-50</b>).</div>
       <div class="drop" id="dDrop"><div class="txt"><b id="dName">Kéo file vào đây</b><div class="muted" style="font-size:13px">.xlsx, .xls hoặc .csv</div></div><label class="btn primary">⬆ Chọn file<input type="file" id="dFile" accept=".xlsx,.xls,.csv" hidden></label></div><div class="status" id="dSt" role="status"></div><div id="dPv"></div></div>
-    <div class="card"><h2>Nhân viên đóng thùng (${us.length})</h2><div class="muted" style="font-size:13px">Thêm tên thì web tự cấp mã PIN. Mã chỉ hiện <b>một lần</b>, chép đưa cho từng người.</div>
-      <div id="dPins"></div><div class="row" style="flex-wrap:wrap">${us.map(u => `<span class="nxchip">${esc(u.name)} <button data-pin="${esc(u.id)}" title="Cấp mã PIN mới" style="color:var(--lav-ink)">Đổi PIN</button> <button data-off="${esc(u.id)}" aria-label="Khóa ${esc(u.name)}">×</button></span>`).join("")}</div>
-      <div class="row" style="flex-wrap:wrap"><b style="font-size:13px">Quản lý</b>${qs.map(u => `<span class="nxchip">${esc(u.name)} <button data-pin="${esc(u.id)}" title="Cấp mã PIN mới" style="color:var(--lav-ink)">Đổi PIN</button></span>`).join("")}</div>${qs.length < 2 ? `<div class="muted" style="font-size:13px">Nên có ít nhất 2 quản lý, để một người quên mã PIN thì người kia đổi giúp.</div>` : ""}
-      <div class="nxopts"><label style="flex:1">Thêm người, mỗi dòng một tên<textarea id="dNew" rows="3" style="border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 10px;font:inherit"></textarea></label><label>Vai trò<select id="dRole"><option value="nv">Nhân viên</option><option value="ql">Quản lý</option></select></label><button class="btn" id="dAdd">Thêm</button></div><div class="status" id="dUs" role="status"></div></div>`;
+    <div class="card"><div class="row"><h2>Nhân viên đóng thùng</h2><span class="spacer"></span><button class="btn sm" id="dRe">Đọc lại danh sách</button></div><div class="muted" style="font-size:13px">Tự lấy từ Xếp lịch tuần này. Đánh dấu người đi đóng thùng rồi bấm cấp mã PIN. Mã chỉ hiện <b>một lần</b>, chép đưa cho từng người.</div>
+      <div id="dPins"></div><div id="dRos"></div>
+      <div class="row" style="flex-wrap:wrap;margin-top:14px"><button class="btn primary" id="dGo" disabled>Cấp mã PIN</button><button class="btn sm" id="dMore" aria-expanded="false" aria-controls="dForm">Thêm người ngoài danh sách</button></div>
+      <div class="nxopts" id="dForm" hidden><label style="flex:1">Thêm người, mỗi dòng một tên<textarea id="dNew" rows="3" style="border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 10px;font:inherit"></textarea></label><label>Vai trò<select id="dRole"><option value="nv">Nhân viên</option><option value="ql">Quản lý</option></select></label><button class="btn" id="dAdd">Thêm</button></div><div class="status" id="dUs" role="status"></div>
+      <div id="dHas"></div>
+      <div class="row" style="flex-wrap:wrap;margin-top:8px"><b style="font-size:13px">Quản lý</b>${qs.map(u => chip(u)).join("")}</div>${qs.length < 2 ? `<div class="muted" style="font-size:13px">Nên có ít nhất 2 quản lý, để một người quên mã PIN thì người kia đổi giúp. Bấm “Thêm người ngoài danh sách”, chọn vai trò Quản lý.</div>` : ""}</div>`;
   pins();
   run("dOut", "dSt", async () => { await call("logout", {}).catch(() => {}); keep(null); Q.me = null; await vLogin(); });
   for (const b of V.querySelectorAll("[data-j]")) b.onclick = () => openJob(b.dataset.j).catch(e => st("dSt", e.message, "err"));
-  run("dAdd", "dUs", async () => { const names = $("dNew").value.split("\n").map(s => s.trim()).filter(Boolean); if (!names.length) return st("dUs", "Chưa gõ tên nào.", "err"); const j = await call("users", { names, role:$("dRole").value }); Q.pins = j.added; await home(); st("dUs", `Đã thêm ${j.added.length} người.` + (j.skipped ? ` ${j.skipped} tên đã có, bỏ qua.` : ""), "ok"); });
-  for (const b of V.querySelectorAll("[data-pin]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.pin); if (!confirm(`Cấp mã PIN mới cho ${u.name}? Mã cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; try { Q.pins = [{ name:u.name, pin:(await call("pin", { user:u.id })).pin }]; pins(); } catch(e){ st("dUs", e.message, "err"); } };
-  for (const b of V.querySelectorAll("[data-off]")) b.onclick = async () => { const u = us.find(x => x.id === b.dataset.off); if (!confirm(`Khóa ${u.name}? Người này không đăng nhập được nữa, các thùng đã đóng vẫn giữ tên.`)) return; try { await call("off", { user:u.id }); await home(); } catch(e){ st("dUs", e.message, "err"); } };
+  run("dAdd", "dUs", async () => { const names = $("dNew").value.split("\n").map(s => s.trim()).filter(Boolean); if (!names.length) return st("dUs", "Chưa gõ tên nào.", "err"); await addUsers(names, $("dRole").value); });
+  $("dMore").onclick = () => { const f = $("dForm"); f.hidden = !f.hidden; $("dMore").setAttribute("aria-expanded", String(!f.hidden)); if (!f.hidden) $("dNew").focus(); };
+  const box = $("dRos"), load = async () => { await readStaff(); if (box.isConnected) drawStaff(all); };
+  run("dRe", "dUs", async () => { await load(); const bad = Q.ros.filter(a => a.err); st("dUs", bad.length ? "Chưa đọc được: " + bad.map(a => a.label).join(", ") + "." : "Đã đọc lại danh sách.", bad.length ? "err" : "ok"); });
+  drawStaff(all); load();
   $("dFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; loadFile(f); }; N.dropZone("dDrop", loadFile);
 }
-function pins(){ $("dPins").innerHTML = Q.pins.length ? `<div class="tblwrap" style="max-width:420px"><table><thead><tr><th>Tên</th><th>Mã PIN</th></tr></thead><tbody>${Q.pins.map(p => `<tr><td>${esc(p.name)}</td><td><b style="font-size:18px;letter-spacing:2px">${p.pin}</b></td></tr>`).join("")}</tbody></table></div>` : ""; }
+function pins(){ $("dPins").innerHTML = Q.pins.length ? `<div class="tblwrap" style="max-width:420px"><table style="min-width:0;width:100%"><thead><tr><th>Tên</th><th>Mã PIN</th></tr></thead><tbody>${Q.pins.map(p => `<tr><td>${esc(p.name)}</td><td><b style="font-size:18px;letter-spacing:2px">${p.pin}</b></td></tr>`).join("")}</tbody></table></div>` : ""; }
 
 /* ---------- Đọc file tồn / file xuất ---------- */
 const DEF = {
