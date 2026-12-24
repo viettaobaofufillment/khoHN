@@ -815,3 +815,10 @@
 - Người có mã PIN mà không còn trong lịch tuần: chỉ báo, không tự khóa.
 - Sửa lỗi có từ bản trước: cột mã PIN bị cắt, chỉ thấy 2 số.
 - Không sửa dữ liệu trên web.
+
+## 24/12/2026 17:19 — Đóng thùng: thời gian làm của từng người (commit 70e1a36, đã lên web)
+- Người dùng hỏi xem được thời gian xử lý của từng người không, dặn trừ giờ nghỉ 9:45–10:00 và 15:00–15:15; duyệt hình minh họa rồi mới làm. Trừ thêm nghỉ trưa 12:00–13:00 theo Lịch công.
+- Chỉ sửa public/dongthung.js, không đăng lại functions. Tính từ pack_ev: mở thùng tới đóng xong, cộng từng đoạn giữa hai thao tác trong cùng ngày (thùng để qua đêm không tính cả đêm). Có bảng từng người, cột "Mở lúc" và "Mất" ở bảng thùng, trang "Thời gian" trong Excel.
+- Giới hạn: PDA mất mạng thì giờ là lúc có mạng lại. Máy PDA có gửi giờ thao tác (cat) nhưng máy chủ chưa lưu.
+- Trước đó người dùng nhờ giả lập một phiếu: chạy trên máy thử rồi gửi ảnh, tem, Excel; không ghi phiếu mẫu vào web.
+- Không sửa dữ liệu trên web. Tới lúc này web chưa có quản lý nào, người dùng cần vào đặt mã PIN.
