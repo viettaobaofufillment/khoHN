@@ -829,3 +829,12 @@
 - Người dùng đã tự đặt quản lý và tạo đợt "Xuất kho 24/12/2026" (2216 · 1224, 16.044 cái, bắt đầu từ thùng 1). Đã nhắc: kho có 108 thùng cũ đánh số tới 157 nên in tem từ 158; đợt này không gồm thùng cũ, muốn gộp thì tạo lại từ file cốc gốc.
 - Đã giải thích: thiếu thùng thì in thêm tem số tiếp theo, không phải chia lại dãy; thùng không vừa thì gõ đúng số vừa bỏ, đóng rồi mở thùng khác; số thùng đi theo tem.
 - Không sửa dữ liệu trên web.
+
+## 24/12/2026 17:54 — Đóng thùng: bấm "Đóng thùng" là tem tự in, không cần in sẵn tem số (commit 01c1fd3, đã lên web)
+- Người dùng yêu cầu, duyệt hình minh họa, trả lời máy in nối máy tính Windows ("Nối máy tính, làm đi").
+- PDA: bấm "Mở thùng mới", máy chủ tự cấp số (nối tiếp số lớn nhất, không thấp hơn "Thùng mới đánh số từ" và tem số đã in sẵn). Đóng xong hiện số thùng thật to; quét thử tem vừa dán không bắt buộc, nhầm thùng thì báo. Quét tem số in sẵn vẫn dùng được.
+- Trạm in tem: /nx/?tram=1 (file public/tramin.js), quản lý nhập PIN một lần, máy đó chỉ giữ quyền in (vai trò "in", 180 ngày). Hỏi máy chủ 3 giây một lần (rảnh quá 10 phút thì 8 giây). Muốn không hiện hộp hỏi in thì mở bằng file .bat tải trong trang (Chrome/Edge --kiosk-printing, hồ sơ riêng), máy in tem phải là máy in mặc định của Windows và khổ 100x150.
+- Tem có thêm dòng "Người đóng". Máy in không báo lại được là giấy đã ra chưa, nên trang chỉ ghi "Đã gửi máy in"; tem không ra thì bấm In lại.
+- D1 kho-hn: thêm bảng pack_prt (hàng chờ in, trống). Đăng lại functions: deployment 86ead3f5 (bản trước 2851125d; quay lại bản đó thì phải trả cả public/ về 2946518).
+- Đã thử: bộ kiểm tra luồng mới 40, luồng cũ 41, nhân viên 30 + 27, thời gian 13 đều đạt; Chrome --kiosk-printing in qua máy in ảo trên Linux ra đủ 4 tem không hỏi.
+- Còn dở: chưa thử file .bat trên Windows, chưa thử máy in tem và PDA thật của kho. Đợt "Xuất kho 24/12/2026" vẫn đang đánh số từ 1, người dùng cần sửa thành 158 ở mục In tem trong đợt.
