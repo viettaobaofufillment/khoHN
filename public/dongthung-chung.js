@@ -18,7 +18,8 @@ function fold(lines, evs) {
     else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; b.items.delete(e.ref); b.total += e.qty; if (l) l.got += e.qty; if (b.reopened) S.log.push(e); }
     else if (e.type === "close") { if (b) { b.status = "done"; b.closed = e.at; b.closedBy = e.user; } }
     else if (e.type === "reopen") { if (b) { b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
-    else if (e.type === "print") { if (b) b.printed = true; }
+    else if (e.type === "print") { if (b) { b.printed = true; b.printedAt = e.at; } }
+    else if (e.type === "reprint") { if (b) b.printed = false; }
     else if (e.type === "short") { if (l) l.short = { user: e.user, at: e.at }; }
     else if (e.type === "unshort") { if (l) l.short = null; }
     else if (e.type === "issue") { var n = {}; try { n = JSON.parse(e.note); } catch (_) {} S.issues.set(e.uid, { uid: e.uid, user: e.user, at: e.at, loc: n.loc, code: n.code, settled: null }); }

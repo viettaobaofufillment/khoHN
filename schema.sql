@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS pack_line (job TEXT NOT NULL, id INTEGER NOT NULL, lo
 CREATE TABLE IF NOT EXISTS pack_box (job TEXT NOT NULL, no INTEGER NOT NULL, user TEXT NOT NULL, status TEXT NOT NULL, luid TEXT NOT NULL, PRIMARY KEY (job, no));
 -- mỗi người chỉ mở một thùng một lúc
 CREATE UNIQUE INDEX IF NOT EXISTS pack_box_open ON pack_box (job, user) WHERE status = 'open';
+-- hàng chờ in của trạm in tem: đóng thùng thì thêm, trạm in nhận thì xóa
+CREATE TABLE IF NOT EXISTS pack_prt (job TEXT NOT NULL, box INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY (job, box));
 -- nhật ký thao tác: chỉ thêm, không sửa
 CREATE TABLE IF NOT EXISTS pack_ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL UNIQUE, job TEXT NOT NULL, at TEXT NOT NULL, user TEXT NOT NULL, type TEXT NOT NULL, box INTEGER, line INTEGER, qty INTEGER, ref TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS pack_ev_job ON pack_ev (job, seq);

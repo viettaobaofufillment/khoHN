@@ -279,7 +279,7 @@ function labelPages(O, B, W, H, sum){
   const layout = s => { const fs = 4.3 * s, lh = fs * 1.08, inner = W - 2*M - 1.6;
     return { fs, lh, items: B.items.map(it => { MG.font = font(fs, false, F_LABEL); const a = wrapText(MG, it.sku, inner), nameL = it.name ? wrapText(MG, it.name, inner - 15*k0*s, 2) : [], ls = [...a, ...nameL];
       if (!nameL.length && MG.measureText(a[a.length-1]).width > inner - 15*k0*s) ls.push(""); return { ls, qty:it.qty, h: ls.length * lh + .8 * s }; }) }; };
-  MG.font = font(4.3, true, F_LABEL); const who = wrapText(MG, [O.cust, O.custN].filter(Boolean).join("-"), W - 2*M, 2), top = 3 + bh + 5 + who.length * 4.6 + 1, bot = H - 2 - (sum ? 6 : 0);
+  MG.font = font(4.3, true, F_LABEL); const who = wrapText(MG, [O.cust, O.custN].filter(Boolean).join("-"), W - 2*M, 2), top = 3 + bh + 5 + who.length * 4.6 + 1, bot = H - 2 - (sum ? 6 : 0) - (B.who ? 5.5 : 0);
   let L, room; for (const s of [1, .9, .8, .72]){ L = layout(s); room = bot - top - L.lh * 1.15; if (L.items.reduce((a, x) => a + x.h, 0) <= room) break; }
   const chunks = [[]]; let used = 0; for (const it of L.items){ if (used + it.h > room && chunks[chunks.length-1].length){ chunks.push([]); used = 0; } chunks[chunks.length-1].push(it); used += it.h; }
   return chunks.map((ch, ci) => ({ w:W, h:H, bars, mw, draw: g => {
@@ -294,6 +294,7 @@ function labelPages(O, B, W, H, sum){
     y += L.lh * 1.15; line(y);
     for (const it of ch){ it.ls.forEach((l, i) => t(l, x0 + .6, y + L.lh * (i + .85), L.fs, false)); t(String(it.qty), x1 - .8, y + L.lh * (it.ls.length - .15), L.fs, true, "right"); y += it.h; line(y); }
     g.lineWidth = .12; for (const x of [x0, x1]){ g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y); g.stroke(); }
+    if (B.who){ g.font = font(4, false, F_LABEL); const s = "Người đóng: " + B.who; t(s, x0 + .6, H - (sum ? 8.6 : 3), Math.min(4, 4 * (W - 2*M - 1.4) / g.measureText(s).width), false); }   // tem trạm in: biết của ai khi nhiều tem ra liền nhau
     if (sum) { t(`Tổng: ${B.items.length} SKU`, x0 + .6, H - 3, 4.3, true); t(String(B.pcs), x1 - .8, H - 3, 4.8, true, "right"); }
   } }));
 }
@@ -359,7 +360,7 @@ async function tmLoad(file){
 $("tmFile").onchange = e => { tmLoad(e.target.files[0]); e.target.value = ""; };
 function dropZone(id, fn){ const d = $(id); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over"); d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); fn(e.dataTransfer.files[0]); }; }
 dropZone("tmDrop", tmLoad);
-window.NX = { readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js
+window.NX = { paint, readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js
 try { const v = localStorage.getItem("kho-kho-tem"); if ([...$("tmSize").options].some(o => o.value === v)) $("tmSize").value = v; } catch(_){}   // khổ tem nhớ theo từng máy
 $("tmSize").addEventListener("change", () => { try { localStorage.setItem("kho-kho-tem", $("tmSize").value); } catch(_){} });
 // vẽ lại ngay khi gõ (không đợi rời ô), để trang không xê dịch đúng lúc bấm nút
