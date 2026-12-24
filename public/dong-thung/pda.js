@@ -141,7 +141,7 @@ function confirmQty() {
 function askShort() { var l = lineOf(item); if (qty !== "") return err("Chưa bỏ vào thùng", "Bỏ " + qty + " cái đang gõ vào thùng trước, rồi mới báo hết."); ask("Kệ hết hàng?", l.sku + " ở kệ " + l.loc + "\nHệ thống " + nf(l.qty) + ", đã lấy " + nf(l.got) + ", thiếu " + nf(l.qty - l.got) + ".", "Đúng, kệ hết hàng", function () { closeLayer(); push({ type: "short", line: l.id }); item = null; if (cur && cur.ids.every(function (i) { return D.isDone(lineOf(i)); })) cur = null; toast("Đã ghi thiếu"); draw(); }); }
 
 /* ---------- Lớp phủ ---------- */
-function layer(kind, html, btns) { openLayer = kind; var el = $("layer"); el.innerHTML = "<div class='over" + (kind === "err" ? "" : " w") + "'>" + html + "</div>"; btns.forEach(function (b) { var x = document.createElement("button"); x.className = "btn " + b[1]; x.textContent = b[0]; x.onclick = b[2]; el.firstChild.appendChild(x); }); focus(); }
+function layer(kind, html, btns) { openLayer = kind; $("toast").hidden = true; var el = $("layer"); el.innerHTML = "<div class='over" + (kind === "err" ? "" : " w") + "'>" + html + "</div>"; btns.forEach(function (b) { var x = document.createElement("button"); x.className = "btn " + b[1]; x.textContent = b[0]; x.onclick = b[2]; el.firstChild.appendChild(x); }); focus(); }
 function closeLayer() { openLayer = null; $("layer").innerHTML = ""; }
 function err(t, m) { sound(false); layer("err", "<h2>" + esc(t) + "</h2><p>" + esc(m) + "</p><div class='sp'></div>", [["Đã hiểu", "", function () { closeLayer(); draw(); }]]); }
 function ask(t, m, yes, fn) { layer("ask", "<h2>" + esc(t) + "</h2><p>" + esc(m) + "</p><div class='sp'></div>", [[yes, "pk", fn], ["Quay lại", "", function () { closeLayer(); draw(); }]]); }
