@@ -30,7 +30,7 @@ async function vLogin(msg){
   V.innerHTML = `<div class="card"><h2>Đóng thùng bằng PDA</h2><div class="status" id="dlSt">Đang tải…</div></div>`;
   let w; try { w = await call("who"); } catch(e){ st("dlSt", "Chưa dùng được: " + e.message, "err"); return; }
   const ql = w.users.filter(u => u.role === "ql");
-  V.innerHTML = `<div class="card"><h2>Đóng thùng bằng PDA</h2><div class="muted" style="font-size:13px">${w.setup ? "Lần đầu dùng: đặt tên và mã PIN cho quản lý. Mã này xem được toàn bộ đợt xuất và mở lại thùng, chỉ đưa cho người quản lý." : "Phần này dành cho quản lý. Nhân viên mở trang <b>/dong-thung/</b> trên PDA."}</div>
+  V.innerHTML = `<div class="card"><div class="row"><h2>Đóng thùng bằng PDA</h2><span class="spacer"></span><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a></div><div class="muted" style="font-size:13px">${w.setup ? "Lần đầu dùng: đặt tên và mã PIN cho quản lý. Mã này xem được toàn bộ đợt xuất và mở lại thùng, chỉ đưa cho người quản lý." : "Phần này dành cho quản lý. Nhân viên đóng thùng thì bấm “Mở trang PDA”."}</div>
     <form class="nxopts" id="dlF">${w.setup ? `<label>Tên quản lý<input type="text" id="dlN" required maxlength="60"></label>` : `<label>Quản lý<select id="dlU">${ql.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label>`}
     <label>Mã PIN (4–6 số)<input type="password" id="dlP" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="off"></label><button class="btn primary">${w.setup ? "Tạo quản lý" : "Vào"}</button></form><div class="status" id="dlSt" role="status"></div></div>`;
   if (msg) st("dlSt", msg);
@@ -40,7 +40,7 @@ async function vLogin(msg){
 /* ---------- Danh sách đợt, nhân viên ---------- */
 async function home(){
   if (!Q.me) Q.me = (await call("me")).me; Q.job = null; Q.jobs = (await call("jobs")).jobs; const all = (await call("who")).users, us = all.filter(u => u.role === "nv"), qs = all.filter(u => u.role === "ql");
-  V.innerHTML = `<div class="card"><div class="row"><h2>Đợt xuất kho</h2><span class="spacer"></span><button class="btn sm" id="dOut">Thoát</button></div>
+  V.innerHTML = `<div class="card"><div class="row"><h2>Đợt xuất kho</h2><span class="spacer"></span><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a><button class="btn sm" id="dOut">Thoát</button></div>
       ${Q.jobs.length ? `<div class="tblwrap"><table><thead><tr><th>Đợt</th><th>Tạo lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>${Q.jobs.map(j => `<tr><td><b>${esc(j.name)}</b></td><td>${dhm(j.created_at)}</td><td>${j.status === "mo" ? "Đang làm" : "Đã kết thúc"}</td><td class="r"><button class="btn sm" data-j="${esc(j.id)}">Mở</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Chưa có đợt nào. Chọn file tồn kho ở dưới để tạo.</div>`}</div>
     <div class="card"><h2>Tạo đợt mới từ file</h2><div class="muted" style="font-size:13px">File cần có SKU, mã kệ và số lượng. Nhận cả kiểu một ô nhiều kệ (<b>500-01-02*59, 500-02-01*117</b>) và thùng đã ghi sẵn (<b>k7-50, k8-50</b>).</div>
       <div class="drop" id="dDrop"><div class="txt"><b id="dName">Kéo file vào đây</b><div class="muted" style="font-size:13px">.xlsx, .xls hoặc .csv</div></div><label class="btn primary">⬆ Chọn file<input type="file" id="dFile" accept=".xlsx,.xls,.csv" hidden></label></div><div class="status" id="dSt" role="status"></div><div id="dPv"></div></div>
