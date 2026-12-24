@@ -799,3 +799,4 @@
 - Đã thử trên máy (dữ liệu giả lập và file xuất thật của người dùng): 56 kiểm tra máy chủ, 41 kiểm tra giao diện, tải 30 máy cùng lúc, đều đạt. Chưa thử trên PDA thật và chưa biết mã quét ra có trùng SKU / mã kệ trong file không.
 - Muốn đưa lên web thật (khi người dùng đồng ý): chạy schema.sql trên D1 kho-hn, đăng lại functions, rồi merge vào nhánh claude/adoring-pascal-k6jx2b. Đăng lại functions sẽ bật luôn bảng kiemton (tab Kiểm tồn vẫn ẩn).
 - Không sửa dữ liệu nào trên web.
+- Bổ sung (commit abfcf98): cảnh báo trên PDA không bị dòng báo xanh che; chạy lại 41 kiểm tra giao diện đều đạt. Vẫn chưa lên web.
