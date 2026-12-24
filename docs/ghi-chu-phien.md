@@ -800,3 +800,10 @@
 - Muốn đưa lên web thật (khi người dùng đồng ý): chạy schema.sql trên D1 kho-hn, đăng lại functions, rồi merge vào nhánh claude/adoring-pascal-k6jx2b. Đăng lại functions sẽ bật luôn bảng kiemton (tab Kiểm tồn vẫn ẩn).
 - Không sửa dữ liệu nào trên web.
 - Bổ sung (commit abfcf98): cảnh báo trên PDA không bị dòng báo xanh che; chạy lại 41 kiểm tra giao diện đều đạt. Vẫn chưa lên web.
+
+## 24/12/2026 16:43 — Đóng thùng bằng PDA ĐÃ LÊN WEB THẬT (commit aefe1b1)
+- Người dùng bảo đẩy luôn vào Nhập xuất, không làm link thử riêng.
+- D1 kho-hn: thêm các bảng pack_user, pack_sess, pack_job, pack_line, pack_box, pack_ev (trống). Không đụng bảng docs, meta.
+- Đăng lại functions: deployment 2851125d (bản trước là 2e1ec369, cần thì quay lại bản này). Bảng kiemton cũng được phép dùng từ bản này, nhưng tab Kiểm tồn vẫn ẩn.
+- /nx/ có tab "Đóng thùng" cho quản lý; nhân viên dùng /dong-thung/. Lần đầu mở tab phải đặt tên và mã PIN quản lý, ai mở trước thì đặt được.
+- Còn dở: chưa thử trên PDA thật; chưa biết mã quét ra có trùng SKU / mã kệ trong file không (khác thì dùng "Bảng mã vạch và SKU" trong tab). Chưa in và quét thử tem ở kho.
