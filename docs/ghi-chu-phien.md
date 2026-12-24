@@ -822,3 +822,10 @@
 - Giới hạn: PDA mất mạng thì giờ là lúc có mạng lại. Máy PDA có gửi giờ thao tác (cat) nhưng máy chủ chưa lưu.
 - Trước đó người dùng nhờ giả lập một phiếu: chạy trên máy thử rồi gửi ảnh, tem, Excel; không ghi phiếu mẫu vào web.
 - Không sửa dữ liệu trên web. Tới lúc này web chưa có quản lý nào, người dùng cần vào đặt mã PIN.
+
+## 24/12/2026 17:33 — Đóng thùng: chọn nhân viên ngay trong đợt (commit ffe7a69, đã lên web)
+- Người dùng mở đợt xuất và không tìm thấy danh sách nhân viên (nằm ở màn hình "Các đợt"). Duyệt hình rồi mới làm.
+- Chưa có ai thì phần chọn nhân viên mở sẵn trong đợt; cấp mã xong thì thu lại, còn nút "Thêm người". Bảng "Ai đang làm gì" có nút "Đổi PIN". Màn hình ngoài giữ nguyên. Chỉ sửa public/dongthung.js.
+- Người dùng đã tự đặt quản lý và tạo đợt "Xuất kho 24/12/2026" (2216 · 1224, 16.044 cái, bắt đầu từ thùng 1). Đã nhắc: kho có 108 thùng cũ đánh số tới 157 nên in tem từ 158; đợt này không gồm thùng cũ, muốn gộp thì tạo lại từ file cốc gốc.
+- Đã giải thích: thiếu thùng thì in thêm tem số tiếp theo, không phải chia lại dãy; thùng không vừa thì gõ đúng số vừa bỏ, đóng rồi mở thùng khác; số thùng đi theo tem.
+- Không sửa dữ liệu trên web.
