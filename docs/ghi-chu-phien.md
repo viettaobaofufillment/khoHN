@@ -807,3 +807,11 @@
 - Đăng lại functions: deployment 2851125d (bản trước là 2e1ec369, cần thì quay lại bản này). Bảng kiemton cũng được phép dùng từ bản này, nhưng tab Kiểm tồn vẫn ẩn.
 - /nx/ có tab "Đóng thùng" cho quản lý; nhân viên dùng /dong-thung/. Lần đầu mở tab phải đặt tên và mã PIN quản lý, ai mở trước thì đặt được.
 - Còn dở: chưa thử trên PDA thật; chưa biết mã quét ra có trùng SKU / mã kệ trong file không (khác thì dùng "Bảng mã vạch và SKU" trong tab). Chưa in và quét thử tem ở kho.
+
+## 24/12/2026 16:54 — Đóng thùng: tự đọc danh sách nhân viên (commit d776632, đã lên web)
+- Người dùng duyệt hình minh họa rồi mới làm. Chỉ sửa public/dongthung.js, không đăng lại functions.
+- Tab Đóng thùng đọc lichtuan tuần này của nx, hn1, hn2 (chỉ đọc). Tuần chưa có lịch thì lấy cauhinh/lichtuan. Một tên ở nhiều khu chỉ hiện một lần, ưu tiên Nhập xuất.
+- Nhập xuất đánh dấu sẵn người đi làm hôm nay; Tầng 1 và Tầng 2 để trống. Bấm một nút để cấp mã PIN cho người đã chọn; ai có mã rồi thì giữ mã cũ.
+- Người có mã PIN mà không còn trong lịch tuần: chỉ báo, không tự khóa.
+- Sửa lỗi có từ bản trước: cột mã PIN bị cắt, chỉ thấy 2 số.
+- Không sửa dữ liệu trên web.
