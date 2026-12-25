@@ -952,3 +952,10 @@
 - Nhật ký vận hành đơn không có cột mã khách. Đuôi mã ERP Order# (sau dấu "-") tách được nhóm khách: 9829 = BS-ZYHN1013. Các đuôi còn lại (9385, 9798, 12331, 6960, 3252, 15409, 5769, 16236, không đuôi) chưa biết là nhà nào.
 - Báo cáo Tầng 1 tuần 18–24/12 đã thêm mục "Nhà hàng nặng" cho 1013. Các bảng xếp hạng chưa trừ hàng to. Script: scratchpad hs2/kh2.py, hs2/k1013.py.
 - Chờ người dùng: mã ứng với WE, 8063, 8020, 8037, hoặc file đơn có cột mã khách.
+
+## 25/12/2026 — Mã khách theo đuôi ERP, đơn khó đóng bàn (không đổi code, không đổi dữ liệu web)
+- Đuôi ERP Order# → chủ hàng (người dùng tra): 6960 = 8028-DNLH, 16236 = 8064, 15409 = 8027-HWB, 3252 = 8067-DHD, 5769 = BS-ZYHN1004, 12331 = 8063-RUISHI, 9798 = 8042-MW, 9829 = BS-ZYHN1013, không đuôi = BS-ZYHN1011 (mới tra một đơn). 9385 chưa rõ nhà.
+- Người dùng: 8064, 1011, 8027, 8067, 1004, 8042 không phải hàng nặng; 8042 nhiều đơn bọc chống sốc nên lâu. 8030 (đèn) có SKU 30w phải bọc. **Đơn nào phải bọc đều đóng bàn; đơn WE trên 2 sản phẩm cũng đóng bàn.** Không so bàn với máy.
+- Hệ số đóng bàn so cùng một người với hàng thường: 1013 3,6; 9385 2,9; 8042 1,6; 8063 1,05. Nhặt: 1013 2,1; 8063 1,3. Không lấy trung bình thô theo nhà, vì người ngồi Bàn 8 chậm hơn làm 8063 trông lâu hơn thật.
+- Báo cáo Tầng 1 tuần 18–24/12 đã thêm cột Quy đổi ở bảng nhặt hàng và đóng bàn, xếp hạng lại. Script: scratchpad hs2/kh8.py.
+- Chờ người dùng: đuôi 9385 là nhà nào; mã của WE, 8020, 8037, 8030 trong nhật ký.
