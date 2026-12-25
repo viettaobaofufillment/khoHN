@@ -1092,3 +1092,9 @@
 - Đang để chuột trong danh sách thì không xếp lại dòng; ô chọn hết chỉ chọn người đang hiện, đổi lọc thì người bị ẩn tự bỏ chọn.
 - Không đăng lại functions, không sửa dữ liệu, không đổi trang PDA. Đã thử trên máy chủ thử: trạng thái và lọc, luồng quản lý cũ (n1), xem Excel đều đạt.
 - Người dùng chọn để nguyên cách đánh số thùng, không dùng lại số lẻ (100, 173, 174, 186).
+
+## 25/12/2026 — Báo cáo Tầng 1: thêm vị trí ngày 20/12 (không đổi code, không đổi dữ liệu web)
+- Người dùng gửi sơ đồ 20/12: M6 Tố Như; M4 Thanh Tâm, Phương Thảo; M2 Phương Thảo; B8 Tiến Anh; B9 Xuân; B7 Thùy Dương; B13 Quang Thắng; Đơn bộ Quyết; nhặt Huyền Trang, Khiêm, Duy Hiếu, Thu Hà; Cửa phát Phúc Trường.
+- Cách tính (suy ra từ nhật ký, người dùng chưa xác nhận): Phương Thảo tính cả ngày ở M2; Huyền Trang nhặt đến 14h rồi đóng 635 đơn, tính ở M4 vì Thanh Tâm đóng đơn cuối lúc 13:56. Quang Thắng nghỉ ốm 20/12, nhật ký không có đơn nào.
+- Báo cáo và biểu đồ đã tính lại. Đóng máy: Tố Như 192 đơn/giờ (nhất), Thu Hà 165; mức chung 142. Đóng bàn: Thùy Dương 106, quy đổi 132 (nhất); mức chung 75, quy đổi 88. Đơn chưa vào bảng còn 1.181 (trước 5.518).
+- Lịch tuần `w20261214` trên web ngày 20/12 vẫn trống vị trí. Chưa điền, chờ người dùng cho phép. Lịch web ghi Quyết nghỉ 20/12 nhưng sơ đồ có Quyết ở Đơn bộ.
