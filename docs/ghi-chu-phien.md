@@ -855,3 +855,8 @@
 - hn1 hotro, sửa tại chỗ (giữ id, bỏ giờ Đi–Về, src "hieu-suat"; bản sao: scratchpad hs2/fix6_before.json): Tiến Anh 19/12 2h; Huyền Trang, Mạnh Khiêm 21/12 1,5h; Ngọc Huyền 21/12 1,5h, đổi sang Vận Đơn Tầng 1; 23/12 hàng hoàn: Thanh Tâm 1,6h, Ngọc Huyền 1,65h (mỗi người gồm 1h tăng ca).
 - Từ 18/12, tăng ca hn1 ở Đóng góp và Lịch công khớp nhau.
 - Còn chờ người dùng: tăng ca ghi tay 21/12 của Quang Thắng và Thanh Tâm (file không có, chưa xóa); nx Đức Kiên 22/12 lịch nghỉ nhưng file có làm chiều.
+
+## 25/12/2026 — Tầng 1: bỏ tăng ca 21/12 không có trong file (chỉ sửa dữ liệu trên web)
+- Người dùng đồng ý bỏ. hn1: xóa 2 lượt Đóng góp ghi tay 21/12 (Quang Thắng, Thanh Tâm, mỗi người 1h) và đưa tăng ca trên Lịch công về 0; công 8h giữ nguyên. Bản sao: scratchpad hs2/bo2112_before.json.
+- Tăng ca hn1 18–24/12 trên Lịch công nay khớp hoàn toàn file hiệu suất (22,52h).
+- Còn chờ người dùng: nx Đức Kiên 22/12, lịch nghỉ nhưng file có làm chiều.
