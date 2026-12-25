@@ -999,3 +999,13 @@
 - LƯU Ý: lúc đưa lên thì đợt "Xuất kho 24/12/2026" đang có người đóng (thùng 53–58, mã QFKRT029ALM6, 300 cái; thùng 58 còn mở). PDA đang mở trang cũ phải tải lại trang mới đóng được.
 - Đợt đó tạo từ file không có thùng cũ và bắt đầu từ 53. File gốc có 108 thùng cũ số 1–52 (trừ 3) và 101–157, nên đánh tiếp tới 101 là trùng số.
 - Còn dở: chờ người dùng cho phép tạo đợt mới từ file gốc (giữ thùng 53–58, thùng mới từ 158), kết thúc đợt 24/12. Chưa thử PDA thật quét QR và máy in thật với tem có kích thước.
+
+## 25/12/2026 11:35 — Đóng thùng: nạp 108 thùng cũ vào đợt đang chạy, giữ nguyên dữ liệu đã có (commit f7885e8, đã lên web)
+- Người dùng dặn: dữ liệu đã có thì giữ nguyên, kích thước thiếu bổ sung sau, đóng thùng xong thì trang tự tải lại để theo luồng mới. Vì vậy KHÔNG tạo đợt mới, không kết thúc đợt 24/12.
+- Sửa trực tiếp trên D1 thật, đợt "Xuất kho 24/12/2026" (5fd5370e…): thêm 47 dòng hàng (id 1000–1046), 108 thùng cũ (1, 2, 4–52, 101–157; 3.651 cái, 109 dòng) và nhật ký của chúng (uid bắt đầu bằng mã đợt + .o/.p/.c), rev 2 → 3. Không sửa hay xóa dòng nào có sẵn. Tổng đợt giờ 19.695 = file gốc. Thùng 53–58 của Nguyễn Quang Thắng (300 cái) còn nguyên tên và giờ.
+- Máy chủ: lệnh close không có kích thước vẫn nhận (PDA đang mở trang cũ); lệnh open kiểu cũ không có SKU thì báo tải lại trang; GET ev trả thêm ui (số bản). PDA thấy ui lớn hơn thì tự tải lại lúc rảnh. Khi đổi luồng PDA nhớ tăng UI ở cả lib/dongthung.js và public/dong-thung/pda.js.
+- Dải số: khoảng trống từ 20 số trở lên được dùng trước (đợt này là 59–100), rồi mới tới 158 trở đi.
+- "Chia đều" giữ mã đang nhặt dở cho người đang nhặt. Tiến độ có thêm số "thùng thiếu kích thước"; bổ sung ở Các thùng, cột Kích thước.
+- Đăng lại functions: deployment 64e93c1e (bản trước 3ee41584).
+- Đã thử: dựng lại đúng đợt đang chạy trên máy chủ thử rồi nạp thùng cũ, đóng thùng bằng lệnh của trang cũ, tự tải lại: đạt; chạy lại luồng chính 57, chia số 32, mất mạng 22, trạm in 40 đều đạt.
+- Còn dở: quản lý chưa phân công SKU; 114 thùng chưa có kích thước; chưa thử PDA thật quét QR.
