@@ -1008,4 +1008,4 @@
 - "Chia đều" giữ mã đang nhặt dở cho người đang nhặt. Tiến độ có thêm số "thùng thiếu kích thước"; bổ sung ở Các thùng, cột Kích thước.
 - Đăng lại functions: deployment 64e93c1e (bản trước 3ee41584).
 - Đã thử: dựng lại đúng đợt đang chạy trên máy chủ thử rồi nạp thùng cũ, đóng thùng bằng lệnh của trang cũ, tự tải lại: đạt; chạy lại luồng chính 57, chia số 32, mất mạng 22, trạm in 40 đều đạt.
-- Còn dở: quản lý chưa phân công SKU; 114 thùng chưa có kích thước; chưa thử PDA thật quét QR.
+- Còn dở: quản lý chưa phân công SKU; 113 thùng chưa có kích thước (53–57 và 108 thùng cũ; thùng 58 Thắng đã đóng trên trang mới, 45×45×51); chưa thử PDA thật quét QR.
