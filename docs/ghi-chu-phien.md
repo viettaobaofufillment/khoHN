@@ -965,3 +965,7 @@
 - Hệ số so cùng một người với hàng thường. Đóng bàn: 1013 3,6; WE 3,0; 8042 1,6; 8063 1,04. Nhặt: 1013 2,2; WE 1,5; 8063 1,3. Đóng máy không quy đổi (WE đóng máy chỉ lâu hơn 6%). 1010 chậm hơn 1,4 (bàn) và 1,6 (nhặt), chưa rõ lý do nên chưa quy đổi.
 - Báo cáo Tầng 1 đã cập nhật: nhặt hàng Huyền Trang và Duy Hiếu ngang nhau (157 và 160 quy đổi), đóng bàn Thùy Dương tốt nhất (130). Trong nhật ký Tầng 1 không thấy nhóm nào là 8020, 8037, 8030.
 - Chờ người dùng: 1010 có phải hàng khó không. Script: scratchpad hs2/kh9.py, hs2/kh10.py.
+
+## 25/12/2026 — 1010 là hàng thường (không đổi code, không đổi dữ liệu web)
+- Người dùng xác nhận BS-ZYHN1010 là hàng thường: không quy đổi khi đánh giá. Đã sửa câu này trong báo cáo Tầng 1, bảng xếp hạng giữ nguyên.
+- Nhà cần quy đổi: 1013, WE, 8042 (đóng bàn), 8063. Còn dở: 8020, 8037, 8030 chưa thấy trong nhật ký Tầng 1 tuần 18–24/12.
