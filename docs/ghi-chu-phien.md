@@ -849,3 +849,9 @@
   - hn1, lượt ghi tay khác file, giữ nguyên bản ghi tay: Tiến Anh 19/12 (tay 1h, file 2h); Huyền Trang, Mạnh Khiêm 21/12 (1h, 1,5h); Ngọc Huyền 21/12 (tay 1h Vận Đơn Tầng 2, file 1,5h Vận Đơn Tầng 1); 23/12 Thanh Tâm (tay 2,25h, file 0,6h + 1h tăng ca), Ngọc Huyền (tay 2,25h, file 0,65h + 1h tăng ca).
   - Ghi tay có tăng ca mà file không có: Quang Thắng, Thanh Tâm 21/12, mỗi người 1h (vẫn còn trên Lịch công và Đóng góp).
   - nx Đức Kiên 22/12: file có làm chiều (phát hàng 1,99h, lên kệ hoàn 1,77h) nhưng lịch ghi nghỉ, chưa có công, nên chưa ghi.
+
+## 25/12/2026 — Tầng 1: sửa 6 lượt ghi tay theo file hiệu suất (chỉ sửa dữ liệu trên web)
+- **QUYẾT ĐỊNH** (người dùng): Tầng 2 **không ghi** từ file hiệu suất 18–24/12. hn2 không thay đổi gì.
+- hn1 hotro, sửa tại chỗ (giữ id, bỏ giờ Đi–Về, src "hieu-suat"; bản sao: scratchpad hs2/fix6_before.json): Tiến Anh 19/12 2h; Huyền Trang, Mạnh Khiêm 21/12 1,5h; Ngọc Huyền 21/12 1,5h, đổi sang Vận Đơn Tầng 1; 23/12 hàng hoàn: Thanh Tâm 1,6h, Ngọc Huyền 1,65h (mỗi người gồm 1h tăng ca).
+- Từ 18/12, tăng ca hn1 ở Đóng góp và Lịch công khớp nhau.
+- Còn chờ người dùng: tăng ca ghi tay 21/12 của Quang Thắng và Thanh Tâm (file không có, chưa xóa); nx Đức Kiên 22/12 lịch nghỉ nhưng file có làm chiều.
