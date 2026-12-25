@@ -1003,6 +1003,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 /* ---------- Lỗi "nghỉ…" → trừ công ----------
    "nghỉ đột xuất", "nghỉ ốm", "nghỉ không theo lịch"… → công ngày đó = 0; "nghỉ … nửa ngày" → còn 4 giờ. "đổi lịch" và nghỉ giữa ca (nghỉ trưa quá giờ) không trừ. */
 window.absKind = t => { const x = String(t||"").normalize("NFC").toLowerCase().replace(/\s+/g," ").trim();
+  if (location.pathname.split("/")[1]==="hn2") return /nghỉ đột xuất/.test(x) ? "dx" : "";   // tầng 2 giữ cách cũ: chỉ nghỉ đột xuất mới trừ
   if (/nghỉ đột xuất/.test(x)) return /nửa (ngày|buổi)/.test(x) ? "half" : "dx";
   if (!/^nghỉ( |$)/.test(x) || /đổi lịch|giữa ca|trưa|giải lao|quá giờ/.test(x)) return "";
   return /nửa (ngày|buổi)|^nghỉ (sáng|chiều)/.test(x) ? "half" : "full"; };

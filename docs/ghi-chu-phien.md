@@ -925,3 +925,7 @@
   - Lịch công: Nguyễn Thảo Anh 07/12 4h → 0 (người dùng yêu cầu); Đinh Bích Ngọc 09/12 4h → 0.
   - Đóng góp: xóa lượt Đinh Bích Ngọc 09/12, Vận Đơn Tầng 1, 3,5h.
   - Code trừ công khi có lỗi "nghỉ…" dùng chung 3 trang, nên hn2 cũng hiện khác: Ngô Thị Dung 14/12 8h → 0, Đinh Bích Ngọc 20/12 8h → 4h (dữ liệu gốc không đổi).
+
+## 25/12/2026 — Trả Tầng 2 như cũ (người dùng quyết)
+- hn2 dữ liệu: khôi phục Lịch công Thảo Anh 07/12 4h, Bích Ngọc 09/12 4h, và lượt Đóng góp Bích Ngọc 09/12 3,5h. Đã so toàn bộ chamcong và hotro hn2 với bản sao lưu sáng 25/12: không khác.
+- Code: `absKind` ở hn2 chỉ nhận "nghỉ đột xuất" như trước. Quy tắc "nghỉ là trừ công hết" chỉ chạy ở hn1 và nx. Lịch công hn2 hiển thị giống bản trước thay đổi.
