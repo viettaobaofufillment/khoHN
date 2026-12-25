@@ -14,7 +14,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 6;          // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 5;          // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -25,9 +25,9 @@ var size = null;     // đang nhập kích thước để đóng thùng: {d: [""
 var reset = function () { sku = null; line = null; qty = ""; byScan = false; showBox = false; size = null; seek = false; last = null; summary = null; taken = null; };
 
 /* ---------- Mạng ---------- */
-function call(act, body, api) {
+function call(act, body) {
   var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
-  return fetch((api || API) + act, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-pack-token": token || "" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: ctl ? ctl.signal : undefined })
+  return fetch(API + act, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-pack-token": token || "" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: ctl ? ctl.signal : undefined })
     .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
     .then(function (x) { clearTimeout(t); if (x.r.ok) { net = true; return x.j; }
       var e = new Error(x.j && x.j.error ? x.j.error.message : "Máy chủ báo lỗi " + x.r.status); e.status = x.r.status; e.code = x.j && x.j.error ? x.j.error.code : ""; e.final = !!(x.j && x.j.error) && x.r.status >= 400 && x.r.status < 500 && x.r.status !== 429; throw e; },
@@ -36,14 +36,14 @@ function call(act, body, api) {
 function take(j) { if (!j || !j.ev) return; j.ev.forEach(function (e) { if (e.seq > seq) { evs.push(e); seq = e.seq; } }); }
 function refold() { S = D.fold(lines, evs.concat(queue.filter(function (q) { return job && q.job === job.id && !evs.some(function (e) { return e.uid === q.uid; }); }).map(function (q) { return { uid: q.uid, at: q.cat, user: me.id, type: q.type, box: q.box, line: q.line, qty: q.type === "void" ? -q.vq : q.type === "close" ? q.n : q.qty, ref: q.ref, note: q.d ? JSON.stringify({ d: q.d }) : q.note }; }))); }
 function saveQ() { if (!LS.set("dt-q", queue)) alertBox("Máy hết bộ nhớ", "Không lưu được số vừa nhập. Báo quản lý trước khi làm tiếp."); LS.set("dt-bad", refused); }
-function push(o) { o.uid = o.uid || uid(); if (o.kiem) { o.uid = o.kiem.uid = o.kiem.uid || o.uid; } else o.job = job.id; o.by = me.id; o.cat = new Date().toISOString(); queue.push(o); saveQ(); if (S) refold(); flush(); return o.uid; }
+function push(o) { o.uid = o.uid || uid(); o.job = job.id; o.by = me.id; o.cat = new Date().toISOString(); queue.push(o); saveQ(); refold(); flush(); return o.uid; }
 var flushing = null;
 function flush() {
   if (flushing) return flushing;
   var step = function () {
     if (!queue.length || !token) return Promise.resolve(true);
     var q = queue[0];
-    return (q.kiem ? call("dem", q.kiem, "/api/nx/kiem/") : call("op", { uid: q.uid, job: q.job, type: q.type, box: q.box, line: q.line, qty: q.qty, ref: q.ref, n: q.n, d: q.d, loc: q.loc, code: q.code, after: job && q.job === job.id ? seq : 1e15 })).then(function (j) {
+    return call("op", { uid: q.uid, job: q.job, type: q.type, box: q.box, line: q.line, qty: q.qty, ref: q.ref, n: q.n, d: q.d, loc: q.loc, code: q.code, after: job && q.job === job.id ? seq : 1e15 }).then(function (j) {
       if (job && q.job === job.id) take(j); queue.shift(); saveQ(); return step();
     }, function (e) {
       if (e.status === 401) { expired(); return false; }
@@ -51,17 +51,15 @@ function flush() {
       // máy chủ từ chối hẳn: bỏ luôn các thao tác sau của cùng thùng để không đóng thùng với số thiếu
       var out = queue.filter(function (x, i) { return i === 0 || (q.box != null && x.box === q.box && x.job === q.job); });
       queue = queue.filter(function (x) { return out.indexOf(x) < 0; });
-      out.forEach(function (x) { var l = lines.filter(function (y) { return y.id === x.line; })[0]; refused.push({ uid: x.uid, type: x.type, box: x.box, qty: x.kiem ? x.kiem.qty : x.qty, sku: l ? l.sku : x.sku || "", why: e.message }); if (x.kiem) KIEM.undo(x.kiem); });
+      out.forEach(function (x) { var l = lines.filter(function (y) { return y.id === x.line; })[0]; refused.push({ uid: x.uid, type: x.type, box: x.box, qty: x.qty, sku: l ? l.sku : "", why: e.message }); });
       saveQ(); return step();
     });
   };
-  flushing = step().then(function (ok) { flushing = null; if (job) refold(); draw(); return ok; }, function (e) { flushing = null; throw e; });
+  flushing = step().then(function (ok) { flushing = null; refold(); draw(); return ok; }, function (e) { flushing = null; throw e; });
   return flushing;
 }
 function poll() {
-  if (!token || document.hidden) return Promise.resolve();
-  if (KIEM.on()) return KIEM.load().then(function (j) { if (!renew(j.ui)) draw(); }).catch(function (e) { if (e.status === 401) expired(); else draw(); });
-  if (!job) return Promise.resolve();
+  if (!token || !job || document.hidden) return Promise.resolve();
   return flush().then(function () { return token && job ? call("ev?job=" + job.id + "&after=" + seq) : null; }).then(function (j) { if (!j) return; take(j);
     if (j.status !== "mo") { job = null; return start(); }
     if (renew(j.ui)) return;
@@ -69,11 +67,10 @@ function poll() {
 }
 /* Máy chủ đã có bản mới: tự tải lại lúc tay đang rảnh (không đếm dở, không nhập cỡ thùng, đã gửi hết), chờ 3 phút mới thử lại nếu vẫn ra trang cũ */
 function renew(v) {
-  if (!(v > UI) || queue.length || KIEM.busy() || qty !== "" || size || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
+  if (!(v > UI) || queue.length || qty !== "" || size || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
   LS.set("dt-re", Date.now()); location.reload(); return true;
 }
 setInterval(poll, 30000);
-setInterval(function () { if (token && job && !KIEM.on() && !document.hidden && net) KIEM.load().then(draw, function () {}); }, 120000);   // đang đóng thùng mà quản lý vừa giao kiểm lại
 setInterval(function () { if (queue.length || !net) poll(); }, 4000);
 setInterval(function () { var b = summary && S && S.boxes.get(summary); if (b && !b.printed && !queue.length && net && Date.now() - sumAt < 180000) poll(); }, 3000);   // chờ xem máy in đã nhận tem chưa
 document.addEventListener("visibilitychange", function () { if (!document.hidden) { poll(); focus(); } });
@@ -87,7 +84,7 @@ var inp = $("scan"), tm = 0;
 function focus() { var a = document.activeElement; if (a !== inp && !(a && /INPUT|TEXTAREA/.test(a.tagName))) try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } }
 function fire(enter) { clearTimeout(tm); var v = inp.value; inp.value = ""; v.split(/[\r\n\t]+/).forEach(function (x) { if (x.trim()) got(x); }); if (enter && !v.trim()) got(""); }
 inp.addEventListener("input", function () { clearTimeout(tm); if (/[\r\n\t]/.test(inp.value)) fire(false); else tm = setTimeout(function () { fire(false); }, 180); });
-inp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !inp.value && (KIEM.typing() || line || size)) { KIEM.typing() ? KIEM.press("⌫") : key("⌫"); } });
+inp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !inp.value && (line || size)) { key("⌫"); } });
 document.addEventListener("click", function () { focus(); setTimeout(focus, 0); }); setInterval(focus, 1000);
 
 /* ---------- Xử lý mã quét ---------- */
@@ -98,7 +95,6 @@ var openLayer = null, scanAt = 0;
 function got(raw) {
   var cd = D.cardOf(raw); if (cd) return card(cd);
   if (!token) return pinType(raw);
-  if (KIEM.on()) return KIEM.got(raw);
   if (!job || !S || opening || sending) return;
   var c = D.clean(raw), i;
   if ((line || size) && openLayer !== "ask" && /^\d{0,4}$/.test(c)) { if (c === "") return Date.now() - scanAt < 500 ? undefined : size ? saveSize() : confirmQty(); for (i = 0; i < c.length; i++) key(c[i]); return; }   // phím số trên PDA
@@ -296,7 +292,7 @@ var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.st
 
 /* ---------- Đăng nhập ---------- */
 var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
-function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; KIEM.drop(); closeLayer(); who(); }
+function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); }
 function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users.filter(function (u) { return u.role === "nv"; }); if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
 function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
@@ -310,7 +306,6 @@ function doLogin() {
 function bye(t) { if (t) fetch(API + "logout", { method: "POST", headers: { "content-type": "application/json", "x-pack-token": t }, body: "{}" }).catch(function () {}); }
 function card(code) {
   if (L.wait || opening || sending) return;
-  if (token && KIEM.busy()) return err("Chưa lưu số đếm", "Lưu hoặc xóa số đang gõ trước khi đổi người.");
   if (token && line && qty !== "" && S) return err("Chưa bỏ vào thùng", sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi đổi người.");
   L.wait = true; L.msg = ""; closeLayer(); if (!token) drawLogin(); else if (!S) $("view").innerHTML = "<div class='body'><p class='mu'>Đang vào…</p></div>";
   var fail = function (t, m) { L.wait = false; if (token && S) return err(t, m); sound(false); L.msg = m; if (token) return start().then(function () { err(t, m); }); drawLogin(); };
@@ -318,10 +313,10 @@ function card(code) {
     if (queue.length && queue[0].by !== j.me.id) { bye(j.token); return fail("Chưa đổi người được", "Máy này còn " + queue.length + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Chờ có mạng, hoặc người đó quét thẻ để gửi đã."); }
     var same = token && S && me && me.id === j.me.id, old = token; L.wait = false; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); if (old !== token) bye(old); sound(true);
     if (same) { toast("Đang là " + me.name + " rồi"); return draw(); }
-    L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; reset(); KIEM.drop(); return start();
+    L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; reset(); return start();
   }).catch(function (e) { fail("Chưa vào được", e.offline ? "Không có mạng, tới chỗ có wifi rồi quét lại thẻ." : e.message); });
 }
-function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var t = token; call("logout", {}).catch(function () {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; KIEM.drop(); who(); }); }
+function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var t = token; call("logout", {}).catch(function () {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); }); }
 function drawLogin() {
   if (token) return;
   if (L.mode === "card") {
@@ -344,20 +339,13 @@ var keys = function () { return "<div class='keys'>" + ["1", "2", "3", "4", "5",
 var each = function (q, f) { Array.prototype.forEach.call($("view").querySelectorAll(q), f); };
 
 /* ---------- Đợt xuất ---------- */
-var idle = function () { return token && !job && !KIEM.on(); };
-/* Có việc kiểm kho hôm nay thì hỏi làm gì trước, không thì vào thẳng đóng thùng */
 function start() {
-  $("view").innerHTML = "<div class='body'><p class='mu'>Đang tải…</p></div>";
-  return KIEM.load().then(function () { if (!KIEM.enter()) return pack(); }, function (e) { if (e.status === 401) return expired(); if (!KIEM.want()) return pack();
-    $("view").innerHTML = "<div class='body'><p>Không tải được, đang thử lại…</p></div>"; setTimeout(function () { if (idle()) start(); }, 4000); });
-}
-function pack() {
   $("view").innerHTML = "<div class='body'><p class='mu'>Đang tải…</p></div>";
   return call("jobs").then(function (j) { var js = j.jobs.filter(function (x) { return x.status === "mo"; }), want = LS.get("dt-job", null), w = js.filter(function (x) { return x.id === want; })[0];
     if (js.length === 1) return loadJob(js[0].id); if (w) return loadJob(w.id);
     job = null; $("view").innerHTML = "<div class='top'><b>" + esc(me.name) + "</b><button class='tag' id='out'>Đổi người</button></div><div class='body'><h1>" + (js.length ? "Chọn đợt xuất" : "Chưa có đợt xuất nào") + "</h1>" + (js.length ? "" : "<p class='mu'>Chờ quản lý tạo đợt, trang tự cập nhật.</p>") + js.map(function (x) { return "<button class='btn' style='margin-top:10px' data-j='" + esc(x.id) + "'>" + esc(x.name) + "</button>"; }).join("") + "</div>";
-    $("out").onclick = logout; each("[data-j]", function (b) { b.onclick = function () { loadJob(b.dataset.j); }; }); if (!js.length) setTimeout(function () { if (idle()) start(); }, 15000);
-  }).catch(function (e) { if (e.status === 401) return expired(); $("view").innerHTML = "<div class='body'><p>Không tải được, đang thử lại…</p></div>"; setTimeout(function () { if (idle()) start(); }, 4000); });
+    $("out").onclick = logout; each("[data-j]", function (b) { b.onclick = function () { loadJob(b.dataset.j); }; }); if (!js.length) setTimeout(function () { if (token && !job) start(); }, 15000);
+  }).catch(function (e) { if (e.status === 401) return expired(); $("view").innerHTML = "<div class='body'><p>Không tải được, đang thử lại…</p></div>"; setTimeout(function () { if (token && !job) start(); }, 4000); });
 }
 function loadJob(id) {
   var keep = job && job.id === id;
@@ -372,9 +360,7 @@ function loadJob(id) {
 }
 
 /* ---------- Vẽ màn hình ---------- */
-function netBar() { return refused.length ? "<button class='net r' id='rf' style='text-align:left'>" + refused.length + " thao tác bị từ chối, bấm để xem</button>" : !net ? "<div class='net'>Mất mạng" + (queue.length ? ", đang giữ " + queue.length + " thao tác trong máy" : "") + "</div>" : ""; }
 function draw() {
-  if (token && KIEM.on()) return KIEM.draw();
   if (!token || !job || !S) return;
   var b = mybox(); if (!b) { size = null; showBox = false; }
   if (taken && !D.owners(job, taken).length) taken = null;   // người kia vừa trả lại mã
@@ -382,7 +368,8 @@ function draw() {
   if (odd && (line || size || summary || showBox || odd.sku !== sku)) odd = null;
   LS.set("dt-draft", sku || size ? { job: job.id, by: me.id, box: b ? b.no : 0, sku: sku, line: line, shelf: shelf, qty: qty, byScan: byScan, seek: seek, size: size } : null);   // đang làm dở: tải lại trang vẫn còn
   var h = "<div class='top'><b>" + esc(me.name) + "</b>" + (opening ? "<span class='tag o'>" + (opening.text || "Đang mở thùng…") + "</span>" : b ? "<button class='tag o' id='tb'>Thùng " + b.no + " · " + nf(b.total) + " cái</button>" : "<button class='tag' id='out'>Đổi người</button>") + "</div>";
-  h += netBar();
+  if (refused.length) h += "<button class='net r' id='rf' style='text-align:left'>" + refused.length + " thao tác bị từ chối, bấm để xem</button>";
+  else if (!net) h += "<div class='net'>Mất mạng" + (queue.length ? ", đang giữ " + queue.length + " thao tác trong máy" : "") + "</div>";
   if (size) h += vSize(b); else if (summary && S.boxes.get(summary) && S.boxes.get(summary).status === "done") h += vSummary(S.boxes.get(summary)); else if (b && showBox) h += vBox(b); else if (line) h += vQty(b); else if (odd) h += vOdd(); else if (sku) h += vSku(b); else h += vHome(b);
   var old = $("view").querySelector(".body"), y = old && old.dataset.v ? [old.dataset.v, old.scrollTop] : null; $("view").innerHTML = h; var nw = $("view").querySelector(".body"); if (y && nw.dataset.v === y[0]) nw.scrollTop = y[1];
   bind(b); focus();   // vẽ lại làm mất nút vừa bấm, trả con trỏ về ô nhận mã ngay
@@ -401,7 +388,6 @@ function vHome(b) {
   var head = function (a, c) { return "<div style='display:flex;margin-top:12px;font-size:14px'><b style='flex:1'>" + a + "</b><span class='mu'>" + c + "</span></div>"; };
   if (taken) h += "<div class='res r'><b style='font-size:30px'>Có người làm rồi</b>" + esc(taken) + "</div><p class='c' style='margin:12px 0;font-size:18px'><b>" + esc(D.owners(job, taken).map(function (u) { return users[u] || "?"; }).join(", ")) + "</b><br>đang làm mã này</p><p class='mu c' style='margin-bottom:12px'>Cần làm cùng thì nhờ quản lý thêm bạn vào mã này.</p>";
   else if (k) h += k.lack && k.left ? "<div class='res o'><b>Đã báo thiếu " + nf(k.left) + "</b>" + esc(last) + "</div>" : "<div class='res k'><b>Đủ " + nf(k.got) + "</b>" + esc(last) + "</div>";
-  if (KIEM.left()) h += "<button class='btn' id='kk' style='margin-bottom:12px'>Bạn có " + nf(KIEM.left()) + " dòng cần kiểm kho</button>";
   if (m.todo.length) return h + "<div class='wait'>Quét SKU</div>" + head("Mã của bạn", "còn " + m.todo.length + " mã · " + nf(rest) + " cái") + list(m.todo);
   if (fr.length) return h + "<div class='wait'>" + (taken ? "Quét SKU khác" : k ? "Quét SKU tiếp theo" : "Quét SKU để nhận mã") + "</div>" + head(k && !taken ? "Nên nhận tiếp, liền mã vừa xong" : "Mã chưa ai nhận", nf(fr.length) + " mã") + list(fr);
   return h + "<div class='big'>✓</div><h1 class='c'>Không còn mã nào để nhận</h1><p class='mu c' style='margin-top:8px'>" + (b && b.total ? "Đóng nốt thùng " + b.no + " là xong." : "Các mã còn lại đang có người làm.") + "</p></div>" + (b && b.total ? "<div class='foot'><button class='btn pk' id='cl'>Đóng thùng " + b.no + "</button></div>" : "");
@@ -448,17 +434,16 @@ function vSummary(b) {
     (k ? "<div class='ok' style='margin-top:12px'><span class='mu'>SKU</span><b>" + esc(sku) + "</b></div><p class='c' style='font-size:19px'>Còn <b>" + nf(k.left) + "</b> cái" + (nx ? ", kệ tiếp<br><b style='white-space:nowrap'>" + esc(nx.loc) + "</b>" : "") + "</p>" : "") +
     "</div><div class='foot'>" + (k ? k.left && k.todo.length ? "<button class='btn pk' id='nw' style='font-size:20px'>" + (sure ? "Mở thùng " + no : "Mở thùng mới") + ", nhặt tiếp</button>" : "<button class='btn pk' id='bk'>Làm tiếp mã này</button>" : "<button class='btn pk' id='bk'>" + (my ? "Mã tiếp theo" : "Xong") + "</button>") + "<div class='two'><button class='btn' id='rp'>In lại tem</button><button class='btn' id='ro'>Mở lại thùng</button></div></div>";
 }
-function showRefused() { layer("ask", "<h2>Chưa ghi được</h2><p style='font-size:16px'>" + refused.map(function (r) { return (r.box ? "Thùng " + r.box + ": " : "") + (r.type === "put" ? "+" + r.qty + " " + esc(r.sku) : { close: "đóng thùng", void: "bỏ ra", reprint: "in lại tem", lack: "báo thiếu " + esc(r.sku), extra: "báo thừa " + esc(r.sku), cancel: "bỏ thùng trống", kiem: "kiểm kho " + esc(r.sku) + (r.qty == null ? "" : ": " + nf(r.qty) + " cái") }[r.type] || "báo cáo") + " (" + esc(r.why) + ")"; }).join("\n") + "</p><p>Kiểm lại hàng và báo quản lý.</p><div class='sp'></div>", [["Đã báo quản lý", "pk", function () { refused = []; saveQ(); closeLayer(); draw(); }], ["Để sau", "", function () { closeLayer(); draw(); }]]); }
 function bind(b) {
   var b2 = summary, on = function (id, f) { if ($(id)) $(id).onclick = f; };
-  on("out", logout); on("kk", function () { KIEM.open(); }); on("tb", function () { if (size) return; showBox = !showBox; summary = null; draw(); });
+  on("out", logout); on("tb", function () { if (size) return; showBox = !showBox; summary = null; draw(); });
   on("cl", function () { startClose(b); }); on("sv", saveSize);
   on("on", function () { var o = odd; odd = null; report(o.loc, o.sku); });
   on("bk", function () { if (size) size = null; else if (odd) odd = null; else if (summary) summary = null; else if (showBox) showBox = false; else if (line) { line = null; qty = ""; } else { sku = null; seek = false; } draw(); });
   on("rt", giveBack); on("ad", confirmQty); on("sh", askShort); on("nw", openBox); on("rp", function () { reprint(b2); }); on("ro", function () { askReopen(S.boxes.get(b2)); });
   on("lk", function () { var k = K(), n = k.left; push({ type: "lack", line: k.ids[0], qty: n }); sound(true); toast("Đã báo thiếu " + nf(n)); finish(); draw(); });
   on("sk", function () { seek = true; draw(); }); on("em", function () { empty(+$("em").dataset.e); });
-  on("rf", showRefused);
+  on("rf", function () { layer("ask", "<h2>Chưa ghi được</h2><p style='font-size:16px'>" + refused.map(function (r) { return (r.box ? "Thùng " + r.box + ": " : "") + (r.type === "put" ? "+" + r.qty + " " + esc(r.sku) : { close: "đóng thùng", void: "bỏ ra", reprint: "in lại tem", lack: "báo thiếu " + esc(r.sku), extra: "báo thừa " + esc(r.sku), cancel: "bỏ thùng trống" }[r.type] || "báo cáo") + " (" + esc(r.why) + ")"; }).join("\n") + "</p><p>Kiểm lại hàng trong thùng và báo quản lý.</p><div class='sp'></div>", [["Đã báo quản lý", "pk", function () { refused = []; saveQ(); closeLayer(); draw(); }], ["Để sau", "", function () { closeLayer(); draw(); }]]); });
   each("[data-k]", function (x) { x.onclick = function () { key(x.dataset.k); }; });
   each("[data-i]", function (x) { x.onclick = function () { size.i = +x.dataset.i; size.fresh = -1; draw(); }; });
   each("[data-z]", function (x) { x.onclick = function () { size.d = x.dataset.z.split("×"); size.i = 0; size.fresh = -1; draw(); }; });
@@ -471,7 +456,5 @@ function fromLink() { var c = D.cardOf(location.hash); if (location.hash) try { 
 window.addEventListener("hashchange", function () { var c = fromLink(); if (c) card(c); });
 /* Quét bằng camera có thể mở thêm trang mới: trang cũ thấy đổi người thì tự tải lại, không giữ người cũ */
 window.addEventListener("storage", function (e) { if (e.key !== "dt-token") return; var t = null; try { t = e.newValue ? JSON.parse(e.newValue) : null; } catch (_) {} if (t !== token) location.reload(); });
-var KIEM = window.KIEM({ $: $, esc: esc, nf: nf, LS: LS, uid: uid, call: call, push: push, flush: flush, pending: function () { return queue.some(function (q) { return q.kiem; }); }, me: function () { return me; }, sound: sound, toast: toast, err: err, ask: ask, closeLayer: closeLayer, layerKind: function () { return openLayer; },
-  scanAt: function () { return scanAt; }, scanned: function () { scanAt = Date.now(); }, keys: keys, each: each, focus: focus, net: netBar, logout: logout, pack: function () { job && S ? draw() : pack(); poll(); }, showRefused: showRefused });
 focus(); var first = fromLink(); if (first) { if (!token) who(); card(first); } else if (token && me) start(); else who();
 })();

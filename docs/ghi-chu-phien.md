@@ -17,6 +17,7 @@
 - hotro (Đóng góp), vattu (phiếu vật tư: tầng 1 hệ thống BEST, tầng 2 MABANG).
 
 ## Quy tắc người dùng đã dặn
+- **Cho đẩy cái gì thì mới được đẩy cái đó lên web.** Làm xong để nháp, hỏi rồi chờ trả lời (chi tiết ở CLAUDE.md).
 - Nửa ngày tính 0,5 công.
 - Nguyễn Thị Tố Như làm chiều thì tính 14h–19h, tức 4,75 giờ (người dùng sẽ báo nếu đổi).
 - Ghi lỗi **nghỉ đột xuất** thì ngày đó không tính giờ (Lịch công về 0, lưu giờ cũ ở `hoursBefore`; xóa lỗi thì trả lại).
@@ -1061,3 +1062,10 @@
 - Đã thử ở máy: luồng kiểm kho 46, tải 8 người cùng đếm 35, các bài đóng thùng, trạm in, thẻ, nhân viên đều đạt. Chưa thử với PDA thật và file tồn thật.
 - Người trong lịch tuần mà chưa có tài khoản thì chưa xếp được: thêm ở Đóng thùng › Nhân viên.
 - **Chưa làm, chờ người dùng:** "dưới 6 khối tự dỡ, trên 6 khối sẽ thuê bốc dỡ" (kèm ảnh Biên bản bốc dỡ hàng). Cần hỏi quy tắc này đổi cách né ngày nhiều cont thế nào, có đưa biên bản lên web không, đúng 6 khối tính bên nào. Phải có kế hoạch và hình trước khi làm.
+
+## 25/12/2026 — Gỡ kiểm kho khỏi web, để NHÁP (người dùng chưa cho đẩy)
+- Người dùng: "phần lịch kiểm để nháp nhé chưa đẩy vội, ghi rule vào cái gì t cho đẩy mới được đẩy". Quy tắc đã ghi vào CLAUDE.md.
+- Đã trả web về đúng bản trước kiểm kho: public/, lib/, functions/, schema.sql giống hệt f3c0ec4; Cloudflare quay về deployment b8ebb994. Số bản PDA (UI) lại là 5. Mục "đã lên web" ngay trên không còn đúng.
+- Code nháp giữ trong lịch sử git: commit 564533e và a51f501. Khi người dùng cho đẩy: revert commit gỡ này, thử lại, đăng functions trước rồi đẩy public/ ngay sau.
+- Còn 4 bảng trống kk_ky, kk_dong, kk_ev, kk_ngay trong D1, chưa ai tạo lịch hay đếm, không trang nào dùng. Để nguyên. Không sửa dữ liệu đóng thùng.
+- Nút xem Excel trước khi tải cũng nằm trong phần nháp này. Quy tắc 6 khối vẫn chờ người dùng trả lời.

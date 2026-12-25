@@ -31,13 +31,3 @@ CREATE TABLE IF NOT EXISTS pack_ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, uid T
 CREATE INDEX IF NOT EXISTS pack_ev_job ON pack_ev (job, seq);
 CREATE INDEX IF NOT EXISTS pack_ev_box ON pack_ev (job, box);
 CREATE UNIQUE INDEX IF NOT EXISTS pack_ev_void ON pack_ev (ref) WHERE type = 'void';
-
--- Kiểm kho (lib/kiemkho.js). Số đếm nằm ở kk_ev, chỉ thêm, không sửa; kk_ngay là ngày quản lý đánh dấu (cont, le = né; mo = mở lại ngày web tự né)
-CREATE TABLE IF NOT EXISTS kk_ky (id TEXT PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL, rev INTEGER NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL, data TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS kk_dong (ky TEXT NOT NULL, id INTEGER NOT NULL, loc TEXT NOT NULL, sku TEXT NOT NULL, sys INTEGER NOT NULL, grp TEXT NOT NULL, day TEXT NOT NULL, who TEXT, re TEXT, PRIMARY KEY (ky, id));
-CREATE INDEX IF NOT EXISTS kk_dong_who ON kk_dong (who, day);
-CREATE INDEX IF NOT EXISTS kk_dong_re ON kk_dong (re) WHERE re IS NOT NULL;
-CREATE TABLE IF NOT EXISTS kk_ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL UNIQUE, ky TEXT NOT NULL, at TEXT NOT NULL, user TEXT NOT NULL, type TEXT NOT NULL, line INTEGER, qty INTEGER, first INTEGER, sys INTEGER, loc TEXT, sku TEXT, ref TEXT);
-CREATE INDEX IF NOT EXISTS kk_ev_ky ON kk_ev (ky, seq);
-CREATE INDEX IF NOT EXISTS kk_ev_line ON kk_ev (ky, line);
-CREATE TABLE IF NOT EXISTS kk_ngay (day TEXT PRIMARY KEY, kind TEXT NOT NULL, by TEXT NOT NULL, at TEXT NOT NULL);
