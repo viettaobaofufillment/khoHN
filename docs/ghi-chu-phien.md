@@ -1081,3 +1081,8 @@
 - Kiểm kho vẫn là nháp. Khi khôi phục từ 564533e + a51f501: xem-excel.js, CSS .xemx và dòng nạp script đã có trên web rồi, đừng thêm hai lần.
 - Thùng 100: web bỏ qua vì mã kế tiếp (CCRRB105DSM1, 103 cái) ước lượng cần 2 thùng liền số mà sau 99 chỉ trống mỗi 100. Số lẻ chưa giữ cho ai lúc 16:00: 100, 173, 174, 186. Đề xuất (chưa làm, chờ người dùng): mã chỉ cần 1 thùng thì lấy số lẻ trước.
 - BEST (千易) trả lời: chia nhiệm vụ kiểm kê chỉ theo số vị trí kệ (配置 › 流程配置 › 盘点规则, quy tắc COUNT, ô 每任务最大库位数), không theo số SKU. Người dùng sẽ thử rồi mới thêm vào file hướng dẫn. Chưa rõ nhiều người có nhận cùng lúc các nhiệm vụ của một đơn không.
+
+## 25/12/2026 16:13 — Sửa tiếp lịch chiều 24/12 Tầng 1 (sửa trực tiếp trên web, người dùng cho sửa đúng ba ô này)
+- Người dùng: "Đổi cả ba người". hn1 `lichtuan/w20261221`, 24/12 buổi chiều: Hoàng Minh Phương B8 → Nhặt hàng; Đào Thị Ngọc Ánh B1 → Nhặt hàng; Nguyễn Phương Thảo M4 → Phân bổ đơn. Chỉ ba ô này đổi, buổi chiều không còn vị trí trùng, trang mở không lỗi.
+- Báo cáo Tầng 1 không đổi số. Chiều 24/12 Thảo đóng 277 đơn, chưa rõ đóng ở đâu.
+- Chờ người dùng: sơ đồ vị trí Tầng 1 ngày 20/12 (4.347 đơn chưa vào bảng đóng máy, đóng bàn).
