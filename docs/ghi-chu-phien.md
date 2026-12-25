@@ -874,3 +874,9 @@
 - Thêm public/qr.js (qrcode-generator, MIT). D1: thêm bảng pack_card (trống). Đăng lại functions: deployment 47014113 (bản trước 86ead3f5; quay lại bản đó thì phải trả cả public/ về 7830a98).
 - Đã thử: thẻ + mất mạng/nghẽn mạng 42, trạm in 40, luồng cũ 41, nhân viên 31 + 26, thời gian 12 đều đạt; đọc lại được mã từ thẻ đã dựng.
 - Còn dở: chưa thử PDA thật có đọc QR không (chỉ đọc mã sọc thì phải in thẻ mã vạch), chưa thử .bat và máy in thật; đợt "Xuất kho 24/12/2026" vẫn bắt đầu từ 1, người dùng cần sửa 158 ở Cài đặt. Đã vẽ hình thu gọn hàng tab trên điện thoại, chờ duyệt.
+
+## 25/12/2026 — Tầng 1: Quang Thắng nghỉ ốm 20/12 (chỉ sửa dữ liệu trên web)
+- Người dùng xác nhận. hn1: Lịch công 20/12 từ 8h về 0 (Ốm, hoursBefore 8), lịch tuần w20261214 ghi nghỉ cả ngày. Lỗi "nghỉ ốm" đã có sẵn. Bản sao: scratchpad hs2/thang20_before.json.
+- Nguyên nhân công còn 8h: ghi lỗi "nghỉ ốm" trên web không tự trừ công, chỉ "nghỉ đột xuất" mới trừ. Chưa sửa code.
+- Đã đánh giá hiệu suất Tầng 1 18–24/12 trong chat (cùng định mức 900): 97%, Bàn 8 chỉ 61%. Người dùng sẽ xuất file đơn từ hệ thống để xem kỹ hơn.
+- Còn chờ người dùng: Phương Thảo 19/12 có công 8h nhưng file không có sản lượng.
