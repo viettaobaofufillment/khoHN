@@ -865,3 +865,12 @@
 - Người dùng xác nhận Kiên có đi làm, dù lịch ghi nghỉ. Theo file hiệu suất: ca 13:00–17:00, trừ nghỉ 15 phút = 3,75h.
 - nx: Lịch công 22/12 3,75h; lịch tuần w20261221 đổi nghỉ cả ngày thành làm chiều (Lên kệ hàng hoàn, ô ✎); Đóng góp thêm 1,99h phát hàng Vận Đơn Tầng 2. Bản sao lịch tuần: scratchpad hs2/nx_w21_before.json. hn2 không ghi gì.
 - File hiệu suất 18–24/12: đã xử lý xong cho hn1 và nx.
+
+## 25/12/2026 08:15 — Đóng thùng: thẻ QR cho từng nhân viên, gộp trang quản lý (commit 0ca1b6f, đã lên web)
+- Người dùng thấy phần quản lý tách ra lằng nhằng, muốn quét QR để vào web và đăng nhập; chọn mỗi nhân viên một mã cố định, duyệt hình ("Làm như hình").
+- Thẻ QR: địa chỉ /dong-thung/#THE-<20 chữ số>. Camera quét thì mở trang và vào luôn; máy quét trong trang thì đăng nhập, quét thẻ khác là đổi người (còn thao tác chưa gửi của người trước thì chặn). Máy chủ chỉ giữ bản băm (bảng pack_card), tạo thẻ mới thì thẻ cũ hết dùng. Chỉ nhân viên có thẻ, quản lý dùng PIN. PIN cũ vẫn dùng được khi quên thẻ.
+- Trang quản lý: mở ra vào thẳng đợt đang làm, 3 mục Tiến độ / Các thùng / Cài đặt. Hai bảng người và thời gian gộp làm một; giờ bắt đầu và giờ chờ chỉ còn trong Excel. Phần nhân viên chuyển vào Cài đặt của đợt.
+- In tem: bật "In tem trên máy này" ngay trong Cài đặt (phần in dùng chung ở public/tramin.js, window.TRAMIN). Cửa sổ riêng /nx/?tram=1 và file .bat vẫn giữ cho máy muốn in không hỏi.
+- Thêm public/qr.js (qrcode-generator, MIT). D1: thêm bảng pack_card (trống). Đăng lại functions: deployment 47014113 (bản trước 86ead3f5; quay lại bản đó thì phải trả cả public/ về 7830a98).
+- Đã thử: thẻ + mất mạng/nghẽn mạng 42, trạm in 40, luồng cũ 41, nhân viên 31 + 26, thời gian 12 đều đạt; đọc lại được mã từ thẻ đã dựng.
+- Còn dở: chưa thử PDA thật có đọc QR không (chỉ đọc mã sọc thì phải in thẻ mã vạch), chưa thử .bat và máy in thật; đợt "Xuất kho 24/12/2026" vẫn bắt đầu từ 1, người dùng cần sửa 158 ở Cài đặt. Đã vẽ hình thu gọn hàng tab trên điện thoại, chờ duyệt.
