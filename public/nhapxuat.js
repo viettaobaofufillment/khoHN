@@ -1,10 +1,5 @@
-/* Trang Nhập xuất (/nx/): hai tab "Tem thùng" và "Kiểm tồn".
-   - Tem thùng: chọn file Excel nhập/xuất → tải ngay PDF tem dán thùng (theo tem mẫu của kho) và bảng kê A4.
-     File chỉ xử lý trong trình duyệt, không gửi lên máy chủ.
-   - Kiểm tồn: chia file tồn theo vị trí thành lịch kiểm từng ngày, đếm trên web hoặc trên phiếu in, xuất kết quả theo mẫu Excel của kho.
-     Lưu ở bảng "kiemton": 1 bản ghi đợt (type "ky") + mỗi ngày 1 bản ghi (type "ngay").
-       ngày: rows = [[sku, vị trí, tồn hệ thống, nhóm]], số đếm của dòng i nằm ở trường riêng "c<i>" để nhiều người đếm cùng lúc không đè nhau;
-       hàng ghi thêm lúc đếm nằm ở trường "x<mã>". rows chỉ được thêm vào cuối, không đổi thứ tự. */
+/* Trang Nhập xuất (/nx/), tab "Tem thùng": chọn file Excel nhập/xuất → tải ngay PDF tem dán thùng (theo tem mẫu của kho) và bảng kê A4.
+   File chỉ xử lý trong trình duyệt, không gửi lên máy chủ. Các hàm đọc Excel, tạo PDF ở đây dùng lại cho tab Đóng thùng và Kiểm kho. */
 (() => {
 if (location.pathname.split("/")[1] !== "nx") return;
 const $ = id => document.getElementById(id);
@@ -381,51 +376,7 @@ async function tmLoad(file){
 $("tmFile").onchange = e => { tmLoad(e.target.files[0]); e.target.value = ""; };
 function dropZone(id, fn){ const d = $(id); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over"); d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); fn(e.dataTransfer.files[0]); }; }
 dropZone("tmDrop", tmLoad);
-window.NX = { paint, readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js
-try { const v = localStorage.getItem("kho-kho-tem"); if ([...$("tmSize").options].some(o => o.value === v)) $("tmSize").value = v; } catch(_){}   // khổ tem nhớ theo từng máy
-$("tmSize").addEventListener("change", () => { try { localStorage.setItem("kho-kho-tem", $("tmSize").value); } catch(_){} });
-// vẽ lại ngay khi gõ (không đợi rời ô), để trang không xê dịch đúng lúc bấm nút
-for (const id of ["tmCust", "tmCustN", "tmOrd", "tmSize", "tmSum"]) $(id).addEventListener("input", () => { clearTimeout(tmT); tmT = setTimeout(() => { tmT = 0; if (T.head) tmRender(); }, 250); });
-$("tmMap").addEventListener("change", e => { const f = e.target.dataset.f; if (!f) return; if (e.target.value === "") delete T.map[f]; else T.map[f] = +e.target.value; tmRender(); });
-$("tmTpl").onclick = () => KhoExport.save("Mau_nhap_xuat_theo_thung.xlsx", [{ name:"Theo thung", cols:[14, 24, 20, 10, 24, 30, 12],
-  rows:[["Mã khách", "Tên khách", "Mã phiếu", "Số thùng", "SKU", "Tên hàng", "Số lượng"], ["QY000001", "Khách mẫu", "A2612220000001", 1, "SKU-MAU-DEN", "Hàng mẫu - đen", 100], ["QY000001", "Khách mẫu", "A2612220000001", 1, "SKU-MAU-XAM", "Hàng mẫu - xám", 100], ["QY000001", "Khách mẫu", "A2612220000001", "2-5", "SKU-MAU-DEN", "Hàng mẫu - đen", 200]],
-  layout:{ head:[0], plain:true, headFill:"D9E1F2" } }], $("tmSt"), $("tmTpl"));
-
-/* ================= KIỂM TỒN ================= */
-if (!$("ktView")) return;   // tab đang tạm ẩn trong app/index.html
-$("ktView").innerHTML = `
-  <div class="card">
-    <div class="row"><h2>Lịch kiểm tồn</h2><span class="spacer"></span><label class="efl">Đợt <select id="ktCy" class="sel" aria-label="Đợt kiểm"></select></label><button class="btn primary" id="ktNew">+ Tạo lịch mới</button></div>
-    <div class="status" id="ktSt" role="status"></div>
-    <div id="ktForm" hidden class="nxform">
-      <div class="muted" style="font-size:13px">Chọn file tồn kho có SKU, vị trí và số lượng hệ thống. Web chia theo vị trí kệ, đều số dòng mỗi ngày, không cắt đôi một ô kệ. Đặt số ngày là 1 nếu muốn kiểm tổng trong một ngày.</div>
-      <div class="drop" id="ktDrop"><div class="txt"><b id="ktName">Kéo file tồn kho vào đây</b><div class="muted" id="ktInfo" style="font-size:13px">.xlsx, .xls hoặc .csv</div></div><label class="btn primary">⬆ Chọn file<input type="file" id="ktFile" accept=".xlsx,.xls,.csv" hidden></label></div>
-      <div class="nxopts"><label>Bắt đầu<input type="date" id="ktFrom"></label><label>Số ngày kiểm<input type="number" id="ktN" min="1" max="60" value="6"></label><label>Người kiểm / ngày<input type="number" id="ktP" min="1" max="13" value="2"></label><label class="ck"><input type="checkbox" id="ktSun" checked> Bỏ Chủ nhật</label></div>
-      <div><div class="muted" style="font-size:13px;margin-bottom:4px">Ai tham gia kiểm (bấm để bỏ hoặc chọn). Web chỉ xếp người có đi làm theo tab Xếp lịch tuần:</div><div class="chips" id="ktPool"></div></div>
-      <div id="ktPv"></div>
-      <div class="row"><button class="btn primary" id="ktSave" disabled>Lưu lịch kiểm</button><button class="btn" id="ktCancel">Đóng</button></div>
-    </div>
-    <div class="tblwrap" id="ktDaysW"><table><thead><tr><th>Ngày</th><th>Khu vực</th><th class="r">Số dòng</th><th>Người kiểm</th><th>Đã đếm</th><th class="r">Dòng lệch</th><th></th></tr></thead><tbody id="ktDays"></tbody></table></div>
-    <div class="row" id="ktTools"><label class="btn sm">⟳ Cập nhật tồn hệ thống<input type="file" id="ktRef" accept=".xlsx,.xls,.csv" hidden></label><label class="btn sm">⬆ Nhập số đếm từ Excel<input type="file" id="ktCnt" accept=".xlsx,.xls,.csv" hidden></label><button class="btn sm" id="ktFill">Xếp người cho ngày còn trống</button><span class="spacer"></span><button class="btn sm danger" id="ktDel">Xóa đợt này</button></div>
-    <div class="muted" id="ktHint" style="font-size:12px">Mỗi sáng nên bấm <b>Cập nhật tồn hệ thống</b> với file tồn mới xuất: chỉ các dòng chưa đếm được đổi số, dòng đã đếm giữ nguyên.</div>
-  </div>
-  <div class="card" id="ktDay" hidden>
-    <div class="row"><h2 id="ktDT"></h2><span class="spacer"></span><button class="btn" id="ktPr">🖨 PDF phiếu kiểm</button><label class="efl"><input type="checkbox" id="ktBlind"> Giấu tồn hệ thống trên phiếu</label><button class="btn ghost" id="ktClose">Đóng</button></div>
-    <div><div class="muted" style="font-size:13px;margin-bottom:4px">Người kiểm (bấm để đổi):</div><div class="chips" id="ktWho"></div></div>
-    <div id="ktSplit" class="muted" style="font-size:13px"></div>
-    <div class="row"><input type="text" id="ktQ" placeholder="Tìm SKU hoặc vị trí" style="max-width:240px" aria-label="Tìm SKU hoặc vị trí"><select id="ktFl" class="sel" aria-label="Lọc"><option value="all">Tất cả</option><option value="todo">Chưa đếm</option><option value="diff">Bị lệch</option></select><span class="status" id="ktDSt" role="status"></span></div>
-    <div class="tblwrap" style="max-height:620px;overflow:auto"><table class="kttbl"><thead><tr><th>Vị trí</th><th>SKU</th><th class="r">Hệ thống</th><th>Thực tế</th><th class="r">Lệch</th><th></th></tr></thead><tbody id="ktRows"></tbody></table></div>
-    <form class="nxopts" id="ktXf"><label>Ghi thêm hàng<select id="ktXk"><option value="nosys">Có hàng, hệ thống không có (系统无库存)</option><option value="frozen">Tồn đóng băng (库存冻结)</option></select></label><label>SKU<input type="text" id="ktXs" required></label><label>Số lượng<input type="number" id="ktXq" min="1" required></label><button class="btn">+ Thêm</button></form>
-    <div class="chips" id="ktXs2"></div>
-  </div>
-  <div class="card" id="ktRes" hidden>
-    <div class="row"><h2>Kết quả</h2><span class="spacer"></span><button class="btn" id="ktX">⬇ Xuất Excel kết quả</button></div>
-    <div class="nxstat" id="ktStat"></div>
-    <div class="muted" style="font-size:13px">“Còn lệch” = chênh lệch của SKU sau khi bù số đang đóng băng (库存冻结), chỉ để tham khảo khi đi tìm nguyên nhân.</div>
-    <div class="tblwrap" style="max-height:480px;overflow:auto"><table><thead><tr><th>SKU</th><th>Vị trí lệch</th><th class="r">Chênh lệch</th><th class="r">Đóng băng</th><th class="r">Còn lệch</th></tr></thead><tbody id="ktDiff"></tbody></table></div>
-    <div class="status" id="ktXSt" role="status"></div>
-  </div>`;
-
+/* ================= Đọc file tồn kho (dùng ở /kiemkho.js) ================= */
 const KT_DEF = {
   diff:[/^(chenh lech|lech|差异|盈亏|diff(erence)?)$/, /chenh lech|差异|盈亏/],
   act: [/^(sl thuc te|sltt|so luong thuc te|thuc te|实盘(数量)?|实际(数量|库存)?|actual)$/, /thuc te|sltt|实盘|实际|actual|counted/],
@@ -434,10 +385,6 @@ const KT_DEF = {
   grp: [/^(nhom|分组|group)$/, null],
   sys: [/^(qty|sl he thong|so luong he thong|he thong|库存量|库存数量|数量|so luong|ton( kho)?|stock|quantity)$/, /he thong|系统|库存|数量|qty|so luong|ton kho/],
 };
-const K = { db:null, cys:[], days:[], cy:null, open:null, staff:[], weeks:new Map(), off:new Set(), src:null, pv:null, unsub:null };
-const natCmp = (a, b) => a.localeCompare(b, "en", { numeric:true });
-const bay = l => l.split("-").slice(0, 2).join("-");
-const key = (s, l) => s + "\u0001" + l;
 async function readStock(file){
   const sheets = await readBook(file), h = findHeader(sheets, KT_DEF, m => m.sku != null && m.loc != null && m.sys != null ? 5 + (m.act != null) : 0);
   if (!h) throw new Error("không thấy đủ 3 cột SKU, vị trí và số lượng hệ thống");
@@ -447,145 +394,15 @@ async function readStock(file){
   if (!rows.length) throw new Error("file không có dòng hàng nào");
   const side = re => { const sh = sheets.find(x => re.test(norm(x.name))); if (!sh) return null; const f = findHeader([sh], { sku:KT_DEF.sku, sys:KT_DEF.sys }, m => m.sku != null && m.sys != null ? 1 : 0); if (!f) return null;
     return sh.rows.slice(f.r + 1).map(r => [str(r[f.m.sku]), num(r[f.m.sys])]).filter(x => x[0] && x[1] != null && !RE_TOTAL.test(norm(x[0]))); };
-  rows.sort((a, b) => natCmp(a.l, b.l) || natCmp(a.s, b.s));
-  return { rows, bad, nAct, sheet:h.sh.name, frozen:side(/冻结|dong bang/), nosys:side(/无库存|khong co ton/) };
+  return { rows, bad, nAct, frozen:side(/冻结|dong bang/), nosys:side(/无库存|khong co ton/) };
 }
-/* Chia danh sách đã xếp theo vị trí thành n phần gần bằng nhau, giữ nguyên từng ô kệ (200-01) */
-function splitBays(list, n, loc){
-  const g = []; for (const x of list){ const b = bay(loc(x)), L = g[g.length-1]; if (L && L.b === b) L.r.push(x); else g.push({ b, r:[x] }); }
-  const out = Array.from({ length:n }, () => []); let k = 0, seen = 0;
-  g.forEach((x, i) => { const goal = list.length * (k + 1) / n; if (k < n-1 && out[k].length && (seen + x.r.length / 2 > goal || g.length - i <= n - 1 - k)) k++; out[k].push(...x.r); seen += x.r.length; });
-  return out;
-}
-const mondayOf = iso => { const d = fromIso(iso); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoOf(d); };
-const workers = iso => { const w = K.weeks.get(mondayOf(iso)); return w ? (w.staff || []).filter(p => p.name && (p.offs || {})[iso] !== "full").map(p => p.name) : null; };
-/* Chọn người ít lượt nhất trong số người đi làm hôm đó; tuần chưa có lịch thì để trống */
-function assign(days, per, pool){
-  const n = {}; for (const d of days) for (const p of d.people || []) n[p] = (n[p] || 0) + 1;
-  for (const d of days){ if (d.people?.length) continue; const w = workers(d.date); if (!w) { d.people = []; continue; }
-    d.people = w.filter(p => pool(p)).sort((a, b) => (n[a] || 0) - (n[b] || 0) || a.localeCompare(b, "vi")).slice(0, per); for (const p of d.people) n[p] = (n[p] || 0) + 1; }
-}
-function ktPlan(){
-  K.pv = null; $("ktSave").disabled = true; $("ktPv").innerHTML = ""; const from = $("ktFrom").value, n = Math.min(60, Math.max(1, Math.round(+$("ktN").value || 1))), per = Math.max(1, Math.round(+$("ktP").value || 1)); if (!K.src || !from) return;
-  const dates = [], d = fromIso(from); while (dates.length < n){ if (!($("ktSun").checked && d.getDay() === 0)) dates.push(isoOf(d)); d.setDate(d.getDate() + 1); }
-  const parts = splitBays(K.src.rows, n, x => x.l), days = dates.map((date, i) => ({ date, src:parts[i], people:[] })).filter(x => x.src.length);
-  assign(days, per, p => !K.off.has(p)); K.pv = { days, per };
-  $("ktPv").innerHTML = `<div class="tblwrap"><table><thead><tr><th>Ngày</th><th>Khu vực</th><th class="r">Số dòng</th><th>Người kiểm</th></tr></thead><tbody>${days.map(x => `<tr><td>${DOW[fromIso(x.date).getDay()]} ${dmy(x.date)}</td><td>${esc(x.src[0].l)} → ${esc(x.src[x.src.length-1].l)}</td><td class="r num">${nf(x.src.length)}</td><td>${x.people.length ? esc(x.people.join(", ")) : '<span class="muted">tuần này chưa có lịch làm</span>'}</td></tr>`).join("")}</tbody></table></div>`;
-  $("ktSave").disabled = !K.db;
-}
-function poolUI(){ $("ktPool").innerHTML = K.staff.length ? K.staff.map(n => `<button type="button" class="nxchip" data-n="${esc(n)}" aria-pressed="${!K.off.has(n)}">${esc(n)}</button>`).join("") : '<span class="muted">Chưa có danh sách ở tab Xếp lịch tuần.</span>'; }
-$("ktPool").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = b.dataset.n; K.off.has(n) ? K.off.delete(n) : K.off.add(n); poolUI(); ktPlan(); };
-$("ktNew").onclick = () => { $("ktForm").hidden = false; const t = new Date(); t.setDate(t.getDate() + 1); $("ktFrom").value ||= isoOf(t); poolUI(); };
-$("ktCancel").onclick = () => { $("ktForm").hidden = true; };
-for (const id of ["ktFrom", "ktN", "ktP", "ktSun"]) $(id).addEventListener("input", ktPlan);
-async function ktLoad(f){ if (!f) return; $("ktName").textContent = f.name; $("ktInfo").textContent = "Đang đọc…"; K.src = null;
-  try { const s = K.src = await readStock(f); $("ktInfo").textContent = `Sheet “${s.sheet}”: ${nf(s.rows.length)} dòng · ${nf(new Set(s.rows.map(x => x.s)).size)} SKU · ${nf(new Set(s.rows.map(x => x.l)).size)} vị trí · tồn ${nf(s.rows.reduce((a, x) => a + x.q, 0))}` + (s.frozen ? ` · ${s.frozen.length} dòng đóng băng` : "") + (s.nAct ? ". Cột thực tế trong file không lấy, vì đây là đợt kiểm mới (muốn đưa vào: lưu lịch rồi bấm “Nhập số đếm từ Excel”)" : "") + (s.bad.length ? `. Bỏ qua ${s.bad.length} dòng thiếu vị trí hoặc số lượng: ${s.bad.slice(0, 10).join(", ")}${s.bad.length > 10 ? "…" : ""}` : ""); }
-  catch(e){ $("ktInfo").textContent = "Không đọc được file: " + (e?.message || "lỗi"); } ktPlan(); }
-$("ktFile").onchange = e => { ktLoad(e.target.files[0]); e.target.value = ""; }; dropZone("ktDrop", ktLoad);
-const col = () => K.db.collection("kiemton");
-const ktErr = e => /Không có bảng/.test(e?.message || "") ? "Máy chủ chưa bật bảng kiểm tồn (cần đăng lại functions)." : (e?.message || e?.code || "lỗi không rõ");
-$("ktSave").onclick = async () => { const p = K.pv; if (!p) return; $("ktSave").disabled = true; st("ktSt", "Đang lưu…");
-  try { const id = "ky_" + Date.now().toString(36), at = new Date().toISOString(), a = p.days[0].date, z = p.days[p.days.length-1].date;
-    for (const [i, d] of p.days.entries()) await col().doc(`${id}_${pad(i+1)}`).set({ type:"ngay", cycle:id, date:d.date, people:d.people, rows:d.src.map(x => [x.s, x.l, x.q, x.g]) });
-    await col().doc(id).set({ type:"ky", name:`${dmy(a)} – ${dmy(z)}`, start:a, end:z, per:p.per, off:[...K.off], frozen:[], nosys:[], createdAt:at });   // ghi sau cùng: đợt chỉ hiện khi đã lưu đủ ngày
-    $("ktForm").hidden = true; K.src = K.pv = null; $("ktPv").innerHTML = ""; $("ktName").textContent = "Kéo file tồn kho vào đây"; $("ktInfo").textContent = ".xlsx, .xls hoặc .csv"; st("ktSt", "Đã lưu lịch kiểm.", "ok"); pickCy(id);
-  } catch(e){ st("ktSt", "Không lưu được: " + ktErr(e), "err"); $("ktSave").disabled = false; } };
-
-/* ---------- Hiển thị đợt ---------- */
-const cnt = (d, i) => typeof d["c" + i] === "number" ? d["c" + i] : null;
-const dayStat = d => { let done = 0, diff = 0; d.rows.forEach((r, i) => { const c = cnt(d, i); if (c != null){ done++; if (c !== r[2]) diff++; } }); return { done, diff, n:d.rows.length }; };
-const order = d => d.rows.map((_, i) => i).sort((a, b) => natCmp(d.rows[a][1], d.rows[b][1]) || natCmp(d.rows[a][0], d.rows[b][0]) || a - b);
-const extras = (d, kind) => Object.keys(d).filter(k => k[0] === "x" && d[k] && d[k].kind === kind).map(k => ({ k, ...d[k] }));
-const today = () => isoOf(new Date());
-function pickCy(id){ if (K.cy === id) return; K.cy = id; K.days = []; K.open = null; if (K.unsub){ K.unsub(); K.unsub = null; } renderKt(); if (!id) return;
-  K.unsub = col().where("cycle", "==", id).onSnapshot(s => { K.days = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)); renderKt(); }, e => st("ktSt", "Không tải được lịch kiểm: " + ktErr(e), "err")); }
-function renderKt(){
-  const cy = K.cys.find(c => c.id === K.cy);
-  $("ktCy").innerHTML = K.cys.length ? K.cys.map(c => `<option value="${esc(c.id)}" ${c.id === K.cy ? "selected" : ""}>${esc(c.name)}</option>`).join("") : "<option>Chưa có</option>";
-  $("ktTools").hidden = $("ktHint").hidden = $("ktDaysW").hidden = !cy; $("ktRes").hidden = !cy || !K.days.length;
-  const t = today();
-  $("ktDays").innerHTML = K.days.map(d => { const s = dayStat(d), o = order(d), w = workers(d.date), late = d.date < t && s.done < s.n;
-    return `<tr${d.date === t ? ' style="background:var(--lav)"' : ""}><td style="white-space:nowrap">${DOW[fromIso(d.date).getDay()]} ${dmy(d.date).slice(0, 5)}${d.date === t ? " <b>hôm nay</b>" : ""}</td><td style="white-space:nowrap">${esc(d.rows[o[0]]?.[1])} → ${esc(d.rows[o[o.length-1]]?.[1])}</td><td class="r num">${nf(s.n)}</td>
-      <td>${(d.people || []).map(p => esc(p) + (w && !w.includes(p) ? ' <b style="color:var(--danger)">(nghỉ)</b>' : "")).join(", ") || '<span class="muted">chưa xếp</span>'}</td>
-      <td class="num" style="white-space:nowrap">${s.done === s.n ? '<b style="color:var(--ok)">Xong</b>' : `${nf(s.done)}/${nf(s.n)}`}${late ? ' <b style="color:var(--danger)">trễ</b>' : ""}</td><td class="r num">${s.diff || ""}</td><td><button class="btn sm" data-o="${esc(d.id)}">Mở</button></td></tr>`; }).join("");
-  renderDay(); renderRes(cy);
-}
-$("ktCy").onchange = e => pickCy(e.target.value);
-$("ktDays").onclick = e => { const b = e.target.closest("[data-o]"); if (!b) return; K.open = b.dataset.o; K.sig = ""; $("ktQ").value = ""; $("ktFl").value = "all"; st("ktDSt", ""); renderDay(); $("ktDay").scrollIntoView({ behavior:"smooth", block:"start" }); };
-$("ktClose").onclick = () => { K.open = null; renderDay(); };
-const cur = () => K.days.find(d => d.id === K.open);
-function shares(d){ const o = order(d), p = d.people?.length ? d.people : [""]; return splitBays(o, p.length, i => d.rows[i][1]).map((idx, k) => ({ name:p[k], idx })); }
-function renderDay(){
-  const d = cur(); $("ktDay").hidden = !d; if (!d) return;
-  $("ktDT").textContent = `${DOW[fromIso(d.date).getDay()]} ${dmy(d.date)}`;
-  const w = workers(d.date), names = [...new Set([...(d.people || []), ...(w || K.staff)])];
-  $("ktWho").innerHTML = names.map(n => `<button type="button" class="nxchip" data-n="${esc(n)}" aria-pressed="${(d.people || []).includes(n)}">${esc(n)}${w && !w.includes(n) ? " (nghỉ)" : ""}</button>`).join("") || '<span class="muted">Chưa có danh sách người ở tab Xếp lịch tuần.</span>';
-  $("ktSplit").innerHTML = (d.people || []).length > 1 ? shares(d).filter(s => s.idx.length).map(s => `<b>${esc(s.name)}</b>: ${esc(d.rows[s.idx[0]][1])} → ${esc(d.rows[s.idx[s.idx.length-1]][1])} (${s.idx.length} dòng)`).join(" · ") : "";
-  const q = norm($("ktQ").value), fl = $("ktFl").value, sig = [d.id, d.rows.length, q, fl].join("|");
-  if (sig !== K.sig){ K.sig = sig;   // chỉ dựng lại bảng khi đổi ngày / bộ lọc, để không mất ô đang gõ
-    K.list = order(d).filter(i => { const r = d.rows[i], c = cnt(d, i); return (!q || norm(r[0]).includes(q) || norm(r[1]).includes(q)) && (fl === "all" || (fl === "todo" ? c == null : c != null && c !== r[2])); });
-    $("ktRows").innerHTML = K.list.map(i => `<tr data-i="${i}"><td style="white-space:nowrap">${esc(d.rows[i][1])}</td><td>${esc(d.rows[i][0])}</td><td class="r num"></td><td><input type="number" min="0" inputmode="numeric" aria-label="Thực tế ${esc(d.rows[i][0])} ở ${esc(d.rows[i][1])}"></td><td class="r num"></td><td><button type="button" class="btn sm">Đúng</button></td></tr>`).join("") || '<tr><td colspan="6" class="muted">Không có dòng nào.</td></tr>'; }
-  for (const tr of $("ktRows").querySelectorAll("tr[data-i]")) paintRow(tr, d);
-  $("ktXs2").innerHTML = ["nosys", "frozen"].flatMap(k => extras(d, k)).map(x => `<span class="nxchip">${x.kind === "frozen" ? "Đóng băng" : "Hệ thống không có"}: ${esc(x.sku)} ×${nf(x.qty)} <button type="button" data-x="${esc(x.k)}" aria-label="Xóa ${esc(x.sku)}">×</button></span>`).join("");
-}
-function paintRow(tr, d){ const i = +tr.dataset.i, r = d.rows[i], c = cnt(d, i), td = tr.children, inp = td[3].firstChild, df = c == null ? null : c - r[2];
-  td[2].textContent = nf(r[2]); if (document.activeElement !== inp) inp.value = c ?? ""; td[4].textContent = df == null ? "" : df > 0 ? "+" + nf(df) : nf(df); td[4].style.color = !df ? "" : df < 0 ? "var(--danger)" : "var(--ok)"; td[4].style.fontWeight = df ? 700 : 400; }
-async function setCount(i, v){ const d = cur(); if (!d || cnt(d, i) === v) return; const old = d["c" + i]; d["c" + i] = v; const tr = $("ktRows").querySelector(`tr[data-i="${i}"]`); if (tr) paintRow(tr, d);
-  try { st("ktDSt", "Đang lưu…"); await col().doc(d.id).update({ ["c" + i]: v }); st("ktDSt", "Đã lưu.", "ok"); }
-  catch(e){ d["c" + i] = old; if (tr) paintRow(tr, d); st("ktDSt", `Chưa lưu được dòng ${d.rows[i][0]} (${d.rows[i][1]}): ${ktErr(e)}`, "err"); } }
-$("ktRows").addEventListener("change", e => { const tr = e.target.closest("tr[data-i]"); if (!tr) return; const s = e.target.value.trim(), v = s === "" ? null : Math.round(+s); if (v != null && !(v >= 0)){ st("ktDSt", "Số đếm phải từ 0 trở lên.", "err"); return; } setCount(+tr.dataset.i, v); });
-$("ktRows").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ const i = +b.closest("tr").dataset.i; setCount(i, cur().rows[i][2]); } });
-$("ktRows").addEventListener("keydown", e => { if (e.key !== "Enter" || e.target.tagName !== "INPUT") return; e.preventDefault(); const n = e.target.closest("tr").nextElementSibling?.querySelector("input"); if (n){ n.focus(); n.select(); } else e.target.blur(); });
-$("ktQ").oninput = $("ktFl").onchange = renderDay;
-const upd = async (d, patch, id = "ktDSt") => { try { await col().doc(d.id).update(patch); st(id, "Đã lưu.", "ok"); return true; } catch(e){ st(id, "Không lưu được: " + ktErr(e), "err"); return false; } };
-$("ktWho").onclick = e => { const b = e.target.closest("button"), d = cur(); if (!b || !d) return; const n = b.dataset.n, p = (d.people || []).includes(n) ? d.people.filter(x => x !== n) : [...(d.people || []), n]; d.people = p; renderDay(); upd(d, { people:p }); };
-$("ktXf").onsubmit = async e => { e.preventDefault(); const d = cur(), q = Math.round(+$("ktXq").value), s = $("ktXs").value.trim(); if (!d || !s || !(q > 0)) return; if (await upd(d, { ["x" + Date.now().toString(36)]:{ kind:$("ktXk").value, sku:s, qty:q } })){ $("ktXs").value = $("ktXq").value = ""; $("ktXs").focus(); } };
-$("ktXs2").onclick = e => { const b = e.target.closest("[data-x]"); if (b) upd(cur(), { [b.dataset.x]:null }); };
-$("ktPr").onclick = async () => { const d = cur(), blind = $("ktBlind").checked; $("ktPr").disabled = true; st("ktDSt", "Đang tạo PDF…");
-  try { const cols = [{ t:"STT", w:12, a:"center" }, { t:"Vị trí", w:32, a:"center", b:true }, { t:"SKU", w:55 }, ...(blind ? [] : [{ t:"SL hệ thống", w:22, a:"center" }]), { t:"SL thực tế", w:26 }, { t:"Chênh lệch", w:22 }, { t:"Ghi chú", w:30 }];
-    const pages = shares(d).filter(s => s.idx.length).flatMap(s => a4Pages({ title:"PHIẾU KIỂM TỒN KHO", fs:3.8, foot:`Kiểm tồn ${dmy(d.date)}${s.name ? " · " + s.name : ""}`, sub:[`Ngày kiểm: ${dmy(d.date)}  ·  Người kiểm: ${s.name || "................................"}`, `Khu vực: ${d.rows[s.idx[0]][1]} → ${d.rows[s.idx[s.idx.length-1]][1]}  ·  Số dòng: ${s.idx.length}`],
-      blocks:[{ minH:6.6, cols, rows:s.idx.map((i, k) => [String(k+1), d.rows[i][1], d.rows[i][0], ...(blind ? [] : [nf(d.rows[i][2])]), "", "", ""]) }, { h2:"Hàng có thực tế nhưng hệ thống không có" }, { minH:7, cols:[{ t:"Vị trí", w:40 }, { t:"SKU", w:90 }, { t:"Số lượng", w:30 }, { t:"Ghi chú", w:39 }], rows:Array.from({ length:5 }, () => ["", "", "", ""]) }, { sign:["Người kiểm", "Người kiểm tra lại"] }] }));
-    const n = `Phieu_kiem_ton_${d.date}.pdf`; download(await makePdf(pages, 12, n), n); st("ktDSt", "Đã tải " + n, "ok");
-  } catch(e){ st("ktDSt", "Không tạo được PDF: " + (e?.message || "lỗi"), "err"); } $("ktPr").disabled = false; };
-
-/* ---------- Cập nhật tồn / nhập số đếm / kết quả ---------- */
-async function withFile(inp, fn){ const f = inp.files[0]; inp.value = ""; if (!f || !K.cy) return; st("ktSt", "Đang đọc file…"); try { st("ktSt", await fn(await readStock(f)), "ok"); K.sig = ""; } catch(e){ st("ktSt", "Không làm được: " + ktErr(e), "err"); } }
-/* Khớp dòng file với dòng trong lịch theo SKU + vị trí (trùng nhiều dòng thì theo thứ tự) */
-function matcher(src){ const m = new Map(); for (const x of src.rows){ const k = key(x.s, x.l); m.has(k) ? m.get(k).push(x) : m.set(k, [x]); } return { take:(s, l) => m.get(key(s, l))?.shift(), rest:() => [...m.values()].flat() }; }
-const sideOf = s => ({ ...(s.frozen ? { frozen:s.frozen } : {}), ...(s.nosys ? { nosys:s.nosys } : {}) });
-$("ktRef").onchange = e => withFile(e.target, async src => { const m = matcher(src), cy = K.cy, ds = (await col().where("cycle", "==", cy).get()).docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => a.date.localeCompare(b.date)); let ch = 0, gone = 0;
-  for (const d of ds) d.rows.forEach((r, i) => { const x = m.take(r[0], r[1]); if (cnt(d, i) != null) return; const q = x ? x.q : 0; if (!x && r[2]) gone++; if (q !== r[2]){ r[2] = q; ch++; d.dirty = 1; } });
-  const rest = m.rest().filter(x => x.q !== 0), openD = ds.filter(d => d.date >= today() && dayStat(d).done < d.rows.length), tgt = openD.length ? openD : ds.slice(-1);
-  for (const x of rest){ const d = tgt.find(d => { const o = d.last ??= d.rows.reduce((a, r) => natCmp(r[1], a) > 0 ? r[1] : a, ""); return natCmp(x.l, o) <= 0; }) || tgt[tgt.length-1]; d.rows.push([x.s, x.l, x.q, x.g]); d.dirty = 1; }
-  for (const d of ds) if (d.dirty) await col().doc(d.id).update({ rows:d.rows }); if (src.frozen) await col().doc(cy).update({ frozen:src.frozen });
-  return `Đã cập nhật tồn: ${nf(ch)} dòng đổi số (${nf(gone)} dòng không còn trong file, đặt về 0), thêm ${nf(rest.length)} dòng mới. Dòng đã đếm giữ nguyên.`; });
-$("ktCnt").onchange = e => withFile(e.target, async src => { if (!src.nAct) throw new Error("file chưa có số nào ở cột thực tế"); const m = matcher({ rows:src.rows.filter(x => x.a != null) }), cy = K.cy; let n = 0;
-  for (const d of (await col().where("cycle", "==", cy).get()).docs.map(d => ({ id:d.id, ...d.data() }))){ const patch = {}; let rows = false; d.rows.forEach((r, i) => { const x = m.take(r[0], r[1]); if (!x) return; n++; patch["c" + i] = x.a; if (x.q !== r[2]){ r[2] = x.q; rows = true; } }); if (rows) patch.rows = d.rows; if (Object.keys(patch).length) await col().doc(d.id).update(patch); }
-  if (Object.keys(sideOf(src)).length) await col().doc(cy).update(sideOf(src)); const r = m.rest();
-  return `Đã nhập ${nf(n)} số đếm.` + (r.length ? ` ${nf(r.length)} dòng không có trong lịch nên bỏ qua: ${r.slice(0, 5).map(x => `${x.s} (${x.l})`).join(", ")}${r.length > 5 ? "…" : ""}` : ""); });
-$("ktFill").onclick = async () => { const cy = K.cys.find(c => c.id === K.cy), empty = K.days.filter(d => !d.people?.length); if (!empty.length){ st("ktSt", "Ngày nào cũng đã có người kiểm."); return; }
-  assign(K.days, cy.per || 2, p => !(cy.off || []).includes(p)); const got = empty.filter(d => d.people.length); try { for (const d of got) await col().doc(d.id).update({ people:d.people }); st("ktSt", got.length ? `Đã xếp người cho ${got.length} ngày.` : "Tuần đó chưa có lịch ở tab Xếp lịch tuần.", got.length ? "ok" : "err"); } catch(e){ st("ktSt", "Không lưu được: " + ktErr(e), "err"); } renderKt(); };
-let delT = 0; $("ktDel").onclick = async () => { const b = $("ktDel"), id = K.cy; if (Date.now() - delT > 4000){ delT = Date.now(); b.textContent = "Bấm lần nữa để xóa hẳn"; setTimeout(() => b.textContent = "Xóa đợt này", 4000); return; } delT = 0;
-  try { const ds = K.days.map(d => d.id); await col().doc(id).delete(); for (const x of ds) await col().doc(x).delete(); st("ktSt", "Đã xóa đợt kiểm.", "ok"); } catch(e){ st("ktSt", "Không xóa được: " + ktErr(e), "err"); } b.textContent = "Xóa đợt này"; };
-function results(cy){
-  const froz = new Map(); for (const [s, q] of [...(cy.frozen || []), ...K.days.flatMap(d => extras(d, "frozen").map(x => [x.sku, x.qty]))]) froz.set(s, (froz.get(s) || 0) + q);
-  const nosys = [...(cy.nosys || []), ...K.days.flatMap(d => extras(d, "nosys").map(x => [x.sku, x.qty]))], all = [], by = new Map();
-  for (const d of K.days) for (const i of order(d)){ const [s, l, q, g] = d.rows[i], c = cnt(d, i); all.push({ s, l, q, g, c, d:d.date }); if (c != null && c !== q){ const e = by.get(s) || by.set(s, { locs:[], diff:0 }).get(s); e.locs.push(`${l} (${c - q > 0 ? "+" : ""}${c - q})`); e.diff += c - q; } }
-  const diff = [...by].map(([s, e]) => { const f = froz.get(s) || 0; return { s, ...e, f, left: e.diff < 0 ? Math.min(0, e.diff + f) : e.diff }; }).sort((a, b) => a.left - b.left || natCmp(a.s, b.s));
-  all.sort((a, b) => natCmp(a.l, b.l) || natCmp(a.s, b.s)); const done = all.filter(x => x.c != null), lost = done.reduce((a, x) => a + Math.max(0, x.q - x.c), 0), more = done.reduce((a, x) => a + Math.max(0, x.c - x.q), 0);
-  return { all, done, diff, lost, more, ok:done.filter(x => x.c === x.q).length, froz, nosys };
-}
-function renderRes(cy){ if (!cy || !K.days.length) return; const R = K.res = results(cy), pc = R.done.length ? (R.ok / R.done.length * 100).toLocaleString("vi-VN", { maximumFractionDigits:1 }) + "%" : "–";
-  $("ktStat").innerHTML = [[`${nf(R.done.length)}/${nf(R.all.length)}`, "dòng đã đếm"], [pc, "dòng khớp"], [nf(R.done.length - R.ok), "dòng lệch"], [nf(R.lost), "sản phẩm thiếu"], [nf(R.more), "sản phẩm thừa"], [nf(R.nosys.reduce((a, x) => a + x[1], 0)), "có hàng, hệ thống không có"]].map(([v, l]) => `<div><b class="num">${v}</b><span>${l}</span></div>`).join("");
-  $("ktDiff").innerHTML = R.diff.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.locs.join(", "))}</td><td class="r num">${nf(x.diff)}</td><td class="r num">${x.f || ""}</td><td class="r num" style="font-weight:700;color:var(--${x.left < 0 ? "danger" : "ok"})">${nf(x.left)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Chưa có dòng nào lệch.</td></tr>'; }
-$("ktX").onclick = () => { const cy = K.cys.find(c => c.id === K.cy), R = K.res, H = { plain:true, headFill:"D9E1F2" }, hasG = R.all.some(x => x.g);
-  KhoExport.save(`Kiem_ton_${cy.start}_${cy.end}.xlsx`, [
-    { name:"Tổng hợp", cols:[24, 34, 14, 14, 14], layout:{ ...H, title:[0], head:[9], wrap:[1] }, rows:[["KẾT QUẢ KIỂM TỒN KHO"], ["Đợt kiểm", cy.name], ["Dòng đã đếm / tổng", `${R.done.length} / ${R.all.length}`], ["Dòng khớp", R.ok], ["Dòng lệch", R.done.length - R.ok], ["Sản phẩm thiếu", R.lost], ["Sản phẩm thừa", R.more], ["Có hàng, hệ thống không có", R.nosys.reduce((a, x) => a + x[1], 0)], [], ["SKU lệch", "Vị trí lệch", "Chênh lệch", "Đóng băng", "Còn lệch"], ...R.diff.map(x => [x.s, x.locs.join(", "), x.diff, x.f, x.left])] },
-    { name:"Dữ liệu gốc", cols:[8, 24, 14, 16, 16, 12, ...(hasG ? [12] : [])], layout:{ ...H, head:[0] }, rows:[["STT", "SKU", "Location", "Qty (hệ thống)", "SLTT (thực tế)", "Chênh lệch", ...(hasG ? ["Nhóm"] : [])], ...R.all.map((x, i) => [i+1, x.s, x.l, x.q, x.c ?? "", x.c == null ? "" : x.c - x.q, ...(hasG ? [x.g] : [])])] },
-    { name:"库存冻结", cols:[24, 12], layout:{ ...H, head:[0] }, rows:[["SKU", "数量"], ...R.froz] },
-    { name:"系统无库存", cols:[24, 12], layout:{ ...H, head:[0] }, rows:[["SKU", "数量"], ...R.nosys] } ], $("ktXSt"), $("ktX")); };
-
-if (window.claude?.use) claude.use("db").then(db => { if (!db) return; K.db = db;
-  db.collection("lichtuan").onSnapshot(s => { K.weeks = new Map(s.docs.map(d => [d.data().weekStart, d.data()])); const last = [...K.weeks.values()].sort((a, b) => a.weekStart.localeCompare(b.weekStart)).pop(); K.staff = (last?.staff || []).map(p => p.name).filter(Boolean); if (!$("ktForm").hidden){ poolUI(); ktPlan(); } renderKt(); }, () => {});
-  col().where("type", "==", "ky").onSnapshot(s => { K.cys = s.docs.map(d => ({ id:d.id, ...d.data() })).sort((a, b) => b.start.localeCompare(a.start) || b.id.localeCompare(a.id)); if (!K.cys.some(c => c.id === K.cy)) pickCy(K.cys[0]?.id || null); renderKt(); }, e => st("ktSt", ktErr(e), "err")); });
+window.NX = { readStock, a4Pages, paint, readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js, /kiemkho.js
+try { const v = localStorage.getItem("kho-kho-tem"); if ([...$("tmSize").options].some(o => o.value === v)) $("tmSize").value = v; } catch(_){}   // khổ tem nhớ theo từng máy
+$("tmSize").addEventListener("change", () => { try { localStorage.setItem("kho-kho-tem", $("tmSize").value); } catch(_){} });
+// vẽ lại ngay khi gõ (không đợi rời ô), để trang không xê dịch đúng lúc bấm nút
+for (const id of ["tmCust", "tmCustN", "tmOrd", "tmSize", "tmSum"]) $(id).addEventListener("input", () => { clearTimeout(tmT); tmT = setTimeout(() => { tmT = 0; if (T.head) tmRender(); }, 250); });
+$("tmMap").addEventListener("change", e => { const f = e.target.dataset.f; if (!f) return; if (e.target.value === "") delete T.map[f]; else T.map[f] = +e.target.value; tmRender(); });
+$("tmTpl").onclick = () => KhoExport.save("Mau_nhap_xuat_theo_thung.xlsx", [{ name:"Theo thung", cols:[14, 24, 20, 10, 24, 30, 12],
+  rows:[["Mã khách", "Tên khách", "Mã phiếu", "Số thùng", "SKU", "Tên hàng", "Số lượng"], ["QY000001", "Khách mẫu", "A2612220000001", 1, "SKU-MAU-DEN", "Hàng mẫu - đen", 100], ["QY000001", "Khách mẫu", "A2612220000001", 1, "SKU-MAU-XAM", "Hàng mẫu - xám", 100], ["QY000001", "Khách mẫu", "A2612220000001", "2-5", "SKU-MAU-DEN", "Hàng mẫu - đen", 200]],
+  layout:{ head:[0], plain:true, headFill:"D9E1F2" } }], $("tmSt"), $("tmTpl"));
 })();

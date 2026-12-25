@@ -6,6 +6,7 @@
 //   GET|PUT|PATCH|DELETE /api/:tầng/db/:col/:id
 //   POST /api/:tầng/ai                     → đọc ảnh, trả JSON
 //   GET|POST /api/nx/pack/:việc            → đóng thùng bằng PDA (lib/dongthung.js)
+//   GET|POST /api/nx/kiem/:việc            → kiểm kho (lib/kiemkho.js)
 // Mỗi tầng (hn1, hn2, ...) có dữ liệu riêng, không đọc/ghi lẫn nhau.
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn),
 //   ANTHROPIC_API_KEY (tuỳ chọn: có thì đọc ảnh bằng Claude, tính phí theo tài khoản Anthropic),
@@ -14,12 +15,12 @@
 //   AI_THINKING (tuỳ chọn: "1" để mô hình Workers AI suy nghĩ trước khi trả lời; chậm và tốn hạn mức hơn).
 
 import { handlePack } from "../../lib/dongthung.js";
+import { handleKiem } from "../../lib/kiemkho.js";
 
 const SITES = new Set(["hn1", "hn2", "nx"]);   // thêm tầng mới vào đây; "nx" = bộ phận Nhập xuất (trang riêng như một tầng)
 // Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1;
-// "suco" là bảng sự cố nhặt/đóng sai theo mã đơn; "vattu" là phiếu đề xuất vật tư tiêu hao;
-// "kiemton" là lịch kiểm tồn kho và số đếm (trang Nhập xuất).
-const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays", "suco", "vattu", "kiemton"]);
+// "suco" là bảng sự cố nhặt/đóng sai theo mã đơn; "vattu" là phiếu đề xuất vật tư tiêu hao.
+const COLS = new Set(["chamcong", "lichtuan", "loi", "hotro", "gopy", "cauhinh", "posdays", "suco", "vattu"]);
 const OPS = { "==": "=", "!=": "!=", ">=": ">=", "<=": "<=", ">": ">", "<": "<" };
 const MODEL = "claude-opus-5-5";
 const WAI_MODEL = "@cf/google/gemma-4-26b-a4b-it";   // mô hình đọc ảnh miễn phí trên Cloudflare
@@ -180,6 +181,7 @@ export async function onRequest({ request, env, params }) {
       return json({ v: r?.v ?? 0 });
     }
     if (area === "pack" && site === "nx") return await handlePack(request, env, col);
+    if (area === "kiem" && site === "nx") return await handleKiem(request, env, col);
     if (area === "db") return await handleDb(request, env, site, col, parts.length > 3 ? parts.slice(3).join("/") : undefined);
     if (area === "ai" && request.method === "POST") return await handleAi(request, env);
     return fail(404, "not_found", "Không có đường dẫn này");
