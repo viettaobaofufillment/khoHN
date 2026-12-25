@@ -1010,7 +1010,7 @@
 - Đã thử: dựng lại đúng đợt đang chạy trên máy chủ thử rồi nạp thùng cũ, đóng thùng bằng lệnh của trang cũ, tự tải lại: đạt; chạy lại luồng chính 57, chia số 32, mất mạng 22, trạm in 40 đều đạt.
 - Còn dở: quản lý chưa phân công SKU; 113 thùng chưa có kích thước (53–57 và 108 thùng cũ; thùng 58 Thắng đã đóng trên trang mới, 45×45×51); chưa thử PDA thật quét QR.
 
-## 25/12/2026 12:00 — Đóng thùng: nhân viên tự nhận mã, xóa nhân viên, xếp thùng theo số (commit 329ff63, 4b563f4, đã lên web)
+## 25/12/2026 11:45 — Đóng thùng: nhân viên tự nhận mã, xóa nhân viên, xếp thùng theo số (commit 329ff63, 4b563f4, đã lên web)
 - Người dùng duyệt hình ("Làm cả hai như hình"). Quản lý không phải chia SKU nữa: nhân viên quét SKU chưa ai làm là nhận luôn (POST claim). Mỗi người một mã một lúc; đủ, báo thiếu hoặc "Trả lại mã này" rồi mới nhận mã khác. Mã có người làm thì PDA báo tên. Mã quản lý giao trước vẫn giữ cho đúng người. Làm xong thì gợi ý mã liền kề.
 - Quản lý: mục "Phân công SKU" thành "Ai đang làm mã nào" (Thêm người, Thu lại, Giao trước); "Chia đều" còn trong phần mở thêm, không bắt buộc.
 - Xóa nhân viên: nút "Khóa" đổi thành "Xóa", tick xóa nhiều người, có cả ở danh sách tick. Người đang mở thùng thì chưa xóa được; mã đang giữ trả về chưa ai nhận; thùng đã đóng vẫn giữ tên.
@@ -1020,3 +1020,10 @@
 - Số bản PDA (UI) = 3. Đăng lại functions: deployment bdb8f597 (bản trước 64e93c1e).
 - Đã thử: tự nhận mã 33, máy chủ 31 (8 người quét một mã thì đúng 1 người được), luồng chính 55, mất mạng 22, chia số 32, trạm in 40, thẻ 41 + 20, nhân viên 31 đều đạt; dựng lại đợt đang chạy 15 đạt, 1 dòng sai do câu kiểm viết theo chữ cũ.
 - BẢN NHÁP, CHƯA LÀM (người dùng dặn "phần xin để nháp"): nhân viên xin làm cùng mã, không cần quản lý. Chỉ làm khi người dùng bảo. Ý đã vẽ hình: quét mã có người làm thì có nút "Xin làm cùng mã này"; PDA người đang làm kêu và hiện "Đồng ý, làm cùng" / "Không, tôi tự làm" (đang gõ số dở thì chờ xong mới hiện); đồng ý thì hai người cùng nhặt, mỗi người một thùng riêng, máy chủ giữ số chung. Chưa chốt: quá 2 phút không trả lời thì có cho vào làm luôn không.
+
+## 25/12/2026 11:55 — PDA: tự mở lại thùng đã đóng (commit 1aff0c0, đã lên web)
+- Người dùng: "có thể mở thùng bằng PDA thì sẽ kh mất thời gian chờ duyệt". Người đã đóng thùng quét tem thùng đó (hoặc bấm "Mở lại thùng" ở màn hình vừa đóng xong), bấm "Mở lại, bỏ thêm hàng", không cần quản lý. Hàng cũ và số thùng giữ nguyên, kích thước cũ điền sẵn, đóng xong in tem mới và nhắc bóc tem cũ.
+- Đang mở thùng có hàng thì phải đóng trước; thùng đang mở mà trống thì tự bỏ. Thùng người khác: PDA báo tên, không mở được. Thùng cũ nạp từ file: không mở lại được. Quản lý vẫn thấy ai mở lại, lúc nào ở nhật ký.
+- Số bản PDA (UI) = 4. Đăng lại functions: deployment b35a347f (bản trước bdb8f597). Không sửa dữ liệu trên web.
+- Đã thử: mở lại thùng 24, tự nhận mã 33, luồng chính 55, mất mạng 22, chia số 32, trạm in 40 đều đạt; máy chủ 30 đạt, 1 dòng sai chỉ do bài thử ghi số bản cũ.
+- BẢN NHÁP, CHƯA LÀM (đã vẽ hình, người dùng chưa trả lời): hàng nằm ở kệ hệ thống không ghi thì nhân viên lấy luôn, không chờ quản lý bấm "Cho lấy ở kệ này": quét kệ lệch, bấm "Hàng ở đây thật, lấy ở đây", quét thử 1 cái, đếm, bỏ vào thùng; ghi lại kệ ngoài hệ thống cho quản lý xem sau. Kệ không có trong cả đợt thì PDA hiện chỉ báo "Mã không có trong đợt này", chưa có nút báo.
