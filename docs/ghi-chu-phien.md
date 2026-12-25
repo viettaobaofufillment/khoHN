@@ -1069,3 +1069,8 @@
 - Code nháp giữ trong lịch sử git: commit 564533e và a51f501. Khi người dùng cho đẩy: revert commit gỡ này, thử lại, đăng functions trước rồi đẩy public/ ngay sau.
 - Còn 4 bảng trống kk_ky, kk_dong, kk_ev, kk_ngay trong D1, chưa ai tạo lịch hay đếm, không trang nào dùng. Để nguyên. Không sửa dữ liệu đóng thùng.
 - Nút xem Excel trước khi tải cũng nằm trong phần nháp này. Quy tắc 6 khối vẫn chờ người dùng trả lời.
+
+## 25/12/2026 — Sửa lịch chiều 24/12 Tầng 1 (sửa trực tiếp trên web, không đổi code)
+- Người dùng yêu cầu. hn1 `lichtuan/w20261221`, ngày 24/12 buổi chiều: Hoàng Thị Thùy Dương Nhặt hàng → **M4**; Ngô Tiến Anh Nhặt hàng → **B8**. Chỉ hai ô này đổi, đã đọc lại để kiểm tra.
+- Đang trùng vị trí chiều 24/12, chờ người dùng quyết: B8 còn Hoàng Minh Phương (nhật ký: chiều chỉ nhặt hàng, không đóng đơn nào); M4 còn Nguyễn Phương Thảo (nhật ký: chiều phân bổ 1.882 đơn, đóng 277 đơn, chưa rõ đóng ở đâu).
+- Ngọc Ánh chiều 24/12 lịch ghi B1, nhật ký thấy chủ yếu nhặt hàng. Chưa sửa.
