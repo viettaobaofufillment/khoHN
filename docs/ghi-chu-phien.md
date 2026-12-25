@@ -1106,3 +1106,10 @@
 - Máy chủ: op void thêm keep (số để lại, ghi thêm dòng put uid.1 trong cùng giao dịch), op dim cho nhân viên và thêm print (ghi reprint uid.1 + pack_prt). Số bản PDA (UI) = 6. Đăng lại functions: deployment e187d668 (bản trước b8ebb994; quay lại bản đó thì phải trả cả public/dong-thung/ về bản trước, vì trang mới bớt hàng cần keep).
 - Đã thử trên máy chủ thử (gồm mất mạng, hai người nhập cùng thùng). Chưa thử trên PDA thật. Không sửa dữ liệu trên web. Bản nháp kiểm kho khi khôi phục phải tăng UI lên 7.
 - Đang chờ người dùng: gộp thùng ít hàng (mới có hình vẽ, chưa làm). Lúc 16:55 có 19 thùng dưới 20 cái: 15 thùng cũ, 4 thùng mới.
+
+## 25/12/2026 17:52 — Gộp thùng: mới lên web 1 file cộng số (commit bf6c10e), phần còn lại dừng để sửa theo ý người dùng
+- Người dùng cho "Đẩy phần gộp thùng". Đang đẩy thì người dùng dặn thêm: **số thùng vẫn phải điền cho liền nhau, trừ thùng số 3**. Bản nháp lúc đó bỏ hẳn số của thùng đã gộp nên đã dừng đẩy.
+- Đã lên web: chỉ public/dongthung-chung.js (cách cộng số hiểu thêm dòng "merge"). Chưa có gì tạo ra dòng đó nên web chạy như cũ. Functions vẫn là e187d668. Không sửa dữ liệu.
+- Bản nháp mới (chưa lên web, chờ người dùng cho đẩy): gộp thùng bằng quét mã (op merge, thùng cũ status 'gop'); thùng mở ra luôn lấy số trống nhỏ nhất (số của thùng đã gộp, rồi số khuyết từ số bắt đầu 53), bỏ cách giữ sẵn dải số cho từng người (data.bands không dùng nữa, dữ liệu cũ để nguyên). Số 3 nhỏ hơn số bắt đầu nên không bị lấy. UI = 7.
+- Khi đẩy: file cộng số trước, chờ web nhận (cache 5 phút), rồi functions, rồi các trang còn lại.
+- Gộp thùng chỉ quét mã, không có ô gõ số thùng. Quản lý chưa gộp được vì PDA chỉ cho nhân viên đăng nhập.
