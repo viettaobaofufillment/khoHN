@@ -25,20 +25,7 @@ const take = j => { for (const e of j.ev) if (e.seq > Q.seq){ Q.evs.push(e); Q.s
 /* Bấm nút: khóa nút trong lúc chạy, báo lỗi vào dòng trạng thái */
 const run = (id, stId, fn) => { const b = $(id); if (!b) return; const h = b.onclick = async () => { b.disabled = true; try { await fn(b); } catch(e){ st(stId, "Không làm được: " + e.message, "err"); } if (b.isConnected && b.onclick === h) b.disabled = false; }; };   // nút đã được vẽ lại trong lúc chạy thì giữ trạng thái mới
 
-/* ---------- Mở trang trên PDA ----------
-   PDA không có cách nhận link gửi qua, nên cho quét QR vào ô địa chỉ của trình duyệt, hoặc gõ địa chỉ ngắn /pda. */
-const HOST = /(^|\.)khohn\.pages\.dev$/.test(location.hostname) ? "https://khohn.pages.dev" : location.origin, PDA = HOST + "/pda", PDA_T = PDA.replace(/^https?:\/\//, "");
-const qrOf = t => { const q = window.qrcode(0, "M"); q.addData(t, "Byte"); q.make(); return q; };
-const pdaBox = pr => `<div class="dtpda"><div class="dtqr">${qrOf(PDA).createSvgTag({ scalable:true, margin:3 })}</div><div class="t"><b>Mở trang trên PDA</b><ol><li>Mở trình duyệt trên PDA, bấm vào <b>ô địa chỉ</b></li><li>Bóp cò quét mã này, link tự điền vào</li><li>Trang chưa tự mở thì bấm Enter</li></ol><div class="muted">Không quét được thì gõ tay: <b>${esc(PDA_T)}</b></div></div><div class="b">${pr ? `<button class="btn" id="jPda">In tem mở trang</button>` : ""}<a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trên máy này</a></div></div>`;
-/* Tem dán ở kho: cùng một địa chỉ ở cả QR lẫn mã vạch sọc, PDA chỉ đọc được mã sọc vẫn dùng được */
-function pdaPage(W, H){
-  const bars = [], q = qrOf(PDA), n = q.getModuleCount(), k = Math.min(W / 100, H / 100, 1), top = 13 * k, steps = H >= 125 * W / 100, room = H - top - (steps ? 34 : 4) - 24 * k, m = Math.floor(Math.min(W * .66, room) / n * 8) / 8, z = n * m, x0 = (W - z) / 2;
-  for (let r = 0; r < n; r++) for (let a = 0; a < n; a++) if (q.isDark(r, a)){ let e = a; while (e + 1 < n && q.isDark(r, e + 1)) e++; bars.push([x0 + a * m, top + r * m, (e - a + 1) * m, m]); a = e; }
-  const mods = [...N.code128(PDA_T)], nm = mods.reduce((a, c) => a + +c, 0); let mw = Math.floor((W - 8) / nm * 8) / 8; if (mw < .25) mw = (W - 8) / nm; let x = (W - nm * mw) / 2; const by = top + z + 4 * k; mods.forEach((c, i) => { if (i % 2 === 0) bars.push([x, by, +c * mw, 11 * k]); x += +c * mw; });
-  return { w:W, h:H, bars, draw: g => { const t = (s, y, px, b, al = "center", tx = W / 2) => { g.font = N.font(px, b, N.F_LABEL); const f = Math.min(1, (W - 6) / g.measureText(s).width); g.font = N.font(px * f, b, N.F_LABEL); g.textAlign = al; g.textBaseline = "alphabetic"; g.fillText(s, tx, y); };
-    t("MỞ TRANG ĐÓNG THÙNG", 9 * k, 7 * k, true); t(PDA_T, by + 17.5 * k, 6.5 * k, true);
-    if (steps) ["1. Mở trình duyệt, bấm vào ô địa chỉ", "2. Bóp cò quét 1 trong 2 mã ở trên", "3. Quét thẻ của mình để vào làm"].forEach((s, i) => t(s, by + 26 * k + 7 * i, 4.6, false, "left", 6)); } };
-}
+const HOST = /(^|\.)khohn\.pages\.dev$/.test(location.hostname) ? "https://khohn.pages.dev" : location.origin;
 
 /* ---------- Đăng nhập ---------- */
 async function vLogin(msg){
@@ -47,7 +34,7 @@ async function vLogin(msg){
   const ql = w.users.filter(u => u.role === "ql");
   V.innerHTML = `<div class="card"><h2>Đóng thùng bằng PDA</h2><div class="muted" style="font-size:13px">${w.setup ? "Lần đầu dùng: đặt tên và mã PIN cho quản lý. Mã này xem được toàn bộ đợt xuất và mở lại thùng, chỉ đưa cho người quản lý." : "Phần này dành cho quản lý."}</div>
     <form class="nxopts" id="dlF">${w.setup ? `<label>Tên quản lý<input type="text" id="dlN" required maxlength="60"></label>` : `<label>Quản lý<select id="dlU">${ql.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label>`}
-    <label>Mã PIN (4–6 số)<input type="password" id="dlP" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="off"></label><button class="btn primary">${w.setup ? "Tạo quản lý" : "Vào"}</button></form><div class="status" id="dlSt" role="status"></div>${pdaBox()}</div>`;
+    <label>Mã PIN (4–6 số)<input type="password" id="dlP" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="off"></label><button class="btn primary">${w.setup ? "Tạo quản lý" : "Vào"}</button></form><div class="status" id="dlSt" role="status"></div></div>`;
   if (msg) st("dlSt", msg); if (T.R.on) V.firstElementChild.insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:13px">Máy này vẫn đang in tem thùng.</div>`);
   $("dlF").onsubmit = async e => { e.preventDefault(); try { const j = await call(w.setup ? "setup" : "login", w.setup ? { name:$("dlN").value, pin:$("dlP").value } : { user:$("dlU").value, pin:$("dlP").value }); keep(j.token); Q.me = j.me; await enter(); } catch(x){ st("dlSt", x.message, "err"); } };
 }
@@ -179,7 +166,7 @@ async function enter(){   // vào thẳng đợt đang làm mới nhất
 async function home(){
   Q.jobs = (await call("jobs")).jobs; Q.job = null;
   V.innerHTML = `<div class="card"><div class="row"><h2>Đợt xuất kho</h2><span class="spacer"></span><button class="btn sm" id="dOut">Thoát</button></div>
-      ${Q.jobs.length ? `<div class="tblwrap"><table><thead><tr><th>Đợt</th><th>Tạo lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>${Q.jobs.map(j => `<tr><td><b>${esc(j.name)}</b></td><td>${dhm(j.created_at)}</td><td>${j.status === "mo" ? "Đang làm" : "Đã kết thúc"}</td><td class="r"><button class="btn sm" data-j="${esc(j.id)}">Mở</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Chưa có đợt nào. Chọn file tồn kho ở dưới để tạo.</div>`}${pdaBox()}</div>
+      ${Q.jobs.length ? `<div class="tblwrap"><table><thead><tr><th>Đợt</th><th>Tạo lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>${Q.jobs.map(j => `<tr><td><b>${esc(j.name)}</b></td><td>${dhm(j.created_at)}</td><td>${j.status === "mo" ? "Đang làm" : "Đã kết thúc"}</td><td class="r"><button class="btn sm" data-j="${esc(j.id)}">Mở</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Chưa có đợt nào. Chọn file tồn kho ở dưới để tạo.</div>`}</div>
     <div class="card"><h2>Tạo đợt mới từ file</h2><div class="muted" style="font-size:13px">File cần có SKU, mã kệ và số lượng. Nhận cả kiểu một ô nhiều kệ (<b>500-01-02*59, 500-02-01*117</b>) và thùng đã ghi sẵn (<b>k7-50, k8-50</b>).</div>
       <div class="drop" id="dDrop"><div class="txt"><b id="dName">Kéo file vào đây</b><div class="muted" style="font-size:13px">.xlsx, .xls hoặc .csv</div></div><label class="btn primary">⬆ Chọn file<input type="file" id="dFile" accept=".xlsx,.xls,.csv" hidden></label></div><div class="status" id="dSt" role="status"></div><div id="dPv"></div></div>`;
   run("dOut", "dSt", async () => { await call("logout", {}).catch(() => {}); keep(null); Q.me = null; await vLogin(); });
@@ -270,7 +257,7 @@ function frame(){
     <div id="v_th"><div class="card"><div class="row" style="flex-wrap:wrap"><input type="search" id="jQ" placeholder="Tìm số thùng, SKU, tên người" aria-label="Tìm thùng" style="border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--paper);color:var(--ink);min-width:0;width:260px"><span class="spacer"></span><button class="btn sm" id="jPO"></button><button class="btn sm" id="jPD"></button></div><div class="muted" id="jGap" style="font-size:13px" hidden></div><div class="tblwrap" style="max-height:640px;overflow:auto"><table><thead><tr><th>Thùng</th><th>Người đóng</th><th>Mở lúc</th><th>Xong lúc</th><th class="r">Mất</th><th>Trong thùng có</th><th class="r">Tổng</th><th>Kích thước (cm)</th><th class="r">Số khối</th><th></th></tr></thead><tbody id="jBox"></tbody></table></div></div>
       <div class="card" id="jLgC"><h2>Thùng đã sửa lại</h2><div class="tblwrap"><table><tbody id="jLg"></tbody></table></div></div></div>
     <div id="v_cd"><div class="card dtsets">
-      ${setRow("sNv", "Nhân viên và thẻ QR", more("sNv", "Mở"), `<div id="dHas"></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn" id="jAdd" aria-controls="jStaff"></button><button class="btn" id="jAll" hidden></button></div>${pdaBox(true)}
+      ${setRow("sNv", "Nhân viên và thẻ QR", more("sNv", "Mở"), `<div id="dHas"></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn" id="jAdd" aria-controls="jStaff"></button><button class="btn" id="jAll" hidden></button></div>
         <div id="jStaff" hidden><div class="row" style="margin-top:12px"><div class="muted" style="font-size:13px;flex:1">Danh sách lấy từ Xếp lịch tuần này. Đánh dấu người đi đóng thùng rồi bấm thêm, thẻ và mã PIN được tạo luôn.</div><button class="btn sm" id="dRe">Đọc lại danh sách</button></div>${PICKER}</div><div class="status" id="dUs" role="status"></div><div class="row" id="dQl" style="flex-wrap:wrap;margin-top:8px"></div>`)}
       ${setRow("sZo", "Ai đang làm mã nào", more("sZo", "Xem"), `<div class="muted" style="font-size:13px">Nhân viên quét SKU là tự nhận mã, mỗi người một mã một lúc, người khác quét vào sẽ bị chặn. Mã nhiều hàng thì bấm “Thêm người” để 2 người trở lên cùng làm.</div>
         <details id="aPre" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Muốn chia sẵn mã cho từng người (không bắt buộc)</summary><div class="row" style="flex-wrap:wrap;margin-top:10px"><b style="font-size:13px">Chia cho</b><div class="row" id="aWho" style="flex-wrap:wrap;gap:6px"></div></div><button class="btn" id="aSplit" style="margin-top:10px">Chia đều theo thứ tự SKU</button></details>
@@ -288,7 +275,6 @@ function frame(){
   for (const b of V.querySelectorAll("[data-v]")) b.onclick = () => { Q.view = b.dataset.v; show(); };
   for (const b of V.querySelectorAll("[data-set]")) b.onclick = () => { const k = b.dataset.set; Q.open.has(k) ? Q.open.delete(k) : Q.open.add(k); show(); };
   $("jNoG").onclick = () => goSet("sNv"); show();
-  run("jPda", "dUs", async () => { const [w, h] = sizeOf(); await T.print([pdaPage(w, h)]); st("dUs", "Đã gửi máy in.", "ok"); });
   $("aQ").oninput = () => { Q.aq = $("aQ").value; pOwn(); }; $("aF").onchange = () => { Q.af = $("aF").value; pOwn(); }; $("aClr").onclick = () => { Q.tick.clear(); pOwn(); };
   run("aGo", "aS", giveTick); run("aSplit", "aS", splitAll); $("aAll").onchange = () => { for (const k of ownRows()) Q.tick[$("aAll").checked ? "add" : "delete"](k.sku); if ($("aAll").checked) Q.to.clear(); pOwn(); };
   const size = $("jSize"); size.value = T.R.size; size.onchange = () => { T.size(size.value); drawPrint(); };
