@@ -1074,3 +1074,10 @@
 - Người dùng yêu cầu. hn1 `lichtuan/w20261221`, ngày 24/12 buổi chiều: Hoàng Thị Thùy Dương Nhặt hàng → **M4**; Ngô Tiến Anh Nhặt hàng → **B8**. Chỉ hai ô này đổi, đã đọc lại để kiểm tra.
 - Đang trùng vị trí chiều 24/12, chờ người dùng quyết: B8 còn Hoàng Minh Phương (nhật ký: chiều chỉ nhặt hàng, không đóng đơn nào); M4 còn Nguyễn Phương Thảo (nhật ký: chiều phân bổ 1.882 đơn, đóng 277 đơn, chưa rõ đóng ở đâu).
 - Ngọc Ánh chiều 24/12 lịch ghi B1, nhật ký thấy chủ yếu nhặt hàng. Chưa sửa.
+
+## 25/12/2026 16:03 — Đóng thùng: xem Excel trên web trước khi tải (commit 368f29a, đã lên web, người dùng cho đẩy đúng phần này)
+- Tab Đóng thùng: nút "⬇ Excel" đổi thành "Xem Excel", mở khung xem 4 bảng (Theo thùng, Chưa nhặt, Thiếu thừa, Thời gian), bấm "Tải file Excel" trong khung mới tải. File mới public/xem-excel.js (window.XEM). Không đăng lại functions, không sửa dữ liệu.
+- Đã thử trên máy chủ thử 13/13: bảng trên web giống hệt file tải về, điện thoại không tràn.
+- Kiểm kho vẫn là nháp. Khi khôi phục từ 564533e + a51f501: xem-excel.js, CSS .xemx và dòng nạp script đã có trên web rồi, đừng thêm hai lần.
+- Thùng 100: web bỏ qua vì mã kế tiếp (CCRRB105DSM1, 103 cái) ước lượng cần 2 thùng liền số mà sau 99 chỉ trống mỗi 100. Số lẻ chưa giữ cho ai lúc 16:00: 100, 173, 174, 186. Đề xuất (chưa làm, chờ người dùng): mã chỉ cần 1 thùng thì lấy số lẻ trước.
+- BEST (千易) trả lời: chia nhiệm vụ kiểm kê chỉ theo số vị trí kệ (配置 › 流程配置 › 盘点规则, quy tắc COUNT, ô 每任务最大库位数), không theo số SKU. Người dùng sẽ thử rồi mới thêm vào file hướng dẫn. Chưa rõ nhiều người có nhận cùng lúc các nhiệm vụ của một đơn không.
