@@ -3681,20 +3681,22 @@ async function hsLoad(file){
   /* tầng "nhà" của người Vận đơn = hệ thống họ làm Vận đơn nhiều nhất (vd Lê Thị Thương, Bảo Thy là tầng 2) */
   const pv = new Map(); for (const r of raw) if (HS_SYS[r.sys] && hsFam(r.work)==="vd"){ const m = pv.get(r.name) || {}; m[HS_SYS[r.sys]] = (m[HS_SYS[r.sys]]||0) + 1; pv.set(r.name, m); }
   const topOf = m => Object.entries(m||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];
-  /* lịch công hôm đó của cả 2 tầng: người Vận đơn có lịch ở tầng nào thì việc hỗ trợ ghi theo tầng đó */
+  /* lịch công hôm đó của cả 3 trang: có lịch ở đâu thì hôm đó là người ở đó (người luân chuyển), việc hỗ trợ và tăng ca ghi theo trang đó */
   const sched = new Map();
-  if (/^hn\d$/.test(FLOOR)){ const ds = raw.map(r=>r.date).filter(Boolean), a = ds.reduce((x,y)=>x<y?x:y, "9"), b = ds.reduce((x,y)=>x>y?x:y, "");
-    for (const s of ["hn1","hn2"]){ try {
+  if (FLOOR && raw.length){ const ds = raw.map(r=>r.date).filter(Boolean), a = ds.reduce((x,y)=>x<y?x:y, "9"), b = ds.reduce((x,y)=>x>y?x:y, "");
+    for (const s of ["nx","hn1","hn2"]){ try {
       const res = await fetch(`/api/${s}/db/chamcong?w=` + encodeURIComponent(JSON.stringify([["date",">=",a],["date","<=",b]])), { cache:"no-store" });
       for (const d of (await res.json()).docs || []){ const v = d.data || {}; if (v.date && v.name && (Number(v.hours)||0) > 0) sched.set(fold(stripTV(v.name)) + "|" + v.date, s); }
     } catch {} } }
   const schedOf = r => { const f = fold(r.name); const k = sched.get(f + "|" + r.date); if (k) return k;
     for (const [kk, s] of sched){ const [n, d] = kk.split("|"); if (d===r.date && n.includes(" ") && f.endsWith(" " + n)) return s; } return ""; };
+  /* bộ phận của người đó trong ngày: theo trang có Lịch công, không có thì theo hồ sơ */
+  const homeOf = r => { const h = hsHome(r), k = schedOf(r), f = hsFam(h); return k==="nx" && f==="vd" ? "Nhập xuất" : /^hn\d$/.test(k) && f==="nx" ? "Vận đơn" : h; };
   /* việc Vận đơn: theo hệ thống (BEST = tầng 1, MABANG = tầng 2). Người Vận đơn sang Nhập xuất / hàng hoàn: theo lịch công hôm đó, không có lịch thì theo tầng của người đó */
-  const floorOf = r => (hsFam(r.work)!=="vd" && hsFam(hsHome(r))==="vd" && (schedOf(r) || topOf(pv.get(r.name)))) || HS_SYS[r.sys] || (r.sys ? topOf(pf.get(r.name)) : FLOOR) || "";
+  const floorOf = r => (hsFam(r.work)!=="vd" && hsFam(homeOf(r))==="vd" && (schedOf(r) || topOf(pv.get(r.name)))) || HS_SYS[r.sys] || (r.sys ? topOf(pf.get(r.name)) : FLOOR) || "";
   let other = 0, team = 0; const otG = new Map();
   for (const r of raw){
-    const home = hsHome(r), hf = fold(home);
+    const home = homeOf(r), hf = fold(home);
     if (HS_EXCL.some(x=>hf.startsWith(x))){ if (!excluded.has(r.home)) excluded.set(r.home, new Set()); excluded.get(r.home).add(r.name); continue; }
     if ((FLOOR==="nx") !== (hsFam(home)==="nx")){ team++; continue; }   // người Nhập xuất chỉ ghi ở trang Nhập xuất; người Vận đơn ở trang tầng
     if (r.ot && r.h>0){ const fl = floorOf(r); if (!FLOOR || FLOOR==="nx" || !fl || fl===FLOOR){   // tăng ca (mọi bộ phận) → cột Tăng ca của Lịch công
