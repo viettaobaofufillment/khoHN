@@ -884,3 +884,10 @@
 ## 25/12/2026 — Tầng 1: Phương Thảo đổi lịch nghỉ 17/12 sang 19/12 (chỉ sửa dữ liệu trên web)
 - Người dùng nhớ là Thảo đổi lịch nghỉ; file hiệu suất khớp: 17/12 làm đủ 8h, 19/12 không có sản lượng.
 - hn1: chuyển 8h công từ 19/12 sang 17/12; lịch tuần w20261214 nghỉ 19/12 thay cho 17/12. Đổi lịch nên không ghi lỗi nghỉ. Bản sao: scratchpad hs2/thao_before.json.
+
+## 25/12/2026 08:22 — Điện thoại: đầu trang còn 1 hàng, cả 3 khu (commit 6c7e939, đã lên web)
+- Người dùng thấy các tab trên điện thoại chiếm nhiều chỗ; không muốn vuốt ngang. Đã duyệt hình ("Thu gọn như hình").
+- Màn hình từ 640px trở xuống: nút trái là tab đang mở, bấm vào hiện bảng đủ các tab, Seller Operation Center và nút Giao diện; nút phải là chọn khu. Máy tính giữ nguyên (đã so vị trí, màu, cỡ chữ với bản trước: giống hệt).
+- Chỉ sửa public/app/index.html, không đăng lại functions, không sửa dữ liệu trên web. Thêm tab mới thì chỉ cần thêm nút .tab trong #tabNav như trước.
+- Đã thử màn 390, 360, 320 ở cả 3 khu, sáng và tối: 65 mục đạt; thẻ QR 42, trạm in 40 vẫn đạt.
+- Còn dở như mục trước: chưa thử PDA/máy in/.bat thật; đợt "Xuất kho 24/12/2026" cần sửa số thùng tiếp theo thành 158.
