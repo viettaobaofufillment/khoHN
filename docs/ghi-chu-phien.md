@@ -902,3 +902,6 @@
 - Dữ liệu sửa trực tiếp: hn2 Đinh Bích Ngọc 09/12 4→0h (nghỉ ốm, không có sản lượng; bản sao: scratchpad hs2/bichngoc09_before.json).
 - Chờ người dùng: hn2 Nguyễn Thảo Anh 07/12 ghi nghỉ ốm nhưng file có nhặt 133 đơn buổi sáng, đang giữ 4h.
 - Người dùng gửi nhật ký vận hành đơn BEST 18–24/12 (33.251 đơn), chỉ phân tích trong chat. File không có số SKU; số lần "Lấy hàng" của một đơn gần bằng số dòng hàng.
+
+## 25/12/2026 — Tầng 2: Nguyễn Thảo Anh nghỉ ốm 07/12 (chỉ sửa dữ liệu trên web)
+- Người dùng quyết trừ hết: hn2 Lịch công 07/12 từ 4h về 0 (hoursBefore 4). Bản sao: scratchpad hs2/thaoanh07_before.json.
