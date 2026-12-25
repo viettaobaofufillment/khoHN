@@ -969,3 +969,7 @@
 ## 25/12/2026 — 1010 là hàng thường (không đổi code, không đổi dữ liệu web)
 - Người dùng xác nhận BS-ZYHN1010 là hàng thường: không quy đổi khi đánh giá. Đã sửa câu này trong báo cáo Tầng 1, bảng xếp hạng giữ nguyên.
 - Nhà cần quy đổi: 1013, WE, 8042 (đóng bàn), 8063. Còn dở: 8020, 8037, 8030 chưa thấy trong nhật ký Tầng 1 tuần 18–24/12.
+
+## 25/12/2026 — Mã không vừa máy (không đổi code, không đổi dữ liệu web)
+- Người dùng: **một số mã đóng bàn là do không vừa máy**, kể cả của nhà hàng thường. Vậy đơn về bàn gồm: đơn phải bọc, đơn WE trên 2 sản phẩm, mã không vừa máy. Không so bàn với máy.
+- Nhật ký đơn không có cột SKU nên chưa tách được các mã này; báo cáo Tầng 1 đã ghi rõ. Muốn tách cần danh sách mã không vừa máy và file đơn có cột SKU.
