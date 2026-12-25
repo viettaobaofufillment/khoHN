@@ -58,9 +58,9 @@ var boxCode = function (job, no) { return job.ord + "-" + no; };   // mã khách
 
 /* Bộ nhận mã: trả {kind:"box"|"loc"|"sku"|"otherbox"|"unknown", ...} */
 function scanner(job, lines) {
-  var locs = new Map(), skus = new Map(), codes = new Map();
+  var locs = new Map(), skus = new Map(), codes = new Map(), forms = {}, form = function (s) { return s.replace(/\d/g, "9").replace(/[A-Z]/g, "A"); };
   lines.forEach(function (l) {
-    shelves(l.loc).forEach(function (s) { var k = flat(s); if (!locs.has(k)) locs.set(k, { loc: s, ids: [] }); locs.get(k).ids.push(l.id); });
+    shelves(l.loc).forEach(function (s) { var k = flat(s); if (/[^A-Z0-9]/.test(clean(s))) forms[form(clean(s))] = 1; if (!locs.has(k)) locs.set(k, { loc: s, ids: [] }); locs.get(k).ids.push(l.id); });
     skus.set(clean(l.sku), l.sku);
   });
   Object.keys(job.codes || {}).forEach(function (k) { codes.set(clean(k), clean(job.codes[k])); });
@@ -74,6 +74,7 @@ function scanner(job, lines) {
     if (codes.has(c)) return { kind: "sku", sku: skus.get(codes.get(c)) || codes.get(c), code: c };
     if (locs.has(flat(c))) return { kind: "loc", loc: locs.get(flat(c)).loc, ids: locs.get(flat(c)).ids, code: c };
     if ((n = boxNo(c, pre))) return { kind: "box", no: n, code: c };   // sau SKU và kệ: mã phiếu ngắn có thể giống tên kệ
+    if (forms[form(c)] === 1) return { kind: "loc", loc: c, ids: [], code: c };   // viết giống mã kệ nhưng đợt này không có: kệ ngoài hệ thống
     // mã QR dài có chứa SKU: chỉ nhận khi có đúng một SKU đứng riêng trong đó
     var hit = []; c.split(/[^A-Z0-9]+/).forEach(function (t) { if (skus.has(t) && hit.indexOf(t) < 0) hit.push(t); });
     if (hit.length === 1) return { kind: "sku", sku: skus.get(hit[0]), code: c };
