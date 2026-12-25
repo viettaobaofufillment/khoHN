@@ -838,3 +838,14 @@
 - D1 kho-hn: thêm bảng pack_prt (hàng chờ in, trống). Đăng lại functions: deployment 86ead3f5 (bản trước 2851125d; quay lại bản đó thì phải trả cả public/ về 2946518).
 - Đã thử: bộ kiểm tra luồng mới 40, luồng cũ 41, nhân viên 30 + 27, thời gian 13 đều đạt; Chrome --kiosk-printing in qua máy in ảo trên Linux ra đủ 4 tem không hỏi.
 - Còn dở: chưa thử file .bat trên Windows, chưa thử máy in tem và PDA thật của kho. Đợt "Xuất kho 24/12/2026" vẫn đang đánh số từ 1, người dùng cần sửa thành 158 ở mục In tem trong đợt.
+
+## 25/12/2026 — Nhập file hiệu suất 18–24/12 cho Tầng 1 và Nhập xuất (commit 66f60e0)
+- Code (public/app/index.html, phần đọc file hiệu suất): xét Lịch công cả 3 trang nx, hn1, hn2. Có công ở trang nào thì hôm đó tính là người trang đó, kể cả khi hồ sơ trong file ghi bộ phận khác (Đức Mạnh, Mạnh Khiêm, Ngọc Anh, Thảo Anh). Thử lại file 01–17/12: chỉ khác Quang Thắng 13/12, nay về nx, đúng lựa chọn cũ của người dùng.
+- Dữ liệu sửa trực tiếp (bản sao: scratchpad hs2/*_backup.json):
+  - Lịch công, cột tăng ca: hn1 18 lượt / 22,52h; nx 10 lượt / 10,51h. Số ghi tay được thay bằng số của file: Tiến Anh 19/12 1→2h; Huyền Trang, Mạnh Khiêm, Ngọc Huyền 21/12 1→1,5h.
+  - Đóng góp: hn1 thêm 15 lượt, nx thêm 12 lượt (src hieu-suat). Base Phúc Trường 18/12 = 5,25 theo Lịch công. nx cauhinh/hotro có thêm bộ phận "Nhập Xuất- Trả hàng hoàn".
+- Chưa nhập, chờ người dùng quyết:
+  - hn2 18–24/12: 11 lượt tăng ca / 13,01h và các lượt hỗ trợ (người dùng từng dặn "Chưa nhập" cho hn2 01–17/12).
+  - hn1, lượt ghi tay khác file, giữ nguyên bản ghi tay: Tiến Anh 19/12 (tay 1h, file 2h); Huyền Trang, Mạnh Khiêm 21/12 (1h, 1,5h); Ngọc Huyền 21/12 (tay 1h Vận Đơn Tầng 2, file 1,5h Vận Đơn Tầng 1); 23/12 Thanh Tâm (tay 2,25h, file 0,6h + 1h tăng ca), Ngọc Huyền (tay 2,25h, file 0,65h + 1h tăng ca).
+  - Ghi tay có tăng ca mà file không có: Quang Thắng, Thanh Tâm 21/12, mỗi người 1h (vẫn còn trên Lịch công và Đóng góp).
+  - nx Đức Kiên 22/12: file có làm chiều (phát hàng 1,99h, lên kệ hoàn 1,77h) nhưng lịch ghi nghỉ, chưa có công, nên chưa ghi.
