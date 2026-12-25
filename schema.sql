@@ -16,8 +16,9 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL);
 -- Đóng thùng bằng PDA (lib/dongthung.js). Dữ liệu tách hẳn khỏi bảng docs.
 CREATE TABLE IF NOT EXISTS pack_user (id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL, salt TEXT NOT NULL, pin TEXT NOT NULL, active INTEGER NOT NULL, fails INTEGER NOT NULL, lock_until INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS pack_sess (token TEXT PRIMARY KEY, user TEXT NOT NULL, exp INTEGER NOT NULL);
--- thẻ QR: mỗi nhân viên một mã cố định, cấp mã mới thì mã cũ hết dùng
-CREATE TABLE IF NOT EXISTS pack_card (user TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE);
+-- thẻ QR: mỗi nhân viên một mã cố định, cấp mã mới thì mã cũ hết dùng. code = bản băm để dò khi quét, raw = mã thật để quản lý mở lại thẻ
+-- (thẻ tạo trước 25/12/2026 chưa có raw; bảng cũ thì chạy: ALTER TABLE pack_card ADD COLUMN raw TEXT)
+CREATE TABLE IF NOT EXISTS pack_card (user TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, raw TEXT);
 CREATE TABLE IF NOT EXISTS pack_job (id TEXT PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL, rev INTEGER NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS pack_line (job TEXT NOT NULL, id INTEGER NOT NULL, loc TEXT NOT NULL, sku TEXT NOT NULL, qty INTEGER NOT NULL, zone TEXT NOT NULL, PRIMARY KEY (job, id));
 CREATE TABLE IF NOT EXISTS pack_box (job TEXT NOT NULL, no INTEGER NOT NULL, user TEXT NOT NULL, status TEXT NOT NULL, luid TEXT NOT NULL, PRIMARY KEY (job, no));
