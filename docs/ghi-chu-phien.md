@@ -973,3 +973,12 @@
 ## 25/12/2026 — Mã không vừa máy (không đổi code, không đổi dữ liệu web)
 - Người dùng: **một số mã đóng bàn là do không vừa máy** (chưa nói rõ mã nào, của nhà nào). Vậy đơn về bàn gồm: đơn phải bọc, đơn WE trên 2 sản phẩm, mã không vừa máy. Không so bàn với máy.
 - Nhật ký đơn không có cột SKU nên chưa tách được các mã này; báo cáo Tầng 1 đã ghi rõ. Muốn tách cần danh sách mã không vừa máy và file đơn có cột SKU.
+
+## 25/12/2026 10:08 — Đóng thùng: nút “Xem thẻ” (commit 9578001, đã lên web)
+- Người dùng báo không mở lại được thẻ QR để quét (thẻ chỉ hiện lúc vừa tạo). Đã duyệt hình ("Thêm nút Xem thẻ").
+- Cài đặt → Nhân viên và thẻ QR: mỗi người có nút “Xem thẻ”, hiện QR to để quét trên màn hình, có In thẻ, PDF, Đổi thẻ mới; thêm nút “In n thẻ” in cả loạt. Khung “Thẻ và mã PIN vừa tạo” giờ chỉ mã PIN là hiện một lần.
+- Máy chủ lưu thêm mã thẻ (cột pack_card.raw), chỉ quản lý đăng nhập mới lấy được (GET /pack/cards). Mã PIN vẫn chỉ lưu bản băm.
+- Sửa trực tiếp trên D1 thật: ALTER TABLE pack_card ADD COLUMN raw TEXT. Đăng lại functions: deployment 93958c20 (bản trước 47014113; quay lại bản đó thì phải trả cả public/dongthung.js).
+- 7 thẻ tạo trước đó chưa có raw nên hiện “Thẻ cũ”: bấm “Tạo lại 7 thẻ cũ”, hoặc ai đã có thẻ in thì quét một lần là xem lại được.
+- Đã thử: xem thẻ 20, thẻ QR 42, nhân viên 31 + 26, trạm in 40, luồng đóng thùng 41 đều đạt; đọc lại đúng mã từ QR trên màn hình.
+- Còn dở: chưa thử PDA thật quét QR trên màn hình.
