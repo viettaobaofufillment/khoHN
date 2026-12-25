@@ -58,7 +58,8 @@ function paint(cv, pg, ppm){
   g.setTransform(ppm, 0, 0, ppm, 0, 0); g.fillStyle = "#000"; g.strokeStyle = "#000"; pg.draw(g); return g;
 }
 const deflate = async u8 => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
-async function makePdf(pages, ppm, title, onStep){
+const yieldUi = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });   // nhường máy sau mỗi trang để trang web không khựng
+async function makePdf(pages, ppm, title, onStep){   // onStep ném lỗi thì dừng
   if (!window.CompressionStream) throw new Error("trình duyệt quá cũ, hãy cập nhật Chrome / Cốc Cốc / Edge");
   const te = new TextEncoder(), parts = [], offs = []; let len = 0;
   const add = b => { const u = typeof b === "string" ? te.encode(b) : b; parts.push(u); len += u.length; };
@@ -73,7 +74,7 @@ async function makePdf(pages, ppm, title, onStep){
     obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(pg.w)} ${f(pg.h)}]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);
     obj(n + 1, `<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode/Length @LEN>>`, await deflate(bits));
     obj(n + 2, `<</Length @LEN>>`, te.encode(c));
-    if (onStep && i % 5 === 4){ onStep(i + 1, pages.length); await new Promise(r => setTimeout(r)); }
+    if (onStep){ onStep(i + 1, pages.length); await yieldUi(); }
   }
   obj(1, "<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>");   // in đúng cỡ tem, không tự co
   obj(2, `<</Type/Pages/Count ${kids.length}/Kids[${kids.join(" ")}]>>`);
@@ -192,6 +193,7 @@ const custBook = () => { try { return JSON.parse(localStorage.getItem("kho-khach
 function parseBox(v){
   let s = str(v).normalize("NFKC"); if (!s) return null;
   const full = /^([A-Za-z]{1,5}\d+)-([A-Za-z]{0,4}\d{6,}[A-Za-z0-9]*)-(\d{1,5})$/.exec(s); if (full) return { ns:[+full[3]], cust:full[1], order:full[2] };
+  const code = /^([A-Za-z]{1,3}\d{9,})-(\d{1,5})$/.exec(s); if (code) return { ns:[+code[2]], order:code[1] };   // mã trên tem: mã phiếu-số thùng
   let total = null; const t = /^(.*\d)\s*\/\s*(\d+)$/.exec(s); if (t){ s = t[1]; total = +t[2]; }
   const core = s.replace(/第|箱|号|thùng|thung|số|so|carton|box|ctn|c\/no\.?|no\.?|#/gi, "").trim();
   if (/^\d+(\.0+)?$/.test(core)) return { ns:[parseInt(core)], total };
@@ -263,9 +265,10 @@ function tmBuild(){
     if (miss.length) warns.push(`${O.order || "Phiếu"}: thiếu thùng số ${miss.slice(0, 20).join(", ")}${miss.length > 20 ? "…" : ""} (tổng ${O.total} thùng).`);
     O.list = ns.map(n => ({ n, items:O.boxes.get(n), pcs:O.boxes.get(n).reduce((a, x) => a + x.qty, 0) }));
     O.pcs = O.list.reduce((a, b) => a + b.pcs, 0); O.skus = new Set(O.list.flatMap(b => b.items.map(x => x.sku))).size;
-    O.code = n => [O.cust, O.order, n].filter(x => x !== "").join("-");
+    O.code = n => `${O.order}-${n}`;   // mã vạch không có mã khách, mã khách in bằng chữ ở dòng dưới
     if (!O.order) errs.push("Chưa có mã phiếu: nhập vào ô Mã phiếu ở trên."); else if (!code128(O.code(1))) errs.push(`Mã “${O.code(1)}” có ký tự không in được thành mã vạch (chữ có dấu, chữ Trung).`);
-    if (!O.cust) warns.push("Chưa có mã khách: mã vạch sẽ chỉ gồm mã phiếu và số thùng.");
+    if (!O.cust) warns.push("Chưa có mã khách: tem sẽ không ghi hàng của ID nào.");
+    if (O.order && [...orders.values()].some(x => x !== O && x.order === O.order && x.cust < O.cust)) warns.push(`Mã phiếu ${O.order} dùng cho nhiều khách: mã vạch tem của các khách này sẽ trùng nhau.`);
     if (O.cust && O.custN){ book[O.cust] = O.custN; try { localStorage.setItem("kho-khach", JSON.stringify(book)); } catch(_){} }
   }
   T.orders = [...orders.values()].filter(o => o.list.length);
@@ -279,7 +282,7 @@ function labelPages(O, B, W, H, sum){
   const layout = s => { const fs = 4.3 * s, lh = fs * 1.08, inner = W - 2*M - 1.6;
     return { fs, lh, items: B.items.map(it => { MG.font = font(fs, false, F_LABEL); const a = wrapText(MG, it.sku, inner), nameL = it.name ? wrapText(MG, it.name, inner - 15*k0*s, 2) : [], ls = [...a, ...nameL];
       if (!nameL.length && MG.measureText(a[a.length-1]).width > inner - 15*k0*s) ls.push(""); return { ls, qty:it.qty, h: ls.length * lh + .8 * s }; }) }; };
-  MG.font = font(4.3, true, F_LABEL); const who = wrapText(MG, [O.cust, O.custN].filter(Boolean).join("-"), W - 2*M, 2), top = 3 + bh + 5 + who.length * 4.6 + 1, bot = H - 2 - (sum ? 6 : 0) - (B.who ? 5.5 : 0);
+  MG.font = font(4.3, true, F_LABEL); const who = wrapText(MG, O.cust ? "ID khách: " + [O.cust, O.custN].filter(Boolean).join(" - ") : O.custN ? "Khách: " + O.custN : "", W - 2*M, 2), top = 3 + bh + 5 + who.length * 4.6 + 1, bot = H - 2 - (sum ? 6 : 0) - (B.who ? 5.5 : 0);
   let L, room; for (const s of [1, .9, .8, .72]){ L = layout(s); room = bot - top - L.lh * 1.15; if (L.items.reduce((a, x) => a + x.h, 0) <= room) break; }
   const chunks = [[]]; let used = 0; for (const it of L.items){ if (used + it.h > room && chunks[chunks.length-1].length){ chunks.push([]); used = 0; } chunks[chunks.length-1].push(it); used += it.h; }
   return chunks.map((ch, ci) => ({ w:W, h:H, bars, mw, draw: g => {
@@ -321,21 +324,38 @@ function tmRender(){
   $("tmWarn").innerHTML = box(T.errs, 1) + box(T.warns, 0);
   const s = k => T.orders.reduce((a, o) => a + (k === "b" ? o.list.length : o[k]), 0);
   $("tmStat").innerHTML = [[T.orders.length, "phiếu"], [s("b"), "thùng"], [new Set(T.orders.flatMap(o => o.list.flatMap(b => b.items.map(x => x.sku)))).size, "SKU"], [s("pcs"), "PCS"], [T.pages.length, "tem in ra"]].map(([v, l]) => `<div><b class="num">${nf(v)}</b><span>${l}</span></div>`).join("");
-  $("tmBody").innerHTML = T.orders.map(O => (T.orders.length > 1 ? `<tr><td colspan="4"><b>${esc(O.code("").replace(/-$/, ""))}</b> ${esc(O.custN)}</td></tr>` : "") + O.list.map(b => `<tr><td class="num"><b>${b.n}</b>/${O.total}</td><td class="r num">${b.items.length}</td><td class="r num"><b>${nf(b.pcs)}</b></td><td>${b.items.map(x => `${esc(x.sku)} <b class="num">×${nf(x.qty)}</b>`).join("<br>")}</td></tr>`).join("")).join("");
+  $("tmBody").innerHTML = T.orders.map(O => (T.orders.length > 1 ? `<tr><td colspan="4"><b>${esc([O.cust, O.order].filter(Boolean).join("-"))}</b> ${esc(O.custN)}</td></tr>` : "") + O.list.map(b => `<tr><td class="num"><b>${b.n}</b>/${O.total}</td><td class="r num">${b.items.length}</td><td class="r num"><b>${nf(b.pcs)}</b></td><td>${b.items.map(x => `${esc(x.sku)} <b class="num">×${nf(x.qty)}</b>`).join("<br>")}</td></tr>`).join("")).join("");
   for (const b of ["tmPdf", "tmPrint", "tmList"]) $(b).disabled = !ok;
-  T.i = 0; tmPreview(); T.blob = null; return ok;
+  T.i = 0; tmPreview(); T.blob = null; clearTimeout(tmPre); if (ok) tmPre = setTimeout(() => tmMake().catch(() => {}), 500); return ok;   // dựng sẵn PDF để bấm in là mở ngay
 }
 function tmPreview(){
   const p = T.pages[T.i], cv = $("tmCv"); $("tmPos").textContent = p ? `${T.i+1} / ${T.pages.length}` : ""; cv.hidden = !p; if (!p) return;
   const g = paint(cv, p, 8); for (const b of p.bars) g.fillRect(...b);
 }
-async function tmMake(){ if (T.blob) return T.blob; return T.blob = await makePdf(T.pages, 16, tmFileName("Tem"), (i, n) => st("tmSt2", `Đang tạo PDF… ${i}/${n}`)); }
+/* Dựng PDF tem: mỗi bộ tem chỉ dựng một lần, ai bấm giữa chừng thì chờ chung; số liệu đổi thì bỏ bản đang dựng */
+let tmPre = 0, tmJob = null;
+async function tmMake(onStep){
+  while (!T.blob){
+    if (!T.pages?.length) throw new Error("chưa có tem nào để in");
+    if (tmJob?.pages !== T.pages){
+      const j = tmJob = { pages:T.pages, i:0, see:new Set() };
+      j.run = makePdf(j.pages, 16, tmFileName("Tem"), (i, n) => { if (j.pages !== T.pages) throw new Error("số liệu vừa đổi"); j.i = i; for (const f of j.see) f(i, n); })
+        .then(b => { if (j.pages === T.pages) T.blob = b; }).finally(() => { if (tmJob === j) tmJob = null; });
+    }
+    const j = tmJob; if (onStep){ j.see.add(onStep); onStep(j.i, j.pages.length); }
+    try { await j.run; } catch(e){ if (j.pages === T.pages) throw e; }
+  }
+  return T.blob;
+}
+const tmStep = (i, n) => st("tmSt2", `Đang tạo PDF… ${i}/${n}`);
 let tmT = 0;
 const tmFlush = () => { if (!tmT) return; clearTimeout(tmT); tmT = 0; tmRender(); };   // vừa gõ xong đã bấm nút: dùng số mới nhất
 async function tmGo(btn, fn){ tmFlush(); if (T.errs.length){ st("tmSt2", "Còn lỗi cần sửa trước khi in.", "err"); return; } btn.disabled = true; try { st("tmSt2", "Đang tạo PDF…"); st("tmSt2", await fn(), "ok"); } catch(e){ st("tmSt2", "Không tạo được PDF: " + (e?.message || "lỗi không rõ"), "err"); } btn.disabled = !!T.errs.length; }
-const tmDown = () => tmGo($("tmPdf"), async () => { const n = tmFileName("Tem"); download(await tmMake(), n); return "Đã tải " + n; });
+const tmDown = () => tmGo($("tmPdf"), async () => { const n = tmFileName("Tem"); download(await tmMake(tmStep), n); return "Đã tải " + n; });
 $("tmPdf").onclick = tmDown;
-$("tmPrint").onclick = () => { const w = window.open("", "_blank"); tmGo($("tmPrint"), async () => { const u = URL.createObjectURL(await tmMake()); if (w) w.location = u; else throw new Error("trình duyệt chặn mở tab mới, hãy bấm nút tải PDF"); return "Đã mở tem ở tab mới, bấm Ctrl+P để in."; }).then(() => { if (w && !T.blob) w.close(); }); };
+const tmWait = w => { const d = w.document; d.title = "Tem thùng"; d.body.innerHTML = '<div style="font:700 24px system-ui,sans-serif;color:#33296f;text-align:center;margin-top:30vh"><span>Đang tạo tem…</span><div style="width:300px;height:12px;border-radius:9px;background:#e9e4f8;margin:16px auto;overflow:hidden"><i style="display:block;height:100%;width:0;background:#5b4aa8"></i></div></div>';
+  return (i, n) => { tmStep(i, n); if (w.closed) return; d.querySelector("span").textContent = `Đang tạo tem ${i}/${n}`; d.querySelector("i").style.width = i / n * 100 + "%"; }; };
+$("tmPrint").onclick = () => { const w = window.open("", "_blank"); tmGo($("tmPrint"), async () => { const u = URL.createObjectURL(await tmMake(w && !T.blob ? tmWait(w) : tmStep)); if (w) w.location.replace(u); else throw new Error("trình duyệt chặn mở tab mới, hãy bấm nút tải PDF"); return "Đã mở tem ở tab mới, bấm Ctrl+P để in."; }).then(() => { if (w && !T.blob) w.close(); }); };
 $("tmList").onclick = () => tmGo($("tmList"), async () => { const n = tmFileName("Bang_ke"); download(await makePdf(listPages(), 12, n), n); return "Đã tải " + n; });
 $("tmPrev").onclick = () => { if (T.i > 0){ T.i--; tmPreview(); } }; $("tmNext").onclick = () => { if (T.i < T.pages.length-1){ T.i++; tmPreview(); } };
 function tmMapUI(){

@@ -89,7 +89,7 @@ function got(raw) {
   var r = read(raw), b = mybox();
   if (sm && !b && r.kind === "box" && S.boxes.has(r.no)) return checkLabel(r.no, sm);
   if (r.kind === "box") return gotBox(r.no, b);
-  if (r.kind === "otherbox") return err("Tem của đơn khác", "Vừa quét " + r.code + "\nĐơn này là " + job.cust + "-" + job.ord);
+  if (r.kind === "otherbox") return err("Tem của đơn khác", "Vừa quét " + r.code + "\nĐợt này có mã phiếu " + job.ord);
   if (!b) return err("Chưa mở thùng", "Bấm “Mở thùng mới” trước, rồi mới quét kệ và SKU.");
   if (item && qty !== "" && !(r.kind === "sku" && r.sku === lineOf(item).sku)) return err("Chưa bỏ vào thùng", lineOf(item).sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi quét mã khác.");
   if (r.kind === "loc") { cur = { loc: r.loc, ids: r.ids }; item = null; qty = ""; counted = 0; showBox = false; sound(true); return draw(); }

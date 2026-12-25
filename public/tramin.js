@@ -37,7 +37,7 @@ async function print(pages){
   frames.push(f); while (frames.length > 3) frames.shift().remove();   // giữ khung vài tem gần nhất, xóa ngay có thể làm hỏng lệnh in đang chạy
 }
 const wh = () => R.size.split("x").map(Number);
-function pagesOf(l){ const [w, h] = wh(), O = { cust:l.cust, custN:l.custN, total:null, code:n => [l.cust, l.ord, n].join("-") };
+function pagesOf(l){ const [w, h] = wh(), O = { cust:l.cust, custN:l.custN, total:null, code:n => l.ord + "-" + n };
   return N.labelPages(O, { n:l.box, pcs:l.items.reduce((a, x) => a + x.qty, 0), items:l.items, who: l.who ? `${l.who} · ${hm(l.closed || Date.now())}` : "" }, w, h, true); }
 
 /* ---------- Vòng lặp: nhận tem → in → ghi vào danh sách ---------- */

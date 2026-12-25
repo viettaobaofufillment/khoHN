@@ -37,7 +37,7 @@ function boxItems(S, b) {
 }
 /* Mã trên thẻ nhân viên: địa chỉ trang kèm #THE-<mã>, camera quét thì mở trang, máy quét trong trang thì đăng nhập */
 var cardOf = function (raw) { var m = /THE-(\d{20})\s*$/i.exec(String(raw == null ? "" : raw)); return m ? m[1] : null; };
-var boxCode = function (job, no) { return job.cust + "-" + job.ord + "-" + no; };
+var boxCode = function (job, no) { return job.ord + "-" + no; };   // mã khách chỉ in bằng chữ trên tem
 
 /* Bộ nhận mã: trả {kind:"box"|"loc"|"sku"|"otherbox"|"unknown", ...} */
 function scanner(job, lines) {
@@ -47,18 +47,20 @@ function scanner(job, lines) {
     skus.set(clean(l.sku), l.sku);
   });
   Object.keys(job.codes || {}).forEach(function (k) { codes.set(clean(k), clean(job.codes[k])); });
-  var pre = clean(job.cust + "-" + job.ord + "-");
+  var old = clean(job.cust + "-" + job.ord + "-"), pre = clean(job.ord + "-");   // tem in trước 25/12/2026 còn mã khách ở đầu
+  var boxNo = function (c, p) { var m = c.slice(p.length); return c.indexOf(p) === 0 && /^\d{1,5}$/.test(m) && +m > 0 ? +m : 0; };
   return function (raw) {
-    var c = clean(raw), m;
+    var c = clean(raw), n;
     if (!c) return { kind: "empty" };
-    if (c.indexOf(pre) === 0 && /^\d{1,5}$/.test(m = c.slice(pre.length)) && +m > 0) return { kind: "box", no: +m, code: c };
+    if ((n = boxNo(c, old))) return { kind: "box", no: n, code: c };
     if (skus.has(c)) return { kind: "sku", sku: skus.get(c), code: c };
     if (codes.has(c)) return { kind: "sku", sku: skus.get(codes.get(c)) || codes.get(c), code: c };
     if (locs.has(flat(c))) return { kind: "loc", loc: locs.get(flat(c)).loc, ids: locs.get(flat(c)).ids, code: c };
+    if ((n = boxNo(c, pre))) return { kind: "box", no: n, code: c };   // sau SKU và kệ: mã phiếu ngắn có thể giống tên kệ
     // mã QR dài có chứa SKU: chỉ nhận khi có đúng một SKU đứng riêng trong đó
     var hit = []; c.split(/[^A-Z0-9]+/).forEach(function (t) { if (skus.has(t) && hit.indexOf(t) < 0) hit.push(t); });
     if (hit.length === 1) return { kind: "sku", sku: skus.get(hit[0]), code: c };
-    if (/^[^-\s]+-[^-\s]+-\d{1,5}$/.test(c) && /[A-Z]/.test(c)) return { kind: "otherbox", code: c };
+    if (/^[A-Z]{1,3}\d{9,}-\d{1,5}$/.test(c) || /^[^-\s]+-[^-\s]+-\d{1,5}$/.test(c) && /[A-Z]/.test(c)) return { kind: "otherbox", code: c };
     return { kind: "unknown", code: c };
   };
 }
