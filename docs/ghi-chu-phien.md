@@ -946,3 +946,9 @@
 ## 25/12/2026 — Báo cáo Tầng 1: xếp hạng riêng từng việc (không đổi code, không đổi dữ liệu)
 - **QUY TẮC** (người dùng dặn): đánh giá đóng máy và đóng bàn tay **riêng**, nhặt hàng cũng xếp riêng. Không gộp một điểm chung.
 - Báo cáo tuần 18–24/12 đã bỏ bảng gộp, thay bằng 4 bảng nhặt / đóng máy / đóng bàn / phát, theo đơn trên giờ công. Script: scratchpad hs2/rep5.py.
+
+## 25/12/2026 — Nhà hàng to, hàng nặng (không đổi code, không đổi dữ liệu)
+- Người dùng cho biết các nhà hàng to: WE (bỉm), 8063 (tủ, tạ), 8020 (bàn ghế, kệ đỡ màn hình), 8037 (giấy ăn); thêm BS-ZYHN1013, hàng nặng, nhặt và đóng đều lâu. Khi đánh giá phải tính đến phần này.
+- Nhật ký vận hành đơn không có cột mã khách. Đuôi mã ERP Order# (sau dấu "-") tách được nhóm khách: 9829 = BS-ZYHN1013. Các đuôi còn lại (9385, 9798, 12331, 6960, 3252, 15409, 5769, 16236, không đuôi) chưa biết là nhà nào.
+- Báo cáo Tầng 1 tuần 18–24/12 đã thêm mục "Nhà hàng nặng" cho 1013. Các bảng xếp hạng chưa trừ hàng to. Script: scratchpad hs2/kh2.py, hs2/k1013.py.
+- Chờ người dùng: mã ứng với WE, 8063, 8020, 8037, hoặc file đơn có cột mã khách.
