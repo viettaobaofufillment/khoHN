@@ -1086,3 +1086,9 @@
 - Người dùng: "Đổi cả ba người". hn1 `lichtuan/w20261221`, 24/12 buổi chiều: Hoàng Minh Phương B8 → Nhặt hàng; Đào Thị Ngọc Ánh B1 → Nhặt hàng; Nguyễn Phương Thảo M4 → Phân bổ đơn. Chỉ ba ô này đổi, buổi chiều không còn vị trí trùng, trang mở không lỗi.
 - Báo cáo Tầng 1 không đổi số. Chiều 24/12 Thảo đóng 277 đơn, chưa rõ đóng ở đâu.
 - Chờ người dùng: sơ đồ vị trí Tầng 1 ngày 20/12 (4.347 đơn chưa vào bảng đóng máy, đóng bàn).
+
+## 25/12/2026 16:21 — Đóng thùng: trạng thái nhân viên trong danh sách (commit 57f120f, đã lên web, người dùng cho đẩy đúng phần này)
+- Cài đặt › Nhân viên và thẻ QR, khi đang mở một đợt: cột Trạng thái, Đang đóng, Quét lần cuối thay cột Thẻ QR; nút lọc Đang làm / Lâu chưa quét / Chưa vào làm / Tất cả (hàm pNow, public/dongthung.js). Mốc 10 phút (LAU), đã trừ giờ nghỉ. Đợt kết thúc thì về cột Thẻ QR như cũ.
+- Đang để chuột trong danh sách thì không xếp lại dòng; ô chọn hết chỉ chọn người đang hiện, đổi lọc thì người bị ẩn tự bỏ chọn.
+- Không đăng lại functions, không sửa dữ liệu, không đổi trang PDA. Đã thử trên máy chủ thử: trạng thái và lọc, luồng quản lý cũ (n1), xem Excel đều đạt.
+- Người dùng chọn để nguyên cách đánh số thùng, không dùng lại số lẻ (100, 173, 174, 186).
