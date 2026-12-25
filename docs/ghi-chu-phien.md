@@ -905,3 +905,10 @@
 
 ## 25/12/2026 — Tầng 2: Nguyễn Thảo Anh nghỉ ốm 07/12 (chỉ sửa dữ liệu trên web)
 - Người dùng quyết trừ hết: hn2 Lịch công 07/12 từ 4h về 0 (hoursBefore 4). Bản sao: scratchpad hs2/thaoanh07_before.json.
+
+## 25/12/2026 — Nghỉ nhưng có đi hỗ trợ thì vẫn tính công (chỉ sửa dữ liệu trên web)
+- **QUY TẮC** (người dùng dặn, bổ sung cho "nghỉ là trừ công hết"): làm buổi sáng mà được cử đi hỗ trợ bộ phận khác thì vẫn tính công. Trước khi trừ công phải xem lượt Đóng góp (hotro) và sơ đồ Tầng 1 (posdays) hôm đó.
+- **Sửa lỗi của phiên này**: hn2 Đinh Bích Ngọc 09/12 trả lại 4h, vì có lượt hỗ trợ Vận Đơn Tầng 1 3,5h. Trước đó đã trừ về 0 mà chưa xem Đóng góp.
+- hn2 Nguyễn Thảo Anh 07/12: không có lượt Đóng góp, sơ đồ T1 (posdays, bản lịch tuần cũ t1/lichtuan_backup_before_noHT.json) cũng không có tên; hỗ trợ T1 là chiều 08/12. Giữ 0h.
+- Đã rà các lỗi nghỉ từ 01/12 trên cả 3 trang: ngoài Bích Ngọc 09/12 không có ai nghỉ mà có lượt hỗ trợ.
+- Code chưa tự xét lượt hỗ trợ: ghi lỗi "nghỉ…" vẫn trừ về 0; trường hợp có hỗ trợ thì ghi "nghỉ … nửa ngày" để còn 4h.
