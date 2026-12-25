@@ -918,3 +918,10 @@
 - hn2 Đinh Bích Ngọc 09/12: có lượt ghi tay nhưng file không có sản lượng → Lịch công 4h về 0, xóa lượt Đóng góp Vận Đơn Tầng 1 3,5h. Bản sao: scratchpad hs2/bichngoc09_before2.json (mục trước ghi trả lại 4h là không còn đúng).
   - Bản ghi đã xóa: 20261209_dinh-bich-ngoc-1d7exci_mxe2ac23, 08:30, 3,5h, base 4.
 - Code không đổi: ghi lỗi nghỉ là trừ về 0. Khi nhập file hiệu suất, rà lại người có lỗi nghỉ mà có sản lượng hỗ trợ để trả công.
+
+## 25/12/2026 — Phạm vi của phiên hiệu suất / Đóng góp / Lịch công
+- **QUY TẮC** (người dùng dặn): phiên này chỉ làm **Tầng 1 (hn1) và Nhập xuất (nx)**. Không sửa dữ liệu hn2.
+- Những gì phiên này đã đổi ở hn2 trong ngày 25/12, chờ người dùng quyết giữ hay trả lại (bản sao trong scratchpad hs2/):
+  - Lịch công: Nguyễn Thảo Anh 07/12 4h → 0 (người dùng yêu cầu); Đinh Bích Ngọc 09/12 4h → 0.
+  - Đóng góp: xóa lượt Đinh Bích Ngọc 09/12, Vận Đơn Tầng 1, 3,5h.
+  - Code trừ công khi có lỗi "nghỉ…" dùng chung 3 trang, nên hn2 cũng hiện khác: Ngô Thị Dung 14/12 8h → 0, Đinh Bích Ngọc 20/12 8h → 4h (dữ liệu gốc không đổi).
