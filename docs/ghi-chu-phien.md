@@ -1009,3 +1009,14 @@
 - Đăng lại functions: deployment 64e93c1e (bản trước 3ee41584).
 - Đã thử: dựng lại đúng đợt đang chạy trên máy chủ thử rồi nạp thùng cũ, đóng thùng bằng lệnh của trang cũ, tự tải lại: đạt; chạy lại luồng chính 57, chia số 32, mất mạng 22, trạm in 40 đều đạt.
 - Còn dở: quản lý chưa phân công SKU; 113 thùng chưa có kích thước (53–57 và 108 thùng cũ; thùng 58 Thắng đã đóng trên trang mới, 45×45×51); chưa thử PDA thật quét QR.
+
+## 25/12/2026 12:00 — Đóng thùng: nhân viên tự nhận mã, xóa nhân viên, xếp thùng theo số (commit 329ff63, 4b563f4, đã lên web)
+- Người dùng duyệt hình ("Làm cả hai như hình"). Quản lý không phải chia SKU nữa: nhân viên quét SKU chưa ai làm là nhận luôn (POST claim). Mỗi người một mã một lúc; đủ, báo thiếu hoặc "Trả lại mã này" rồi mới nhận mã khác. Mã có người làm thì PDA báo tên. Mã quản lý giao trước vẫn giữ cho đúng người. Làm xong thì gợi ý mã liền kề.
+- Quản lý: mục "Phân công SKU" thành "Ai đang làm mã nào" (Thêm người, Thu lại, Giao trước); "Chia đều" còn trong phần mở thêm, không bắt buộc.
+- Xóa nhân viên: nút "Khóa" đổi thành "Xóa", tick xóa nhiều người, có cả ở danh sách tick. Người đang mở thùng thì chưa xóa được; mã đang giữ trả về chưa ai nhận; thùng đã đóng vẫn giữ tên.
+- Bảng "Các thùng" xếp theo số thùng tăng dần (người dùng báo thùng cũ chen lên trên), hiện tới 1.000 thùng.
+- Bỏ khung QR "Mở trang trên PDA" và tem mở trang theo yêu cầu người dùng; địa chỉ khohn.pages.dev/pda vẫn chạy, quét thẻ QR nhân viên cũng mở được trang.
+- Sửa trực tiếp trên D1, đợt 24/12: gán mã QFKRT029ALM6 cho Nguyễn Quang Thắng (người dùng đồng ý), rev 6 → 7. Không đụng thùng nào. Lúc đưa lên: thùng 60 (Mạnh) và 63 (Thắng) đang mở.
+- Số bản PDA (UI) = 3. Đăng lại functions: deployment bdb8f597 (bản trước 64e93c1e).
+- Đã thử: tự nhận mã 33, máy chủ 31 (8 người quét một mã thì đúng 1 người được), luồng chính 55, mất mạng 22, chia số 32, trạm in 40, thẻ 41 + 20, nhân viên 31 đều đạt; dựng lại đợt đang chạy 15 đạt, 1 dòng sai do câu kiểm viết theo chữ cũ.
+- Còn dở: người dùng hỏi nhân viên tự xin làm cùng mã không cần quản lý; đã vẽ hình, chờ duyệt.
