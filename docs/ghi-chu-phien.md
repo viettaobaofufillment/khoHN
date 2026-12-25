@@ -1041,3 +1041,12 @@
 - Báo cáo Tầng 1 đã tính lại: Dương thêm dòng ở bảng đóng máy (159 đơn/giờ), Tiến Anh đóng bàn 896 đơn, 68 đơn/giờ, quy đổi 75. Đơn chưa vào bảng còn 5.518 (4.347 là của 20/12). Đã sửa biểu đồ Máy 4, Bàn 8.
 - Lịch tuần trên web ngày 24/12 vẫn ghi hai người Nhặt hàng, chưa sửa vì chưa được yêu cầu.
 - Chờ người dùng: sơ đồ 20/12; chiều 24/12 Phương Thảo đóng ở đâu (lịch ghi Máy 4, trùng với Dương).
+
+## 25/12/2026 14:18 — KẾ HOẠCH kiểm kho (chưa sửa code, chưa lên web, chờ người dùng đồng ý)
+- Người dùng dặn:
+  - Lịch có ngày cần kiểm, nhưng phải **né ngày sale đơn đôi, hôm sau sale 1 ngày, và ngày có nhiều cont hàng về**.
+  - Sau này code sẽ **gộp vào web chính**, tồn kho lấy **trực tiếp từ hệ thống** (không đưa file nữa).
+- Đề xuất đã vẽ hình gửi người dùng: lịch tháng tự khóa đơn đôi và hôm sau, Chủ nhật; ngày lễ và ngày nhiều cont do quản lý bấm; cont về đột xuất thì phần chưa đếm và các ngày sau tự dời, số đã đếm giữ nguyên.
+- Đếm trên PDA bằng thẻ nhân viên sẵn có: quét kệ, quét SKU, gõ số. Không hiện số hệ thống; khác thì nhắc đếm lại một lần; không thấy hàng thì ghi 0; hàng hệ thống không ghi vẫn ghi được. Dòng lệch giao người khác kiểm lại.
+- Khi viết: để riêng phần lấy dữ liệu (tồn, người đi làm, ngày phải né, đăng nhập) để lúc gộp chỉ thay chỗ đó.
+- Tab Kiểm tồn cũ (22/12) vẫn đang ẩn, dùng lại phần chia lịch và xuất Excel. Không sửa dữ liệu trên web.
