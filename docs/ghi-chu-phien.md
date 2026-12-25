@@ -959,3 +959,9 @@
 - Hệ số đóng bàn so cùng một người với hàng thường: 1013 3,6; 9385 2,9; 8042 1,6; 8063 1,05. Nhặt: 1013 2,1; 8063 1,3. Không lấy trung bình thô theo nhà, vì người ngồi Bàn 8 chậm hơn làm 8063 trông lâu hơn thật.
 - Báo cáo Tầng 1 tuần 18–24/12 đã thêm cột Quy đổi ở bảng nhặt hàng và đóng bàn, xếp hạng lại. Script: scratchpad hs2/kh8.py.
 - Chờ người dùng: đuôi 9385 là nhà nào; mã của WE, 8020, 8037, 8030 trong nhật ký.
+
+## 25/12/2026 — Xác định WE, 1010, 1020 (không đổi code, không đổi dữ liệu web)
+- Người dùng tra: đuôi 9385 = **WE**. Đơn không đuôi có ba dạng: `S` + 12 số = BS-ZYHN1011, `S` + 13 số = BS-ZYHN1010, `BPM…` = BS-ZYHN1020 (mỗi dạng mới tra một đơn).
+- Hệ số so cùng một người với hàng thường. Đóng bàn: 1013 3,6; WE 3,0; 8042 1,6; 8063 1,04. Nhặt: 1013 2,2; WE 1,5; 8063 1,3. Đóng máy không quy đổi (WE đóng máy chỉ lâu hơn 6%). 1010 chậm hơn 1,4 (bàn) và 1,6 (nhặt), chưa rõ lý do nên chưa quy đổi.
+- Báo cáo Tầng 1 đã cập nhật: nhặt hàng Huyền Trang và Duy Hiếu ngang nhau (157 và 160 quy đổi), đóng bàn Thùy Dương tốt nhất (130). Trong nhật ký Tầng 1 không thấy nhóm nào là 8020, 8037, 8030.
+- Chờ người dùng: 1010 có phải hàng khó không. Script: scratchpad hs2/kh9.py, hs2/kh10.py.
