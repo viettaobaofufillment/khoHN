@@ -880,3 +880,7 @@
 - Nguyên nhân công còn 8h: ghi lỗi "nghỉ ốm" trên web không tự trừ công, chỉ "nghỉ đột xuất" mới trừ. Chưa sửa code.
 - Đã đánh giá hiệu suất Tầng 1 18–24/12 trong chat (cùng định mức 900): 97%, Bàn 8 chỉ 61%. Người dùng sẽ xuất file đơn từ hệ thống để xem kỹ hơn.
 - Còn chờ người dùng: Phương Thảo 19/12 có công 8h nhưng file không có sản lượng.
+
+## 25/12/2026 — Tầng 1: Phương Thảo đổi lịch nghỉ 17/12 sang 19/12 (chỉ sửa dữ liệu trên web)
+- Người dùng nhớ là Thảo đổi lịch nghỉ; file hiệu suất khớp: 17/12 làm đủ 8h, 19/12 không có sản lượng.
+- hn1: chuyển 8h công từ 19/12 sang 17/12; lịch tuần w20261214 nghỉ 19/12 thay cho 17/12. Đổi lịch nên không ghi lỗi nghỉ. Bản sao: scratchpad hs2/thao_before.json.
