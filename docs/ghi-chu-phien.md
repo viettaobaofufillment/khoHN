@@ -982,3 +982,8 @@
 - 7 thẻ tạo trước đó chưa có raw nên hiện “Thẻ cũ”: bấm “Tạo lại 7 thẻ cũ”, hoặc ai đã có thẻ in thì quét một lần là xem lại được.
 - Đã thử: xem thẻ 20, thẻ QR 42, nhân viên 31 + 26, trạm in 40, luồng đóng thùng 41 đều đạt; đọc lại đúng mã từ QR trên màn hình.
 - Còn dở: chưa thử PDA thật quét QR trên màn hình.
+
+## 25/12/2026 — Đối chiếu tổng đơn đóng Tầng 1 (không đổi code, không đổi dữ liệu web)
+- Đơn đóng theo ngày đóng gói trong báo cáo khớp nhật ký đơn cả 7 ngày (33.251). Bảng đóng máy (19.129) + đóng bàn (7.712) = 26.841, thiếu 6.410: 4.347 của 20/12 (lịch chưa ghi vị trí), 1.760 đóng khi đang xếp lịch nhặt (24/12: Thùy Dương 655, Tiến Anh 237), 45 lúc phát hàng, 40 của Phương Thảo (0,3 giờ), 218 đơn bộ hoặc không có vị trí.
+- Đã thêm mục "Đối chiếu với tổng đơn đóng" vào báo cáo.
+- Chờ người dùng: sơ đồ vị trí 20/12, vị trí thật ngày 24/12 của Thùy Dương và Tiến Anh. Có rồi thì tính lại hai bảng.
