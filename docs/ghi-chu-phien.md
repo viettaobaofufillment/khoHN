@@ -987,3 +987,15 @@
 - Đơn đóng theo ngày đóng gói trong báo cáo khớp nhật ký đơn cả 7 ngày (33.251). Bảng đóng máy (19.129) + đóng bàn (7.712) = 26.841, thiếu 6.410: 4.347 của 20/12 (lịch chưa ghi vị trí), 1.760 đóng khi đang xếp lịch nhặt (24/12: Thùy Dương 655, Tiến Anh 237), 45 lúc phát hàng, 40 của Phương Thảo (0,3 giờ), 218 đơn bộ hoặc không có vị trí.
 - Đã thêm mục "Đối chiếu với tổng đơn đóng" vào báo cáo.
 - Chờ người dùng: sơ đồ vị trí 20/12, vị trí thật ngày 24/12 của Thùy Dương và Tiến Anh. Có rồi thì tính lại hai bảng.
+
+## 25/12/2026 11:15 — Đóng thùng luồng mới: quét SKU trước, phân công SKU, kích thước → số khối, QR mở PDA (commit c351868, đã lên web)
+- Người dùng duyệt 2 bộ hình ("Làm cả hai như hình"). Quy tắc người dùng dặn: 1 SKU 1 người, muốn nhiều người thì quản lý phân thêm; hàng thừa để khu riêng, không bỏ vào thùng; kiện đã đánh dấu thì bỏ qua; số thùng không dùng thì để người khác dùng; SKU liền nhau có số thùng liền nhau.
+- PDA (public/dong-thung/pda.js): quét SKU → danh sách kệ → quét kệ, đếm → thùng đầy thì đóng, nhập dài × rộng × cao (cm) → in tem → mở thùng kế. Hết kệ mà thiếu thì báo thiếu; đếm quá số hệ thống thì báo thừa. Bỏ hẳn "Gõ số thùng" và tem in sẵn số.
+- Quản lý (public/dongthung.js): Phân công SKU (chia đều theo thứ tự SKU, giao từng mã hoặc nhiều mã, nhiều người), bảng SKU thiếu/thừa, kích thước và số khối từng thùng, "PDF tem n thùng cũ", Excel thêm các cột này. Tem thùng có dòng kích thước.
+- Khung QR "Mở trang trên PDA" + in tem mở trang; địa chỉ ngắn khohn.pages.dev/pda.
+- Máy chủ (lib/dongthung.js): data.own (phân công) và data.bands (dải số thùng); hết dải thì lấy số người khác trả lại trước, rồi mới đánh tiếp ở cuối. Lệnh close bắt buộc có kích thước. Không đổi cấu trúc D1.
+- Đăng lại functions: deployment 3ee41584 (bản trước 93958c20; quay lại bản đó thì phải trả cả các file public/ của commit này).
+- Đã thử trên máy chủ thử với file thật: luồng chính 57, chia số 32, mất mạng/đổi PIN/sai kệ 22, trạm in 40, thẻ 41 + 20, nhân viên 31, tab điện thoại 65 đều đạt.
+- LƯU Ý: lúc đưa lên thì đợt "Xuất kho 24/12/2026" đang có người đóng (thùng 53–58, mã QFKRT029ALM6, 300 cái; thùng 58 còn mở). PDA đang mở trang cũ phải tải lại trang mới đóng được.
+- Đợt đó tạo từ file không có thùng cũ và bắt đầu từ 53. File gốc có 108 thùng cũ số 1–52 (trừ 3) và 101–157, nên đánh tiếp tới 101 là trùng số.
+- Còn dở: chờ người dùng cho phép tạo đợt mới từ file gốc (giữ thùng 53–58, thùng mới từ 158), kết thúc đợt 24/12. Chưa thử PDA thật quét QR và máy in thật với tem có kích thước.
