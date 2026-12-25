@@ -1050,3 +1050,14 @@
 - Đếm trên PDA bằng thẻ nhân viên sẵn có: quét kệ, quét SKU, gõ số. Không hiện số hệ thống; khác thì nhắc đếm lại một lần; không thấy hàng thì ghi 0; hàng hệ thống không ghi vẫn ghi được. Dòng lệch giao người khác kiểm lại.
 - Khi viết: để riêng phần lấy dữ liệu (tồn, người đi làm, ngày phải né, đăng nhập) để lúc gộp chỉ thay chỗ đó.
 - Tab Kiểm tồn cũ (22/12) vẫn đang ẩn, dùng lại phần chia lịch và xuất Excel. Không sửa dữ liệu trên web.
+
+## 25/12/2026 — Kiểm kho: đã làm và đã lên web (commit 564533e, a51f501)
+- Người dùng: "Làm, tạm dùng Excel" (đồng ý kế hoạch 14:18 và cho đưa lên web). Tab **Kiểm kho** ở /nx/ thay tab Kiểm tồn cũ.
+- Quản lý: đưa file tồn, chọn ngày bắt đầu, số ngày, số người mỗi ngày; xem trước lịch rồi mới tạo. Lịch né đơn đôi, hôm sau sale, Chủ nhật, ngày nhiều cont và ngày nghỉ do quản lý bấm; ngày né vẫn mở lại được. Ngày 15 và 25 không né. Cont về đột xuất thì phần chưa đếm tự dời, số đã đếm giữ nguyên. Có cập nhật tồn, bảng dòng lệch, giao người khác kiểm lại, phiếu giấy PDF, Excel 4 sheet.
+- Nhân viên đếm trên PDA bằng thẻ sẵn có, không thấy số hệ thống. Web không sửa tồn trong WMS.
+- Người dùng: "muốn xem excel file onl trước khi tải về": nút "Xem kết quả Excel" mở bản xem trước rồi mới tải (public/xem-excel.js). Mới dùng ở Kiểm kho, các nút Excel khác chưa đổi, chờ người dùng quyết.
+- Nguồn dữ liệu để riêng ở lib/kiemkho-nguon.js, khi gộp vào web chính chỉ thay file này. Repo mở công khai nên không đưa file tồn lên repo.
+- Trên web: thêm 4 bảng trống kk_ky, kk_dong, kk_ev, kk_ngay vào D1; đăng lại functions: deployment 210287b5 (bản trước b8ebb994). Số bản PDA (UI) = 6. Không sửa dữ liệu đóng thùng.
+- Đã thử ở máy: luồng kiểm kho 46, tải 8 người cùng đếm 35, các bài đóng thùng, trạm in, thẻ, nhân viên đều đạt. Chưa thử với PDA thật và file tồn thật.
+- Người trong lịch tuần mà chưa có tài khoản thì chưa xếp được: thêm ở Đóng thùng › Nhân viên.
+- **Chưa làm, chờ người dùng:** "dưới 6 khối tự dỡ, trên 6 khối sẽ thuê bốc dỡ" (kèm ảnh Biên bản bốc dỡ hàng). Cần hỏi quy tắc này đổi cách né ngày nhiều cont thế nào, có đưa biên bản lên web không, đúng 6 khối tính bên nào. Phải có kế hoạch và hình trước khi làm.
