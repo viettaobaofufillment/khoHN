@@ -375,6 +375,19 @@ input[type=date]{color-scheme:inherit}
 .tab{background:var(--paper);color:var(--lav-ink);border-radius:99px;padding:8px 18px;font-size:15px;font-weight:800;letter-spacing:0;box-shadow:var(--shadow)}
 .tab:hover{background:var(--lav)}
 .tab[aria-selected="true"]{background:var(--lav-ink);color:var(--on-strong)}
+.tabwrap{display:contents}.tabbtn,.tabsoc{display:none}
+@media (max-width:640px){   /* điện thoại: đầu trang chỉ một hàng, nút tab bên trái, nút chọn khu (kho-runtime.js) bên phải */
+  .tabwrap{display:block;position:relative;z-index:39;height:40px}
+  .tabbtn{display:flex;align-items:center;gap:3px;width:calc(46% - 4px);height:40px;padding:0 9px 0 11px;border:0;border-radius:99px;background:var(--lav-ink);color:var(--on-strong);font-size:clamp(11px,3.7vw,15px);font-weight:800}
+  .tabbtn span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tabbtn svg{width:16px;height:16px;flex:none;transition:transform .15s}.tabbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+  .tabs{display:none;position:absolute;left:0;right:0;top:48px;padding:12px;background:var(--paper);border-radius:20px;box-shadow:0 12px 34px rgba(45,41,66,.3);max-height:calc(100vh - 80px);overflow:auto}
+  .tabs.open{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tabs .tab{background:var(--lav);box-shadow:none;border-radius:14px;min-height:46px;padding:6px 8px;white-space:normal}.tabs .tab[aria-selected="true"]{background:var(--lav-ink);color:var(--on-strong)}
+  .tabs .tab:nth-of-type(odd):nth-last-of-type(2),.themebtn,.tabsoc{grid-column:1/-1}
+  .themebtn,.tabsoc{display:flex;align-items:center;justify-content:center;margin:0;min-height:44px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--muted);font-size:14px;font-weight:700;text-decoration:none}.themebtn{order:1}
+  body .kho-fl{position:absolute;right:max(16px,env(safe-area-inset-right,0px));width:calc((100% - 32px)*.54 - 4px);margin:0}
+  body .kho-fl .soc{display:none}body .kho-fl .b{width:100%;min-width:0;height:40px;gap:5px;padding:0 12px;font-size:clamp(11px,3.7vw,15px)}body .kho-fl .b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body .kho-fl .b svg{flex:none}
+}
 .flip{border:0;border-radius:16px;color:var(--lav-ink)}
 .flip:hover{background:var(--lav);color:var(--lav-ink)}
 .page,.dtitle,.wktitle,.daycard{border-radius:20px}
@@ -474,7 +487,9 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 </style>
 
 <div class="wrap" id="app">
-  <nav class="tabs" role="tablist" aria-label="Chọn giao diện">
+  <!-- Điện thoại: hàng tab thu lại sau nút #tabBtn, máy tính vẫn hiện đủ như cũ -->
+  <div class="tabwrap"><button class="tabbtn" type="button" id="tabBtn" aria-expanded="false" aria-controls="tabNav"><span>Lịch công</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+  <nav class="tabs" id="tabNav" role="tablist" aria-label="Chọn giao diện">
     <button class="tab" role="tab" data-tab="cong" aria-selected="true">Lịch công</button>
     <button class="tab" role="tab" data-tab="week" data-floor="hn2" aria-selected="false">Xếp lịch tuần</button>
     <button class="tab" role="tab" data-tab="week" data-floor="hn1" aria-selected="false">Xếp lịch tuần</button>
@@ -487,7 +502,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <!-- Kiểm tồn: tạm ẩn, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú ở dòng này và ở #ktView, rồi đăng lại functions (bảng kiemton)
     <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button> -->
     <button class="themebtn" type="button" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối">Giao diện</button>
-  </nav>
+    <a class="tabsoc" href="/soc/">Seller Operation Center</a>
+  </nav></div>
   <div id="notice" class="banner" hidden></div>
 
   <!-- ===== Lịch tháng ===== -->
@@ -2739,8 +2755,15 @@ $("wPvAdd").onclick = () => {
 };
 
 function setTab(t){ if (t==="pos") t = "week"; if (!document.querySelector(`.tab[data-tab="${t}"]`)) t = "cong"; app.dataset.tab = t; for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab===t));
+  document.querySelector("#tabBtn span").textContent = document.querySelector(`.tab[data-tab="${t}"]`).textContent;
   try { localStorage.setItem("khohn.tab", t); } catch(_){} if (t==="week") renderAll(); }
-for (const b of document.querySelectorAll(".tab")) b.onclick = () => setTab(b.dataset.tab);
+for (const b of document.querySelectorAll(".tab")) b.onclick = () => { setTab(b.dataset.tab); tabMenu(false); };
+/* Bảng chọn tab trên điện thoại */
+const tabBtn = document.getElementById("tabBtn"), tabNav = document.getElementById("tabNav");
+function tabMenu(on){ tabNav.classList.toggle("open", on); tabBtn.setAttribute("aria-expanded", String(on)); }
+tabBtn.onclick = () => tabMenu(!tabNav.classList.contains("open"));
+document.addEventListener("click", e => { if (!e.target.closest(".tabwrap")) tabMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && tabNav.classList.contains("open")){ tabMenu(false); tabBtn.focus(); } });
 let startTab = "cong"; try { startTab = localStorage.getItem("khohn.tab") || "cong"; } catch(_){}
 if (location.hash === "#tuan") startTab = "week";
 
