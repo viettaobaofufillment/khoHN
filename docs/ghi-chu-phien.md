@@ -1026,4 +1026,12 @@
 - Đang mở thùng có hàng thì phải đóng trước; thùng đang mở mà trống thì tự bỏ. Thùng người khác: PDA báo tên, không mở được. Thùng cũ nạp từ file: không mở lại được. Quản lý vẫn thấy ai mở lại, lúc nào ở nhật ký.
 - Số bản PDA (UI) = 4. Đăng lại functions: deployment b35a347f (bản trước bdb8f597). Không sửa dữ liệu trên web.
 - Đã thử: mở lại thùng 24, tự nhận mã 33, luồng chính 55, mất mạng 22, chia số 32, trạm in 40 đều đạt; máy chủ 30 đạt, 1 dòng sai chỉ do bài thử ghi số bản cũ.
-- BẢN NHÁP, CHƯA LÀM (đã vẽ hình, người dùng chưa trả lời): hàng nằm ở kệ hệ thống không ghi thì nhân viên lấy luôn, không chờ quản lý bấm "Cho lấy ở kệ này": quét kệ lệch, bấm "Hàng ở đây thật, lấy ở đây", quét thử 1 cái, đếm, bỏ vào thùng; ghi lại kệ ngoài hệ thống cho quản lý xem sau. Kệ không có trong cả đợt thì PDA hiện chỉ báo "Mã không có trong đợt này", chưa có nút báo.
+- Phần lấy hàng ở kệ lệch: đã làm ở mục 12:05 bên dưới.
+
+## 25/12/2026 12:05 — PDA: lấy hàng ở kệ hệ thống không ghi (commit 3908828, đã lên web)
+- Người dùng: "Làm kệ lệch" (đã duyệt hình). Đang nhặt một mã mà quét kệ hệ thống không ghi có mã đó: bấm "Hàng ở đây thật, lấy ở đây", quét thử 1 cái cho đúng mã, đếm, bỏ vào thùng. Không cần quản lý. Tổng cả mã vẫn chặn, dư thì ra khu hàng thừa. Kệ không có trong cả đợt cũng nhận được, miễn viết cùng kiểu mã kệ của đợt (vd 500-13-01).
+- Hàng không quét được mã thì có nút "Hàng không có mã, báo quản lý", quản lý bấm "Cho lấy ở kệ này" như cũ.
+- Máy chủ thêm một dòng kệ với số hệ thống 0 (POST line, nhân viên chỉ thêm được cho mã mình đang giữ). Quản lý xem ở Tiến độ, bảng "Kệ lệch hệ thống": lấy ở kệ nào, bao nhiêu, hệ thống ghi ở đâu, ai lấy.
+- Số bản PDA (UI) = 5. Đăng lại functions: deployment b8ebb994 (bản trước b35a347f). Không sửa dữ liệu trên web.
+- Đã thử: kệ lệch 26, luồng chính 55, tự nhận mã 33, mở lại thùng 24, mất mạng 22, chia số 32, máy chủ 31, trạm in 40, thẻ 41, nhân viên 31 đều đạt. Chưa thử trên PDA thật.
+- Vẫn để nháp: nhân viên xin làm cùng mã (mục 11:45).
