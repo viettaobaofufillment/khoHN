@@ -912,3 +912,9 @@
 - hn2 Nguyễn Thảo Anh 07/12: không có lượt Đóng góp, sơ đồ T1 (posdays, bản lịch tuần cũ t1/lichtuan_backup_before_noHT.json) cũng không có tên; hỗ trợ T1 là chiều 08/12. Giữ 0h.
 - Đã rà các lỗi nghỉ từ 01/12 trên cả 3 trang: ngoài Bích Ngọc 09/12 không có ai nghỉ mà có lượt hỗ trợ.
 - Code chưa tự xét lượt hỗ trợ: ghi lỗi "nghỉ…" vẫn trừ về 0; trường hợp có hỗ trợ thì ghi "nghỉ … nửa ngày" để còn 4h.
+
+## 25/12/2026 — Hỗ trợ phải có hiệu suất mới giữ công ngày nghỉ (chỉ sửa dữ liệu trên web)
+- **QUY TẮC** (người dùng dặn, bản chốt): ngày có lỗi "nghỉ…" chỉ giữ công khi có lượt hỗ trợ **và** file hiệu suất có sản lượng của người đó. Có lượt ghi tay mà không có sản lượng thì vẫn trừ hết.
+- hn2 Đinh Bích Ngọc 09/12: có lượt ghi tay nhưng file không có sản lượng → Lịch công 4h về 0, xóa lượt Đóng góp Vận Đơn Tầng 1 3,5h. Bản sao: scratchpad hs2/bichngoc09_before2.json (mục trước ghi trả lại 4h là không còn đúng).
+  - Bản ghi đã xóa: 20261209_dinh-bich-ngoc-1d7exci_mxe2ac23, 08:30, 3,5h, base 4.
+- Code không đổi: ghi lỗi nghỉ là trừ về 0. Khi nhập file hiệu suất, rà lại người có lỗi nghỉ mà có sản lượng hỗ trợ để trả công.
