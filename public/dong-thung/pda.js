@@ -1,6 +1,7 @@
 /* Màn hình PDA đóng thùng. Máy quét gõ mã vào ô ẩn #scan (chế độ bàn phím); có hoặc không có phím Enter ở cuối đều nhận.
    Luồng: quét SKU → đi từng kệ có mã đó, quét kệ, đếm, bỏ vào thùng → thùng đầy thì đóng, nhập kích thước, mở thùng kế tiếp →
-   hết kệ thì mã đó đủ, thiếu (báo thiếu) hoặc thừa (mang ra khu hàng thừa). Mỗi người chỉ làm mã được quản lý phân cho mình.
+   hết kệ thì mã đó đủ, thiếu (báo thiếu) hoặc thừa (mang ra khu hàng thừa). Quét SKU chưa ai làm là nhận luôn mã đó;
+   mỗi người giữ một mã, xong, báo thiếu hoặc trả lại rồi mới nhận mã khác. Mã 2 người cùng làm thì quản lý thêm người.
    Bỏ hàng / bỏ ra / đóng thùng / báo thừa thiếu được ghi vào hàng chờ trong máy rồi mới gửi, nên mất mạng ngắn không mất số.
    Riêng MỞ THÙNG phải có mạng, vì máy chủ cấp số thùng và xác nhận chưa ai dùng số đó.
    Đóng thùng xong thì máy chủ đưa tem vào hàng chờ, trạm in (/nx/?tram=1) tự in. */
@@ -13,13 +14,14 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 2;          // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 3;          // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
 var qty = "", byScan = false, skuAt = 0, showBox = false, opening = null, summary = null, sumAt = 0, newUid = null, seek = false, last = null, sending = false;
+var taken = null, ownRev = 0;   // mã vừa quét mà người khác đang làm; số bản của đợt lúc vừa nhận mã
 var size = null;     // đang nhập kích thước để đóng thùng: {d: ["", "", ""], i: ô đang gõ}
-var reset = function () { sku = null; line = null; qty = ""; byScan = false; showBox = false; size = null; seek = false; last = null; summary = null; };
+var reset = function () { sku = null; line = null; qty = ""; byScan = false; showBox = false; size = null; seek = false; last = null; summary = null; taken = null; };
 
 /* ---------- Mạng ---------- */
 function call(act, body) {
@@ -98,7 +100,7 @@ function got(raw) {
   if (c === "") return;
   scanAt = Date.now();   // Enter đến trễ ngay sau mã quét không được tính là phím xác nhận
   if (openLayer === "ask") return sound(false);      // đang chờ trả lời câu hỏi: chưa nhận mã
-  var sm = summary; closeLayer();
+  var sm = summary; closeLayer(); taken = null;
   var r = read(raw), b = mybox();
   if (r.kind === "box") return gotBox(r.no, b, sm);
   if (r.kind === "otherbox") return err("Tem của đơn khác", "Vừa quét " + r.code + "\nĐợt này có mã phiếu " + job.ord);
@@ -115,16 +117,39 @@ function got(raw) {
   if (line) return wrong(r.code);
   err("Mã không có trong đợt này", "Vừa quét " + r.code);
 }
-/* Chọn mã để nhặt: phải là mã của mình, và thùng đang mở phải hợp với mã đó */
+/* Chọn mã để nhặt: mã của mình thì làm luôn, mã chưa ai làm thì nhận, mã của người khác thì báo tên */
 function pick(x) {
-  var k = K(x), b = mybox(), only = shared(x) ? x : null;
-  if (!isMine(x)) return notMine(x);
+  var k = K(x), b = mybox(), only = shared(x) ? x : null; taken = null;
   if (k.done) return err(k.need ? "Mã này đã xong" : "Kiện đã đánh dấu, bỏ qua", x + (k.need ? "\nĐã nhặt " + nf(k.got) + (k.lack ? ", đã báo thiếu " + nf(k.left) : "") + "." : "\nHàng đã đóng hết trong thùng " + D.ranges(k.oldBoxes) + "."));
   if (b && b.only !== only && b.items.size) return layerErr("Đóng thùng " + b.no + " trước", only ? x + " có nhiều người cùng làm nên dùng thùng riêng, không bỏ chung với mã khác." : "Thùng " + b.no + " chỉ dành cho mã làm chung " + b.only + ".", [["Đóng thùng " + b.no, "pk", function () { closeLayer(); startClose(b); }], ["Quay lại", "", function () { closeLayer(); draw(); }]]);
+  if (!isMine(x)) return claim(x);
   sku = x; line = null; qty = ""; byScan = false; seek = false; summary = null; showBox = false; last = null; sound(true);
   if (k.ids.length === 1 && !k.oldBoxes.length && k.todo.length) stand(k.ids[0]);
   if (b && b.only !== only) { push({ type: "cancel", box: b.no }); b = null; }
   if (b) return draw(); openBox();
+}
+function busyBy(x) { sku = null; line = null; qty = ""; summary = null; showBox = false; taken = x; sound(false); draw(); }
+/* Nhận mã, trả mã: máy chủ quyết định ai quét trước, nên phải có mạng. Gửi hết số đang chờ trước, để máy chủ biết mã cũ đã xong. */
+function hold(x, off) {
+  opening = { text: off ? "Đang trả mã…" : "Đang nhận mã…" }; summary = null; showBox = false; draw();
+  return flush().then(function (ok) { if (!ok) throw new Error("mạng"); return call("claim", { job: job.id, sku: x, off: off ? 1 : undefined }); })
+    .then(function (j) { opening = null; if (!job) return false; job.own = j.own; ownRev = j.rev; if (j.rev === job.rev + 1) job.rev = j.rev; return true; }, function (e) { opening = null; throw e; });
+}
+function claim(x) {
+  var h = myList().todo[0], o = D.owners(job, x).length;   // danh sách trong máy có thể trễ nửa phút, nên có người hay chưa thì hỏi máy chủ
+  if (h && o) return busyBy(x);
+  if (h) return layerErr("Làm xong mã đang giữ đã", "Bạn đang giữ " + h.sku + ", còn " + nf(h.left) + " cái.\nNhặt đủ, báo thiếu hoặc trả lại mã đó rồi mới nhận mã khác.", [["Làm tiếp " + h.sku, "pk", function () { closeLayer(); pick(h.sku); }], ["Quay lại", "", function () { closeLayer(); draw(); }]]);
+  hold(x).then(function (ok) { if (!ok) return; toast("Đã nhận mã " + x); pick(x); }, function (e) {
+    if (e.status === 401) return expired();
+    if (!e.final) { if (o) busyBy(x); else err("Mất mạng", "Chưa nhận được mã " + x + ".\nTới chỗ có wifi rồi quét lại."); return poll(); }
+    var show = function () { if (!job) return; e.code === "taken" && D.owners(job, x).length ? busyBy(x) : err("Chưa nhận được mã", x + "\n" + e.message); };
+    loadJob(job.id).then(show, show); });
+}
+function giveBack() {
+  var x = sku, k = K(), b = mybox(); if (line && qty !== "") return err("Chưa bỏ vào thùng", sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi trả mã.");
+  ask("Trả lại mã này?", x + ", còn " + nf(k.left) + " cái.\nNgười khác sẽ nhận được mã này." + (k.got ? " Số đã nhặt vẫn giữ nguyên trong thùng." : ""), "Trả lại mã", function () { closeLayer();
+    hold(x, true).then(function (ok) { if (!ok) return; sku = null; line = null; qty = ""; seek = false; b = mybox(); if (b && !b.items.size) push({ type: "cancel", box: b.no }); sound(true); toast("Đã trả lại mã " + x); draw(); },
+      function (e) { if (e.status === 401) return expired(); err(e.final ? "Chưa trả được mã" : "Mất mạng", e.final ? e.message : "Chưa trả lại được mã. Tới chỗ có wifi rồi bấm lại."); poll(); }); });
 }
 var stand = function (id, at) { line = id; shelf = at || lineOf(id).loc; qty = ""; byScan = false; showBox = false; summary = null; };
 function gotShelf(r) {
@@ -134,18 +159,14 @@ function gotShelf(r) {
   var loc = r.loc, x = sku;
   layerErr("Kệ này không có mã đó", "Vừa quét kệ " + loc + "\n" + x + " nằm ở:\n" + K().ids.map(function (i) { return lineOf(i).loc; }).join("\n"), [["Quét kệ khác", "", function () { closeLayer(); draw(); }], ["Có hàng ở đây thật, báo quản lý", "bad", function () { report(loc, x); }]]);
 }
-function notMine(x) {
-  var o = D.owners(job, x).map(function (u) { return users[u] || "?"; });
-  layerErr("Không phải mã của bạn", x + "\n\n" + (o.length ? "Người phụ trách:\n" + o.join(", ") : "Mã này chưa phân cho ai.") + "\n\nCần làm cùng thì nhờ quản lý phân thêm bạn vào mã này.", [["Quay lại mã của mình", "", function () { closeLayer(); draw(); }]]);
-}
 /* Đang nhặt dở mã này mà quét ra mã khác: có thể là hàng lẫn trên kệ, nên hỏi chứ không tự chuyển */
 function other(x) {
   if (line) return wrong(x, x);
-  layerErr("Khác mã đang nhặt", "Vừa quét " + x + "\nĐang nhặt " + sku + ", còn " + nf(K().left) + " cái.", [["Nhặt tiếp " + sku, "", function () { closeLayer(); draw(); }], ["Chuyển sang " + x, "", function () { closeLayer(); pick(x); }]]);
+  layerErr("Khác mã đang nhặt", "Vừa quét " + x + "\nĐang nhặt " + sku + ", còn " + nf(K().left) + " cái." + (isMine(x) ? "" : "\nMuốn đổi thì trả lại mã đang nhặt trước."), [["Nhặt tiếp " + sku, "", function () { closeLayer(); draw(); }]].concat(isMine(x) ? [["Chuyển sang " + x, "", function () { closeLayer(); pick(x); }]] : []));
 }
 function wrong(code, x) {
   var loc = shelf, bs = [["Quét lại", "", function () { closeLayer(); draw(); }], ["Hàng để sai kệ, báo quản lý", "bad", function () { report(loc, code); }]];
-  if (x) bs.push(["Chuyển sang " + x, "", function () { closeLayer(); pick(x); }]);
+  if (x && isMine(x)) bs.push(["Chuyển sang " + x, "", function () { closeLayer(); pick(x); }]);
   layerErr("Sai SKU", "Vừa quét\n" + code + "\n\nĐang nhặt\n" + sku + "\n\nChưa cộng gì vào thùng.", bs);
 }
 function report(loc, code) { push({ type: "issue", loc: loc, code: code }); closeLayer(); toast("Đã báo quản lý"); draw(); }
@@ -167,7 +188,7 @@ function openBox() {
   if (!newUid || evs.some(function (e) { return e.uid === newUid; })) newUid = uid();
   opening = { uid: newUid }; summary = null; showBox = false; draw();
   flush().then(function (ok) { if (!ok) { var e = new Error("mạng"); throw e; } return call("op", { uid: newUid, job: job.id, type: "open", sku: sku || undefined, after: seq }); })
-    .then(function (j) { take(j); opening = null; newUid = null; refold(); sound(true); var b = mybox(); if (b) toast("Đã mở thùng " + b.no); draw(); })
+    .then(function (j) { take(j); opening = null; newUid = null; refold(); sound(true); var b = mybox(); if (b) toast("Đã mở thùng " + b.no); draw(); poll(); })
     .catch(function (e) { opening = null; if (e.status === 401) return expired();
       if (e.final) { newUid = null; err("Không mở được thùng", e.message); return poll(); }
       err("Mất mạng", "Chưa mở được thùng mới. Tới chỗ có wifi rồi bấm “Mở thùng mới”."); poll(); });
@@ -296,13 +317,13 @@ function start() {
 }
 function loadJob(id) {
   var keep = job && job.id === id;
-  return call("job?id=" + encodeURIComponent(id)).then(function (j) { job = j.job; lines = j.lines; users = {}; j.users.forEach(function (u) { users[u.id] = u.name; }); LS.set("dt-job", id); read = D.scanner(job, lines); if (!keep) { evs = []; seq = 0; newUid = null; reset(); }
+  return call("job?id=" + encodeURIComponent(id)).then(function (j) { if (keep && job && j.job.rev < ownRev) j.job.own = job.own; else ownRev = 0; job = j.job; lines = j.lines; users = {}; j.users.forEach(function (u) { users[u.id] = u.name; }); LS.set("dt-job", id); read = D.scanner(job, lines); if (!keep) { evs = []; seq = 0; newUid = null; reset(); }
     var more = function () { return call("ev?job=" + id + "&after=" + seq).then(function (x) { take(x); if (x.ev.length >= 20000) return more(); }); };
     return more(); }).then(function () { refold();
       var f = keep ? null : LS.get("dt-draft", null), b = mybox();
       if (f && f.job === job.id && f.by === me.id && f.sku && isMine(f.sku) && S.skus.has(f.sku) && !K(f.sku).done) { sku = f.sku; seek = f.seek; if (f.line && S.lines.has(f.line)) { line = f.line; shelf = f.shelf; qty = f.qty; byScan = f.byScan; if (qty !== "") toast("Còn số đang đếm dở: " + qty); } }
       if (f && b && f.job === job.id && f.size && f.box === b.no) size = f.size;
-      if (sku && !isMine(sku)) { sku = null; line = null; qty = ""; } else if (sku && K().done && !size) finish();
+      if (sku && !isMine(sku)) { toast("Quản lý đã chuyển mã " + sku, true); sku = null; line = null; qty = ""; } else if (sku && K().done && !size) finish();
       draw(); flush(); });
 }
 
@@ -310,9 +331,10 @@ function loadJob(id) {
 function draw() {
   if (!token || !job || !S) return;
   var b = mybox(); if (!b) { size = null; showBox = false; }
+  if (taken && !D.owners(job, taken).length) taken = null;   // người kia vừa trả lại mã
   if (sku && !size && !line && !sending && K().done) finish();   // người làm cùng vừa nhặt nốt
   LS.set("dt-draft", sku || size ? { job: job.id, by: me.id, box: b ? b.no : 0, sku: sku, line: line, shelf: shelf, qty: qty, byScan: byScan, seek: seek, size: size } : null);   // đang làm dở: tải lại trang vẫn còn
-  var h = "<div class='top'><b>" + esc(me.name) + "</b>" + (opening ? "<span class='tag o'>Đang mở thùng…</span>" : b ? "<button class='tag o' id='tb'>Thùng " + b.no + " · " + nf(b.total) + " cái</button>" : "<button class='tag' id='out'>Đổi người</button>") + "</div>";
+  var h = "<div class='top'><b>" + esc(me.name) + "</b>" + (opening ? "<span class='tag o'>" + (opening.text || "Đang mở thùng…") + "</span>" : b ? "<button class='tag o' id='tb'>Thùng " + b.no + " · " + nf(b.total) + " cái</button>" : "<button class='tag' id='out'>Đổi người</button>") + "</div>";
   if (refused.length) h += "<button class='net r' id='rf' style='text-align:left'>" + refused.length + " thao tác bị từ chối, bấm để xem</button>";
   else if (!net) h += "<div class='net'>Mất mạng" + (queue.length ? ", đang giữ " + queue.length + " thao tác trong máy" : "") + "</div>";
   if (size) h += vSize(b); else if (summary && S.boxes.get(summary) && S.boxes.get(summary).status === "done") h += vSummary(S.boxes.get(summary)); else if (b && showBox) h += vBox(b); else if (line) h += vQty(b); else if (sku) h += vSku(b); else h += vHome(b);
@@ -324,15 +346,18 @@ var row = function (a, m, q, attr, done) { return "<" + (attr ? "button " + attr
 var full = function (b) { return b && b.total ? "<button class='btn' id='cl'>Thùng đầy, đóng thùng " + b.no + "</button>" : ""; };
 /* Mã của mình theo thứ tự SKU, để thùng của các mã liền nhau có số liền nhau */
 function myList() { var a = Array.from(S.skus.values()).filter(function (k) { return k.need && isMine(k.sku); }).sort(function (x, y) { return x.sku < y.sku ? -1 : 1; }); return { all: a, todo: a.filter(function (k) { return !k.done; }) }; }
+/* Mã chưa ai nhận: các mã liền sau mã vừa xong lên trước, để thùng của các mã liền nhau có số liền nhau */
+function freeList() { var a = Array.from(S.skus.values()).filter(function (k) { return !k.done && !D.owners(job, k.sku).length; }).sort(function (x, y) { return x.sku < y.sku ? -1 : 1; }); return last ? a.filter(function (k) { return k.sku > last; }).concat(a.filter(function (k) { return k.sku <= last; })) : a; }
 var where = function (k) { var n = 0, one = ""; k.ids.forEach(function (i) { var l = lineOf(i); if (l.need) { n++; one = l.loc; } }); return (n === 1 ? one : n + " kệ") + (k.got ? " · đã nhặt " + nf(k.got) : "") + (shared(k.sku) ? " · làm chung" : ""); };
 function vHome(b) {
-  var m = myList(), rest = m.todo.reduce(function (a, k) { return a + k.left; }, 0), nx = (last && m.todo.filter(function (k) { return k.sku > last; })[0]) || m.todo[0], h = "<div class='body' data-v='home'>";
-  if (last && K(last)) h += "<div class='ok' style='opacity:.85'><span class='mu'>Xong</span><b>" + esc(last) + "</b><em>" + nf(K(last).got) + "</em></div>";
-  if (!m.all.length) return h + "<h1 style='margin-top:20px'>Chưa có mã nào</h1><p class='mu' style='margin-top:8px'>Quản lý chưa phân SKU cho bạn. Phân xong thì danh sách tự hiện ra.</p></div>" + (b ? "<div class='foot'>" + full(b) + "</div>" : "");
-  if (!nx) return h + "<div class='big'>✓</div><h1 class='c'>Đã nhặt hết mã của mình</h1><p class='mu c' style='margin-top:8px'>" + (b && b.total ? "Đóng nốt thùng " + b.no + " là xong." : "Báo quản lý để nhận việc tiếp.") + "</p></div>" + (b && b.total ? "<div class='foot'><button class='btn pk' id='cl'>Đóng thùng " + b.no + "</button></div>" : "");
-  if (last) h += "<p class='c mu' style='margin-top:10px'>Mã tiếp theo của bạn</p><p class='c' style='font-size:24px;font-weight:700;overflow-wrap:anywhere'>" + esc(nx.sku) + "</p><p class='c mu' style='margin-bottom:12px'>" + nf(nx.left) + " cái · " + esc(where(nx)) + "</p>";
-  h += "<div class='wait'>Quét SKU</div><div style='display:flex;margin-top:12px;font-size:14px'><b style='flex:1'>Mã của bạn</b><span class='mu'>còn " + m.todo.length + " mã · " + nf(rest) + " cái</span></div><div class='bar'><i style='width:" + Math.round((m.all.length - m.todo.length) / m.all.length * 100) + "%'></i></div>";
-  return h + m.todo.slice(0, 80).map(function (k) { return row(k.sku, where(k), k.left, "data-s='" + esc(k.sku) + "'"); }).join("") + (m.todo.length > 80 ? "<p class='mu c' style='padding:10px'>Còn " + (m.todo.length - 80) + " mã nữa, làm xong các mã trên sẽ hiện tiếp</p>" : "") + "</div>" + (b && b.total ? "<div class='foot'>" + full(b) + "</div>" : "");
+  var m = myList(), fr = freeList(), rest = m.todo.reduce(function (a, k) { return a + k.left; }, 0), k = last && K(last), h = "<div class='body' data-v='home'>", foot = b && b.total ? "<div class='foot'>" + full(b) + "</div>" : "";
+  var list = function (l) { return l.slice(0, 60).map(function (k) { return row(k.sku, where(k), k.left, "data-s='" + esc(k.sku) + "'"); }).join("") + (l.length > 60 ? "<p class='mu c' style='padding:10px'>Còn " + (l.length - 60) + " mã nữa</p>" : "") + "</div>" + foot; };
+  var head = function (a, c) { return "<div style='display:flex;margin-top:12px;font-size:14px'><b style='flex:1'>" + a + "</b><span class='mu'>" + c + "</span></div>"; };
+  if (taken) h += "<div class='res r'><b style='font-size:30px'>Có người làm rồi</b>" + esc(taken) + "</div><p class='c' style='margin:12px 0;font-size:18px'><b>" + esc(D.owners(job, taken).map(function (u) { return users[u] || "?"; }).join(", ")) + "</b><br>đang làm mã này</p><p class='mu c' style='margin-bottom:12px'>Cần làm cùng thì nhờ quản lý thêm bạn vào mã này.</p>";
+  else if (k) h += k.lack && k.left ? "<div class='res o'><b>Đã báo thiếu " + nf(k.left) + "</b>" + esc(last) + "</div>" : "<div class='res k'><b>Đủ " + nf(k.got) + "</b>" + esc(last) + "</div>";
+  if (m.todo.length) return h + "<div class='wait'>Quét SKU</div>" + head("Mã của bạn", "còn " + m.todo.length + " mã · " + nf(rest) + " cái") + list(m.todo);
+  if (fr.length) return h + "<div class='wait'>" + (taken ? "Quét SKU khác" : k ? "Quét SKU tiếp theo" : "Quét SKU để nhận mã") + "</div>" + head(k && !taken ? "Nên nhận tiếp, liền mã vừa xong" : "Mã chưa ai nhận", nf(fr.length) + " mã") + list(fr);
+  return h + "<div class='big'>✓</div><h1 class='c'>Không còn mã nào để nhận</h1><p class='mu c' style='margin-top:8px'>" + (b && b.total ? "Đóng nốt thùng " + b.no + " là xong." : "Các mã còn lại đang có người làm.") + "</p></div>" + (b && b.total ? "<div class='foot'><button class='btn pk' id='cl'>Đóng thùng " + b.no + "</button></div>" : "");
 }
 function vSku(b) {
   var k = K(), ls = k.ids.map(lineOf).filter(function (l) { return l.need || l.got || !l.old; }).sort(cmp), todo = ls.filter(function (l) { return !D.isDone(l); }), h = "<div class='body' data-v='sku'>", no = b ? "" : "<button class='btn pk' id='nw'" + (opening ? " disabled" : "") + ">Mở thùng mới</button>";
@@ -346,12 +371,12 @@ function vSku(b) {
     var l = todo[0];
     return h + "<div class='res k'><b>Đủ " + nf(k.got) + "</b>" + esc(sku) + "</div><p class='c' style='font-size:18px;margin-top:16px'>" + (todo.length > 1 ? "Còn " + todo.length + " kệ phải nhìn lại" : "Nhìn lại kệ này còn hàng không") + "</p><p class='c' style='font-size:28px;font-weight:700;overflow-wrap:anywhere'>" + esc(l.loc) + "</p><p class='c mu' style='margin-top:10px'>Còn hàng thì là hàng thừa: đếm rồi mang ra khu hàng thừa.</p></div><div class='foot'><button class='btn pk' id='em' data-e='" + l.id + "'>Kệ trống</button>" + "<button class='btn' data-p='" + l.id + "'>Còn hàng, đếm số thừa</button>" + "</div>";
   }
-  h += "<div class='ok'><span class='mu'>SKU</span><b>" + esc(sku) + "</b><em>✓</em></div>";
+  h += "<div class='ok'><span class='mu'>SKU</span><b>" + esc(sku) + "</b><em>Đã nhận</em></div>";
   if (k.oldBoxes.length) h += "<div class='res o' style='text-align:left;padding:10px 12px;font-weight:400'><strong style='display:block;font-size:18px'>Bỏ qua thùng " + esc(D.ranges(k.oldBoxes)) + "</strong>Đã đóng và đánh dấu từ trước, " + nf(k.old) + " cái</div>";
   h += "<div style='display:flex;margin-bottom:8px'><span style='flex:1'>" + (k.oldBoxes.length ? "Còn lẻ" : "Hệ thống") + " <b>" + nf(k.need) + "</b></span><span>Còn <b>" + nf(k.left) + "</b></span></div>";
   if (shared(sku)) { var by = {}; S.boxes.forEach(function (x) { if (x.user) x.items.forEach(function (it) { if (lineOf(it.line).sku === sku) by[x.user] = (by[x.user] || 0) + it.qty; }); });
     h += "<p class='mu'>Đang cùng làm</p>" + D.owners(job, sku).map(function (u) { var o = null; S.boxes.forEach(function (x) { if (x.user === u && x.status === "open" && x.only === sku) o = x; }); return row(u === me.id ? "Bạn" : users[u] || "?", o ? "đang mở thùng " + o.no : "", by[u] || 0); }).join("") + "<div style='height:12px'></div>"; }
-  return h + "<div class='wait' style='padding:14px 8px;margin-bottom:8px'>Quét mã kệ</div>" + list() + "</div><div class='foot'>" + (todo.length || !k.left ? "" : "<button class='btn pk' id='lk'>Báo thiếu " + nf(k.left) + "</button>") + (no || full(b)) + "<button class='btn' id='bk'>Danh sách mã</button></div>";
+  return h + "<div class='wait' style='padding:14px 8px;margin-bottom:8px'>Quét mã kệ</div>" + list() + "</div><div class='foot'>" + (todo.length || !k.left ? "" : "<button class='btn pk' id='lk'>Báo thiếu " + nf(k.left) + "</button>") + (no || full(b)) + (myList().todo.length > 1 ? "<div class='two'><button class='btn' id='bk'>Danh sách mã</button><button class='btn' id='rt'>Trả lại mã</button></div>" : "<button class='btn' id='rt'>Trả lại mã này</button>") + "</div>";
 }
 function vQty(b) {
   var l = lineOf(line), k = K(), act = b && b.total && qty === "";
@@ -368,7 +393,7 @@ function vBox(b) {
   return "<div class='body' data-v='box'><h1>Thùng " + b.no + "</h1><p class='mu'>" + b.items.size + " lần bỏ vào · " + nf(b.total) + " cái" + (b.only ? " · thùng của mã làm chung" : "") + "</p><table style='margin-top:8px'>" + Array.from(b.items.values()).reverse().map(function (it) { var l = lineOf(it.line); return "<tr><td><b>" + esc(l.sku) + "</b><div class='mu'>Kệ " + esc(l.loc) + "</div></td><td class='n'>" + nf(it.qty) + "</td><td class='x'><button class='tag r' data-x='" + it.uid + "'>Bỏ ra</button></td></tr>"; }).join("") + "</table>" + (b.items.size ? "" : "<p class='c mu' style='padding:20px'>Thùng còn trống</p>") + "</div><div class='foot'><div class='two'><button class='btn' id='bk'>Nhặt tiếp</button>" + (b.items.size ? "<button class='btn pk' id='cl'>Đóng thùng</button>" : "") + "</div></div>";
 }
 function vSummary(b) {
-  var late = !b.printed && !queue.length && Date.now() - sumAt > 20000, k = sku ? K() : null, nx = k ? k.todo.map(lineOf).sort(cmp)[0] : null, my = myList().todo.length;
+  var late = !b.printed && !queue.length && Date.now() - sumAt > 20000, k = sku ? K() : null, nx = k ? k.todo.map(lineOf).sort(cmp)[0] : null, my = myList().todo.length || freeList().length;
   var bd = (job.bands || []).filter(function (x) { return x.k === (sku && shared(sku) ? "s:" + sku : me.id); }).pop(), no = b.no + 1, sure = sku && !shared(sku) && !b.only && bd && no >= bd.a && no <= bd.b && !S.boxes.has(no);
   return "<div class='body' data-v='sum'><p class='mu c' style='font-size:16px'>Đã đóng thùng số</p><div class='c' style='font-size:84px;font-weight:700;line-height:1.05;color:#5b49a8'>" + b.no + "</div><p class='c' style='font-weight:700'>" + nf(b.total) + " cái" + (b.dim ? " · " + D.dimText(b.dim) + " · " + D.m3(D.cbm(b.dim)) + " khối" : "") + "</p>" +
     (late ? "<div class='res r' style='margin-top:12px'>Máy in chưa nhận tem " + b.no + "<br>Báo quản lý xem trạm in</div>" : "<div class='res k' style='margin-top:12px;font-size:20px'>Lấy tem " + b.no + " dán vào thùng</div>") +
@@ -380,8 +405,8 @@ function bind(b) {
   var b2 = summary, on = function (id, f) { if ($(id)) $(id).onclick = f; };
   on("out", logout); on("tb", function () { if (size) return; showBox = !showBox; summary = null; draw(); });
   on("cl", function () { startClose(b); }); on("sv", saveSize);
-  on("bk", function () { if (size) size = null; else if (summary) summary = null; else if (showBox) showBox = false; else if (line) { var k = K(); line = null; qty = ""; if (k.ids.length === 1 && !k.oldBoxes.length) sku = null; } else { sku = null; seek = false; } draw(); });
-  on("ad", confirmQty); on("sh", askShort); on("nw", openBox); on("rp", function () { reprint(b2); });
+  on("bk", function () { if (size) size = null; else if (summary) summary = null; else if (showBox) showBox = false; else if (line) { line = null; qty = ""; } else { sku = null; seek = false; } draw(); });
+  on("rt", giveBack); on("ad", confirmQty); on("sh", askShort); on("nw", openBox); on("rp", function () { reprint(b2); });
   on("lk", function () { var k = K(), n = k.left; push({ type: "lack", line: k.ids[0], qty: n }); sound(true); toast("Đã báo thiếu " + nf(n)); finish(); draw(); });
   on("sk", function () { seek = true; draw(); }); on("em", function () { empty(+$("em").dataset.e); });
   on("rf", function () { layer("ask", "<h2>Chưa ghi được</h2><p style='font-size:16px'>" + refused.map(function (r) { return (r.box ? "Thùng " + r.box + ": " : "") + (r.type === "put" ? "+" + r.qty + " " + esc(r.sku) : { close: "đóng thùng", void: "bỏ ra", reprint: "in lại tem", lack: "báo thiếu " + esc(r.sku), extra: "báo thừa " + esc(r.sku), cancel: "bỏ thùng trống" }[r.type] || "báo cáo") + " (" + esc(r.why) + ")"; }).join("\n") + "</p><p>Kiểm lại hàng trong thùng và báo quản lý.</p><div class='sp'></div>", [["Đã báo quản lý", "pk", function () { refused = []; saveQ(); closeLayer(); draw(); }], ["Để sau", "", function () { closeLayer(); draw(); }]]); });
