@@ -1019,4 +1019,4 @@
 - Sửa trực tiếp trên D1, đợt 24/12: gán mã QFKRT029ALM6 cho Nguyễn Quang Thắng (người dùng đồng ý), rev 6 → 7. Không đụng thùng nào. Lúc đưa lên: thùng 60 (Mạnh) và 63 (Thắng) đang mở.
 - Số bản PDA (UI) = 3. Đăng lại functions: deployment bdb8f597 (bản trước 64e93c1e).
 - Đã thử: tự nhận mã 33, máy chủ 31 (8 người quét một mã thì đúng 1 người được), luồng chính 55, mất mạng 22, chia số 32, trạm in 40, thẻ 41 + 20, nhân viên 31 đều đạt; dựng lại đợt đang chạy 15 đạt, 1 dòng sai do câu kiểm viết theo chữ cũ.
-- Còn dở: người dùng hỏi nhân viên tự xin làm cùng mã không cần quản lý; đã vẽ hình, chờ duyệt.
+- BẢN NHÁP, CHƯA LÀM (người dùng dặn "phần xin để nháp"): nhân viên xin làm cùng mã, không cần quản lý. Chỉ làm khi người dùng bảo. Ý đã vẽ hình: quét mã có người làm thì có nút "Xin làm cùng mã này"; PDA người đang làm kêu và hiện "Đồng ý, làm cùng" / "Không, tôi tự làm" (đang gõ số dở thì chờ xong mới hiện); đồng ý thì hai người cùng nhặt, mỗi người một thùng riêng, máy chủ giữ số chung. Chưa chốt: quá 2 phút không trả lời thì có cho vào làm luôn không.
