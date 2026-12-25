@@ -15,6 +15,7 @@ const FLOOR_PAGE = /^\/(hn\d+|nx)\/(index\.html)?$/;   // nx = trang Nhập xu�
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   const floorPage = FLOOR_PAGE.test(url.pathname);
+  if (/^\/pda\/?$/i.test(url.pathname)) return Response.redirect(url.origin + "/dong-thung/", 302);   // địa chỉ ngắn để gõ tay hoặc quét trên PDA
   if (env.ASSETS) {
     const res = await env.ASSETS.fetch(floorPage ? new Request(new URL("/app/", url), request) : request);
     if (res.ok || res.status === 304) return res;   // 304: trình duyệt đã có bản mới nhất

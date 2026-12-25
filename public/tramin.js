@@ -38,7 +38,7 @@ async function print(pages){
 }
 const wh = () => R.size.split("x").map(Number);
 function pagesOf(l){ const [w, h] = wh(), O = { cust:l.cust, custN:l.custN, total:null, code:n => l.ord + "-" + n };
-  return N.labelPages(O, { n:l.box, pcs:l.items.reduce((a, x) => a + x.qty, 0), items:l.items, who: l.who ? `${l.who} · ${hm(l.closed || Date.now())}` : "" }, w, h, true); }
+  return N.labelPages(O, { n:l.box, pcs:l.items.reduce((a, x) => a + x.qty, 0), items:l.items, size: l.dim ? `${l.dim.join("×")} cm · ${(l.dim[0] * l.dim[1] * l.dim[2] / 1e6).toFixed(3).replace(".", ",")} m³` : "", who: l.who ? `${l.who} · ${hm(l.closed || Date.now())}` : "" }, w, h, true); }
 
 /* ---------- Vòng lặp: nhận tem → in → ghi vào danh sách ---------- */
 async function step(){
