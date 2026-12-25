@@ -1035,3 +1035,9 @@
 - Số bản PDA (UI) = 5. Đăng lại functions: deployment b8ebb994 (bản trước b35a347f). Không sửa dữ liệu trên web.
 - Đã thử: kệ lệch 26, luồng chính 55, tự nhận mã 33, mở lại thùng 24, mất mạng 22, chia số 32, máy chủ 31, trạm in 40, thẻ 41, nhân viên 31 đều đạt. Chưa thử trên PDA thật.
 - Vẫn để nháp: nhân viên xin làm cùng mã (mục 11:45).
+
+## 25/12/2026 — Vị trí thật ngày 24/12 (không đổi code, không đổi dữ liệu web)
+- Người dùng: 24/12 Tiến Anh vừa nhặt vừa đóng; Dương đóng **Máy 4**. Nhật ký: Dương sáng nhặt 617 đơn, chiều đóng 655 đơn; Tiến Anh chiều đóng 237 đơn, chủ yếu 8063 nên tính Bàn 8 (suy ra, người dùng chưa xác nhận số bàn).
+- Báo cáo Tầng 1 đã tính lại: Dương thêm dòng ở bảng đóng máy (159 đơn/giờ), Tiến Anh đóng bàn 896 đơn, 68 đơn/giờ, quy đổi 75. Đơn chưa vào bảng còn 5.518 (4.347 là của 20/12). Đã sửa biểu đồ Máy 4, Bàn 8.
+- Lịch tuần trên web ngày 24/12 vẫn ghi hai người Nhặt hàng, chưa sửa vì chưa được yêu cầu.
+- Chờ người dùng: sơ đồ 20/12; chiều 24/12 Phương Thảo đóng ở đâu (lịch ghi Máy 4, trùng với Dương).
