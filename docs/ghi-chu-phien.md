@@ -934,3 +934,11 @@
 - Tài liệu riêng của người dùng trên claude.ai: "Đánh giá Tầng 1 tuần 18–24/12/2026". Người dùng chỉ cần Tầng 1, không làm phần Nhập xuất.
 - Cách tính: "Đạt định mức" dùng 900 đơn (nhặt, đóng) và 5.000 đơn (phát) cho cả hai tuần, có tăng ca; "So với cùng vị trí" = so với trung bình của nhặt hàng / máy / bàn / phát hàng, bỏ đơn đóng ngày 20/12 vì lịch chưa ghi vị trí. Script: scratchpad hs2/rep4.py.
 - Lưu ý file hiệu suất 24/12 có hai dòng giờ sai ở Nhập xuất: Nguyễn Văn Nam 46,82h và Vũ Đức Mạnh 49,51h (lên kệ hàng nhập). Loại ra khi đánh giá Nhập xuất.
+
+## 25/12/2026 08:43 — Tem thùng: mã vạch bỏ mã khách, mở tem để in không còn trang trống (commit 7c67f19, đã lên web)
+- Người dùng: tên/mã khách không cho vào mã vạch, chỉ ghi để biết hàng của ID nào; bấm "Mở tem để in" thì trang trống 5–7 giây. Đã duyệt hình ("Sửa cả hai như hình").
+- Mã vạch tem giờ là `<mã phiếu>-<số thùng>` ở cả Tem thùng, Đóng thùng và trạm in; dòng dưới ghi "ID khách: <mã> - <tên>". Thay cho quy ước cũ có mã khách ở đầu. PDA vẫn nhận tem cũ. Một mã phiếu dùng cho nhiều khách thì tab Tem thùng cảnh báo trùng mã.
+- Mở tem chậm vì bấm nút mới vẽ từng tem. Giờ dựng sẵn ở nền sau khi chọn file hoặc sửa thông tin; bấm quá sớm thì tab mới hiện "Đang tạo tem x/n".
+- Chỉ sửa public/, không đăng lại functions, không sửa dữ liệu trên web.
+- Đã thử: 108 tem mở sau 0,02 giây khi đã dựng sẵn, đọc lại đúng 108/108 mã vạch từ PDF; mục mới 10, đóng thùng 41, trạm in 40, nhân viên 26, thẻ 42 đều đạt.
+- Còn dở: chưa quét tem in thật; nếu bên nhận quét tem vào hệ thống của họ thì người dùng cần hỏi lại định dạng mã. Đợt "Xuất kho 24/12/2026" đang bắt đầu từ thùng 53 (thùng cũ đánh tới 157), đã nhắc người dùng.
