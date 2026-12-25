@@ -860,3 +860,8 @@
 - Người dùng đồng ý bỏ. hn1: xóa 2 lượt Đóng góp ghi tay 21/12 (Quang Thắng, Thanh Tâm, mỗi người 1h) và đưa tăng ca trên Lịch công về 0; công 8h giữ nguyên. Bản sao: scratchpad hs2/bo2112_before.json.
 - Tăng ca hn1 18–24/12 trên Lịch công nay khớp hoàn toàn file hiệu suất (22,52h).
 - Còn chờ người dùng: nx Đức Kiên 22/12, lịch nghỉ nhưng file có làm chiều.
+
+## 25/12/2026 — Nhập xuất: thêm công chiều 22/12 cho Đức Kiên (chỉ sửa dữ liệu trên web)
+- Người dùng xác nhận Kiên có đi làm, dù lịch ghi nghỉ. Theo file hiệu suất: ca 13:00–17:00, trừ nghỉ 15 phút = 3,75h.
+- nx: Lịch công 22/12 3,75h; lịch tuần w20261221 đổi nghỉ cả ngày thành làm chiều (Lên kệ hàng hoàn, ô ✎); Đóng góp thêm 1,99h phát hàng Vận Đơn Tầng 2. Bản sao lịch tuần: scratchpad hs2/nx_w21_before.json. hn2 không ghi gì.
+- File hiệu suất 18–24/12: đã xử lý xong cho hn1 và nx.
