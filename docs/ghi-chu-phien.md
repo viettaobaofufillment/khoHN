@@ -942,3 +942,7 @@
 - Chỉ sửa public/, không đăng lại functions, không sửa dữ liệu trên web.
 - Đã thử: 108 tem mở sau 0,02 giây khi đã dựng sẵn, đọc lại đúng 108/108 mã vạch từ PDF; mục mới 10, đóng thùng 41, trạm in 40, nhân viên 26, thẻ 42 đều đạt.
 - Còn dở: chưa quét tem in thật; nếu bên nhận quét tem vào hệ thống của họ thì người dùng cần hỏi lại định dạng mã. Đợt "Xuất kho 24/12/2026" đang bắt đầu từ thùng 53 (thùng cũ đánh tới 157), đã nhắc người dùng.
+
+## 25/12/2026 — Báo cáo Tầng 1: xếp hạng riêng từng việc (không đổi code, không đổi dữ liệu)
+- **QUY TẮC** (người dùng dặn): đánh giá đóng máy và đóng bàn tay **riêng**, nhặt hàng cũng xếp riêng. Không gộp một điểm chung.
+- Báo cáo tuần 18–24/12 đã bỏ bảng gộp, thay bằng 4 bảng nhặt / đóng máy / đóng bàn / phát, theo đơn trên giờ công. Script: scratchpad hs2/rep5.py.
