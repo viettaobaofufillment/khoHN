@@ -929,3 +929,8 @@
 ## 25/12/2026 — Trả Tầng 2 như cũ (người dùng quyết)
 - hn2 dữ liệu: khôi phục Lịch công Thảo Anh 07/12 4h, Bích Ngọc 09/12 4h, và lượt Đóng góp Bích Ngọc 09/12 3,5h. Đã so toàn bộ chamcong và hotro hn2 với bản sao lưu sáng 25/12: không khác.
 - Code: `absKind` ở hn2 chỉ nhận "nghỉ đột xuất" như trước. Quy tắc "nghỉ là trừ công hết" chỉ chạy ở hn1 và nx. Lịch công hn2 hiển thị giống bản trước thay đổi.
+
+## 25/12/2026 — Báo cáo đánh giá Tầng 1 tuần 18–24/12 (không đổi code, không đổi dữ liệu)
+- Tài liệu riêng của người dùng trên claude.ai: "Đánh giá Tầng 1 tuần 18–24/12/2026". Người dùng chỉ cần Tầng 1, không làm phần Nhập xuất.
+- Cách tính: "Đạt định mức" dùng 900 đơn (nhặt, đóng) và 5.000 đơn (phát) cho cả hai tuần, có tăng ca; "So với cùng vị trí" = so với trung bình của nhặt hàng / máy / bàn / phát hàng, bỏ đơn đóng ngày 20/12 vì lịch chưa ghi vị trí. Script: scratchpad hs2/rep4.py.
+- Lưu ý file hiệu suất 24/12 có hai dòng giờ sai ở Nhập xuất: Nguyễn Văn Nam 46,82h và Vũ Đức Mạnh 49,51h (lên kệ hàng nhập). Loại ra khi đánh giá Nhập xuất.
