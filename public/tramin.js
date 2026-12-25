@@ -1,17 +1,19 @@
-/* Trạm in tem (/nx/?tram=1): mở trên máy tính nối máy in, để đó. Nhân viên bấm "Đóng thùng" trên PDA là tem tự ra.
+/* In tem tự động trên máy tính nối máy in: nhân viên bấm "Đóng thùng" trên PDA là tem tự ra. Có 2 cách mở:
+   - Trang quản lý /nx/, tab Đóng thùng, Cài đặt, bật "In tem trên máy này" (window.TRAMIN, giao diện ở /dongthung.js).
+   - Cửa sổ riêng /nx/?tram=1, mở bằng file "Mở trạm in".
    Mỗi 3 giây hỏi máy chủ một lần, nhận từng tem rồi gọi lệnh in của trình duyệt. Muốn không hiện hộp hỏi in thì mở Chrome/Edge
    bằng file "Mở trạm in" (có --kiosk-printing). Máy này chỉ giữ quyền in, không giữ quyền quản lý. */
 (() => {
-if (location.pathname.split("/")[1] !== "nx" || !new URLSearchParams(location.search).has("tram") || !document.getElementById("dtView") || !window.NX) return;
-window.TRAM = true;   // báo cho /dongthung.js không vẽ phần quản lý
+if (location.pathname.split("/")[1] !== "nx" || !document.getElementById("dtView") || !window.NX) return;
+const SOLO = new URLSearchParams(location.search).has("tram"); if (SOLO) window.TRAM = true;   // cửa sổ riêng: báo cho /dongthung.js không vẽ phần quản lý
 const $ = id => document.getElementById(id), N = window.NX, V = $("dtView"), AUTO = new URLSearchParams(location.search).has("tudong");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])), nf = n => (Number(n) || 0).toLocaleString("vi-VN");
 const hm = t => new Date(t).toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" }), uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(_){ return d; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(_){} };
 const SIZES = [["100x150", "100 × 150 mm"], ["150x100", "150 × 100 mm (ngang)"], ["100x100", "100 × 100 mm"], ["100x80", "100 × 80 mm"], ["80x80", "80 × 80 mm"]];
-const R = { token:get("tram-token", null), uid:get("tram-uid", null) || uid(), log:get("tram-log", []), size:get("tram-size", "100x150"), paused:false, hold:0, waiting:0, last:0, act:Date.now(), err:"", busy:false, now:null, first:true };
+const R = { token:get("tram-token", null), uid:get("tram-uid", null) || uid(), log:get("tram-log", []), size:get("tram-size", "100x150"), paused:false, hold:0, waiting:0, last:0, act:Date.now(), err:"", busy:false, now:null, first:true, on:!SOLO && !!get("tram-on", false), run:SOLO, other:false };
 put("tram-uid", R.uid);
-document.title = "Trạm in tem · Kho HN"; document.querySelector('.tab[data-tab="dong"]').click();
+if (SOLO) document.title = "Trạm in tem · Kho HN", document.querySelector('.tab[data-tab="dong"]').click();
 
 async function call(act, body, token){
   let r; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
@@ -40,10 +42,10 @@ function pagesOf(l){ const [w, h] = wh(), O = { cust:l.cust, custN:l.custN, tota
 
 /* ---------- Vòng lặp: nhận tem → in → ghi vào danh sách ---------- */
 async function step(){
-  if (R.busy || !R.token || R.paused || R.hold) return; R.busy = true;
+  if (R.busy || !R.run || !R.token || R.paused || R.hold) return; R.busy = true;
   try {
     if (R.first){ const j = await call("pull", { uid:R.uid, peek:true }, R.token); R.waiting = j.waiting; R.last = Date.now(); if (j.waiting > 10){ R.hold = j.waiting; return; } R.first = false; }
-    while (!R.paused){
+    while (!R.paused && R.run){
       const j = await call("pull", { uid:R.uid }, R.token); R.waiting = j.waiting; R.last = Date.now(); R.err = "";
       if (j.skip){ put("tram-uid", R.uid = uid()); continue; }
       if (!j.label) break;
@@ -51,7 +53,7 @@ async function step(){
       put("tram-uid", R.uid = uid()); R.now = null;
       R.log = [{ job:l.job, box:l.box, who:l.who, qty:l.items.reduce((a, x) => a + x.qty, 0), at:Date.now() }, ...R.log].slice(0, 60); put("tram-log", R.log); draw();
     }
-  } catch(e){ R.now = null; if (e.status === 401){ R.token = null; put("tram-token", null); return login("Trạm in đã hết phiên, quản lý nhập lại mã PIN."); } R.err = e.message; }
+  } catch(e){ R.now = null; if (e.status === 401){ R.token = null; put("tram-token", null); if (!SOLO) return void await renew(); return login("Trạm in đã hết phiên, quản lý nhập lại mã PIN."); } R.err = e.message; }
   finally { R.busy = false; draw(); }
 }
 let due = 0; const tick = () => { if (Date.now() >= due){ due = Date.now() + (Date.now() - R.act > 600000 ? 8000 : 3000); step(); } else clock(); };
@@ -92,6 +94,7 @@ const bat = () => ["@echo off", "rem Mo tram in tem Kho HN: tem tu ra may in mac
   `start "" "%P%" --kiosk-printing --user-data-dir="%LocalAppData%\\KhoHN-TramIn" --no-first-run --no-default-browser-check --disable-background-timer-throttling --disable-backgrounding-occluded-windows --app="${location.origin}/nx/?tram=1&tudong=1"`, ""].join("\r\n");
 function clock(){ if (!$("tL")) return; const s = Math.round((Date.now() - R.last) / 1000); $("tL").textContent = !R.last ? "Đang nối…" : s < 60 ? `${s} giây trước` : `${Math.floor(s / 60)} phút trước`; $("tL").style.color = R.last && s > 30 && !R.paused && !R.hold && !R.now ? "var(--danger)" : ""; }
 function draw(){
+  if (!SOLO) return T.onchange?.();
   if (!$("tB")) return; const day = new Date().toDateString(), on = !R.paused && !R.hold && !R.err;
   $("tOn").textContent = R.paused ? "Đang tạm dừng" : R.hold ? "Chờ xác nhận" : R.err ? "Mất kết nối" : "Đang chạy"; $("tOn").setAttribute("aria-pressed", String(on)); $("tPa").textContent = R.paused ? "Chạy tiếp" : "Tạm dừng";
   $("tEr").hidden = !R.err; $("tEr").textContent = R.err ? `Chưa in được: ${R.err}. Đang tự thử lại, tem không mất.` : ""; $("tHo").hidden = !R.hold; $("tHoT").textContent = `Có ${R.hold} tem đang chờ từ trước.`; $("tHoG").textContent = `In ${R.hold} tem`;
@@ -102,7 +105,17 @@ function draw(){
 }
 
 /* Một trình duyệt chỉ chạy một trạm: mở thêm cửa sổ thì cửa sổ sau đứng chờ */
+const T = { R, SIZES, print, renew, onchange:null, renewBy:null, bat: () => N.download(new Blob([bat()], { type:"application/octet-stream" }), "Mo_tram_in_tem.bat"), kick: () => { R.act = Date.now(); due = 0; },
+  size: v => put("tram-size", R.size = v), go: () => { R.hold = 0; R.first = false; due = 0; draw(); },
+  test: () => print(pagesOf({ cust:"THU", custN:"TEM IN THỬ", ord:"MAYIN", box:1, who:"In thử", items:[{ sku:"TEM-IN-THU", qty:1 }] })),
+  async start(){ if (!R.token) put("tram-token", R.token = await T.renewBy()); R.on = true; put("tram-on", true); R.first = true; R.hold = 0; R.err = ""; resume(); },
+  stop(){ R.on = R.run = R.other = false; put("tram-on", null); R.hold = 0; R.err = ""; ctl?.abort(); rel?.(); ctl = rel = null; draw(); } };
+let rel = null, ctl = null, begun = false;
+const hold = () => { if (!R.on) return; R.other = false; R.run = true; if (!begun){ begun = true; begin(); } due = 0; draw(); return new Promise(ok => rel = ok); };
+function resume(){ if (!navigator.locks) return void hold(); ctl = new AbortController(); R.other = true; navigator.locks.request("kho-tram-in", { signal:ctl.signal }, hold).catch(() => {}); setTimeout(draw, 400); }
+async function renew(){ try { put("tram-token", R.token = await T.renewBy()); R.err = ""; } catch(_){ R.err = "phiên in đã hết, quản lý tắt rồi bật lại “In tem trên máy này”"; } }
 const go = () => { if (R.token) frame(); else login(); begin(); return new Promise(() => {}); };
-if (!navigator.locks) go();
-else { V.innerHTML = `<div class="card"><h2>Trạm in tem</h2><div class="status">Trạm in đang mở ở cửa sổ khác trên máy này. Đóng cửa sổ kia thì cửa sổ này tự chạy.</div></div>`; navigator.locks.request("kho-tram-in", go); }
+if (!SOLO){ window.TRAMIN = T; if (R.on) resume(); }
+else if (!navigator.locks) go();
+else { V.innerHTML = `<div class="card"><h2>Trạm in tem</h2><div class="status">Cửa sổ khác trên máy này đang in tem. Đóng cửa sổ kia thì cửa sổ này tự chạy.</div></div>`; navigator.locks.request("kho-tram-in", go); }
 })();

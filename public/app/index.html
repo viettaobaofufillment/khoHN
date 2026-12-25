@@ -450,6 +450,9 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .nxopts label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
 .nxopts label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;padding-bottom:7px}
 .nxopts select,.nxopts input:not([type=checkbox]){border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;font-size:14px;max-width:100%}
+.dtseg{display:flex;flex-wrap:wrap;gap:8px}.dtseg [aria-selected=true]{background:var(--lav-ink);color:#fff}
+.dtbar{height:10px;border-radius:9px;background:var(--lav);overflow:hidden}.dtbar i{display:block;height:100%;background:var(--lav-ink)}
+.dtset{padding:12px 0;border-top:1px solid var(--line)}.dtset:first-child{border-top:0}.dtsetb{padding-top:12px}.dtsets{gap:0}#v_td,#v_th,#v_cd{display:contents}#v_td[hidden],#v_th[hidden],#v_cd[hidden]{display:none}
 .nxstat{display:flex;flex-wrap:wrap;gap:8px 28px}.nxstat div{display:flex;flex-direction:column}.nxstat b{font-size:22px;line-height:1.2}.nxstat span{font-size:12px;color:var(--muted)}
 #tmBody td{vertical-align:top}
 .tmgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
@@ -4057,5 +4060,5 @@ monthRange(...calMonth()); render();
 if (window.claude?.use) claude.use("db").then(db => { if (!db) return; D.db = db; subscribe(); });
 })();
 </script>
-<script>if (location.pathname.split("/")[1] === "nx"){ for (const f of ["/dongthung-chung.js", "/nhapxuat.js", "/tramin.js", "/dongthung.js"]){ const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s); } }</script>
+<script>if (location.pathname.split("/")[1] === "nx"){ for (const f of ["/dongthung-chung.js", "/qr.js", "/nhapxuat.js", "/tramin.js", "/dongthung.js"]){ const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s); } }</script>
 </body></html>

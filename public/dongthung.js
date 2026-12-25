@@ -2,13 +2,13 @@
    Nhân viên dùng trang /dong-thung/ trên PDA. Máy chủ: lib/dongthung.js. Cách cộng dồn: /dongthung-chung.js. */
 (() => {
 if (location.pathname.split("/")[1] !== "nx" || !document.getElementById("dtView") || !window.NX || window.TRAM) return;
-const $ = id => document.getElementById(id), N = window.NX, D = window.DT, V = $("dtView");
+const $ = id => document.getElementById(id), N = window.NX, D = window.DT, T = window.TRAMIN, V = $("dtView");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const nf = n => (Number(n) || 0).toLocaleString("vi-VN"), cmp = (a, b) => a.localeCompare(b, "en", { numeric:true });
 const hm = t => new Date(t).toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" }), dhm = t => hm(t) + " " + new Date(t).toLocaleDateString("vi-VN", { day:"2-digit", month:"2-digit" });
 const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
 const st = (id, t, c) => { const e = $(id); if (e){ e.textContent = t || ""; e.className = "status" + (c ? " " + c : ""); } };
-const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], q:"", tmp:uid(), open:new Set(), ros:null, staffOpen:null, pick:new Set(), known:new Set(), wide:new Set() };
+const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], cards:[], out:true, view:"td", q:"", tmp:uid(), open:new Set(), ros:null, staffOpen:null, pick:new Set(), known:new Set(), wide:new Set() };
 try { Q.token = localStorage.getItem("dt-ql"); } catch(_){}
 const keep = t => { Q.token = t; try { t ? localStorage.setItem("dt-ql", t) : localStorage.removeItem("dt-ql"); } catch(_){} };
 
@@ -23,7 +23,7 @@ const name = id => id ? Q.users.find(u => u.id === id)?.name || "?" : "Chưa rõ
 const op = async o => { const j = await call("op", { uid:uid(), job:Q.job.id, after:Q.seq, ...o }); take(j); paint(); };
 const take = j => { for (const e of j.ev) if (e.seq > Q.seq){ Q.evs.push(e); Q.seq = e.seq; } Q.S = D.fold(Q.lines, Q.evs); };
 /* Bấm nút: khóa nút trong lúc chạy, báo lỗi vào dòng trạng thái */
-const run = (id, stId, fn) => { const b = $(id); if (b) b.onclick = async () => { b.disabled = true; try { await fn(b); } catch(e){ st(stId, "Không làm được: " + e.message, "err"); } if (b.isConnected) b.disabled = false; }; };
+const run = (id, stId, fn) => { const b = $(id); if (!b) return; const h = b.onclick = async () => { b.disabled = true; try { await fn(b); } catch(e){ st(stId, "Không làm được: " + e.message, "err"); } if (b.isConnected && b.onclick === h) b.disabled = false; }; };   // nút đã được vẽ lại trong lúc chạy thì giữ trạng thái mới
 
 /* ---------- Đăng nhập ---------- */
 async function vLogin(msg){
@@ -33,8 +33,8 @@ async function vLogin(msg){
   V.innerHTML = `<div class="card"><div class="row"><h2>Đóng thùng bằng PDA</h2><span class="spacer"></span><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a></div><div class="muted" style="font-size:13px">${w.setup ? "Lần đầu dùng: đặt tên và mã PIN cho quản lý. Mã này xem được toàn bộ đợt xuất và mở lại thùng, chỉ đưa cho người quản lý." : "Phần này dành cho quản lý. Nhân viên đóng thùng thì bấm “Mở trang PDA”."}</div>
     <form class="nxopts" id="dlF">${w.setup ? `<label>Tên quản lý<input type="text" id="dlN" required maxlength="60"></label>` : `<label>Quản lý<select id="dlU">${ql.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label>`}
     <label>Mã PIN (4–6 số)<input type="password" id="dlP" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="off"></label><button class="btn primary">${w.setup ? "Tạo quản lý" : "Vào"}</button></form><div class="status" id="dlSt" role="status"></div></div>`;
-  if (msg) st("dlSt", msg);
-  $("dlF").onsubmit = async e => { e.preventDefault(); try { const j = await call(w.setup ? "setup" : "login", w.setup ? { name:$("dlN").value, pin:$("dlP").value } : { user:$("dlU").value, pin:$("dlP").value }); keep(j.token); Q.me = j.me; await home(); } catch(x){ st("dlSt", x.message, "err"); } };
+  if (msg) st("dlSt", msg); if (T.R.on) V.firstElementChild.insertAdjacentHTML("beforeend", `<div class="muted" style="font-size:13px">Máy này vẫn đang in tem thùng.</div>`);
+  $("dlF").onsubmit = async e => { e.preventDefault(); try { const j = await call(w.setup ? "setup" : "login", w.setup ? { name:$("dlN").value, pin:$("dlP").value } : { user:$("dlU").value, pin:$("dlP").value }); keep(j.token); Q.me = j.me; await enter(); } catch(x){ st("dlSt", x.message, "err"); } };
 }
 
 /* ---------- Danh sách nhân viên, chỉ đọc từ Xếp lịch tuần của 3 khu ---------- */
@@ -53,18 +53,20 @@ async function readStaff(){
   for (const a of out) for (const p of a.list){ const k = key(p.name); if (!Q.known.has(k)){ Q.known.add(k); if (a.site === "nx" && !a.old && p.off !== "full") Q.pick.add(k); } }
   Q.ros = out;
 }
-const chip = (u, note) => `<span class="nxchip">${esc(u.name)}${note ? ` <span style="color:var(--danger)">${note}</span>` : ""} <button data-pin="${esc(u.id)}" title="Cấp mã PIN mới" style="color:var(--lav-ink)">Đổi PIN</button>${u.role === "nv" ? ` <button data-off="${esc(u.id)}" aria-label="Khóa ${esc(u.name)}">×</button>` : ""}</span>`;
+const chip = u => `<span class="nxchip">${esc(u.name)} <button data-pin="${esc(u.id)}" title="Cấp mã PIN mới" style="color:var(--lav-ink)">Đổi PIN</button></span>`;
 /* Vẽ danh sách đánh dấu và nhóm đã có PIN. Trạng thái đánh dấu nằm ở Q.pick, nên vẽ lại không mất. */
 function drawStaff(all){
   if (!$("dRos")) return; const has = new Map(all.map(u => [key(u.name), u])), ros = Q.ros || [], free = ros.flatMap(a => a.list).filter(p => !has.has(key(p.name))), okAll = Q.ros && !ros.some(a => a.err), inRos = new Set(ros.flatMap(a => a.list.map(p => key(p.name))));
   $("dRos").innerHTML = !Q.ros ? `<div class="status">Đang đọc danh sách…</div>` : ros.map(a => { const more = a.site !== "nx" && !Q.wide.has(a.site) && a.list.length > 6, l = more ? a.list.slice(0, 6) : a.list;
     return `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div class="row" style="flex-wrap:wrap"><b>${a.label} (${a.list.length})</b>${a.list.some(p => !has.has(key(p.name)) && p.off !== "full") ? `<button class="btn sm" data-all="${a.site}">${a.old ? "Chọn hết" : "Chọn hết người đi làm hôm nay"}</button>` : ""}</div>
       ${a.err ? `<div class="status err">Chưa đọc được danh sách khu này, bấm “Đọc lại danh sách”.</div>` : a.old && a.list.length ? `<div class="muted" style="font-size:13px">Tuần này chưa xếp lịch, đang lấy danh sách nhân viên chung nên chưa biết ai nghỉ.</div>` : !a.list.length ? `<div class="muted" style="font-size:13px">Chưa có ai trong lịch tuần.</div>` : ""}
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px;margin-top:4px">${l.map(p => { const k = key(p.name), u = has.get(k); return `<label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;color:var(--ink)"><input type="checkbox" data-k="${esc(k)}" style="width:18px;height:18px;flex:none" ${u ? "checked disabled" : Q.pick.has(k) ? "checked" : ""}><span>${esc(p.name)}</span>${u ? `<span style="color:var(--mint-ink);font-size:12px;font-weight:700">${u.role === "ql" ? "quản lý" : "đã có PIN"}</span>` : p.off ? `<span class="muted" style="font-size:12px">${OFF[p.off]}</span>` : ""}</label>`; }).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px;margin-top:4px">${l.map(p => { const k = key(p.name), u = has.get(k); return `<label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:6px 0;color:var(--ink)"><input type="checkbox" data-k="${esc(k)}" style="width:18px;height:18px;flex:none" ${u ? "checked disabled" : Q.pick.has(k) ? "checked" : ""}><span>${esc(p.name)}</span>${u ? `<span style="color:var(--mint-ink);font-size:12px;font-weight:700">${u.role === "ql" ? "quản lý" : "đã thêm"}</span>` : p.off ? `<span class="muted" style="font-size:12px">${OFF[p.off]}</span>` : ""}</label>`; }).join("")}</div>
       ${more ? `<button class="btn sm" data-wide="${a.site}" style="margin-top:6px">Xem thêm ${a.list.length - 6} người${n(a.list.slice(6))}</button>` : ""}</div>`; }).join("");
   function n(l){ const c = l.filter(p => Q.pick.has(key(p.name)) && !has.has(key(p.name))).length; return c ? ` (${c} đã chọn)` : ""; }
-  const us = all.filter(u => u.role === "nv"), sel = () => free.filter(p => Q.pick.has(key(p.name))), go = () => { const c = sel().length; $("dGo").disabled = !c; $("dGo").textContent = c ? `Cấp mã PIN cho ${c} người đã chọn` : "Cấp mã PIN"; };
-  $("dHas").innerHTML = us.length ? `<div class="row" style="flex-wrap:wrap;margin-top:12px"><b style="font-size:13px">Đã có mã PIN (${us.length})</b>${us.map(u => chip(u, okAll && !inRos.has(key(u.name)) ? "không có trong lịch tuần" : "")).join("")}</div>` : "";
+  const us = all.filter(u => u.role === "nv"), sel = () => free.filter(p => Q.pick.has(key(p.name))), go = () => { const c = sel().length; $("dGo").disabled = !c; $("dGo").textContent = c ? `Thêm ${c} người đã chọn` : "Thêm người đã chọn"; };
+  const no = us.filter(u => !u.card);
+  $("dHas").innerHTML = us.length ? `${no.length ? `<div class="row" style="flex-wrap:wrap;margin-bottom:8px"><button class="btn primary" id="dCa">Tạo thẻ cho ${no.length} người chưa có thẻ</button></div>` : ""}<div class="tblwrap"><table><thead><tr><th>Người</th><th>Thẻ QR</th><th></th></tr></thead><tbody>${us.map(u => `<tr><td><b>${esc(u.name)}</b>${okAll && !inRos.has(key(u.name)) ? `<div style="font-size:12px;color:var(--danger)">không có trong lịch tuần</div>` : ""}</td><td>${u.card ? "Đã có" : `<span class="muted">Chưa có</span>`}</td><td class="r" style="white-space:nowrap"><button class="btn sm" data-card="${esc(u.id)}">${u.card ? "Thẻ mới" : "Tạo thẻ"}</button> <button class="btn sm" data-pin="${esc(u.id)}">Đổi PIN</button> <button class="btn sm" data-off="${esc(u.id)}" aria-label="Khóa ${esc(u.name)}">Khóa</button></td></tr>`).join("")}</tbody></table></div>` : "";
+  run("dCa", "dUs", () => makeCards(no.map(u => u.id)));
   go();
   for (const c of $("dRos").querySelectorAll("[data-k]")) c.onchange = () => { Q.pick[c.checked ? "add" : "delete"](c.dataset.k); go(); };
   for (const b of $("dRos").querySelectorAll("[data-wide]")) b.onclick = () => { Q.wide.add(b.dataset.wide); drawStaff(all); };
@@ -73,16 +75,48 @@ function drawStaff(all){
   bindUsers(all);
 }
 const PICKER = `<div id="dRos"></div>
-      <div class="row" style="flex-wrap:wrap;margin-top:14px"><button class="btn primary" id="dGo" disabled>Cấp mã PIN</button><button class="btn sm" id="dMore" aria-expanded="false" aria-controls="dForm">Thêm người ngoài danh sách</button></div>
-      <div class="nxopts" id="dForm" hidden><label style="flex:1">Thêm người, mỗi dòng một tên<textarea id="dNew" rows="3" style="border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 10px;font:inherit"></textarea></label><label>Vai trò<select id="dRole"><option value="nv">Nhân viên</option><option value="ql">Quản lý</option></select></label><button class="btn" id="dAdd">Thêm</button></div><div class="status" id="dUs" role="status"></div>
-      <div id="dHas"></div>`;
-async function addUsers(names, role){ const j = await call("users", { names, role }); Q.pins = j.added; if (j.added.length) Q.staffOpen = null; await again(); say(`Đã thêm ${j.added.length} người.` + (j.skipped ? ` ${j.skipped} tên đã có, bỏ qua.` : ""), "ok"); if (j.added.length) $("dPins").scrollIntoView({ block:"center" }); }
-function bindUsers(all){
-  for (const b of V.querySelectorAll("[data-pin]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.pin); if (!confirm(`Cấp mã PIN mới cho ${u.name}? Mã cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; try { Q.pins = [{ name:u.name, pin:(await call("pin", { user:u.id })).pin }]; pins(); $("dPins").scrollIntoView({ block:"center" }); } catch(e){ say(e.message, "err"); } };
-  for (const b of V.querySelectorAll("[data-off]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.off); if (!confirm(`Khóa ${u.name}? Người này không đăng nhập được nữa, các thùng đã đóng vẫn giữ tên.`)) return; try { await call("off", { user:u.id }); Q.pick.delete(key(u.name)); await again(); } catch(e){ say(e.message, "err"); } };
+      <div class="row" style="flex-wrap:wrap;margin-top:14px"><button class="btn primary" id="dGo" disabled>Thêm người đã chọn</button><button class="btn sm" id="dMore" aria-expanded="false" aria-controls="dForm">Thêm người ngoài danh sách</button></div>
+      <div class="nxopts" id="dForm" hidden><label style="flex:1">Thêm người, mỗi dòng một tên<textarea id="dNew" rows="3" style="border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 10px;font:inherit"></textarea></label><label>Vai trò<select id="dRole"><option value="nv">Nhân viên</option><option value="ql">Quản lý</option></select></label><button class="btn" id="dAdd">Thêm</button></div>`;
+const mix = (a, b) => [...a.filter(x => !b.some(y => y.id === x.id)), ...b];   // cấp lại cho cùng một người thì chỉ giữ mã mới nhất
+async function addUsers(names, role){
+  const j = await call("users", { names, role }); Q.pins = mix(Q.pins, j.added); if (j.added.length) Q.staffOpen = null; let er = "";
+  if (role === "nv" && j.added.length) try { await getCards(j.added.map(u => u.id)); } catch(e){ er = ` Chưa tạo được thẻ (${e.message}), bấm “Tạo thẻ” để thử lại.`; }
+  await reload(); st("dUs", `Đã thêm ${j.added.length} người.` + (j.skipped ? ` ${j.skipped} tên đã có, bỏ qua.` : "") + er, er ? "err" : "ok"); if (j.added.length) $("jNew").scrollIntoView({ block:"center" });
 }
-/* Sau khi thêm hoặc khóa người: đang ở trong đợt thì tải lại đợt, không thì vẽ lại màn hình ngoài */
-const again = () => Q.job ? reload() : home(), say = (t, c) => st(Q.job && $("jStaff").hidden ? "jSt" : "dUs", t, c);
+async function getCards(ids){ const j = await call("card", { users:ids }); Q.cards = mix(Q.cards, j.cards); Q.out = false; }
+async function makeCards(ids){ await getCards(ids); await reload(); $("jNew").scrollIntoView({ block:"center" }); }
+function bindUsers(all){
+  for (const b of V.querySelectorAll("[data-card]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.card); if (u.card && !confirm(`Tạo thẻ mới cho ${u.name}? Thẻ cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; b.disabled = true; try { await makeCards([u.id]); } catch(e){ st("dUs", "Chưa tạo được thẻ: " + e.message, "err"); b.disabled = false; } };
+  for (const b of V.querySelectorAll("[data-pin]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.pin); if (!confirm(`Cấp mã PIN mới cho ${u.name}? Mã cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; try { Q.pins = mix(Q.pins, [{ id:u.id, name:u.name, pin:(await call("pin", { user:u.id })).pin }]); fresh(); $("jNew").scrollIntoView({ block:"center" }); } catch(e){ st("dUs", e.message, "err"); } };
+  for (const b of V.querySelectorAll("[data-off]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.off); if (!confirm(`Khóa ${u.name}? Người này không đăng nhập được nữa, các thùng đã đóng vẫn giữ tên.`)) return; try { await call("off", { user:u.id }); Q.pick.delete(key(u.name)); await reload(); } catch(e){ st("dUs", e.message, "err"); } };
+}
+/* ---------- Thẻ QR ----------
+   Mã trên thẻ là địa chỉ trang PDA kèm mã riêng của người đó: camera quét thì mở trang và vào luôn, máy quét trong trang thì đăng nhập. */
+const HOST = /(^|\.)khohn\.pages\.dev$/.test(location.hostname) ? "https://khohn.pages.dev" : location.origin;
+function cardPages(cards, W, H){
+  const cols = W >= 1.4 * H ? 2 : 1, rows = H >= 1.4 * W ? 2 : 1, w = W / cols, h = H / rows, per = cols * rows, pages = [];
+  for (let i = 0; i < cards.length; i += per){
+    const bars = [], txt = [];
+    cards.slice(i, i + per).forEach((c, k) => {
+      const x0 = (k % cols) * w, y0 = Math.floor(k / cols) * h, side = w >= h, q = window.qrcode(0, "M"); q.addData(HOST + "/dong-thung/#THE-" + c.code, "Byte"); q.make();
+      const n = q.getModuleCount(), m = Math.floor((side ? Math.min(w * .42, h - 12) : Math.min(w - 14, h * .56)) / n * 8) / 8, z = n * m;   // cạnh ô tròn theo chấm của máy in tem 203 dpi
+      const qx = side ? x0 + 6 : x0 + (w - z) / 2, qy = side ? y0 + (h - z) / 2 : y0 + 6;
+      for (let r = 0; r < n; r++) for (let a = 0; a < n; a++) if (q.isDark(r, a)){ let e = a; while (e + 1 < n && q.isDark(r, e + 1)) e++; bars.push([qx + a * m, qy + r * m, (e - a + 1) * m, m]); a = e; }
+      txt.push(g => { const tx = side ? qx + z + 5 : x0 + 6, tw = x0 + w - tx - 4, mid = y0 + h / 2; g.textAlign = "left"; g.textBaseline = "alphabetic";
+        let px = 7, L; for (;; px -= .5){ g.font = N.font(px, true, N.F_LABEL); L = [""]; for (const s of c.name.split(" ")){ const t = (L[L.length - 1] + " " + s).trim(); if (g.measureText(t).width <= tw || !L[L.length - 1]) L[L.length - 1] = t; else L.push(s); } if (px <= 3 || (L.length <= 3 && L.every(t => g.measureText(t).width <= tw))) break; }
+        let y = side ? mid - L.length * px * .58 - 1 : qy + z + 6; g.font = N.font(3.4, false, N.F_LABEL); g.fillText("Kho HN · Đóng thùng", tx, y, tw); g.font = N.font(px, true, N.F_LABEL); for (const t of L) g.fillText(t, tx, y += px * 1.16, tw); g.font = N.font(3.4, false, N.F_LABEL); g.fillText("Quét để vào làm", tx, y + 6, tw); });
+    });
+    pages.push({ w:W, h:H, bars, draw: g => { txt.forEach(f => f(g)); if (per > 1){ g.lineWidth = .3; g.setLineDash([2, 1.5]); g.beginPath(); if (rows > 1){ g.moveTo(0, H / 2); g.lineTo(W, H / 2); } else { g.moveTo(W / 2, 0); g.lineTo(W / 2, H); } g.stroke(); g.setLineDash([]); } } });
+  }
+  return pages;
+}
+const sizeOf = () => T.R.size.split("x").map(Number);
+/* Thẻ và mã PIN vừa cấp: máy chủ chỉ giữ bản băm nên đóng khung này lại là không xem lại được */
+function fresh(){
+  if (!$("jNew")) return; const m = new Map(); for (const c of Q.cards) m.set(c.id, { name:c.name, code:c.code }); for (const p of Q.pins) m.set(p.id, { ...m.get(p.id), name:p.name, pin:p.pin });
+  $("jNew").hidden = !m.size; $("jNewT").innerHTML = [...m.values()].map(x => `<tr><td>${esc(x.name)}</td><td>${x.code ? "Thẻ mới" : "—"}</td><td>${x.pin ? `<b style="font-size:18px;letter-spacing:2px">${x.pin}</b>` : `<span class="muted">giữ mã cũ</span>`}</td></tr>`).join("");
+  const c = Q.cards.length; $("jCaP").hidden = $("jCaD").hidden = !c; $("jCaP").textContent = `In ${c} thẻ`; $("jCaD").textContent = "⬇ PDF thẻ";
+}
 const active = () => Q.users.filter(u => u.active);
 function bindPicker(all){
   run("dAdd", "dUs", async () => { const names = $("dNew").value.split("\n").map(s => s.trim()).filter(Boolean); if (!names.length) return st("dUs", "Chưa gõ tên nào.", "err"); await addUsers(names, $("dRole").value); if ($("dNew")) $("dNew").value = ""; });
@@ -91,29 +125,27 @@ function bindPicker(all){
   run("dRe", "dUs", async () => { await load(); const bad = Q.ros.filter(a => a.err); st("dUs", bad.length ? "Chưa đọc được: " + bad.map(a => a.label).join(", ") + "." : "Đã đọc lại danh sách.", bad.length ? "err" : "ok"); });
   drawStaff(all()); load();
 }
-/* Trong đợt: chưa có ai thì mở sẵn phần chọn người, có rồi thì thu lại sau nút "Thêm người" */
+/* Chưa có ai thì mở sẵn phần chọn người, có rồi thì thu lại sau nút "Thêm người" */
 function showStaff(){
-  const n = active().filter(u => u.role === "nv").length, on = Q.staffOpen ?? (Q.job.status === "mo" && !n); $("jStaff").hidden = !on; $("jAdd").hidden = !n && on; $("jAdd").textContent = on ? "Đóng phần thêm người" : n ? "Thêm người" : "Chọn nhân viên"; $("jAdd").setAttribute("aria-expanded", String(on));
-  $("jWhoH").textContent = "Ai đang làm gì" + (n ? ` (${n} người)` : ""); $("jStaffN").textContent = n ? "Đánh dấu thêm người đi đóng thùng rồi bấm cấp mã PIN. Ai đã có mã thì dùng lại mã cũ." : "Đợt này chưa có ai. Đánh dấu người đi đóng thùng rồi bấm cấp mã PIN. Danh sách tự lấy từ Xếp lịch tuần này.";
+  const nv = active().filter(u => u.role === "nv"), n = nv.length, on = Q.staffOpen ?? !n, ql = active().filter(u => u.role === "ql"); $("jStaff").hidden = !on; $("jAdd").hidden = !n; $("jAdd").textContent = on ? "Đóng phần thêm người" : "Thêm người"; $("jAdd").setAttribute("aria-expanded", String(on));
+  $("sNvT").textContent = n ? `${n} người, ${nv.filter(u => u.card).length} người đã có thẻ. Thêm người, in lại thẻ khi mất.` : "Chưa có ai. Chọn người đi đóng thùng rồi in thẻ.";
+  $("dQl").innerHTML = `<b style="font-size:13px">Quản lý</b>${ql.map(chip).join("")}` + (ql.length < 2 ? `<div class="muted" style="font-size:13px;width:100%">Nên có ít nhất 2 quản lý, để một người quên mã PIN thì người kia đổi giúp. Bấm “Thêm người”, “Thêm người ngoài danh sách”, chọn vai trò Quản lý.</div>` : "");
 }
 
 /* ---------- Danh sách đợt, nhân viên ---------- */
+async function enter(){   // vào thẳng đợt đang làm mới nhất
+  if (!Q.me) Q.me = (await call("me")).me; if (T.R.on && !T.R.token) T.renew(); const j = (await call("jobs")).jobs.find(x => x.status === "mo"); return j ? openJob(j.id) : home();
+}
 async function home(){
-  if (!Q.me) Q.me = (await call("me")).me; Q.job = null; Q.jobs = (await call("jobs")).jobs; const all = (await call("who")).users, qs = all.filter(u => u.role === "ql");
-  V.innerHTML = `<div class="card"><div class="row"><h2>Đợt xuất kho</h2><span class="spacer"></span><a class="btn sm" href="/nx/?tram=1" target="_blank" rel="noopener">Trạm in tem</a><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a><button class="btn sm" id="dOut">Thoát</button></div>
+  Q.jobs = (await call("jobs")).jobs; Q.job = null;
+  V.innerHTML = `<div class="card"><div class="row"><h2>Đợt xuất kho</h2><span class="spacer"></span><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a><button class="btn sm" id="dOut">Thoát</button></div>
       ${Q.jobs.length ? `<div class="tblwrap"><table><thead><tr><th>Đợt</th><th>Tạo lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>${Q.jobs.map(j => `<tr><td><b>${esc(j.name)}</b></td><td>${dhm(j.created_at)}</td><td>${j.status === "mo" ? "Đang làm" : "Đã kết thúc"}</td><td class="r"><button class="btn sm" data-j="${esc(j.id)}">Mở</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Chưa có đợt nào. Chọn file tồn kho ở dưới để tạo.</div>`}</div>
     <div class="card"><h2>Tạo đợt mới từ file</h2><div class="muted" style="font-size:13px">File cần có SKU, mã kệ và số lượng. Nhận cả kiểu một ô nhiều kệ (<b>500-01-02*59, 500-02-01*117</b>) và thùng đã ghi sẵn (<b>k7-50, k8-50</b>).</div>
-      <div class="drop" id="dDrop"><div class="txt"><b id="dName">Kéo file vào đây</b><div class="muted" style="font-size:13px">.xlsx, .xls hoặc .csv</div></div><label class="btn primary">⬆ Chọn file<input type="file" id="dFile" accept=".xlsx,.xls,.csv" hidden></label></div><div class="status" id="dSt" role="status"></div><div id="dPv"></div></div>
-    <div class="card"><div class="row"><h2>Nhân viên đóng thùng</h2><span class="spacer"></span><button class="btn sm" id="dRe">Đọc lại danh sách</button></div><div class="muted" style="font-size:13px">Tự lấy từ Xếp lịch tuần này. Đánh dấu người đi đóng thùng rồi bấm cấp mã PIN. Mã chỉ hiện <b>một lần</b>, chép đưa cho từng người.</div>
-      <div id="dPins"></div>${PICKER}
-      <div class="row" style="flex-wrap:wrap;margin-top:8px"><b style="font-size:13px">Quản lý</b>${qs.map(u => chip(u)).join("")}</div>${qs.length < 2 ? `<div class="muted" style="font-size:13px">Nên có ít nhất 2 quản lý, để một người quên mã PIN thì người kia đổi giúp. Bấm “Thêm người ngoài danh sách”, chọn vai trò Quản lý.</div>` : ""}</div>`;
-  pins();
+      <div class="drop" id="dDrop"><div class="txt"><b id="dName">Kéo file vào đây</b><div class="muted" style="font-size:13px">.xlsx, .xls hoặc .csv</div></div><label class="btn primary">⬆ Chọn file<input type="file" id="dFile" accept=".xlsx,.xls,.csv" hidden></label></div><div class="status" id="dSt" role="status"></div><div id="dPv"></div></div>`;
   run("dOut", "dSt", async () => { await call("logout", {}).catch(() => {}); keep(null); Q.me = null; await vLogin(); });
   for (const b of V.querySelectorAll("[data-j]")) b.onclick = () => openJob(b.dataset.j).catch(e => st("dSt", e.message, "err"));
-  bindPicker(() => all);
   $("dFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; loadFile(f); }; N.dropZone("dDrop", loadFile);
 }
-function pins(){ if (Q.job) $("jPinC").hidden = !Q.pins.length; $("dPins").innerHTML = Q.pins.length ? `<div class="tblwrap" style="max-width:420px"><table style="min-width:0;width:100%"><thead><tr><th>Tên</th><th>Mã PIN</th></tr></thead><tbody>${Q.pins.map(p => `<tr><td>${esc(p.name)}</td><td><b style="font-size:18px;letter-spacing:2px">${p.pin}</b></td></tr>`).join("")}</tbody></table></div>` : ""; }
 
 /* ---------- Đọc file tồn / file xuất ---------- */
 const DEF = {
@@ -165,38 +197,63 @@ async function loadFile(f){
 
 /* ---------- Theo dõi một đợt ---------- */
 async function openJob(id){
-  const j = await call("job?id=" + encodeURIComponent(id)); Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.evs = []; Q.seq = 0; Q.q = ""; Q.pins = []; Q.staffOpen = null; Q.open.clear();
+  const j = await call("job?id=" + encodeURIComponent(id)); Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.evs = []; Q.seq = 0; Q.q = ""; Q.staffOpen = null; Q.view = "td"; Q.open.clear();
   for (;;){ const x = await call(`ev?job=${id}&after=${Q.seq}`); take(x); if (x.ev.length < 20000) break; }
-  frame(); paint(); bindPicker(active);
+  frame(); paint(); fresh(); bindPicker(active);
 }
-async function reload(){ const j = await call("job?id=" + encodeURIComponent(Q.job.id)); Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.S = D.fold(Q.lines, Q.evs); paint(); pins(); drawStaff(active()); }
+async function reload(){ const j = await call("job?id=" + encodeURIComponent(Q.job.id)); Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.S = D.fold(Q.lines, Q.evs); paint(); fresh(); drawStaff(active()); }
 let ticking = false;
 setInterval(async () => { if (ticking || !Q.job || document.hidden || document.getElementById("app").dataset.tab !== "dong") return; ticking = true;
-  try { const id = Q.job.id, x = await call(`ev?job=${id}&after=${Q.seq}`); if (Q.job?.id === id){ const had = x.ev.length; if (had) take(x); if (x.rev !== Q.job.rev || x.status !== Q.job.status) await reload(); else if (had) paint(); else if ([...Q.S.boxes.values()].some(b => b.status === "open")) pTime(); st("jNet", "Cập nhật " + new Date().toLocaleTimeString("vi-VN")); } } catch(e){ st("jNet", "Mất kết nối, số có thể chưa mới nhất", "err"); } ticking = false; }, 8000);
+  try { const id = Q.job.id, x = await call(`ev?job=${id}&after=${Q.seq}`); if (Q.job?.id === id){ const had = x.ev.length; if (had) take(x); if (x.rev !== Q.job.rev || x.status !== Q.job.status) await reload(); else if (had) paint(); else if (waiting().length) paint(); else if ([...Q.S.boxes.values()].some(b => b.status === "open")) pTime(); st("jNet", "Cập nhật " + new Date().toLocaleTimeString("vi-VN")); } } catch(e){ st("jNet", "Mất kết nối, số có thể chưa mới nhất", "err"); } ticking = false; }, 8000);
 
+/* Ba mục: Tiến độ (mở ra là thấy), Các thùng, Cài đặt (những việc chỉ làm một lần) */
+const VIEWS = [["td", "Tiến độ"], ["th", "Các thùng"], ["cd", "Cài đặt"]];
+const setRow = (id, title, btns, body) => `<div class="dtset"><div class="row"><div style="flex:1;min-width:0"><b>${title}</b><div class="muted" style="font-size:13px" id="${id}T"></div></div>${btns}</div>${body ? `<div id="${id}" class="dtsetb" hidden>${body}</div>` : ""}</div>`;
+const more = (id, t) => `<button class="btn sm" data-set="${id}" data-t="${t}" aria-controls="${id}" aria-expanded="false">${t}</button>`;
+function show(){
+  for (const [k] of VIEWS){ $("v_" + k).hidden = Q.view !== k; const b = V.querySelector(`[data-v="${k}"]`); b.setAttribute("aria-selected", String(Q.view === k)); }
+  for (const b of V.querySelectorAll("[data-set]")){ const on = Q.open.has(b.dataset.set); $(b.dataset.set).hidden = !on; b.textContent = on ? "Đóng" : b.dataset.t; b.setAttribute("aria-expanded", String(on)); }
+}
+const goSet = id => { Q.view = "cd"; Q.open.add(id); show(); };
 function frame(){
   const J = Q.job;
-  V.innerHTML = `<div class="card"><div class="row"><button class="btn sm" id="jBk">‹ Các đợt</button><h2>${esc(J.name)}</h2><span class="muted">${esc(J.cust)}${J.custN ? "-" + esc(J.custN) : ""} · ${esc(J.ord)}</span><span class="spacer"></span><span class="status" id="jNet"></span><button class="btn sm" id="jX">⬇ Excel theo thùng</button><button class="btn sm" id="jEnd"></button></div><div class="nxstat" id="jStat"></div><div class="status" id="jSt" role="status"></div></div>
-    <div class="card" id="jPinC" hidden><h2>Mã PIN vừa cấp</h2><div class="muted" style="font-size:13px">Mã chỉ hiện <b>một lần</b>. Chụp lại hoặc chép đưa cho từng người rồi mới đóng. Ai quên thì bấm “Đổi PIN” cạnh tên.</div><div id="dPins"></div><div class="row"><button class="btn sm" id="jPinOk">Đã chép xong</button></div></div>
-    <div class="card" id="jStaff" hidden><div class="row"><h2>Chọn nhân viên đóng thùng</h2><span class="spacer"></span><button class="btn sm" id="dRe">Đọc lại danh sách</button></div><div class="muted" style="font-size:13px" id="jStaffN"></div>
-      ${PICKER}</div>
-    <div class="card"><h2>In tem</h2><div class="nxopts"><label>Khổ tem<select id="jSize"><option value="100x150">100 × 150 mm</option><option value="150x100">150 × 100 mm (ngang)</option><option value="100x100">100 × 100 mm</option><option value="100x80">100 × 80 mm</option><option value="80x80">80 × 80 mm</option></select></label>
-      <label>Thùng mới đánh số từ<input type="number" id="jS" min="1" max="99999" style="width:110px"></label><button class="btn" id="jSv">Lưu số</button><a class="btn primary" style="text-decoration:none" href="/nx/?tram=1" target="_blank" rel="noopener">Trạm in tem</a><button class="btn" id="jPD"></button></div><div class="muted" style="font-size:13px"><b id="jNx"></b> Mở <b>Trạm in tem</b> trên máy tính nối máy in và để đó: nhân viên bấm “Đóng thùng” trên PDA là tem tự ra. Không có trạm in thì tải PDF về in.</div>
-      <details id="jOld" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">In sẵn tem số thùng (không bắt buộc)</summary><div class="nxopts"><label>Từ số<input type="number" id="jF" min="1" max="99999" style="width:110px"></label><label>Bao nhiêu tem<input type="number" id="jC" min="1" max="500" value="50" style="width:90px"></label><button class="btn" id="jPN">⬇ Tem số thùng</button></div><div class="muted" style="font-size:13px">Dán lên vỏ thùng rỗng rồi quét tem để mở thùng. Tem chi tiết in sau dán đè lên, hai tem cùng một mã vạch.</div></details><div class="status" id="jP" role="status"></div></div>
-    <div class="card"><div class="row"><h2 id="jWhoH">Ai đang làm gì</h2><span class="spacer"></span><button class="btn sm" id="jAdd" aria-controls="jStaff"></button></div><div class="tblwrap"><table><thead><tr><th>Người</th><th>Dãy kệ</th><th class="r">Thùng xong</th><th class="r">Số cái đã đóng</th><th>Đang đóng</th><th>Lần quét cuối</th><th>Mã PIN</th></tr></thead><tbody id="jWho"></tbody></table></div></div>
-    <div class="card"><h2>Thời gian làm của từng người</h2><div class="muted" style="font-size:13px">Tính từ lúc mở thùng tới lúc báo đóng xong. Đã trừ giờ nghỉ 9:45–10:00, 12:00–13:00, 15:00–15:15. PDA mất mạng thì giờ tính theo lúc có mạng lại.</div><div class="tblwrap"><table><thead><tr><th>Người</th><th>Bắt đầu</th><th class="r">Thùng xong</th><th class="r">Số cái</th><th class="r">Thời gian đóng</th><th class="r">TB một thùng</th><th class="r">Cái mỗi giờ</th><th class="r">Chờ giữa các thùng</th><th>Đang đóng</th></tr></thead><tbody id="jTm"></tbody></table></div></div>
-    <div class="card"><h2>Chia dãy kệ</h2><div class="muted" style="font-size:13px">Bấm tên để giao dãy. Một dãy giao nhiều người được. Chưa chia dãy nào thì ai cũng thấy cả kho.</div><div class="tblwrap"><table><thead><tr><th>Dãy</th><th class="r">Chỗ còn / tổng</th><th class="r">Còn lại (cái)</th><th>Người lấy</th></tr></thead><tbody id="jZone"></tbody></table></div></div>
-    <div class="card"><div class="row"><h2>Các thùng</h2><span class="spacer"></span><input type="search" id="jQ" placeholder="Tìm số thùng, SKU, tên người" style="border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--paper);color:var(--ink);min-width:0;width:240px"></div><div class="tblwrap" style="max-height:560px;overflow:auto"><table><thead><tr><th>Thùng</th><th>Người đóng</th><th>Mở lúc</th><th>Xong lúc</th><th class="r">Mất</th><th>Trong thùng có</th><th class="r">Tổng</th><th></th></tr></thead><tbody id="jBox"></tbody></table></div></div>
-    <div class="card" id="jIsC"><h2>Hàng để sai kệ</h2><div class="tblwrap"><table><thead><tr><th>Kệ</th><th>Mã quét được</th><th>Người báo</th><th></th></tr></thead><tbody id="jIs"></tbody></table></div></div>
-    <div class="card"><h2>Đếm lệch so với hệ thống</h2><div class="tblwrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>Mã kệ</th><th>SKU</th><th class="r">Hệ thống</th><th class="r">Thực tế</th><th class="r">Lệch</th><th>Người lấy</th><th></th></tr></thead><tbody id="jDf"></tbody></table></div></div>
-    <div class="card" id="jLgC"><h2>Thùng đã sửa lại</h2><div class="tblwrap"><table><tbody id="jLg"></tbody></table></div></div>
-    <div class="card"><h2>Bảng mã vạch và SKU</h2><div class="muted" style="font-size:13px">Chỉ cần khi quét sản phẩm ra mã khác với SKU trong file. File có 2 cột: mã vạch và SKU.</div><div class="row"><label class="btn">⬆ Chọn file<input type="file" id="jCd" accept=".xlsx,.xls,.csv" hidden></label><span class="status" id="jCs" role="status"></span></div></div>`;
-  const size = $("jSize"); try { const v = localStorage.getItem("kho-kho-tem"); if ([...size.options].some(o => o.value === v)) size.value = v; } catch(_){}
-  size.onchange = () => { try { localStorage.setItem("kho-kho-tem", size.value); } catch(_){} };
-  $("jPinOk").onclick = () => { Q.pins = []; pins(); };
-  $("jAdd").onclick = () => { Q.staffOpen = $("jStaff").hidden; showStaff(); if (Q.staffOpen) $("jStaff").scrollIntoView({ block:"start" }); };
-  $("jBk").onclick = () => home().catch(() => {}); $("jQ").oninput = () => { Q.q = $("jQ").value; pBox(); };
-  $("jF").value = Math.max(J.start, (J.printedTo || 0) + 1); $("jS").value = J.start;
+  V.innerHTML = `<div class="card"><div class="row" style="flex-wrap:wrap"><h2>${esc(J.name)}</h2><span class="muted">${esc(J.cust)}${J.custN ? "-" + esc(J.custN) : ""} · ${esc(J.ord)}</span><span class="nxchip" id="jDone" hidden>Đã kết thúc</span><span class="nxchip" id="jOn" hidden></span><span class="spacer"></span><span class="status" id="jNet"></span><button class="btn sm" id="jX">⬇ Excel</button><button class="btn sm" id="jBk">Đổi đợt</button></div>
+      <div class="dtseg" role="tablist">${VIEWS.map(([k, t]) => `<button class="btn sm" role="tab" data-v="${k}">${t}</button>`).join("")}</div>
+      <div class="status err" id="jInE" role="alert" hidden></div><div class="row" id="jHo" hidden style="flex-wrap:wrap"><b id="jHoT"></b><button class="btn primary" id="jHoG"></button></div><div class="status" id="jSt" role="status"></div></div>
+    <div class="card" id="jNew" hidden><h2>Thẻ và mã PIN vừa tạo</h2><div class="muted" style="font-size:13px">Chỉ hiện <b>một lần</b>. In thẻ và chép mã PIN xong rồi mới bấm “Xong”. Mã PIN để dùng khi quên thẻ.</div><div class="tblwrap" style="max-width:520px"><table style="min-width:0;width:100%"><thead><tr><th>Tên</th><th>Thẻ QR</th><th>Mã PIN</th></tr></thead><tbody id="jNewT"></tbody></table></div><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="jCaP"></button><button class="btn" id="jCaD"></button><button class="btn" id="jNewOk">Xong</button><span class="status" id="jCaS" role="status"></span></div></div>
+    <div id="v_td"><div class="card"><div class="nxstat" id="jStat"></div><div class="dtbar"><i id="jBar"></i></div>
+        <div class="row" id="jNo" hidden style="flex-wrap:wrap"><b>Chưa có ai đi đóng thùng.</b><button class="btn primary" id="jNoG">Chọn nhân viên</button></div>
+        <div class="tblwrap" id="jWhoW"><table><thead><tr><th>Người</th><th>Dãy kệ</th><th>Đang đóng</th><th class="r">Thùng xong</th><th class="r">Số cái</th><th class="r">TB một thùng</th><th class="r">Cái mỗi giờ</th></tr></thead><tbody id="jWho"></tbody></table></div>
+        <div class="muted" style="font-size:12px">Giờ tính từ lúc mở thùng tới lúc đóng xong, đã trừ giờ nghỉ 9:45–10:00, 12:00–13:00, 15:00–15:15. Giờ bắt đầu và giờ chờ giữa các thùng có trong file Excel.</div></div>
+      <div class="card" id="jIsC"><h2>Hàng để sai kệ</h2><div class="tblwrap"><table><thead><tr><th>Kệ</th><th>Mã quét được</th><th>Người báo</th><th></th></tr></thead><tbody id="jIs"></tbody></table></div></div>
+      <div class="card" id="jDfC"><h2>Đếm lệch so với hệ thống</h2><div class="tblwrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>Mã kệ</th><th>SKU</th><th class="r">Hệ thống</th><th class="r">Thực tế</th><th class="r">Lệch</th><th>Người lấy</th><th></th></tr></thead><tbody id="jDf"></tbody></table></div></div></div>
+    <div id="v_th"><div class="card"><div class="row" style="flex-wrap:wrap"><input type="search" id="jQ" placeholder="Tìm số thùng, SKU, tên người" aria-label="Tìm thùng" style="border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--paper);color:var(--ink);min-width:0;width:260px"><span class="spacer"></span><button class="btn sm" id="jPD"></button></div><div class="tblwrap" style="max-height:640px;overflow:auto"><table><thead><tr><th>Thùng</th><th>Người đóng</th><th>Mở lúc</th><th>Xong lúc</th><th class="r">Mất</th><th>Trong thùng có</th><th class="r">Tổng</th><th></th></tr></thead><tbody id="jBox"></tbody></table></div></div>
+      <div class="card" id="jLgC"><h2>Thùng đã sửa lại</h2><div class="tblwrap"><table><tbody id="jLg"></tbody></table></div></div></div>
+    <div id="v_cd"><div class="card dtsets">
+      ${setRow("sNv", "Nhân viên và thẻ QR", more("sNv", "Mở"), `<div id="dHas"></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn" id="jAdd" aria-controls="jStaff"></button><a class="btn sm" href="/dong-thung/" target="_blank" rel="noopener">Mở trang PDA</a></div>
+        <div id="jStaff" hidden><div class="row" style="margin-top:12px"><div class="muted" style="font-size:13px;flex:1">Danh sách lấy từ Xếp lịch tuần này. Đánh dấu người đi đóng thùng rồi bấm thêm, thẻ và mã PIN được tạo luôn.</div><button class="btn sm" id="dRe">Đọc lại danh sách</button></div>${PICKER}</div><div class="status" id="dUs" role="status"></div><div class="row" id="dQl" style="flex-wrap:wrap;margin-top:8px"></div>`)}
+      ${setRow("sZo", "Chia dãy kệ", more("sZo", "Sửa"), `<div class="muted" style="font-size:13px">Bấm tên để giao dãy. Một dãy giao nhiều người được. Chưa chia dãy nào thì ai cũng thấy cả kho.</div><div class="tblwrap"><table><thead><tr><th>Dãy</th><th class="r">Chỗ còn / tổng</th><th class="r">Còn lại (cái)</th><th>Người lấy</th></tr></thead><tbody id="jZone"></tbody></table></div>`)}
+      ${setRow("sNo", "Số thùng tiếp theo", more("sNo", "Sửa"), `<div class="nxopts"><label>Thùng mới đánh số từ<input type="number" id="jS" min="1" max="99999" style="width:110px"></label><button class="btn primary" id="jSv">Lưu số</button></div>
+        <details id="jOld" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">In sẵn tem số thùng (không bắt buộc)</summary><div class="nxopts"><label>Từ số<input type="number" id="jF" min="1" max="99999" style="width:110px"></label><label>Bao nhiêu tem<input type="number" id="jC" min="1" max="500" value="50" style="width:90px"></label><button class="btn" id="jPN">⬇ Tem số thùng</button></div><div class="muted" style="font-size:13px">Dán lên vỏ thùng rỗng rồi quét tem để mở thùng. Tem chi tiết in sau dán đè lên, hai tem cùng một mã vạch.</div></details><div class="status" id="jP" role="status"></div>`)}
+      ${setRow("sIn", "In tem trên máy này", more("sIn", "Khổ tem") + `<button class="btn sm" id="jInB"></button>`, `<div class="nxopts"><label>Khổ tem<select id="jSize">${T.SIZES.map(x => `<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label><button class="btn" id="jInT">In thử 1 tem</button></div><div class="status" id="jInS" role="status"></div>
+        <div class="muted" style="font-size:13px">Bật trên máy tính nối máy in rồi để trang này mở: nhân viên bấm “Đóng thùng” là tem tự ra. Mở trang theo cách thường thì mỗi tem trình duyệt hỏi một lần, bấm Enter là in.</div>
+        <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px">Muốn tem tự ra, không phải bấm Enter</summary><ol style="margin:8px 0 8px 20px;font-size:14px;line-height:1.7"><li>Trong Windows, chọn máy in tem làm <b>máy in mặc định</b> và đặt đúng khổ giấy của tem.</li><li>Tải file dưới đây, để ngoài màn hình chính.</li><li>Tắt “In tem trên máy này”, rồi bấm đúp vào file đó: một cửa sổ riêng mở ra để in. Mỗi ngày mở máy lên bấm lại một lần.</li></ol><button class="btn" id="jBat">⬇ Tải file “Mở trạm in”</button></details>`)}
+      ${setRow("sCd", "Mã phụ của SKU", `<label class="btn sm">Tải file<input type="file" id="jCd" accept=".xlsx,.xls,.csv" hidden></label>`, "")}<div class="status" id="jCs" role="status"></div>
+      ${setRow("sEn", "Kết thúc đợt", `<button class="btn sm" id="jEnd"></button>`, "")}</div></div>`;
+  for (const b of V.querySelectorAll("[data-v]")) b.onclick = () => { Q.view = b.dataset.v; show(); };
+  for (const b of V.querySelectorAll("[data-set]")) b.onclick = () => { const k = b.dataset.set; Q.open.has(k) ? Q.open.delete(k) : Q.open.add(k); show(); };
+  $("jNoG").onclick = () => goSet("sNv"); show();
+  const size = $("jSize"); size.value = T.R.size; size.onchange = () => { T.size(size.value); drawPrint(); };
+  run("jCaP", "jCaS", async () => { const [w, h] = sizeOf(); await T.print(cardPages(Q.cards, w, h)); Q.out = true; st("jCaS", "Đã gửi máy in.", "ok"); });
+  run("jCaD", "jCaS", async () => { const [w, h] = sizeOf(); st("jCaS", "Đang tạo PDF…"); N.download(await N.makePdf(cardPages(Q.cards, w, h), 12, "The nhan vien"), "The_nhan_vien.pdf"); Q.out = true; st("jCaS", "Đã tải PDF thẻ.", "ok"); });
+  $("jNewOk").onclick = () => { if (Q.cards.length && !Q.out && !confirm("Chưa in thẻ. Đóng lại thì phải tạo thẻ mới. Vẫn đóng?")) return; Q.cards = []; Q.pins = []; Q.out = true; st("jCaS", ""); fresh(); };
+  $("jHoG").onclick = () => T.go();
+  run("jInB", "jSt", async () => { if (T.R.on) T.stop(); else { await T.start(); st("jSt", ""); } });
+  run("jInT", "jInS", async () => { await T.test(); st("jInS", "Đã gửi tem thử tới máy in.", "ok"); });
+  $("jBat").onclick = () => T.bat();
+  $("jAdd").onclick = () => { Q.staffOpen = $("jStaff").hidden; showStaff(); };
+  $("jBk").onclick = () => home().catch(e => st("jSt", e.message, "err")); $("jQ").oninput = () => { Q.q = $("jQ").value; pBox(); };
+  $("jF").value = Math.max(J.start, (J.printedTo || 0) + 1); $("jS").value = J.start; drawPrint();
   run("jSv", "jP", async () => { const n = Math.round(+$("jS").value); if (!(n >= 1 && n <= 99999)) return st("jP", "Số thùng chưa hợp lệ.", "err"); await call("jobset", { id:Q.job.id, start:n }); await reload(); $("jS").value = Q.job.start; const x = nextNo(); st("jP", x === n ? `Đã lưu. Thùng mở tiếp theo là số ${n}.` : `Đã lưu. Các số tới ${x - 1} đã dùng nên thùng tiếp theo là số ${x}.`, "ok"); });
   run("jEnd", "jSt", async () => { const on = Q.job.status === "mo", op = [...Q.S.boxes.values()].filter(b => b.status === "open"), rest = [...Q.S.lines.values()].filter(l => !D.isDone(l)).length;
     if (on && op.length) return st("jSt", `Còn ${op.length} thùng đang mở (${op.map(b => b.no + " · " + name(b.user)).join(", ")}). Đóng xong hết rồi mới kết thúc đợt.`, "err");
@@ -205,14 +262,21 @@ function frame(){
   run("jPN", "jP", async () => { const a = Math.round(+$("jF").value), n = Math.round(+$("jC").value); if (!(a >= 1 && n >= 1 && n <= 500 && a + n <= 1e5)) return st("jP", "Từ số và số tem chưa hợp lệ (mỗi lần tối đa 500 tem).", "err");
     const used = [...Q.S.boxes.keys()].filter(x => x >= a && x < a + n); if (used.length) return st("jP", `Số ${used.slice(0, 5).join(", ")}${used.length > 5 ? "…" : ""} đã dùng rồi, chọn số bắt đầu khác.`, "err");
     if ((Q.job.printedTo || 0) >= a && !confirm(`Tem tới số ${Q.job.printedTo} đã in rồi. In lại từ ${a}? Hai thùng dán trùng số sẽ bị chặn khi quét.`)) return;
-    const [w, h] = $("jSize").value.split("x").map(Number); st("jP", "Đang tạo PDF…"); const blob = await N.makePdf(Array.from({ length:n }, (_, i) => numPage(a + i, w, h)), 8, `Tem so thung ${a}-${a+n-1}`);
+    const [w, h] = sizeOf(); st("jP", "Đang tạo PDF…"); const blob = await N.makePdf(Array.from({ length:n }, (_, i) => numPage(a + i, w, h)), 8, `Tem so thung ${a}-${a+n-1}`);
     N.download(blob, `Tem_so_thung_${Q.job.ord}_${a}-${a+n-1}.pdf`); await call("jobset", { id:Q.job.id, printedTo:a+n-1 }); await reload(); $("jF").value = a + n; st("jP", `Đã tải tem số ${a} đến ${a+n-1}.`, "ok"); });
-  run("jPD", "jP", () => printBoxes(waiting().map(b => b.no)));
+  run("jPD", "jSt", () => printBoxes(waiting().map(b => b.no)));
   $("jCd").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { st("jCs", "Đang đọc…"); const hd = N.findHeader(await N.readBook(f), { code:[/^(ma vach|barcode|条码|商品条码|ean|upc|ma quet)$/, /vach|barcode|条码/], sku:DEF.sku }, m => m.code != null && m.sku != null ? 1 : 0); if (!hd) throw new Error("không thấy 2 cột mã vạch và SKU");
       const have = new Set(Q.lines.map(l => D.clean(l.sku))), codes = {}, dup = new Set(); let skip = 0; for (const r of hd.sh.rows.slice(hd.r + 1)){ const c = D.clean(r[hd.m.code]), s = D.clean(r[hd.m.sku]); if (!c || !s) continue; if (!have.has(s)){ skip++; continue; } if (codes[c] && codes[c] !== s) dup.add(c); codes[c] = s; }
       if (dup.size) throw new Error(`mã vạch ${[...dup].slice(0, 3).join(", ")} ứng với nhiều SKU`); if (!Object.keys(codes).length) throw new Error("không có SKU nào thuộc đợt này");
       await call("jobset", { id:Q.job.id, codes }); await reload(); st("jCs", `Đã lưu ${nf(Object.keys(codes).length)} mã vạch.` + (skip ? ` Bỏ qua ${nf(skip)} dòng không thuộc đợt này.` : ""), "ok"); } catch(x){ st("jCs", "Chưa lưu được: " + x.message + ".", "err"); } };
 }
+/* Trạng thái in tem trên máy này. Phần in chạy ở /tramin.js, kể cả khi đang mở tab khác */
+function drawPrint(){
+  if (!$("jOn")) return; const R = T.R, on = R.on; $("jOn").hidden = !on; $("jOn").textContent = R.other ? "Cửa sổ khác trên máy này đang in tem" : R.err ? "Mất kết nối in" : R.hold ? "Chờ xác nhận in" : "Máy này đang in tem"; $("jOn").setAttribute("aria-pressed", String(on && !R.err && !R.hold && !R.other));
+  $("jInE").hidden = !(on && R.err); $("jInE").textContent = `Chưa in được tem: ${R.err}. Đang tự thử lại, tem không mất.`; $("jHo").hidden = !(on && R.hold); $("jHoT").textContent = `Có ${R.hold} tem đang chờ từ trước.`; $("jHoG").textContent = `In ${R.hold} tem`;
+  $("jInB").textContent = on ? "Tắt" : "Bật"; $("sInT").textContent = `${on ? "Đang bật" : "Đang tắt"} · khổ ${(T.SIZES.find(x => x[0] === R.size) || ["", R.size])[1]}`;
+}
+T.onchange = drawPrint; T.renewBy = async () => (await call("tram", {})).token;
 /* ---------- Thời gian làm ----------
    Tính từ lúc mở thùng tới lúc đóng xong, trừ giờ nghỉ (giờ Việt Nam). Cộng theo từng đoạn giữa hai lần thao tác trong cùng ngày, nên thùng để qua đêm không bị tính cả đêm. */
 const BREAKS = [[585, 600], [720, 780], [900, 915]], MIN = 6e4, DAY = 864e5, VN = 7 * 36e5;   // 9:45–10:00, 12:00–13:00, 15:00–15:15
@@ -236,31 +300,34 @@ function people(T){
 }
 const took = x => !x ? "—" : `<b>${dur(x.ms)}</b>${x.off >= MIN ? `<div class="muted" style="font-size:12px">đã trừ ${dur(x.off)} nghỉ</div>` : ""}`;
 function pTime(){
-  if (!$("jTm")) return; const T = times();
-  $("jTm").innerHTML = people(T).map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${today(p.from)}</td><td class="r">${p.n}</td><td class="r">${nf(p.pcs)}</td><td class="r"><b>${p.n ? dur(p.ms) : "—"}</b></td><td class="r">${p.avg == null ? "—" : dur(p.avg)}</td><td class="r"><b>${p.rate == null ? "—" : nf(p.rate)}</b></td><td class="r">${p.wait >= MIN / 2 ? dur(p.wait) : "—"}</td><td>${p.open ? `Thùng ${p.open.no} · ${dur(p.open.ms)}` : "—"}</td></tr>`).join("") || `<tr><td colspan="9" class="muted">Chưa có ai mở thùng.</td></tr>`;
-  for (const c of $("jBox").querySelectorAll("[data-tm]")) c.innerHTML = took(T.box.get(+c.dataset.tm));
+  if (!$("jBox")) return; const tm = times();
+  for (const c of $("jBox").querySelectorAll("[data-tm]")) c.innerHTML = took(tm.box.get(+c.dataset.tm));
 }
 const nextNo = () => Math.max(Q.job.start, (Q.job.printedTo || 0) + 1, ...[...Q.S.boxes.keys()].map(n => n + 1));   // giống cách máy chủ cấp số
-const waiting = () => [...Q.S.boxes.values()].filter(b => b.status === "done" && b.user && !b.printed).sort((a, b) => a.no - b.no);
+const waiting = () => [...Q.S.boxes.values()].filter(b => b.status === "done" && (b.user || b.asked) && !b.printed).sort((a, b) => a.no - b.no);
 const boxesDone = () => [...Q.S.boxes.values()].filter(b => b.status === "done");
 
 function paint(){
   if (!Q.job || !$("jStat")) return; const S = Q.S, J = Q.job, ls = [...S.lines.values()], bs = [...S.boxes.values()], sys = ls.reduce((a, l) => a + l.qty, 0), dn = boxesDone(), opn = bs.filter(b => b.status === "open"), sum = a => a.reduce((x, b) => x + b.total, 0);
   const diff = ls.filter(l => (l.short || l.got > l.qty) && l.got !== l.qty), rest = ls.reduce((a, l) => a + D.left(l), 0), net = diff.reduce((a, l) => a + l.got - l.qty, 0);
-  $("jStat").innerHTML = [[`${nf(sum(dn))} / ${nf(sys)}`, "cái trong thùng đã xong"], [nf(dn.length), "thùng đã xong"], [nf(opn.length), `thùng đang mở (${nf(sum(opn))} cái)`], [nf(rest), "cái chưa lấy"], [(net > 0 ? "+" : "") + nf(net), "lệch so với hệ thống", net || diff.length]].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join("");
-  $("jEnd").textContent = J.status === "mo" ? "Kết thúc đợt" : "Mở lại đợt"; const w = waiting().length; $("jPD").textContent = `⬇ Tải PDF ${w} tem đang chờ`; $("jNx").textContent = `Thùng mở tiếp theo: số ${nextNo()}.`; $("jPD").disabled = !w;
+  const wait = waiting(), late = wait.some(b => Date.now() - Date.parse(b.closed) > 6e4), all = sum(dn), pc = sys ? Math.min(100, all / sys * 100) : 0;
+  $("jStat").innerHTML = [[`${nf(all)} / ${nf(sys)}`, "cái đã đóng"], [nf(dn.length), "thùng xong"], [nf(opn.length), "đang đóng"], [(net > 0 ? "+" : "") + nf(net), "lệch", net || diff.length], [nf(wait.length), "tem chờ in", late]].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join(""); $("jBar").style.width = pc + "%";
+  const mo = J.status === "mo"; $("jDone").hidden = mo; $("jEnd").textContent = mo ? "Kết thúc" : "Mở lại đợt"; $("sEnT").textContent = mo ? (rest ? `Còn ${nf(rest)} cái chưa lấy` : "Đã lấy hết hàng") : "Đợt đã kết thúc, PDA không ghi thêm được";
+  $("jPD").textContent = `⬇ PDF ${wait.length} tem đang chờ`; $("jPD").hidden = !wait.length; $("sNoT").textContent = `Thùng mở tiếp theo là số ${nextNo()}`; const cn = Object.keys(J.codes || {}).length; $("sCdT").textContent = cn ? `Đã có ${nf(cn)} mã` : "Chỉ cần khi quét sản phẩm ra mã khác SKU. File có 2 cột: mã vạch và SKU";
   const last = new Map(); for (const e of Q.evs) if (e.user) last.set(e.user, e.at);
   const zs = J.zones || {}, zOf = u => Object.keys(zs).filter(z => zs[z].includes(u)).sort(cmp), nv = Q.users.filter(u => (u.role === "nv" && u.active) || bs.some(b => b.user === u.id));
-  $("jWho").innerHTML = nv.map(u => { const b = bs.filter(x => x.user === u.id), d = b.filter(x => x.status === "done"), o = b.find(x => x.status === "open"); return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(zOf(u.id).join(", ")) || "—"}</td><td class="r">${d.length}</td><td class="r"><b>${nf(sum(d))}</b></td><td>${o ? `Thùng ${o.no} · ${nf(o.total)} cái` : "—"}</td><td>${last.has(u.id) ? hm(last.get(u.id)) : "—"}</td><td>${u.active ? `<button class="btn sm" data-pin="${esc(u.id)}">Đổi PIN</button>` : `<span class="muted">đã khóa</span>`}</td></tr>`; }).join("") || `<tr><td colspan="7" class="muted">Chưa có nhân viên.</td></tr>`;
+  const ps = new Map(people(times()).map(p => [p.user, p])); $("jNo").hidden = !!nv.length; $("jWhoW").hidden = !nv.length;
+  $("jWho").innerHTML = nv.map(u => { const p = ps.get(u.id), o = bs.find(x => x.user === u.id && x.status === "open"); return `<tr${last.has(u.id) ? ` title="Quét lần cuối ${hm(last.get(u.id))}"` : ""}><td><b>${esc(u.name)}</b>${u.active ? "" : ` <span class="muted">đã khóa</span>`}</td><td>${esc(zOf(u.id).join(", ")) || "—"}</td><td>${o ? `Thùng ${o.no} · ${nf(o.total)} cái` : "—"}</td><td class="r">${p ? p.n : 0}</td><td class="r"><b>${nf(p?.pcs)}</b></td><td class="r">${p?.avg == null ? "—" : dur(p.avg)}</td><td class="r">${p?.rate == null ? "—" : nf(p.rate)}</td></tr>`; }).join("");
   showStaff(); bindUsers(active());
   const Z = new Map(); for (const l of ls){ const z = Z.get(l.zone) || { n:0, t:0, q:0 }; z.t++; if (!D.isDone(l)){ z.n++; z.q += D.left(l); } Z.set(l.zone, z); }
-  const act = Q.users.filter(u => u.role === "nv" && u.active);
+  const act = Q.users.filter(u => u.role === "nv" && u.active), words = u => u.name.split(" "), short = u => { const w = words(u), l = w[w.length - 1]; return act.some(x => x !== u && words(x).pop() === l) ? w.slice(-2).join(" ") : l; };
+  $("sZoT").textContent = [...Z.keys()].sort(cmp).map(z => [z, act.filter(u => (zs[z] || []).includes(u.id)).map(short)]).filter(x => x[1].length).map(x => `${x[0]} ${x[1].join(", ")}`).join(" · ") || "Chưa chia, ai cũng thấy cả kho";
   $("jZone").innerHTML = [...Z].sort((a, b) => cmp(a[0], b[0])).map(([z, x]) => `<tr><td><b>${esc(z)}</b></td><td class="r">${x.n} / ${x.t}</td><td class="r">${nf(x.q)}</td><td><div class="row" style="flex-wrap:wrap;gap:6px">${act.map(u => `<button class="nxchip" data-z="${esc(z)}" data-u="${esc(u.id)}" aria-pressed="${(zs[z] || []).includes(u.id)}">${esc(u.name)}</button>`).join("")}</div></td></tr>`).join("");
   for (const b of $("jZone").querySelectorAll("[data-z]")) b.onclick = async () => { const n = JSON.parse(JSON.stringify(Q.job.zones || {})), a = n[b.dataset.z] || []; n[b.dataset.z] = a.includes(b.dataset.u) ? a.filter(x => x !== b.dataset.u) : [...a, b.dataset.u]; Q.job.zones = n; paint(); clearTimeout(Q.zt); Q.zt = setTimeout(async () => { try { await call("jobset", { id:Q.job.id, zones:Q.job.zones }); st("jSt", "Đã lưu chia dãy.", "ok"); } catch(e){ st("jSt", "Chưa lưu được chia dãy: " + e.message, "err"); await reload().catch(() => {}); } }, 500); };
   const iss = [...S.issues.values()].filter(i => !i.settled); $("jIsC").hidden = !iss.length;
   $("jIs").innerHTML = iss.map(i => `<tr><td><b>${esc(i.loc)}</b></td><td>${esc(i.code)}</td><td>${esc(name(i.user))} · ${hm(i.at)}</td><td class="r"><button class="btn sm" data-ok="${i.uid}">Cho lấy ở kệ này</button> <button class="btn sm" data-no="${i.uid}">Đã trả về kệ đúng</button></td></tr>`).join("");
   for (const b of $("jIs").querySelectorAll("button")) b.onclick = async () => { const i = S.issues.get(b.dataset.ok || b.dataset.no); b.disabled = true; try { if (b.dataset.ok){ const near = ls.find(l => D.shelves(l.loc).includes(i.loc)); await call("line", { job:J.id, loc:i.loc, sku:i.code, zone: near ? near.zone : i.loc.split("-")[0] }); } await op({ type:"settle", ref:i.uid, note: b.dataset.ok ? "cho lấy" : "trả kệ" }); await reload(); } catch(e){ st("jSt", e.message, "err"); b.disabled = false; } };
-  $("jDf").innerHTML = diff.sort((a, b) => cmp(a.loc, b.loc)).map(l => `<tr><td><b>${esc(l.loc)}</b></td><td>${esc(l.sku)}</td><td class="r">${nf(l.qty)}</td><td class="r">${nf(l.got)}</td><td class="r"><b style="color:var(--danger)">${l.got > l.qty ? "+" : ""}${nf(l.got - l.qty)}</b></td><td>${esc([...new Set([...l.by, ...(l.short ? [l.short.user] : [])])].map(name).join(", "))}</td><td class="r">${l.short ? `<button class="btn sm" data-re="${l.id}">Đếm lại</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">Chưa có chỗ nào lệch.</td></tr>`;
+  $("jDfC").hidden = !diff.length; $("jDf").innerHTML = diff.sort((a, b) => cmp(a.loc, b.loc)).map(l => `<tr><td><b>${esc(l.loc)}</b></td><td>${esc(l.sku)}</td><td class="r">${nf(l.qty)}</td><td class="r">${nf(l.got)}</td><td class="r"><b style="color:var(--danger)">${l.got > l.qty ? "+" : ""}${nf(l.got - l.qty)}</b></td><td>${esc([...new Set([...l.by, ...(l.short ? [l.short.user] : [])])].map(name).join(", "))}</td><td class="r">${l.short ? `<button class="btn sm" data-re="${l.id}">Đếm lại</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">Chưa có chỗ nào lệch.</td></tr>`;
   for (const b of $("jDf").querySelectorAll("[data-re]")) b.onclick = () => op({ type:"unshort", line:+b.dataset.re }).catch(e => st("jSt", e.message, "err"));
   $("jLgC").hidden = !S.log.length; $("jLg").innerHTML = S.log.slice().reverse().map(e => `<tr><td>${dhm(e.at)}</td><td><b>${esc(name(e.user))}</b></td><td>${e.type === "reopen" ? `mở lại thùng ${e.box}${e.note ? ": " + esc(e.note) : ""}` : `bỏ ${nf(-e.qty)} cái ${esc(S.lines.get(e.line)?.sku)} ra khỏi thùng ${e.box}`}</td></tr>`).join("");
   pBox();
@@ -269,14 +336,14 @@ function pBox(){
   const S = Q.S, q = N.norm(Q.q), bs = [...S.boxes.values()].sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || String(b.closed || b.opened).localeCompare(String(a.closed || a.opened)) || b.no - a.no).filter(b => !q || String(b.no) === q || N.norm(b.user ? name(b.user) : "").includes(q) || (/[a-z]/.test(q) && D.boxItems(S, b).some(x => N.norm(x.sku).includes(q))));
   $("jBox").innerHTML = bs.slice(0, 200).map(b => `<tr><td><b style="font-size:16px">${b.no}</b></td><td>${esc(name(b.user))}</td><td>${b.user ? today(b.opened) : "—"}</td><td>${b.status === "open" ? "Đang đóng" : b.user ? today(b.closed) : "—"}</td><td class="r" style="white-space:nowrap" ${b.user ? `data-tm="${b.no}"` : ""}>—</td><td>${D.boxItems(S, b).map(x => `<span title="Kệ ${esc(x.locs.join(", "))}">${esc(x.sku)} <b>×${nf(x.qty)}</b></span>`).join(" · ") || "—"}</td><td class="r"><b>${nf(b.total)}</b></td><td class="r" style="white-space:nowrap">${b.status === "done" ? `<button class="btn sm" data-pr="${b.no}">${b.printed ? "In lại" : "In tem"}</button>${b.user ? ` <button class="btn sm" data-ro="${b.no}">Mở lại</button>` : ""}` : ""}</td></tr>`).join("") + (bs.length > 200 ? `<tr><td colspan="8" class="muted">Còn ${bs.length - 200} thùng, tìm theo số thùng hoặc SKU để xem.</td></tr>` : "") || `<tr><td colspan="8" class="muted">Không có thùng nào.</td></tr>`;
   pTime();
-  for (const b of $("jBox").querySelectorAll("[data-pr]")) b.onclick = () => printBoxes([+b.dataset.pr]).catch(e => st("jP", e.message, "err"));
+  for (const b of $("jBox").querySelectorAll("[data-pr]")) b.onclick = async () => { const n = +b.dataset.pr; b.disabled = true; try { if (T.R.run){ await op({ type:"reprint", box:n }); T.kick(); st("jSt", `Đang in tem thùng ${n}.`, "ok"); } else await printBoxes([n]); } catch(e){ st("jSt", "Chưa in được: " + e.message, "err"); } if (b.isConnected) b.disabled = false; };   // máy này đang in tem thì ra thẳng máy in, không thì tải PDF
   for (const b of $("jBox").querySelectorAll("[data-ro]")) b.onclick = async () => { const n = +b.dataset.ro, why = prompt(`Mở lại thùng ${n} cho ${name(Q.S.boxes.get(n).user)} sửa. Lý do?`); if (why == null) return; try { await op({ type:"reopen", box:n, note:why }); st("jSt", `Đã mở lại thùng ${n}. Sửa xong đóng lại thì tem mới tự in, nhớ bóc tem cũ.`, "ok"); } catch(e){ st("jSt", "Chưa mở lại được: " + e.message, "err"); } };
 }
 async function printBoxes(nos){
-  if (!nos.length) return; const [w, h] = $("jSize").value.split("x").map(Number), J = Q.job, O = { cust:J.cust, custN:J.custN, total:null, code:n => D.boxCode(J, n) };
-  st("jP", "Đang tạo PDF…"); const pages = nos.flatMap(n => { const b = Q.S.boxes.get(n); return N.labelPages(O, { n, pcs:b.total, items:D.boxItems(Q.S, b).map(x => ({ sku:x.sku, qty:x.qty })), who: b.user ? `${name(b.user)} · ${hm(b.closed)}` : "" }, w, h, true); });
-  const blob = await N.makePdf(pages, 16, "Tem thung " + J.ord, (i, n) => st("jP", `Đang tạo PDF… ${i}/${n}`)); N.download(blob, `Tem_${J.ord}_${nos.length === 1 ? "thung_" + nos[0] : nos.length + "_thung"}.pdf`);
-  await op({ type:"print", boxes:nos }); st("jP", `Đã tải tem của ${nos.length} thùng (${pages.length} trang).`, "ok");
+  if (!nos.length) return; const [w, h] = sizeOf(), J = Q.job, O = { cust:J.cust, custN:J.custN, total:null, code:n => D.boxCode(J, n) };
+  st("jSt", "Đang tạo PDF…"); const pages = nos.flatMap(n => { const b = Q.S.boxes.get(n); return N.labelPages(O, { n, pcs:b.total, items:D.boxItems(Q.S, b).map(x => ({ sku:x.sku, qty:x.qty })), who: b.user ? `${name(b.user)} · ${hm(b.closed)}` : "" }, w, h, true); });
+  const blob = await N.makePdf(pages, 16, "Tem thung " + J.ord, (i, n) => st("jSt", `Đang tạo PDF… ${i}/${n}`)); N.download(blob, `Tem_${J.ord}_${nos.length === 1 ? "thung_" + nos[0] : nos.length + "_thung"}.pdf`);
+  await op({ type:"print", boxes:nos }); st("jSt", `Đã tải tem của ${nos.length} thùng (${pages.length} trang).`, "ok");
 }
 /* Tem số thùng: số thật to + mã vạch cùng mã với tem chi tiết */
 function numPage(no, W, H){
@@ -296,6 +363,6 @@ async function excel(btn){
   await window.KhoExport.save(`Dong_thung_${J.ord}.xlsx`, [{ name:"Theo thùng", rows:A, cols:[10, 32, 18, 11, 13, 30, 22, 14], layout:t(A.length - 1) }, { name:"Chưa lấy", rows:B, cols:[28, 18, 11, 11, 11], layout:t(B.length - 1) }, { name:"Đếm lệch", rows:C, cols:[28, 18, 11, 11, 11, 26], layout:t(C.length - 1) }, { name:"Thời gian", rows:G, cols:[26, 15, 12, 10, 22, 20, 12, 26, 14], layout:t(G.length - 1) }], $("jSt"), btn);
 }
 
-let begun = false; const begin = async () => { if (begun || document.getElementById("app").dataset.tab !== "dong") return; begun = true; if (!Q.token) return vLogin(); try { await home(); } catch(e){ if (e.status !== 401){ V.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; begun = false; } } };
+let begun = false; const begin = async () => { if (begun || document.getElementById("app").dataset.tab !== "dong") return; begun = true; if (!Q.token) return vLogin(); try { await enter(); } catch(e){ if (e.status !== 401){ V.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; begun = false; } } };
 new MutationObserver(begin).observe(document.getElementById("app"), { attributes:true, attributeFilter:["data-tab"] }); begin();
 })();

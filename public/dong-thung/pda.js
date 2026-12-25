@@ -77,6 +77,7 @@ var mybox = function () { var r = null; if (S) S.boxes.forEach(function (b) { if
 var lineOf = function (id) { return S.lines.get(id); };
 var openLayer = null, scanAt = 0;
 function got(raw) {
+  var cd = D.cardOf(raw); if (cd) return card(cd);
   if (!token) return pinType(raw);
   if (!job || !S || opening) return;
   var c = D.clean(raw);
@@ -164,10 +165,10 @@ function alertBox(t, m) { err(t, m); }
 var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.style.background = bad ? "#b3261e" : ""; e.hidden = false; clearTimeout(tt); tt = setTimeout(function () { e.hidden = true; }, 1800); }
 
 /* ---------- Đăng nhập ---------- */
-var L = { users: null, setup: false, pick: null, pin: "", msg: "", wait: false };
-function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, nhập lại mã PIN"; L.pick = me ? me.id : null; job = null; S = null; closeLayer(); who(); }
-function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users.filter(function (u) { return u.role === "nv"; }); drawLogin(); }).catch(function () { L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
-function pinType(raw) { var c = D.clean(raw); if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
+var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
+function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); }
+function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users.filter(function (u) { return u.role === "nv"; }); if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
+function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
   if (L.wait) return;
   if (queue.length && queue[0].by !== L.pick) { L.pin = ""; L.msg = "Máy này còn " + queue.length + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Người đó đăng nhập lại để gửi đã."; return drawLogin(); }
@@ -175,16 +176,35 @@ function doLogin() {
   call("login", { user: L.pick, pin: L.pin }).then(function (j) { L.wait = false; L.pin = ""; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); sound(true); return start(); })
     .catch(function (e) { L.wait = false; L.pin = ""; L.msg = e.offline ? "Không có mạng" : e.message; sound(false); drawLogin(); });
 }
-function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var t = token; call("logout", {}).catch(function () {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; job = null; S = null; who(); }); }
+/* Vào bằng thẻ: đang có người khác trong máy thì gửi hết số của người đó rồi mới đổi */
+function bye(t) { if (t) fetch(API + "logout", { method: "POST", headers: { "content-type": "application/json", "x-pack-token": t }, body: "{}" }).catch(function () {}); }
+function card(code) {
+  if (L.wait || opening) return;
+  if (token && item && qty !== "" && S) return err("Chưa bỏ vào thùng", lineOf(item).sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi đổi người.");
+  L.wait = true; L.msg = ""; closeLayer(); if (!token) drawLogin(); else if (!S) $("view").innerHTML = "<div class='body'><p class='mu'>Đang vào…</p></div>";
+  var fail = function (t, m) { L.wait = false; if (token && S) return err(t, m); sound(false); L.msg = m; if (token) return start().then(function () { err(t, m); }); drawLogin(); };
+  (token && queue.length ? flush() : Promise.resolve()).then(function () { return call("scan", { code: code }); }).then(function (j) {
+    if (queue.length && queue[0].by !== j.me.id) { bye(j.token); return fail("Chưa đổi người được", "Máy này còn " + queue.length + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Chờ có mạng, hoặc người đó quét thẻ để gửi đã."); }
+    var same = token && S && me && me.id === j.me.id, old = token; L.wait = false; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); if (old !== token) bye(old); sound(true);
+    if (same) { toast("Đang là " + me.name + " rồi"); return draw(); }
+    L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; cur = null; item = null; qty = ""; counted = 0; showBox = false; summary = null; return start();
+  }).catch(function (e) { fail("Chưa vào được", e.offline ? "Không có mạng, tới chỗ có wifi rồi quét lại thẻ." : e.message); });
+}
+function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var t = token; call("logout", {}).catch(function () {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); }); }
 function drawLogin() {
   if (token) return;
+  if (L.mode === "card") {
+    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;padding:64px 10px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
+    $("pn").onclick = function () { L.mode = "pin"; L.msg = ""; drawLogin(); }; return;
+  }
   var h = "<div class='body'><h1>Đóng thùng</h1>";
   if (!L.users) h += "<p class='mu'>" + (L.msg || "Đang tải…") + "</p>";
   else if (!L.users.length) h += "<p style='margin-top:12px'>Chưa có nhân viên nào. Quản lý thêm người ở trang Nhập xuất, tab Đóng thùng.</p>";
   else { h += "<p class='mu'>Chọn tên mình, rồi nhập mã PIN</p><div class='names'>" + L.users.map(function (u) { return L.pick && L.pick !== u.id ? "" : "<button data-u='" + esc(u.id) + "' class='" + (L.pick === u.id ? "on" : "") + "'>" + esc(u.name) + "</button>"; }).join("") + (L.pick ? "<button data-u=''>Chọn lại</button>" : "") + "</div>";
     if (L.pick) h += "<div class='inp" + (L.pin ? "" : " e") + "'>" + (L.pin ? L.pin.replace(/./g, "●") : "Mã PIN") + "</div>" + keys(); }
   if (L.msg && L.users) h += "<p style='color:#b3261e;font-weight:700;margin-top:10px'>" + esc(L.msg) + "</p>";
-  $("view").innerHTML = h + "</div>" + (L.pick ? "<div class='foot'><button class='btn pk' id='go'" + (L.wait ? " disabled" : "") + ">" + (L.wait ? "Đang vào…" : "Vào làm") + "</button></div>" : "");
+  $("view").innerHTML = h + "</div>" + (L.pick ? "<div class='foot'><button class='btn pk' id='go'" + (L.wait ? " disabled" : "") + ">" + (L.wait ? "Đang vào…" : "Vào làm") + "</button></div>" : "<div class='foot'><button class='btn' id='cd'>Quay lại quét thẻ</button></div>");
+  if ($("cd")) $("cd").onclick = function () { L.mode = "card"; L.msg = ""; drawLogin(); };
   each("[data-u]", function (b) { b.onclick = function () { L.pick = b.dataset.u || null; L.pin = ""; L.msg = ""; drawLogin(); }; });
   each("[data-k]", function (b) { b.onclick = function () { L.pin = b.dataset.k === "⌫" ? L.pin.slice(0, -1) : b.dataset.k === "C" ? "" : (L.pin + b.dataset.k).slice(0, 6); L.msg = ""; drawLogin(); }; });
   if ($("go")) $("go").onclick = function () { if (L.pin.length >= 4) doLogin(); };
@@ -267,5 +287,10 @@ function typeBox() {
     Array.prototype.forEach.call($("layer").querySelectorAll("[data-k]"), function (x) { x.onclick = function () { v = x.dataset.k === "⌫" ? v.slice(0, -1) : x.dataset.k === "C" ? "" : (v + x.dataset.k).replace(/^0+/, "").slice(0, 5); show(); }; }); };
   show();
 }
-focus(); if (token && me) start(); else who();
+/* Mở trang bằng thẻ: lấy mã rồi xóa khỏi thanh địa chỉ. Trang đang mở sẵn mà quét bằng camera thì trình duyệt chỉ đổi phần sau dấu #. */
+function fromLink() { var c = D.cardOf(location.hash); if (location.hash) try { history.replaceState(null, "", location.pathname); } catch (_) {} return c; }
+window.addEventListener("hashchange", function () { var c = fromLink(); if (c) card(c); });
+/* Quét bằng camera có thể mở thêm trang mới: trang cũ thấy đổi người thì tự tải lại, không giữ người cũ */
+window.addEventListener("storage", function (e) { if (e.key !== "dt-token") return; var t = null; try { t = e.newValue ? JSON.parse(e.newValue) : null; } catch (_) {} if (t !== token) location.reload(); });
+focus(); var first = fromLink(); if (first) { if (!token) who(); card(first); } else if (token && me) start(); else who();
 })();

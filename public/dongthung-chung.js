@@ -18,8 +18,8 @@ function fold(lines, evs) {
     else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; b.items.delete(e.ref); b.total += e.qty; if (l) l.got += e.qty; if (b.reopened) S.log.push(e); }
     else if (e.type === "close") { if (b) { b.status = "done"; b.closed = e.at; b.closedBy = e.user; } }
     else if (e.type === "reopen") { if (b) { b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
-    else if (e.type === "print") { if (b) { b.printed = true; b.printedAt = e.at; } }
-    else if (e.type === "reprint") { if (b) b.printed = false; }
+    else if (e.type === "print") { if (b) { b.printed = true; b.asked = false; b.printedAt = e.at; } }
+    else if (e.type === "reprint") { if (b) { b.printed = false; b.asked = true; } }
     else if (e.type === "short") { if (l) l.short = { user: e.user, at: e.at }; }
     else if (e.type === "unshort") { if (l) l.short = null; }
     else if (e.type === "issue") { var n = {}; try { n = JSON.parse(e.note); } catch (_) {} S.issues.set(e.uid, { uid: e.uid, user: e.user, at: e.at, loc: n.loc, code: n.code, settled: null }); }
@@ -35,6 +35,8 @@ function boxItems(S, b) {
   b.items.forEach(function (it) { var l = S.lines.get(it.line); if (!l) return; var x = m.get(l.sku); if (!x) m.set(l.sku, x = { sku: l.sku, qty: 0, locs: [] }); x.qty += it.qty; if (x.locs.indexOf(l.loc) < 0) x.locs.push(l.loc); });
   return Array.from(m.values());
 }
+/* Mã trên thẻ nhân viên: địa chỉ trang kèm #THE-<mã>, camera quét thì mở trang, máy quét trong trang thì đăng nhập */
+var cardOf = function (raw) { var m = /THE-(\d{20})\s*$/i.exec(String(raw == null ? "" : raw)); return m ? m[1] : null; };
 var boxCode = function (job, no) { return job.cust + "-" + job.ord + "-" + no; };
 
 /* Bộ nhận mã: trả {kind:"box"|"loc"|"sku"|"otherbox"|"unknown", ...} */
@@ -60,5 +62,5 @@ function scanner(job, lines) {
     return { kind: "unknown", code: c };
   };
 }
-root.DT = { clean: clean, flat: flat, shelves: shelves, fold: fold, isDone: isDone, left: left, boxItems: boxItems, boxCode: boxCode, scanner: scanner };
+root.DT = { clean: clean, flat: flat, shelves: shelves, fold: fold, isDone: isDone, left: left, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
 })(typeof window === "undefined" ? globalThis : window);
