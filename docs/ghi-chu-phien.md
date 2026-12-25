@@ -891,3 +891,14 @@
 - Chỉ sửa public/app/index.html, không đăng lại functions, không sửa dữ liệu trên web. Thêm tab mới thì chỉ cần thêm nút .tab trong #tabNav như trước.
 - Đã thử màn 390, 360, 320 ở cả 3 khu, sáng và tối: 65 mục đạt; thẻ QR 42, trạm in 40 vẫn đạt.
 - Còn dở như mục trước: chưa thử PDA/máy in/.bat thật; đợt "Xuất kho 24/12/2026" cần sửa số thùng tiếp theo thành 158.
+
+## 25/12/2026 — Mọi loại nghỉ đều trừ công (commit "Lỗi nghỉ: mọi loại nghỉ đều trừ công", gộp ở f0c94d5)
+- **QUY TẮC** (người dùng dặn): "nghỉ là trừ công hết". Trước đây chỉ "nghỉ đột xuất" mới trừ.
+- Code (public/app/index.html): `absKind`, `absCut`, `absHours`, `absMap` ở khối script đầu, dùng chung cho Lịch công, Lỗi, Đóng góp, cả 3 trang.
+  - Tên lỗi bắt đầu bằng "nghỉ…" (nghỉ ốm, nghỉ phép, nghỉ không theo lịch…) → công 0. Có "nửa ngày" → còn 4h.
+  - "đổi lịch", nghỉ trưa quá giờ, đi muộn: không trừ. Xóa lỗi thì trả lại công (hoursBefore).
+  - Lịch công ghi nửa ngày (≤ 5,25h) sau khi đã có lỗi nghỉ (không phải đột xuất) thì giữ, vì hôm đó có làm một buổi.
+- Hiển thị đổi theo: hn2 Ngô Thị Dung 14/12 8→0h, Đinh Bích Ngọc 20/12 8→4h. hn1 và nx không đổi.
+- Dữ liệu sửa trực tiếp: hn2 Đinh Bích Ngọc 09/12 4→0h (nghỉ ốm, không có sản lượng; bản sao: scratchpad hs2/bichngoc09_before.json).
+- Chờ người dùng: hn2 Nguyễn Thảo Anh 07/12 ghi nghỉ ốm nhưng file có nhặt 133 đơn buổi sáng, đang giữ 4h.
+- Người dùng gửi nhật ký vận hành đơn BEST 18–24/12 (33.251 đơn), chỉ phân tích trong chat. File không có số SKU; số lần "Lấy hàng" của một đơn gần bằng số dòng hàng.
