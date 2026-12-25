@@ -1098,3 +1098,11 @@
 - Cách tính (suy ra từ nhật ký, người dùng chưa xác nhận): Phương Thảo tính cả ngày ở M2; Huyền Trang nhặt đến 14h rồi đóng 635 đơn, tính ở M4 vì Thanh Tâm đóng đơn cuối lúc 13:56. Quang Thắng nghỉ ốm 20/12, nhật ký không có đơn nào.
 - Báo cáo và biểu đồ đã tính lại. Đóng máy: Tố Như 192 đơn/giờ (nhất), Thu Hà 165; mức chung 142. Đóng bàn: Thùy Dương 106, quy đổi 132 (nhất); mức chung 75, quy đổi 88. Đơn chưa vào bảng còn 1.181 (trước 5.518).
 - Lịch tuần `w20261214` trên web ngày 20/12 vẫn trống vị trí. Chưa điền, chờ người dùng cho phép. Lịch web ghi Quyết nghỉ 20/12 nhưng sơ đồ có Quyết ở Đơn bộ.
+
+## 25/12/2026 17:06 — PDA: quét mã thùng đã đóng (commit 5212c79, đã lên web, người dùng cho đẩy đúng phần này)
+- Quét tem thùng đã đóng thì hiện hàng trong thùng và 2 nút: Thêm / bớt hàng (mở lại thùng, chỉ thùng mình đóng), Nhập kích thước (thùng vẫn đóng, lưu xong quét thùng tiếp). Bớt hàng gõ được số cái lấy ra. Nút không dùng được thì ẩn và ghi lý do.
+- Kích thước: thùng chưa có (kể cả thùng cũ) thì nhân viên nào cũng nhập được; có rồi thì chỉ người đóng hoặc quản lý sửa. "Lưu và in tem" in được cả thùng cũ.
+- Người dùng dặn: chọn thùng bằng QUÉT MÃ, không làm nút gõ số thùng (đã bỏ). Thùng cũ không quét được thì quản lý in tem ở Các thùng › PDF tem thùng cũ.
+- Máy chủ: op void thêm keep (số để lại, ghi thêm dòng put uid.1 trong cùng giao dịch), op dim cho nhân viên và thêm print (ghi reprint uid.1 + pack_prt). Số bản PDA (UI) = 6. Đăng lại functions: deployment e187d668 (bản trước b8ebb994; quay lại bản đó thì phải trả cả public/dong-thung/ về bản trước, vì trang mới bớt hàng cần keep).
+- Đã thử trên máy chủ thử (gồm mất mạng, hai người nhập cùng thùng). Chưa thử trên PDA thật. Không sửa dữ liệu trên web. Bản nháp kiểm kho khi khôi phục phải tăng UI lên 7.
+- Đang chờ người dùng: gộp thùng ít hàng (mới có hình vẽ, chưa làm). Lúc 16:55 có 19 thùng dưới 20 cái: 15 thùng cũ, 4 thùng mới.
