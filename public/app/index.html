@@ -984,6 +984,19 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 </div>
 
 <script>
+/* ---------- Lỗi "nghỉ…" → trừ công ----------
+   "nghỉ đột xuất", "nghỉ ốm", "nghỉ không theo lịch"… → công ngày đó = 0; "nghỉ … nửa ngày" → còn 4 giờ. "đổi lịch" và nghỉ giữa ca (nghỉ trưa quá giờ) không trừ. */
+window.absKind = t => { const x = String(t||"").normalize("NFC").toLowerCase().replace(/\s+/g," ").trim();
+  if (/nghỉ đột xuất/.test(x)) return /nửa (ngày|buổi)/.test(x) ? "half" : "dx";
+  if (!/^nghỉ( |$)/.test(x) || /đổi lịch|giữa ca|trưa|giải lao|quá giờ/.test(x)) return "";
+  return /nửa (ngày|buổi)|^nghỉ (sáng|chiều)/.test(x) ? "half" : "full"; };
+/* giờ còn lại lúc ghi lỗi */
+window.absCut = (kind, h) => kind==="half" ? (Number(h)>5.25 ? 4 : h) : 0;
+/* giờ hiển thị: Lịch công ghi lại sau khi đã có lỗi. Lỗi nghỉ (không phải đột xuất) mà Lịch công ghi nửa ngày thì giữ: hôm đó có làm một buổi */
+window.absHours = (kind, h) => { h = Number(h)||0; return kind==="dx" ? 0 : kind==="half" ? (h>5.25 ? 4 : h) : kind==="full" ? (h>5.25 ? 0 : h) : h; };
+window.absMap = (rows, key) => { const m = new Map(), w = { dx:3, full:2, half:1 };
+  for (const v of rows){ const k = absKind(v.error); if (!k || !((Number(v.count)||1)>0)) continue; const id = key(v.name)+"|"+v.date; if ((w[m.get(id)]||0) < w[k]) m.set(id, k); } return m; };
+
 /* ================= Ô chọn từ danh sách (tên nhân viên, lỗi, bộ phận, vị trí…) =================
    Trình duyệt chỉ gợi ý những mục khớp với chữ đang có, nên ô đã chọn sẵn thì không hiện tên khác.
    Bấm vào ô đang có một mục trong danh sách → tạm để trống (chữ cũ hiện mờ) để danh sách hiện đủ.
@@ -1108,14 +1121,13 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 
 const now = new Date();
 const S = { y: now.getFullYear(), m: now.getMonth(), view: "cal", date: null,
-  byDate: new Map(), raw: new Map(), absent: new Set(), unsubAbs: null, db: null, col: null, unsub: null, canWrite: true, images: [], preview: [], editing: null, confirmDel: null };
+  byDate: new Map(), raw: new Map(), absent: new Map(), unsubAbs: null, db: null, col: null, unsub: null, canWrite: true, images: [], preview: [], editing: null, confirmDel: null };
 
-/* nghỉ đột xuất (ghi ở tab Lỗi nhân viên) → ngày đó của người đó không tính giờ, không tính công */
-const isAbsentErr = t => /nghỉ\s*đột\s*xuất/.test(String(t||"").normalize("NFC").toLowerCase());
+/* lỗi "nghỉ…" (ghi ở tab Lỗi nhân viên) → ngày đó của người đó bị trừ công (absKind, absHours) */
 const nameKey = n => String(n||"").normalize("NFC").toLowerCase().replace(/\s+tv$/,"").replace(/\s+/g," ").trim();
 function applyAbsent(){
   const map = new Map();
-  for (const [d, rows] of S.raw) map.set(d, rows.map(r => S.absent.has(nameKey(r.name)+"|"+d) ? { ...r, hours:0, ot:0, absent:true } : r));
+  for (const [d, rows] of S.raw) map.set(d, rows.map(r => { const k = S.absent.get(nameKey(r.name)+"|"+d); if (!k) return r; const h = absHours(k, r.hours); return { ...r, hours:h, ot: h>0 ? r.ot : 0, absent:k }; }));
   S.byDate = map; render();
 }
 /* ngày công: làm nửa ngày (sáng hoặc chiều, tối đa 5,25 giờ) = 0,5 công; nghỉ (0 giờ) = 0 */
@@ -1132,11 +1144,11 @@ function notice(msg){ const n=$("notice"); n.hidden=!msg; n.textContent=msg||"";
 function subscribeMonth(){
   if (S.unsub) { S.unsub(); S.unsub = null; }
   if (S.unsubAbs) { S.unsubAbs(); S.unsubAbs = null; }
-  S.byDate = new Map(); S.raw = new Map(); S.absent = new Set(); render();
+  S.byDate = new Map(); S.raw = new Map(); S.absent = new Map(); render();
   if (!S.col) return;
   const start = iso(S.y,S.m,1), end = iso(S.y,S.m,new Date(S.y,S.m+1,0).getDate());
   S.unsubAbs = S.db.collection("loi").where("date",">=",start).where("date","<=",end).onSnapshot(snap => {
-    S.absent = new Set(snap.docs.map(d=>d.data()||{}).filter(v=>isAbsentErr(v.error) && (Number(v.count)||1)>0).map(v=>nameKey(v.name)+"|"+v.date)); applyAbsent(); }, ()=>{});
+    S.absent = absMap(snap.docs.map(d=>d.data()||{}), nameKey); applyAbsent(); }, ()=>{});
   S.unsub = S.col.where("date",">=",start).where("date","<=",end).onSnapshot(snap => {
     const map = new Map();
     for (const d of snap.docs){ const v = d.data(); if (!v || !v.date) continue;
@@ -1214,7 +1226,7 @@ function renderDay(){
     const del = S.confirmDel === r.id
       ? `<span class="confirm">Xóa?<button class="btn sm danger" data-act="dyes">Xóa</button><button class="btn sm ghost" data-act="dno">Không</button></span>`
       : `<button class="btn sm ghost" data-act="edit" ${ro?"disabled":""}>Sửa</button><button class="btn sm ghost danger" data-act="del" ${ro?"disabled":""}>Xóa</button>`;
-    return `<tr data-id="${r.id}"><td>${esc(r.name)}${r.absent?` <span class="pill" title="Có lỗi nghỉ đột xuất ngày này nên không tính giờ, không tính công">nghỉ đột xuất</span>`:""}</td><td class="r num"><b>${fmtH(r.hours)}</b></td>
+    return `<tr data-id="${r.id}"><td>${esc(r.name)}${r.absent?` <span class="pill" title="Có lỗi nghỉ ngày này nên bị trừ công">${r.absent==="dx"?"nghỉ đột xuất":r.absent==="half"?"nghỉ nửa ngày":"nghỉ"}</span>`:""}</td><td class="r num"><b>${fmtH(r.hours)}</b></td>
       <td class="r num">${r.ot?`<span class="pill" title="${esc(r.otNote||"Tăng ca")}">+${fmtH(r.ot)}h</span>`:"<span class='muted'>—</span>"}</td>
       <td>${r.posAM?`<span class="pill am">${esc(r.posAM)}</span>`:"<span class='muted'>—</span>"}</td>
       <td>${r.posPM?`<span class="pill pm">${esc(r.posPM)}</span>`:"<span class='muted'>—</span>"}</td>
@@ -2940,7 +2952,7 @@ $("eDays").addEventListener("submit", async e => {
     }
     else if (snap.exists) await ref.update({ count: (Number(snap.data().count)||0) + count, updatedAt: new Date().toISOString() });   // cùng người, cùng lỗi, cùng ngày → cộng dồn
     else await ref.set({ date, name, error, count, createdAt: new Date().toISOString() });
-    if (isAbsent(error)) await absentOn(date, name);
+    if (isAbsent(error)) await absentOn(date, name, error);
     await rememberType(error); saved(null);
     keep[date] = { who:name, err:"", cnt:"1", ord:[] }; const nf = document.querySelector(`.eday[data-d="${date}"] form`); if (nf){ nf.elements.who.value = name; nf.elements.err.value = ""; nf.elements.cnt.value = 1; setOrds(nf, []); syncOrd(nf); nf.elements.err.focus(); }
   } catch(err){ saved(err); }
@@ -2953,7 +2965,7 @@ async function saveEdit(date, name, error, orders, count){
   const old = E.week.find(x=>x.id===E.editing.id); if (!old) return;
   const now = new Date().toISOString(), nid = keyId(date, name, error);
   if (old.orders.length && isPickPack(old.error)) await scRemoveFrom(date, old.name, old.orders);
-  if (isAbsent(old.error) && !(isAbsent(error) && old.name===name)) await absentOff(date, old.name);
+  if (isAbsent(old.error) && !(absKind(old.error)===absKind(error) && old.name===name)) await absentOff(date, old.name);
   const oref = E.col.doc(old.id), ov = (await oref.get()).data() || {};
   if (nid===old.id){ const v = { ...ov, date, name, error, count, updatedAt: now }; if (orders.length) v.orders = orders; else delete v.orders; await oref.set(v); }
   else {
@@ -2965,7 +2977,7 @@ async function saveEdit(date, name, error, orders, count){
     await oref.delete();
   }
   if (orders.length && isPickPack(error)) await scAddFrom(date, name, error, orders);
-  if (isAbsent(error)) await absentOn(date, name);
+  if (isAbsent(error)) await absentOn(date, name, error);
 }
 $("eDays").addEventListener("click", e => {
   const b = e.target.closest('[data-act="ed"],[data-act="cancel"]'); if (!b) return;
@@ -3110,14 +3122,14 @@ async function scRemoveFrom(date, name, codes){
     if (!ns.length && !filled) await ref.delete(); else await ref.update({ staff: ns.join(", "), updatedAt: new Date().toISOString() });
   }
 }
-/* ---------- Nghỉ đột xuất → ngày đó không tính giờ bên Lịch công ---------- */
-const isAbsent = t => /nghỉ\s*đột\s*xuất/.test(String(t||"").normalize("NFC").toLowerCase());
+/* ---------- Lỗi nghỉ → trừ công ngày đó bên Lịch công ---------- */
+const isAbsent = t => !!absKind(t);
 const ccId = (name, date) => { const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D")
   .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48) || "nv"; return `${base}-${hash(name)}_${date.replace(/-/g,"")}`; };
-async function absentOn(date, name){
+async function absentOn(date, name, error){
   if (!E.db) return; const ref = E.db.collection("chamcong").doc(ccId(name, date)), snap = await ref.get(), now = new Date().toISOString();
   if (snap.exists){ const v = snap.data()||{}; if (v.absent) return;
-    await ref.update({ hours: 0, absent: true, hoursBefore: v.hours ?? null, updatedAt: now }); }
+    await ref.update({ hours: absCut(absKind(error), v.hours), absent: true, hoursBefore: v.hours ?? null, updatedAt: now }); }
 }   // ngày chưa có giờ trên Lịch công thì không cần ghi gì
 async function absentOff(date, name){
   if (!E.db) return; const ref = E.db.collection("chamcong").doc(ccId(name, date)), snap = await ref.get(); if (!snap.exists) return;
@@ -3262,7 +3274,7 @@ function otRule(from, to, shift, hours, off, base){
   return otFields(from || hm(toMin(to) - Math.round(hours*60)), to || hm(toMin(from) + Math.round(hours*60)), shift, hours, off); }
 
 const H = { monday: mondayOf(new Date()), db:null, col:null, week:[], range:[], cong:[], depts:[], roster:[], congNames:[], weekNames:[],
-  from:null, to:null, unsubWeek:null, unsubRange:null, unsubCong:null, unsubWk:null, unsubAbs:null, absent:new Set(), unsubNames:[], busy:false, editDept:null, editVal:null,
+  from:null, to:null, unsubWeek:null, unsubRange:null, unsubCong:null, unsubWk:null, unsubAbs:null, absent:new Map(), unsubNames:[], busy:false, editDept:null, editVal:null,
   weekStaff:[], wkMap:new Map(), congMap:new Map(), gy:[], unsubGy:null, gyEdit:null };
 const days = () => Array.from({length:7},(_,i)=>{ const d = new Date(H.monday); d.setDate(d.getDate()+i); return d; });
 const fromIso = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
@@ -3275,7 +3287,8 @@ const shiftOf = (name, iso) => staffOf(name, iso)?.shift || "";
 const congHours = (name, iso) => { const v = H.congMap.get(name+"|"+iso); return v!=null && v>0 ? v : null; };
 /* giờ làm trong ngày: giờ trên Lịch công nếu có → theo lịch tuần (nghỉ cả ngày 0; nghỉ chiều = làm sáng từ giờ vào ca đến 12:00: Ca 1 4,75 · HC 4,25 · Ca 2 3,25; nghỉ sáng = làm 13:00–18:30 = 5,25) → mặc định 8 */
 const absKey = n => String(n||"").normalize("NFC").toLowerCase().replace(/\s+tv$/,"").replace(/\s+/g," ").trim();
-function baseHours(name, iso){ if (H.absent.has(absKey(name)+"|"+iso)) return 0;   // nghỉ đột xuất (tab Lỗi) → không tính giờ
+function baseHours(name, iso){ const k = H.absent.get(absKey(name)+"|"+iso), h = k==="dx" || (k && H.congMap.get(name+"|"+iso)===0) ? 0 : baseHours0(name, iso); return k ? absHours(k, h) : h; }   // lỗi nghỉ (tab Lỗi) → trừ công
+function baseHours0(name, iso){
   const c = congHours(name, iso); if (c!=null) return c;
   const p = staffOf(name, iso); if (p){ const o = p.offs?.[iso]; if (o==="full") return 0; if (o==="am") return 5.25;
     if (o==="pm") return p.shift==="Ca 1" ? 4.75 : p.shift==="Ca 2" ? 3.25 : 4.25; return 8; } return 8; }
@@ -3611,7 +3624,7 @@ function subscribeRange(){
   H.unsubGy = H.db.collection("gopy").where("date",">=",H.from).where("date","<=",H.to).onSnapshot(s => {
     H.gy = s.docs.map(d=>{ const v = d.data()||{}; return { id:d.id, date:String(v.date||""), name:String(v.name||"").trim(), content:String(v.content||"").trim() }; }).filter(g=>g.date && g.name && g.content); renderGy(); }, ()=>{});
   H.unsubAbs = H.db.collection("loi").where("date",">=",H.from).where("date","<=",H.to).onSnapshot(s => {
-    H.absent = new Set(s.docs.map(d=>d.data()||{}).filter(v=>/nghỉ\s*đột\s*xuất/.test(String(v.error||"").normalize("NFC").toLowerCase())).map(v=>absKey(v.name)+"|"+v.date)); renderSummary(); renderWeek(); }, ()=>{});
+    H.absent = absMap(s.docs.map(d=>d.data()||{}), absKey); renderSummary(); renderWeek(); }, ()=>{});
   H.unsubCong = H.db.collection("chamcong").where("date",">=",H.from).where("date","<=",H.to).onSnapshot(s => {
     H.cong = s.docs.map(d=>{ const v = d.data()||{}; return { name:stripTV(v.name), date:String(v.date||""), hours:Number(v.hours)||0 }; }).filter(r=>r.name);
     H.congMap = new Map(H.cong.map(r=>[r.name+"|"+r.date, r.hours])); renderSummary(); renderWeek(); }, ()=>{});
