@@ -356,9 +356,10 @@ async function giveTick(){
 }
 /* Chia đều số cái, mỗi người một đoạn SKU liền nhau. Mã đã nhặt dở thì giữ nguyên người */
 async function splitAll(){
-  const us = staff().filter(u => !Q.split || Q.split.has(u.id)), ks = allSkus().filter(k => !k.done && !k.got && !k.extra); if (!us.length) return st("aS", "Chọn ít nhất một người để chia.", "err"); if (!ks.length) return st("aS", "Không còn mã nào chưa nhặt để chia.", "err");
+  const us = staff().filter(u => !Q.split || Q.split.has(u.id)), all = allSkus().filter(k => !k.done), ks = all.filter(k => !k.got && !k.extra); if (!us.length) return st("aS", "Chọn ít nhất một người để chia.", "err"); if (!ks.length) return st("aS", "Không còn mã nào chưa nhặt để chia.", "err");
   if (ks.some(k => ownOf(k.sku).length) && !confirm(`Chia lại ${ks.length} mã chưa nhặt cho ${us.length} người? Phân công cũ của các mã này sẽ thay bằng cách chia mới.`)) return;
-  const tot = ks.reduce((a, k) => a + k.left, 0), own = {}; let c = 0; for (const k of ks){ own[k.sku] = [us[Math.min(us.length - 1, Math.floor((c + k.left / 2) / tot * us.length))].id]; c += k.left; }
+  const tot = ks.reduce((a, k) => a + k.left, 0), own = {}; let c = 0; for (const k of all) if (!ks.includes(k) && !ownOf(k.sku).length){ const b = [...k.by].filter(id => Q.users.some(u => u.id === id && u.active && u.role === "nv")); if (b.length) own[k.sku] = b; }   // mã nhặt dở chưa phân thì để người đang nhặt làm tiếp
+  for (const k of ks){ own[k.sku] = [us[Math.min(us.length - 1, Math.floor((c + k.left / 2) / tot * us.length))].id]; c += k.left; }
   await saveOwn(own, `Đã chia ${nf(ks.length)} mã cho ${us.length} người. PDA tự cập nhật trong nửa phút.`);
 }
 function pOwn(){
@@ -385,8 +386,8 @@ const boxesDone = () => [...Q.S.boxes.values()].filter(b => b.status === "done")
 function paint(){
   if (!Q.job || !$("jStat")) return; const S = Q.S, J = Q.job, ls = [...S.lines.values()], ks = allSkus(), bs = [...S.boxes.values()], sys = ks.reduce((a, k) => a + k.need, 0), dn = boxesDone().filter(b => b.user), old = oldBoxes(), opn = bs.filter(b => b.status === "open"), sum = a => a.reduce((x, b) => x + b.total, 0);
   const lack = ks.filter(k => k.lack && k.left), ext = [...S.extras.values()].filter(x => !x.settled), rest = ks.reduce((a, k) => a + (k.done ? 0 : k.left), 0), nT = lack.reduce((a, k) => a + k.left, 0), nE = ext.reduce((a, x) => a + x.qty, 0);
-  const wait = waiting(), late = wait.some(b => Date.now() - Date.parse(b.closed) > 6e4), all = sum(dn), pc = sys ? Math.min(100, all / sys * 100) : 0, vol = dn.reduce((a, b) => a + D.cbm(b.dim), 0);
-  $("jStat").innerHTML = [[`${nf(all)} / ${nf(sys)}`, "cái đã đóng"], [nf(dn.length), "thùng xong"], [D.m3(vol), "khối"], [nf(opn.length), "đang đóng"], [nf(nT), "thiếu", nT], [nf(nE), "thừa chờ xử lý", nE], [nf(wait.length), "tem chờ in", late], ...(old.length ? [[nf(old.length), `thùng cũ, ${nf(sum(old))} cái`]] : [])].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join(""); $("jBar").style.width = pc + "%";
+  const wait = waiting(), late = wait.some(b => Date.now() - Date.parse(b.closed) > 6e4), all = sum(dn), pc = sys ? Math.min(100, all / sys * 100) : 0, vol = dn.reduce((a, b) => a + D.cbm(b.dim), 0), noDim = [...dn, ...old].filter(b => !b.dim).length;
+  $("jStat").innerHTML = [[`${nf(all)} / ${nf(sys)}`, "cái đã đóng"], [nf(dn.length), "thùng xong"], [D.m3(vol), "khối"], ...(noDim ? [[nf(noDim), "thùng thiếu kích thước"]] : []), [nf(opn.length), "đang đóng"], [nf(nT), "thiếu", nT], [nf(nE), "thừa chờ xử lý", nE], [nf(wait.length), "tem chờ in", late], ...(old.length ? [[nf(old.length), `thùng cũ, ${nf(sum(old))} cái`]] : [])].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join(""); $("jBar").style.width = pc + "%";
   const mo = J.status === "mo"; $("jDone").hidden = mo; $("jEnd").textContent = mo ? "Kết thúc" : "Mở lại đợt"; $("sEnT").textContent = mo ? (rest ? `Còn ${nf(rest)} cái chưa nhặt` : "Đã nhặt hết hàng") : "Đợt đã kết thúc, PDA không ghi thêm được";
   $("jPD").textContent = `⬇ PDF ${wait.length} tem đang chờ`; $("jPD").hidden = !wait.length; $("jPO").textContent = `⬇ PDF tem ${old.length} thùng cũ`; $("jPO").hidden = !old.length; $("sNoT").textContent = `Thùng mới đánh số từ ${J.start}${old.length ? `, thùng cũ tới ${old[old.length - 1].no}` : ""}`; const cn = Object.keys(J.codes || {}).length; $("sCdT").textContent = cn ? `Đã có ${nf(cn)} mã` : "Chỉ cần khi quét sản phẩm ra mã khác SKU. File có 2 cột: mã vạch và SKU";
   const gp = gaps(); $("jGap").hidden = !gp; $("jGap").textContent = `Số thùng không dùng, không phải thiếu thùng: ${gp}.`;

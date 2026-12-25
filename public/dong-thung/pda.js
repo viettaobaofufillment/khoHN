@@ -13,6 +13,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
+var UI = 2;          // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -58,7 +59,13 @@ function poll() {
   if (!token || !job || document.hidden) return Promise.resolve();
   return flush().then(function () { return token && job ? call("ev?job=" + job.id + "&after=" + seq) : null; }).then(function (j) { if (!j) return; take(j);
     if (j.status !== "mo") { job = null; return start(); }
+    if (renew(j.ui)) return;
     if (j.rev !== job.rev) return loadJob(job.id); refold(); draw(); }).catch(function (e) { if (e.status === 401) expired(); else draw(); });
+}
+/* Máy chủ đã có bản mới: tự tải lại lúc tay đang rảnh (không đếm dở, không nhập cỡ thùng, đã gửi hết), chờ 3 phút mới thử lại nếu vẫn ra trang cũ */
+function renew(v) {
+  if (!(v > UI) || queue.length || qty !== "" || size || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
+  LS.set("dt-re", Date.now()); location.reload(); return true;
 }
 setInterval(poll, 30000);
 setInterval(function () { if (queue.length || !net) poll(); }, 4000);
@@ -174,7 +181,7 @@ function startClose(b) {
 function saveSize() {
   var b = mybox(), d = size.d.map(Number), i = 0; while (i < 3 && d[i]) i++;
   if (i < 3) { if (!d[size.i]) { sound(false); return toast("Nhập đủ dài, rộng, cao", true); } size.i = i; return draw(); }
-  var go = function () { closeLayer(); push({ type: "close", box: b.no, n: b.total, d: d }); size = null; summary = b.no; sumAt = Date.now(); sound(true); if (sku && K().done) finish(); draw(); };
+  var go = function () { closeLayer(); push({ type: "close", box: b.no, n: b.total, d: d }); size = null; summary = b.no; sumAt = Date.now(); sound(true); if (sku && K().done) finish(); draw(); poll(); };
   if (d.some(function (x) { return x < 10 || x > 150; })) { sound(false); return ask("Kiểm lại kích thước", d.join(" × ") + " cm = " + D.m3(D.cbm(d)) + " khối.\nNhập theo cm, không phải mm.", "Đúng, lưu và in tem", go); }
   go();
 }
@@ -363,7 +370,7 @@ function vBox(b) {
 function vSummary(b) {
   var late = !b.printed && !queue.length && Date.now() - sumAt > 20000, k = sku ? K() : null, nx = k ? k.todo.map(lineOf).sort(cmp)[0] : null, my = myList().todo.length;
   var bd = (job.bands || []).filter(function (x) { return x.k === (sku && shared(sku) ? "s:" + sku : me.id); }).pop(), no = b.no + 1, sure = sku && !shared(sku) && !b.only && bd && no >= bd.a && no <= bd.b && !S.boxes.has(no);
-  return "<div class='body' data-v='sum'><p class='mu c' style='font-size:16px'>Đã đóng thùng số</p><div class='c' style='font-size:84px;font-weight:700;line-height:1.05;color:#5b49a8'>" + b.no + "</div><p class='c' style='font-weight:700'>" + nf(b.total) + " cái · " + D.dimText(b.dim) + " · " + D.m3(D.cbm(b.dim)) + " khối</p>" +
+  return "<div class='body' data-v='sum'><p class='mu c' style='font-size:16px'>Đã đóng thùng số</p><div class='c' style='font-size:84px;font-weight:700;line-height:1.05;color:#5b49a8'>" + b.no + "</div><p class='c' style='font-weight:700'>" + nf(b.total) + " cái" + (b.dim ? " · " + D.dimText(b.dim) + " · " + D.m3(D.cbm(b.dim)) + " khối" : "") + "</p>" +
     (late ? "<div class='res r' style='margin-top:12px'>Máy in chưa nhận tem " + b.no + "<br>Báo quản lý xem trạm in</div>" : "<div class='res k' style='margin-top:12px;font-size:20px'>Lấy tem " + b.no + " dán vào thùng</div>") +
     "<p class='mu c' style='margin:8px 0 4px'>" + (queue.length ? "Đang chờ mạng, có mạng lại là tem in ra" : b.printed ? "Đã gửi máy in. Muốn chắc thì quét tem vừa dán" : late ? "Thùng đã ghi xong, chỉ thiếu tem" : "Đang gửi máy in…") + "</p>" +
     (k ? "<div class='ok' style='margin-top:12px'><span class='mu'>SKU</span><b>" + esc(sku) + "</b></div><p class='c' style='font-size:19px'>Còn <b>" + nf(k.left) + "</b> cái" + (nx ? ", kệ tiếp<br><b style='white-space:nowrap'>" + esc(nx.loc) + "</b>" : "") + "</p>" : "") +
