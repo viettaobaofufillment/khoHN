@@ -1115,7 +1115,7 @@ window.KhoExport = (() => {
     wb.Workbook = { Names: sheets.flatMap((s, i) => s.print ? [{ Name:"_xlnm.Print_Titles", Sheet:i, Ref:`'${wb.SheetNames[i].replace(/'/g, "''")}'!$${s.layout.head[0] + 1}:$${s.layout.head[0] + 1}` }] : []) };
     const z = X.CFB.read(new Uint8Array(X.write(wb, { bookType:"xlsx", type:"array" })), { type:"array" });
     sheets.forEach((s, i) => { if (!s.print) return; const f = X.CFB.find(z, `/xl/worksheets/sheet${i + 1}.xml`); let t = new TextDecoder().decode(f.content);
-      t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => m + '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;C&amp;A · tờ &amp;P/&amp;N</oddFooter></headerFooter>');
+      t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => m + '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;C&amp;A · ' + (s.foot || 'tờ &amp;P/&amp;N') + '</oddFooter></headerFooter>');
       f.content = new TextEncoder().encode(t); f.size = f.content.length; });
     return new Uint8Array(X.CFB.write(z, { fileType:"zip", type:"array", compression:true }));
   }
