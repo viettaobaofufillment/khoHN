@@ -1196,3 +1196,11 @@
 - Không đổi functions, không sửa dữ liệu D1. Quay lại bản trước: trả app/index.html, dongthung.js, nhapxuat.js về commit d45914f.
 - Chưa mở, in thử bằng Excel hoặc WPS thật.
 - **NHÁP, chưa đẩy:** quét PDA để xếp xe (người dùng mới cho làm nháp). Sẽ phải đăng lại functions và tăng UI lên 11.
+
+## 26/12/2026 13:37 — Đã đẩy: quét PDA xếp xe và màn chọn việc Đóng thùng / Xếp xe (commit 40f99e3; functions 0ef057b8)
+- Người dùng dặn: xếp xe thì quét bằng PDA, quét sót vẫn tích tay, xe đã xuất không hiện, quét thẻ xong phải chọn Đóng thùng hoặc Xếp xe và "2 cái cần tách ra". Trả lời rõ "Đẩy cả hai lên web".
+- PDA: màn chọn việc (`work` = chon / dong / xe, nhớ trong máy), "Đổi việc" hoặc quét lại thẻ mình để về màn chọn. Xếp xe: chọn xe, quét tem liên tục, kiện ở xe khác thì hỏi rồi mới chuyển, ✕ bỏ kiện mình quét, "Quét sót? Tích tay", "Xong xe" (còn lần quét chưa gửi thì chưa cho).
+- Dữ liệu: ba loại dòng mới trong pack_ev, chỉ thêm: `load` (ref = số xe, note "tay" = tích trên PDA, "web" = tích trên web), `unload`, `xong`. data.xe là kế hoạch xếp trước; kiện đã `load` thì xe quét được mới là xe thật (D.truckOf). Kiện đã lên xe phải bỏ khỏi xe rồi mới mở lại, gộp được.
+- Web Chia xe: "18 / 20 kiện đã lên xe", danh sách chưa quét, ai đang quét; nút "Đã lên xe N"; nhắc trước khi đánh dấu đã xuất hoặc mở phiếu bàn giao. Mục này đổi "thùng" thành "kiện"; phần đóng thùng cố ý giữ "thùng".
+- Functions 0ef057b8-9897-4c8f-8195-d12553c04825, UI 11. Không sửa dữ liệu D1. Quay lại bản trước: functions 27b31a51 kèm trả dong-thung/, dongthung-chung.js, dongthung.js về commit 97fca3a (nếu đã có dòng load thì bản cũ bỏ qua các dòng đó).
+- Việc còn dở: chưa thử trên PDA thật; Xe 1 (110 kiện) xếp từ trước nên hiện chưa quét, người dùng tự bấm "Đánh dấu đã xuất" nếu xe đã đi. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 11.
