@@ -1,7 +1,7 @@
 /* In tem tự động trên máy tính nối máy in: nhân viên bấm "Đóng thùng" trên PDA là tem tự ra. Có 2 cách mở:
    - Trang quản lý /nx/, tab Đóng thùng, Cài đặt, bật "In tem trên máy này" (window.TRAMIN, giao diện ở /dongthung.js).
    - Cửa sổ riêng /nx/?tram=1, mở bằng file "Mở trạm in".
-   Mỗi 3 giây hỏi máy chủ một lần, nhận từng tem rồi gọi lệnh in của trình duyệt. Muốn không hiện hộp hỏi in thì mở Chrome/Edge
+   Máy chủ tự báo khi có tem mới (/tin.js); rớt đường dây thì 3 giây hỏi một lần. Nhận từng tem rồi gọi lệnh in của trình duyệt. Muốn không hiện hộp hỏi in thì mở Chrome/Edge
    bằng file "Mở trạm in" (có --kiosk-printing). Máy này chỉ giữ quyền in, không giữ quyền quản lý. */
 (() => {
 if (location.pathname.split("/")[1] !== "nx" || !document.getElementById("dtView") || !window.NX) return;
@@ -54,9 +54,12 @@ async function step(){
       R.log = [{ job:l.job, box:l.box, who:l.who, qty:l.items.reduce((a, x) => a + x.qty, 0), at:Date.now() }, ...R.log].slice(0, 60); put("tram-log", R.log); draw();
     }
   } catch(e){ R.now = null; if (e.status === 401){ R.token = null; put("tram-token", null); if (!SOLO) return void await renew(); return login("Trạm in đã hết phiên, quản lý nhập lại mã PIN."); } R.err = e.message; }
-  finally { R.busy = false; draw(); }
+  finally { R.busy = false; if (more){ more = false; due = 0; } draw(); }
 }
-let due = 0; const tick = () => { if (Date.now() >= due){ due = Date.now() + (Date.now() - R.act > 600000 ? 8000 : 3000); step(); } else clock(); };
+/* Đường dây báo tin chỉ mở khi máy này đang in. Có tin "in" thì hỏi ngay; đang nối vẫn 30 giây hỏi lại một lần cho chắc */
+let wire = null, more = false;
+const link = () => { const on = R.run && R.token; if (on && !wire && window.KhoTin) wire = KhoTin("nx/pack/live", () => R.run && R.token ? KhoTin.code("t", R.token) : null, m => { if (m.in){ R.act = Date.now(); if (R.busy) more = true; else { due = 0; tick(); } } }, () => { due = 0; }); else wire?.kick(); };
+let due = 0; const tick = () => { link(); if (Date.now() >= due){ due = Date.now() + (wire?.on ? 30000 : Date.now() - R.act > 600000 ? 8000 : 3000); step(); } else clock(); };
 function begin(){   // hẹn giờ chạy trong Worker: cửa sổ bị che hoặc thu nhỏ thì trình duyệt làm chậm hẹn giờ thường, tem sẽ ra trễ
   try { const w = new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),1000)"], { type:"text/javascript" }))); w.onmessage = tick; w.onerror = () => setInterval(tick, 1000); } catch(_){ setInterval(tick, 1000); }
   const awake = () => { if (!document.hidden) navigator.wakeLock?.request("screen").catch(() => {}); }; document.addEventListener("visibilitychange", awake); awake();
@@ -92,7 +95,7 @@ const bat = () => ["@echo off", "rem Mo tram in tem Kho HN: tem tu ra may in mac
   'for %%D in ("%ProgramFiles(x86)%" "%ProgramFiles%") do if not defined P if exist "%%~D\\Microsoft\\Edge\\Application\\msedge.exe" set "P=%%~D\\Microsoft\\Edge\\Application\\msedge.exe"',
   "if not defined P echo Khong tim thay Chrome hoac Edge. Hay cai Chrome roi mo lai.& pause & exit /b 1",
   `start "" "%P%" --kiosk-printing --user-data-dir="%LocalAppData%\\KhoHN-TramIn" --no-first-run --no-default-browser-check --disable-background-timer-throttling --disable-backgrounding-occluded-windows --app="${location.origin}/nx/?tram=1&tudong=1"`, ""].join("\r\n");
-function clock(){ if (!$("tL")) return; const s = Math.round((Date.now() - R.last) / 1000); $("tL").textContent = !R.last ? "Đang nối…" : s < 60 ? `${s} giây trước` : `${Math.floor(s / 60)} phút trước`; $("tL").style.color = R.last && s > 30 && !R.paused && !R.hold && !R.now ? "var(--danger)" : ""; }
+function clock(){ if (!$("tL")) return; const s = Math.round((Date.now() - Math.max(R.last, wire?.on && R.last ? wire.at : 0)) / 1000); $("tL").textContent = !R.last ? "Đang nối…" : s < 60 ? `${s} giây trước` : `${Math.floor(s / 60)} phút trước`; $("tL").style.color = R.last && s > 45 && !R.paused && !R.hold && !R.now ? "var(--danger)" : ""; }
 function draw(){
   if (!SOLO) return T.onchange?.();
   if (!$("tB")) return; const day = new Date().toDateString(), on = !R.paused && !R.hold && !R.err;

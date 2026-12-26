@@ -57,47 +57,85 @@
     askKey(false);
   });
 
-  /* ---------- Kho dữ liệu kiểu Firestore ---------- */
+  /* ---------- Kho dữ liệu kiểu Firestore ----------
+     Mỗi chỗ đang theo dõi nhớ phiên bản (v) của dữ liệu nó có. Máy khác ghi thì máy chủ báo xuống kèm nội dung mới (/tin.js), trang tự sửa vào danh sách
+     đang có, không tải lại. Tin phải nối nhau từng số một: thiếu số nào thì hỏi máy chủ và chỉ tải lại chỗ nào còn cũ.
+     Chưa nối được đường dây thì cứ 4 giây hỏi một lần như trước. */
   const listeners = new Set();
-  let lastVersion = null;
+  let seen = null, known = 0, recent = [], held = new Map(), gap = 0, live = null, asked = 0, asking = null;   // seen: đã nhận đủ tin tới số này; known: số mới nhất đã nghe từ máy chủ
   const docSnap = (id, data) => ({ id, exists: data != null, data: () => (data == null ? undefined : JSON.parse(JSON.stringify(data))), metadata: { hasPendingWrites: false } });
   const querySnap = docs => {
     const ds = docs.map(d => docSnap(d.id, d.data));
     return { docs: ds, size: ds.length, empty: !ds.length, forEach: fn => ds.forEach(fn), metadata: { hasPendingWrites: false } };
   };
-  async function refreshAll() { await Promise.all([...listeners].map(l => l.run())); }
-  async function afterWrite() { try { lastVersion = (await api("version")).v; } catch {} refreshAll(); }
-  function listen(fetcher, wrap, cb, errCb) {
-    let last = null;
-    const l = { run: async () => {
-      try { const raw = await fetcher(); const s = JSON.stringify(raw); if (s === last) return; last = s; cb(wrap(raw)); }
-      catch (e) { if (errCb) errCb(e); }
-    } };
+  const CMP = { "==": (a, b) => a === b, "!=": (a, b) => a !== b, ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b };
+  // dòng có hợp điều kiện lọc không, giống câu lệnh trên máy chủ; null = không chắc, phải tải lại
+  const fits = (d, w) => { let ok = true; for (const [f, op, v] of w) { const x = d[f]; if (x == null) { ok = false; continue; } if (typeof x !== typeof v || !/^(string|number)$/.test(typeof x)) return null; if (!CMP[op](x, v)) ok = false; } return ok; };
+  // áp một tin vào chỗ đang theo dõi; false = phải tải lại
+  function patch(l, m) {
+    if (l.raw === undefined) return false;
+    if (l.id !== undefined) { if (l.id !== m.id) return true; if (m.big) return false; l.raw = m.d; return true; }
+    if (m.big) return false;
+    const ok = m.d == null ? false : fits(m.d, l.w); if (ok === null) return false;
+    const i = l.raw.findIndex(d => d.id === m.id); if (!ok && i < 0) return true;
+    const a = l.raw.filter(d => d.id !== m.id); if (ok) { const k = a.findIndex(d => d.id > m.id); a.splice(k < 0 ? a.length : k, 0, { id: m.id, data: m.d }); }
+    l.raw = a; return true;
+  }
+  const show = l => { const s = JSON.stringify(l.raw); if (s === l.last || !listeners.has(l)) return; l.last = s; try { l.cb(l.wrap(l.raw)); } catch (e) { console.error(e); } };
+  function apply(m) {
+    seen = m.v; known = Math.max(known, m.v); recent.push(m); if (recent.length > 200) recent.shift();
+    for (const l of [...listeners]) { if (l.v >= m.v || l.busy) continue; if (l.v < m.v - 1) { l.run(); continue; } if (l.col !== m.c) { l.v = m.v; continue; } if (patch(l, m)) { l.v = m.v; show(l); } else l.run(); }
+  }
+  function got(m) {   // nhận một tin: đúng số kế tiếp thì áp luôn, nhảy số thì chờ một chút cho tin ở giữa tới rồi mới hỏi
+    if (!m || !m.c || seen != null && m.v <= seen) return;
+    held.set(m.v, m); if (seen == null) return; while (held.has(seen + 1)) { const x = held.get(seen + 1); held.delete(seen + 1); apply(x); }
+    for (const v of held.keys()) if (v <= seen) held.delete(v);
+    clearTimeout(gap); if (held.size) live?.on ? gap = setTimeout(sync, 1200) : sync();
+  }
+  // hỏi máy chủ số mới nhất, chỗ nào cũ hơn thì tải lại
+  function sync() {
+    return asking = asking || (async () => {
+      try { asked = Date.now(); const { v } = await api("version"); known = Math.max(known, v); if (seen == null || v > seen) seen = v;
+        for (const k of held.keys()) if (k <= seen) held.delete(k);
+        await Promise.all([...listeners].filter(l => l.v < v && !l.busy).map(l => l.run())); } catch { asking = null; return; }   // mất mạng: lượt sau hỏi lại
+      asking = null; if (held.size) { const a = [...held.values()].sort((x, y) => x.v - y.v); held.clear(); a.forEach(got); }
+    })();
+  }
+  function wrote(r, m) { if (!r || r.v == null) return sync(); setTimeout(() => { if (seen == null) seen = r.v - 1; got({ ...m, v: r.v }); }, 0); }   // máy mình vừa ghi: sửa ngay tại chỗ
+  function listen(fetcher, wrap, cb, errCb, what) {
+    const l = { v: -1, raw: undefined, last: null, busy: null, wrap, cb, ...what, run: () => l.busy = l.busy || (async () => {
+      try {
+        const at = known, r = await fetcher(); l.raw = r.raw; l.v = r.v ?? at; known = Math.max(known, l.v); let old = false;
+        // tin tới trong lúc đang tải: áp thêm những tin mới hơn bản vừa tải
+        for (const m of recent) if (m.v > l.v) { if (m.v !== l.v + 1 || (m.c === l.col && !patch(l, m))) { old = true; break; } l.v = m.v; }
+        if (seen != null && l.v < seen) old = true;
+        l.busy = null; show(l); if (old && l.tries++ < 3) return l.run(); l.tries = 0;
+      } catch (e) { l.busy = null; if (errCb) errCb(e); }
+    })(), tries: 0 };
     listeners.add(l); l.run();
     return () => listeners.delete(l);
   }
-  setInterval(async () => {
-    if (document.hidden || !listeners.size) return;
-    try { const { v } = await api("version"); if (v !== lastVersion) { lastVersion = v; refreshAll(); } } catch {}
-  }, POLL_MS);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshAll(); });
+  setInterval(() => { if (!document.hidden && listeners.size && Date.now() - asked >= (live?.on ? 120000 : POLL_MS - 100)) sync(); }, POLL_MS);   // đang nối thì 2 phút mới hỏi lại một lần cho chắc
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && listeners.size) sync(); });
+  keyReady.then(() => { if (SITE && window.KhoTin) live = window.KhoTin(SITE + "/live", () => window.KhoTin.code("k", key || "-"), got, sync); });
 
   const enc = encodeURIComponent;
   class DocRef {
     constructor(col, id) { this.col = col; this.id = id; this.path = `db/${enc(col)}/${enc(id)}`; }
-    async _raw() { const r = await api(this.path); return r.exists ? r.data : null; }
-    async get() { return docSnap(this.id, await this._raw()); }
-    async set(data) { await api(this.path, { method: "PUT", body: JSON.stringify(data) }); afterWrite(); }
-    async update(data) { await api(this.path, { method: "PATCH", body: JSON.stringify(data) }); afterWrite(); }
-    async delete() { await api(this.path, { method: "DELETE" }); afterWrite(); }
-    onSnapshot(cb, err) { return listen(() => this._raw(), d => docSnap(this.id, d), cb, err); }
+    async _raw() { const r = await api(this.path); return { v: r.v, raw: r.exists ? r.data : null }; }
+    async get() { return docSnap(this.id, (await this._raw()).raw); }
+    async _write(method, data) { const r = await api(this.path, { method, body: data && JSON.stringify(data) }); return r; }
+    async set(data) { const s = JSON.parse(JSON.stringify(data)); wrote(await this._write("PUT", data), { c: this.col, id: this.id, d: s }); }
+    async update(data) { const r = await this._write("PATCH", data); wrote(r, { c: this.col, id: this.id, ...(r.data ? { d: r.data } : { big: 1 }) }); }   // máy chủ trả bản đã ghép
+    async delete() { wrote(await this._write("DELETE"), { c: this.col, id: this.id, d: null }); }
+    onSnapshot(cb, err) { return listen(() => this._raw(), d => docSnap(this.id, d), cb, err, { col: this.col, id: this.id }); }
   }
   class Query {
     constructor(col, where = []) { this.col = col; this.w = where; }
     where(f, op, v) { return new Query(this.col, [...this.w, [f, op, v]]); }
-    async _raw() { return (await api(`db/${enc(this.col)}?w=${enc(JSON.stringify(this.w))}`)).docs; }
-    async get() { return querySnap(await this._raw()); }
-    onSnapshot(cb, err) { return listen(() => this._raw(), querySnap, cb, err); }
+    async _raw() { const r = await api(`db/${enc(this.col)}?w=${enc(JSON.stringify(this.w))}`); return { v: r.v, raw: r.docs }; }
+    async get() { return querySnap((await this._raw()).raw); }
+    onSnapshot(cb, err) { return listen(() => this._raw(), querySnap, cb, err, { col: this.col, w: this.w }); }
   }
   class CollectionRef extends Query {
     doc(id) { return new DocRef(this.col, id ?? Math.random().toString(36).slice(2, 12)); }
