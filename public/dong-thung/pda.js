@@ -15,7 +15,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 7;          // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 8;          // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -25,8 +25,10 @@ var taken = null, ownRev = 0;   // mã vừa quét mà người khác đang làm
 var size = null;     // đang nhập kích thước: {d: ["", "", ""], i: ô đang gõ}. Có thêm no = nhập cho thùng no đã đóng, không có = để đóng thùng đang mở
 var num = null;      // đang gõ số cái lấy ra khỏi thùng: {line, q}
 var mg = null;       // đang gộp thùng: {from, to, uid}; to = 0 là đang chờ quét thùng nhận
+var bx = false;      // đã bấm "Quét mã thùng", đang chờ quét tem của thùng đã đóng
+var ent = null;      // đang nhập hàng có sẵn trong thùng cũ thiếu thông tin (b.free): {sku, line, loc, q, scan}; line = 0 là đang chọn kệ, -1 là không rõ kệ
 var saved = null;    // vừa xong việc với thùng đã đóng, để báo ở màn hình chính: {no} lưu kích thước, {no, from} gộp thùng
-var reset = function () { sku = null; line = null; qty = ""; byScan = false; showBox = false; size = null; seek = false; last = null; summary = null; taken = null; num = null; mg = null; saved = null; };
+var reset = function () { sku = null; line = null; qty = ""; byScan = false; showBox = false; size = null; seek = false; last = null; summary = null; taken = null; num = null; mg = null; saved = null; bx = false; ent = null; };
 
 /* ---------- Mạng ---------- */
 function call(act, body) {
@@ -38,9 +40,9 @@ function call(act, body) {
     function (e) { clearTimeout(t); net = false; e.offline = true; throw e; });
 }
 function take(j) { if (!j || !j.ev) return; j.ev.forEach(function (e) { if (e.seq > seq) { evs.push(e); seq = e.seq; } }); }
-function refold() { S = D.fold(lines, evs.concat(queue.filter(function (q) { return job && q.job === job.id && !evs.some(function (e) { return e.uid === q.uid; }); }).reduce(function (a, q) { a.push({ uid: q.uid, at: q.cat, user: me.id, type: q.type, box: q.box, line: q.line, qty: q.type === "void" ? -q.vq : q.type === "close" ? q.n : q.qty, ref: q.ref, note: q.d ? JSON.stringify({ d: q.d }) : q.note });
+function refold() { S = D.fold(lines, evs.concat(queue.filter(function (q) { return job && q.job === job.id && !evs.some(function (e) { return e.uid === q.uid; }); }).reduce(function (a, q) { a.push({ uid: q.uid, at: q.cat, user: me.id, type: q.type, box: q.box, line: q.line, qty: q.type === "void" ? -q.vq : q.type === "close" ? q.n : q.qty, ref: q.ref, note: q.d ? JSON.stringify({ d: q.d }) : q.nk ? "nk" : q.note });
   // hai thao tác mà máy chủ ghi thành hai dòng: lấy ra một phần, và lưu kích thước kèm in tem
-  if (q.keep) a.push({ uid: q.uid + ".1", at: q.cat, user: q.own, type: "put", box: q.box, line: q.line, qty: q.keep }); if (q.print) a.push({ uid: q.uid + ".1", at: q.cat, user: me.id, type: "reprint", box: q.box }); return a; }, []))); }
+  if (q.keep) a.push({ uid: q.uid + ".1", at: q.cat, user: q.own, type: "put", box: q.box, line: q.line, qty: q.keep, note: q.onk ? "nk" : undefined }); if (q.print) a.push({ uid: q.uid + ".1", at: q.cat, user: me.id, type: "reprint", box: q.box }); return a; }, []))); }
 function saveQ() { if (!LS.set("dt-q", queue)) alertBox("Máy hết bộ nhớ", "Không lưu được số vừa nhập. Báo quản lý trước khi làm tiếp."); LS.set("dt-bad", refused); }
 function push(o) { o.uid = o.uid || uid(); o.job = job.id; o.by = me.id; o.cat = new Date().toISOString(); queue.push(o); saveQ(); refold(); flush(); return o.uid; }
 var flushing = null;
@@ -49,7 +51,7 @@ function flush() {
   var step = function () {
     if (!queue.length || !token) return Promise.resolve(true);
     var q = queue[0];
-    return call("op", { uid: q.uid, job: q.job, type: q.type, box: q.box, line: q.line, qty: q.qty, ref: q.ref, n: q.n, d: q.d, keep: q.keep, print: q.print, loc: q.loc, code: q.code, after: job && q.job === job.id ? seq : 1e15 }).then(function (j) {
+    return call("op", { uid: q.uid, job: q.job, type: q.type, box: q.box, line: q.line, qty: q.qty, ref: q.ref, n: q.n, d: q.d, keep: q.keep, print: q.print, nk: q.nk, loc: q.loc, code: q.code, after: job && q.job === job.id ? seq : 1e15 }).then(function (j) {
       if (job && q.job === job.id) take(j); queue.shift(); saveQ(); return step();
     }, function (e) {
       if (e.status === 401) { expired(); return false; }
@@ -73,7 +75,7 @@ function poll() {
 }
 /* Máy chủ đã có bản mới: tự tải lại lúc tay đang rảnh (không đếm dở, không nhập cỡ thùng, đã gửi hết), chờ 3 phút mới thử lại nếu vẫn ra trang cũ */
 function renew(v) {
-  if (!(v > UI) || queue.length || qty !== "" || size || num || mg || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
+  if (!(v > UI) || queue.length || qty !== "" || size || num || mg || ent || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
   LS.set("dt-re", Date.now()); location.reload(); return true;
 }
 setInterval(poll, 30000);
@@ -90,7 +92,7 @@ var inp = $("scan"), tm = 0;
 function focus() { var a = document.activeElement; if (a !== inp && !(a && /INPUT|TEXTAREA/.test(a.tagName))) try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } }
 function fire(enter) { clearTimeout(tm); var v = inp.value; inp.value = ""; v.split(/[\r\n\t]+/).forEach(function (x) { if (x.trim()) got(x); }); if (enter && !v.trim()) got(""); }
 inp.addEventListener("input", function () { clearTimeout(tm); if (/[\r\n\t]/.test(inp.value)) fire(false); else tm = setTimeout(function () { fire(false); }, 180); });
-inp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !inp.value && (size || !mg && (line || num))) { key("⌫"); } });
+inp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !inp.value && (size || !mg && (line || num || ent && ent.line))) { key("⌫"); } });
 document.addEventListener("click", function () { focus(); setTimeout(focus, 0); }); setInterval(focus, 1000);
 
 /* ---------- Xử lý mã quét ---------- */
@@ -103,7 +105,7 @@ function got(raw) {
   if (!token) return pinType(raw);
   if (!job || !S || opening || sending) return;
   var c = D.clean(raw), i;
-  if ((size || !mg && (line || num)) && openLayer !== "ask" && openLayer !== "box" && /^\d{0,4}$/.test(c)) { if (c === "") return Date.now() - scanAt < 500 ? undefined : size ? saveSize() : num ? numGo() : confirmQty(); for (i = 0; i < c.length; i++) key(c[i]); return; }   // phím số trên PDA
+  if ((size || !mg && (line || num || ent && ent.line)) && openLayer !== "ask" && openLayer !== "box" && /^\d{0,4}$/.test(c)) { if (c === "") return Date.now() - scanAt < 500 ? undefined : size ? saveSize() : num ? numGo() : ent ? entGo() : confirmQty(); for (i = 0; i < c.length; i++) key(c[i]); return; }   // phím số trên PDA
   if (c === "") return;
   scanAt = Date.now();   // Enter đến trễ ngay sau mã quét không được tính là phím xác nhận
   if (openLayer === "ask") return sound(false);      // đang chờ trả lời câu hỏi: chưa nhận mã
@@ -111,10 +113,12 @@ function got(raw) {
   if (num && num.q) return err("Đang lấy hàng ra", "Đang gõ lấy ra " + num.q + " cái.\nBấm xong hoặc quay lại rồi mới quét tiếp.");
   num = null;
   var r = read(raw), b = mybox();
-  if (r.kind === "box") return gotBox(r.no, b, sm);
+  if (r.kind === "box") return ent && ent.q ? entBusy() : gotBox(r.no, b, sm);
   if (r.kind === "otherbox") return err("Tem của đơn khác", "Vừa quét " + r.code + "\nĐợt này có mã phiếu " + job.ord);
   if (size) return err("Đang nhập kích thước", "Nhập xong kích thước thùng " + (size.no || b.no) + " rồi mới quét tiếp.");
   if (mg) return err("Đang gộp thùng " + mg.from, "Quét mã trên thùng nhận, hoặc bấm “Quay lại” để thôi gộp.");
+  if (b && b.free) return gotEnt(r);
+  if (bx) { if (r.kind !== "sku") return err("Đây không phải mã thùng", "Vừa quét " + r.code + "\nQuét mã trên tem của thùng đã đóng."); bx = false; }
   if (line && qty !== "" && !(r.kind === "sku" && r.sku === sku)) return err("Chưa bỏ vào thùng", sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi quét mã khác.");
   if (odd && r.kind !== "loc") return r.kind === "sku" && r.sku === odd.sku ? takeHere() : layerErr("Sai SKU", "Vừa quét\n" + r.code + "\n\nĐang nhặt\n" + odd.sku + "\n\nChưa cộng gì vào thùng.", [["Quét lại", "", function () { closeLayer(); draw(); }], ["Hàng để sai kệ, báo quản lý", "bad", function () { var l = odd.loc; odd = null; report(l, r.code); }]]);
   odd = null;
@@ -204,6 +208,7 @@ function gotBox(no, b, sm) {
   if (sm && !b && x) return checkLabel(no, sm);
   if (b && b.no === no) return startClose(b);
   if (x && x.status === "done") return boxMenu(x);
+  if (!x && D.blanks(job, S).indexOf(no) >= 0) return enterBox(no);
   err("Đây là tem thùng " + no, (x ? "Thùng " + no + " của " + (users[x.user] || "người khác") + " đang đóng dở.\n" : "Đợt này chưa có thùng " + no + ".\n") + (b ? "Đang đóng thùng " + b.no + "." : "Quét SKU để nhặt tiếp."));
 }
 /* Quét thử tem vừa dán (không bắt buộc): đúng thùng vừa đóng thì báo đúng, tem thùng khác thì báo nhầm */
@@ -221,6 +226,50 @@ function openBox() {
     .catch(function (e) { opening = null; if (e.status === 401) return expired();
       if (e.final) { newUid = null; err("Không mở được thùng", e.message); return poll(); }
       err("Mất mạng", "Chưa mở được thùng mới. Tới chỗ có wifi rồi bấm “Mở thùng mới”."); poll(); });
+}
+/* ---------- Thùng cũ thiếu thông tin (chưa có tem): nhập hàng có sẵn trong thùng rồi in tem ----------
+   Hàng đã nằm trong thùng nên không phải nhận mã; mã người khác đang giữ hoặc đã báo thiếu vẫn nhập được. Tổng cả mã không vượt số hệ thống. */
+function enterBox(no) {
+  var b = mybox(), id = uid(); if (opening) return;
+  if (b && b.items.size) return layerErr("Đóng thùng " + b.no + " trước", "Mỗi người chỉ mở một thùng một lúc.", [["Đóng thùng " + b.no, "pk", function () { closeLayer(); startClose(b); }], ["Quay lại", "", function () { closeLayer(); draw(); }]]);
+  if (b) push({ type: "cancel", box: b.no });
+  opening = { text: "Đang mở thùng " + no + "…" }; draw();
+  flush().then(function (ok) { if (!ok) throw new Error("mạng"); return call("op", { uid: id, job: job.id, type: "open", no: no, after: seq }); })
+    .then(function (j) { take(j); opening = null; bx = false; refold(); sound(true); draw(); poll(); })
+    .catch(function (e) { opening = null; if (e.status === 401) return expired();
+      if (e.final) err("Chưa nhập được thùng " + no, e.message); else err("Mất mạng", "Chưa mở được thùng " + no + ".\nTới chỗ có wifi rồi bấm lại."); poll(); });
+}
+function entBusy() { return err("Chưa bỏ vào thùng", ent.sku + ": đang gõ " + ent.q + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước."); }
+function gotEnt(r) {
+  if (ent && ent.q && !(r.kind === "sku" && r.sku === ent.sku)) return entBusy();
+  if (r.kind === "sku") {
+    if (!ent || r.sku !== ent.sku) return entPick(r.sku);
+    if (!ent.line || Date.now() - skuAt < 250) return draw();
+    skuAt = Date.now(); ent.q = String(+ent.q + 1); ent.scan = true; sound(true); return draw();
+  }
+  if (r.kind !== "loc") return err("Mã không có trong đợt này", "Vừa quét " + r.code);
+  if (!ent) return err("Quét SKU trước", "Vừa quét kệ " + r.loc + ".\nQuét SKU của hàng trong thùng trước.");
+  var id = r.ids.filter(function (i) { return lineOf(i).sku === ent.sku; })[0];
+  if (!id) return err("Kệ này không có mã đó", "Hệ thống không ghi " + ent.sku + " ở kệ " + r.loc + ".\nQuét kệ khác, hoặc bấm “Không rõ kệ”.");
+  ent.line = id; ent.loc = r.loc; sound(true); draw();
+}
+function entPick(x) {
+  var k = K(x), ns = []; S.boxes.forEach(function (b) { b.items.forEach(function (it) { if (lineOf(it.line).sku === x && ns.indexOf(b.no) < 0) ns.push(b.no); }); });
+  if (!k.left) return err("Mã này đã đủ số", x + "\nHệ thống có " + nf(k.need + k.old) + " cái, đã nằm hết trong thùng " + D.ranges(ns.sort(function (a, b) { return a - b; })) + ".\nĐếm lại, đúng là còn hàng thì báo quản lý.");
+  var ls = entLines(x); ent = { sku: x, line: ls.length === 1 ? ls[0].id : 0, loc: ls.length === 1 ? ls[0].loc : "", q: "", scan: false }; sound(true); draw();
+}
+var entFree = function (l) { return Math.max(0, l.need - l.got); };
+function entLines(x) { return K(x).ids.map(lineOf).filter(function (l) { return l.qty; }).sort(cmp); }
+function entGo() {
+  var b = mybox(), n = +ent.q, k = K(ent.sku), x = ent, ids = []; if (sending) return; if (!n) { sound(false); return toast("Gõ số lượng trước", true); }
+  if (n > k.left) return err("Nhiều hơn số còn lại", x.sku + "\nHệ thống chỉ còn " + nf(k.left) + " cái chưa vào thùng nào, đang gõ " + nf(n) + ".\nĐếm lại, đúng là có " + nf(n) + " cái thì báo quản lý.");
+  if (x.line > 0) ids.push(push({ type: "put", box: b.no, line: x.line, qty: n }));
+  else { var ls = entLines(x.sku).sort(function (p, q) { return entFree(q) - entFree(p); }), parts = [], rest = n;   // không rõ kệ: trừ vào kệ còn nhiều trước, để số từng kệ không bị âm
+    ls.forEach(function (l) { var c = Math.min(rest, entFree(l)); if (c) { parts.push([l.id, c]); rest -= c; } }); if (rest) { if (parts.length) parts[0][1] += rest; else parts.push([ls[0].id, rest]); }
+    parts.forEach(function (p) { ids.push(push({ type: "put", box: b.no, line: p[0], qty: p[1], nk: 1 })); }); }
+  sending = true; draw(); var end = function () { ent = null; sound(true); toast("Thùng " + b.no + ": +" + nf(n) + " " + x.sku); draw(); };
+  flush().then(function () { sending = false; var bad = refused.filter(function (r) { return ids.indexOf(r.uid) >= 0; }); if (!bad.length) return end();
+    refused = refused.filter(function (r) { return bad.indexOf(r) < 0; }); saveQ(); ent = null; return poll().then(function () { err("Chưa ghi được " + x.sku, bad[0].why + ".\nXem lại số đã nhập trong thùng " + b.no + "."); }); }, function () { sending = false; end(); });
 }
 /* Quét tem thùng đã đóng: chọn thêm / bớt hàng hay nhập kích thước. Việc nào người này không làm được thì ẩn nút, ghi lý do. */
 function boxMenu(x) {
@@ -260,7 +309,7 @@ function editBox(x) {
 function startDim(x) { var d = x.dim ? x.dim.map(String) : ["", "", ""]; size = { no: x.no, d: d, i: 0, was: d.join("") }; summary = null; num = null; draw(); }
 function reopen(no) {
   var b = mybox(), id = uid(); if (opening) return; if (b && b.no !== no && !b.items.size) push({ type: "cancel", box: b.no });
-  opening = { text: "Đang mở lại thùng " + no + "…" }; summary = null; showBox = false; draw();
+  bx = false; opening = { text: "Đang mở lại thùng " + no + "…" }; summary = null; showBox = false; draw();
   flush().then(function (ok) { if (!ok) throw new Error("mạng"); return call("op", { uid: id, job: job.id, type: "reopen", box: no, after: seq }); })
     .then(function (j) { take(j); opening = null; refold(); var b = mybox(); line = null; qty = ""; if (b && sku && b.only !== (shared(sku) ? sku : null)) sku = null; showBox = true; sound(true); toast("Đã mở lại thùng " + no); draw(); poll(); })
     .catch(function (e) { opening = null; if (e.status === 401) return expired();
@@ -268,6 +317,7 @@ function reopen(no) {
 }
 /* Đóng thùng: nhập dài × rộng × cao trước, lưu xong máy in mới in tem */
 function startClose(b) {
+  if (ent && ent.q) return entBusy(); ent = null;
   if (line && qty !== "") return err("Chưa bỏ vào thùng", sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi đóng.");
   if (!b.items.size) return err("Thùng " + b.no + " chưa có gì", "Bỏ hàng vào trước rồi mới đóng.");
   size = { d: b.dim ? b.dim.map(String) : ["", "", ""], i: 0 }; showBox = false; summary = null; sound(true); draw();
@@ -288,6 +338,7 @@ function reprint(no) {
 function key(k) {
   if (size) { var v = size.d[size.i]; if (size.fresh !== size.i && /\d/.test(k)) v = ""; size.fresh = size.i; size.d[size.i] = k === "⌫" ? v.slice(0, -1) : k === "C" ? "" : (v + k).replace(/^0+/, "").slice(0, 3); return draw(); }
   if (num) { num.q = k === "⌫" ? num.q.slice(0, -1) : k === "C" ? "" : num.q.length < 5 ? (num.q + k).replace(/^0+/, "") : num.q; return draw(); }
+  if (ent && ent.line) { if (ent.scan && /\d/.test(k)) ent.q = ""; ent.scan = false; ent.q = k === "⌫" ? ent.q.slice(0, -1) : k === "C" ? "" : ent.q.length < 5 ? (ent.q + k).replace(/^0+/, "") : ent.q; return draw(); }
   if (!line) return; if (byScan && /\d/.test(k)) qty = "";   // đang đếm bằng quét mà gõ số: số gõ thay cho số quét, không nối đuôi
   byScan = false; if (k === "⌫") qty = qty.slice(0, -1); else if (k === "C") qty = ""; else if (qty.length < 5) qty = (qty + k).replace(/^0+/, ""); draw();
 }
@@ -297,7 +348,7 @@ var sumQ = function (a) { return a.reduce(function (n, it) { return n + it.qty; 
 function numGo() {
   var n = +num.q, b = mybox(); if (!n) { sound(false); return toast("Gõ số cái lấy ra", true); }
   var its = inBox(b, num.line), l = lineOf(num.line), t = sumQ(its), rest = n; if (n > t) { sound(false); return toast("Trong thùng chỉ có " + nf(t) + " cái", true); }
-  for (var i = its.length - 1; i >= 0 && rest; i--) { var it = its[i], c = Math.min(rest, it.qty); rest -= c; push({ type: "void", box: b.no, line: it.line, vq: it.qty, ref: it.uid, own: it.user, keep: it.qty - c || undefined }); }   // lấy từ lần bỏ vào sau cùng trước
+  for (var i = its.length - 1; i >= 0 && rest; i--) { var it = its[i], c = Math.min(rest, it.qty); rest -= c; push({ type: "void", box: b.no, line: it.line, vq: it.qty, ref: it.uid, own: it.user, onk: it.nk || undefined, keep: it.qty - c || undefined }); }   // lấy từ lần bỏ vào sau cùng trước
   num = null; sound(true); toast("Đã lấy ra " + nf(n) + " " + l.sku); draw();
 }
 function confirmQty() {
@@ -344,19 +395,20 @@ var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.st
 /* ---------- Đăng nhập ---------- */
 var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
 function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); }
-function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users.filter(function (u) { return u.role === "nv"; }); if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
+function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users; if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
 function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
   if (L.wait) return;
   if (queue.length && queue[0].by !== L.pick) { L.pin = ""; L.msg = "Máy này còn " + queue.length + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Người đó đăng nhập lại để gửi đã."; return drawLogin(); }
   L.wait = true; L.msg = ""; drawLogin();
-  call("login", { user: L.pick, pin: L.pin }).then(function (j) { L.wait = false; L.pin = ""; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); sound(true); return start(); })
+  call("login", { user: L.pick, pin: L.pin, pda: 1 }).then(function (j) { L.wait = false; L.pin = ""; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); sound(true); return start(); })
     .catch(function (e) { L.wait = false; L.pin = ""; L.msg = e.offline ? "Không có mạng" : e.message; sound(false); drawLogin(); });
 }
 /* Vào bằng thẻ: đang có người khác trong máy thì gửi hết số của người đó rồi mới đổi */
 function bye(t) { if (t) fetch(API + "logout", { method: "POST", headers: { "content-type": "application/json", "x-pack-token": t }, body: "{}" }).catch(function () {}); }
 function card(code) {
   if (L.wait || opening || sending) return;
+  if (token && ent && ent.q && S) return entBusy();
   if (token && line && qty !== "" && S) return err("Chưa bỏ vào thùng", sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi đổi người.");
   L.wait = true; L.msg = ""; closeLayer(); if (!token) drawLogin(); else if (!S) $("view").innerHTML = "<div class='body'><p class='mu'>Đang vào…</p></div>";
   var fail = function (t, m) { L.wait = false; if (token && S) return err(t, m); sound(false); L.msg = m; if (token) return start().then(function () { err(t, m); }); drawLogin(); };
@@ -415,16 +467,17 @@ function draw() {
   if (!token || !job || !S) return;
   var b = mybox(), z = size && size.no && S.boxes.get(size.no); if (size && size.no ? !z || z.status !== "done" : !b) size = null; if (!b) showBox = false;
   if (mg) { var mf = S.boxes.get(mg.from), mt = mg.to ? S.boxes.get(mg.to) : null; if (!opening && (!mf || mf.status !== "done")) mg = null; else if (mg.to && (!mt || mt.status !== "done")) mg.to = 0; if (size && size.from && !(mg && mg.to === size.no)) size = null; }
+  if (b && b.free) { sku = null; line = null; qty = ""; showBox = false; } else ent = null;
   if (num && !(b && inBox(b, num.line).length)) num = null;
-  if (sku || size || num || mg || summary) saved = null;
+  if (sku || size || num || mg || summary) saved = null; if (sku || b && b.free) bx = false;
   if (taken && !D.owners(job, taken).length) taken = null;   // người kia vừa trả lại mã
   if (sku && !size && !line && !sending && K().done) finish();   // người làm cùng vừa nhặt nốt
   if (odd && (line || size || num || mg || summary || showBox || odd.sku !== sku)) odd = null;
   LS.set("dt-draft", sku || size && !size.from ? { job: job.id, by: me.id, box: b ? b.no : 0, sku: sku, line: line, shelf: shelf, qty: qty, byScan: byScan, seek: seek, size: size && size.from ? null : size } : null);   // đang làm dở: tải lại trang vẫn còn
-  var h = "<div class='top'><b>" + esc(me.name) + "</b>" + (opening ? "<span class='tag o'>" + (opening.text || "Đang mở thùng…") + "</span>" : mg ? "<span class='tag'>Gộp thùng " + mg.from + "</span>" : size && size.no ? "<span class='tag'>Nhập kích thước</span>" : b ? "<button class='tag o' id='tb'>Thùng " + b.no + " · " + nf(b.total) + " cái</button>" : "<button class='tag' id='out'>Đổi người</button>") + "</div>";
+  var h = "<div class='top'><b>" + esc(me.name) + "</b>" + (opening ? "<span class='tag o'>" + (opening.text || "Đang mở thùng…") + "</span>" : mg ? "<span class='tag'>Gộp thùng " + mg.from + "</span>" : size && size.no ? "<span class='tag'>Nhập kích thước</span>" : b ? "<button class='tag o' id='tb'>Thùng " + b.no + " · " + nf(b.total) + " cái</button>" : bx ? "<span class='tag'>Thùng đã đóng</span>" : "<button class='tag' id='out'>Đổi người</button>") + "</div>";
   if (refused.length) h += "<button class='net r' id='rf' style='text-align:left'>" + refused.length + " thao tác bị từ chối, bấm để xem</button>";
   else if (!net) h += "<div class='net'>Mất mạng" + (queue.length ? ", đang giữ " + queue.length + " thao tác trong máy" : "") + "</div>";
-  if (size) h += vSize(z || b); else if (mg) h += vMerge(); else if (num) h += vCut(b); else if (summary && S.boxes.get(summary) && S.boxes.get(summary).status === "done") h += vSummary(S.boxes.get(summary)); else if (b && showBox) h += vBox(b); else if (line) h += vQty(b); else if (odd) h += vOdd(); else if (sku) h += vSku(b); else h += vHome(b);
+  if (size) h += vSize(z || b); else if (mg) h += vMerge(); else if (num) h += vCut(b); else if (summary && S.boxes.get(summary) && S.boxes.get(summary).status === "done") h += vSummary(S.boxes.get(summary)); else if (b && b.free) h += vEnt(b); else if (b && showBox) h += vBox(b); else if (line) h += vQty(b); else if (odd) h += vOdd(); else if (sku) h += vSku(b); else if (bx) h += vBx(); else h += vHome(b);
   var old = $("view").querySelector(".body"), y = old && old.dataset.v ? [old.dataset.v, old.scrollTop] : null; $("view").innerHTML = h; var nw = $("view").querySelector(".body"); if (y && nw.dataset.v === y[0]) nw.scrollTop = y[1];
   bind(b); focus();   // vẽ lại làm mất nút vừa bấm, trả con trỏ về ô nhận mã ngay
 }
@@ -436,18 +489,37 @@ function myList() { var a = Array.from(S.skus.values()).filter(function (k) { re
 /* Mã chưa ai nhận: các mã liền sau mã vừa xong lên trước, để thùng của các mã liền nhau có số liền nhau */
 function freeList() { var a = Array.from(S.skus.values()).filter(function (k) { return !k.done && !D.owners(job, k.sku).length; }).sort(function (x, y) { return x.sku < y.sku ? -1 : 1; }); return last ? a.filter(function (k) { return k.sku > last; }).concat(a.filter(function (k) { return k.sku <= last; })) : a; }
 var where = function (k) { var n = 0, one = ""; k.ids.forEach(function (i) { var l = lineOf(i); if (l.need) { n++; one = l.loc; } }); return (n === 1 ? one : n + " kệ") + (k.got ? " · đã nhặt " + nf(k.got) : "") + (shared(k.sku) ? " · làm chung" : ""); };
+/* Vừa xong việc với thùng đã đóng */
+function savedTop() {
+  var x = saved && S.boxes.get(saved.no); if (!x) return ""; if (saved.from) return mergedText();
+  return x.dim ? "<div class='res k'><b style='font-size:28px'>Đã lưu thùng " + saved.no + "</b>" + D.dimText(x.dim) + " · " + D.m3(D.cbm(x.dim)) + " khối</div>" : "";
+}
+/* Đã bấm "Quét mã thùng": chờ quét tem. Thùng cũ thiếu thông tin chưa có tem nên có nút riêng. */
+function vBx() {
+  var done = savedTop(), bl = D.blanks(job, S);
+  return "<div class='body' data-v='bx'>" + done + "<div class='wait' style='padding:" + (done ? 28 : 48) + "px 10px'>" + (done ? "Quét mã thùng tiếp theo" : "Quét mã trên thùng") + "</div><p class='mu c' style='margin-top:8px'>Quét xong hiện ngay các việc của thùng đó</p>" + (bl.length > 2 ? "<div class='res o' style='margin-top:20px;font-weight:400'><strong style='font-size:18px'>Thùng cũ chưa có thông tin</strong><br>Bấm vào số để nhập<div class='names' style='justify-content:center'>" + bl.map(function (n) { return "<button data-n='" + n + "'>" + n + "</button>"; }).join("") + "</div></div>" : bl.map(function (n) { return "<div class='res o' style='margin-top:20px;font-weight:400'><strong style='font-size:20px'>Thùng " + n + " chưa có thông tin</strong><button class='btn pk' style='margin-top:10px' data-n='" + n + "'" + (opening ? " disabled" : "") + ">Nhập thùng " + n + "</button></div>"; }).join("")) + "</div><div class='foot'><button class='btn' id='bk'>Quay lại</button></div>";
+}
+function vEnt(b) {
+  var k, its = [], by = {};
+  if (ent && !ent.line) return "<div class='body' data-v='ent1'><div class='ok'><span class='mu'>SKU</span><b>" + esc(ent.sku) + "</b><em>✓</em></div><div class='wait' style='padding:14px 8px;margin-bottom:8px'>Lấy từ kệ nào?</div><p class='mu c'>Quét mã kệ hoặc bấm vào kệ</p>" + entLines(ent.sku).map(function (l) { return row(l.loc, l.got ? "đã vào thùng " + nf(l.got) : "", entFree(l), "data-el='" + l.id + "'"); }).join("") + "</div><div class='foot'><button class='btn pk' id='eu'>Không rõ kệ</button><button class='btn' id='bk'>Quay lại</button></div>";
+  if (ent) { k = K(ent.sku);
+    return "<div class='body' data-v='ent2' style='padding-bottom:4px'><div class='ok'><span class='mu'>SKU</span><b>" + esc(ent.sku) + "</b><em>✓</em></div><div class='ok'><span class='mu'>Kệ</span><b>" + (ent.line < 0 ? "Không rõ kệ" : esc(ent.loc)) + "</b><em>✓</em></div><div>Chưa vào thùng nào: <b>" + nf(k.left) + "</b> cái</div><div class='inp" + (ent.q ? "" : " e") + "'>" + (ent.q ? nf(ent.q) : "Gõ số cái có trong thùng " + b.no) + "</div>" + (ent.scan ? "<div class='mu c'>Đang đếm bằng quét. Gõ số nếu quét dư.</div>" : "") + keys() + "</div><div class='foot'><button class='btn pk' id='eg'" + (sending ? " disabled" : "") + ">" + (sending ? "Đang ghi…" : ent.q ? "Bỏ " + nf(ent.q) + " cái vào thùng " + b.no : "Bỏ vào thùng " + b.no) + "</button><button class='btn' id='bk'" + (sending ? " disabled" : "") + ">Quay lại</button></div>"; }
+  b.items.forEach(function (it) { var x = by[it.line]; if (!x) its.push(x = by[it.line] = { id: it.line, q: 0, nk: true }); x.q += it.qty; if (!it.nk) x.nk = false; }); its.reverse();
+  return "<div class='body' data-v='ent'><div class='wait' style='padding:26px 10px'>Quét SKU trong thùng " + b.no + "</div>" + (its.length ? "<div style='display:flex;margin-top:16px;font-size:14px'><b style='flex:1'>Đã nhập</b><span class='mu'>" + nf(b.total) + " cái</span></div><table>" + its.map(function (x) { var l = lineOf(x.id); return "<tr><td><b>" + esc(l.sku) + "</b><div class='mu'>" + (x.nk ? "không rõ kệ" : "Kệ " + esc(l.loc)) + "</div></td><td class='n'>" + nf(x.q) + "</td><td class='x' style='width:92px'><button class='tag r' style='padding:8px 12px' data-x='" + x.id + "'>Bỏ bớt</button></td></tr>"; }).join("") + "</table>" : "<p class='mu c' style='margin-top:14px'>Quét từng SKU đang có trong thùng, gõ số cái.<br>Nhập xong mới nhập kích thước và in tem.</p>") + "</div><div class='foot'>" +
+    (its.length ? "<button class='btn pk' id='cl'>Nhập xong, đóng thùng " + b.no + "</button>" : "<button class='btn' id='ex'>Để sau, chưa nhập</button>") + "</div>";
+}
 function vHome(b) {
   var m = myList(), fr = freeList(), rest = m.todo.reduce(function (a, k) { return a + k.left; }, 0), k = last && K(last), h = "<div class='body' data-v='home'>", foot = b && b.total ? "<div class='foot'>" + full(b) + "</div>" : "", sv = saved && S.boxes.get(saved.no);
-  var tip = function (t) { return "<div class='wait'>" + (sv ? "Quét tem thùng tiếp theo" : t) + "</div><p class='mu c' style='margin-top:6px'>" + (sv ? "Quét SKU thì quay lại đóng thùng" : "Quét tem thùng đã đóng để sửa thùng") + "</p>"; };
+  var bxBtn = "<button class='btn pk' id='bx' style='margin-top:6px'>Quét mã thùng<small>Sửa hàng, nhập kích thước, gộp thùng</small></button>";
+  var tip = function (t) { return "<div class='wait'>" + (sv ? "Quét tem thùng tiếp theo" : t) + "</div><p class='mu c' style='margin-top:6px'>" + (sv ? "Quét SKU thì quay lại đóng thùng" : "") + "</p>" + bxBtn; };
   var list = function (l) { return l.slice(0, 60).map(function (k) { return row(k.sku, where(k), k.left, "data-s='" + esc(k.sku) + "'"); }).join("") + (l.length > 60 ? "<p class='mu c' style='padding:10px'>Còn " + (l.length - 60) + " mã nữa</p>" : "") + "</div>" + foot; };
   var head = function (a, c) { return "<div style='display:flex;margin-top:12px;font-size:14px'><b style='flex:1'>" + a + "</b><span class='mu'>" + c + "</span></div>"; };
-  if (sv && saved.from) h += mergedText();
-  else if (sv && sv.dim) h += "<div class='res k'><b style='font-size:28px'>Đã lưu thùng " + saved.no + "</b>" + D.dimText(sv.dim) + " · " + D.m3(D.cbm(sv.dim)) + " khối</div>";
+  if (savedTop()) h += savedTop();
   else if (taken) h += "<div class='res r'><b style='font-size:30px'>Có người làm rồi</b>" + esc(taken) + "</div><p class='c' style='margin:12px 0;font-size:18px'><b>" + esc(D.owners(job, taken).map(function (u) { return users[u] || "?"; }).join(", ")) + "</b><br>đang làm mã này</p><p class='mu c' style='margin-bottom:12px'>Cần làm cùng thì nhờ quản lý thêm bạn vào mã này.</p>";
   else if (k) h += k.lack && k.left ? "<div class='res o'><b>Đã báo thiếu " + nf(k.left) + "</b>" + esc(last) + "</div>" : "<div class='res k'><b>Đủ " + nf(k.got) + "</b>" + esc(last) + "</div>";
   if (m.todo.length) return h + tip("Quét SKU") + head("Mã của bạn", "còn " + m.todo.length + " mã · " + nf(rest) + " cái") + list(m.todo);
   if (fr.length) return h + tip(taken ? "Quét SKU khác" : k ? "Quét SKU tiếp theo" : "Quét SKU để nhận mã") + head(k && !taken ? "Nên nhận tiếp, liền mã vừa xong" : "Mã chưa ai nhận", nf(fr.length) + " mã") + list(fr);
-  return h + "<div class='big'>✓</div><h1 class='c'>Không còn mã nào để nhận</h1><p class='mu c' style='margin-top:8px'>" + (b && b.total ? "Đóng nốt thùng " + b.no + " là xong." : "Các mã còn lại đang có người làm.") + "</p><p class='mu c' style='margin-top:14px'>Quét tem thùng đã đóng để sửa thùng</p></div>" + (b && b.total ? "<div class='foot'><button class='btn pk' id='cl'>Đóng thùng " + b.no + "</button></div>" : "");
+  return h + "<div class='big'>✓</div><h1 class='c'>Không còn mã nào để nhận</h1><p class='mu c' style='margin-top:8px'>" + (b && b.total ? "Đóng nốt thùng " + b.no + " là xong." : "Các mã còn lại đang có người làm.") + "</p><div style='height:14px'></div>" + bxBtn + "</div>" + (b && b.total ? "<div class='foot'><button class='btn pk' id='cl'>Đóng thùng " + b.no + "</button></div>" : "");
 }
 function vSku(b) {
   var k = K(), ls = k.ids.map(lineOf).filter(function (l) { return l.need || l.got || !l.old; }).sort(cmp), todo = ls.filter(function (l) { return !D.isDone(l); }), h = "<div class='body' data-v='sku'>", no = b ? "" : "<button class='btn pk' id='nw'" + (opening ? " disabled" : "") + ">Mở thùng mới</button>";
@@ -466,7 +538,7 @@ function vSku(b) {
   h += "<div style='display:flex;margin-bottom:8px'><span style='flex:1'>" + (k.oldBoxes.length ? "Còn lẻ" : "Hệ thống") + " <b>" + nf(k.need) + "</b></span><span>Còn <b>" + nf(k.left) + "</b></span></div>";
   if (shared(sku)) { var by = {}; S.boxes.forEach(function (x) { x.items.forEach(function (it) { if (it.user && lineOf(it.line).sku === sku) by[it.user] = (by[it.user] || 0) + it.qty; }); });
     h += "<p class='mu'>Đang cùng làm</p>" + D.owners(job, sku).map(function (u) { var o = null; S.boxes.forEach(function (x) { if (x.user === u && x.status === "open" && x.only === sku) o = x; }); return row(u === me.id ? "Bạn" : users[u] || "?", o ? "đang mở thùng " + o.no : "", by[u] || 0); }).join("") + "<div style='height:12px'></div>"; }
-  return h + "<div class='wait' style='padding:14px 8px;margin-bottom:8px'>Quét mã kệ</div>" + list() + "</div><div class='foot'>" + (todo.length || !k.left ? "" : "<button class='btn pk' id='lk'>Báo thiếu " + nf(k.left) + "</button>") + (no || full(b)) + (myList().todo.length > 1 ? "<div class='two'><button class='btn' id='bk'>Danh sách mã</button><button class='btn' id='rt'>Trả lại mã</button></div>" : "<button class='btn' id='rt'>Trả lại mã này</button>") + "</div>";
+  return h + "<div class='wait' style='padding:14px 8px;margin-bottom:8px'>Quét mã kệ</div>" + list() + "</div><div class='foot'>" + (todo.length || !k.left ? "" : "<button class='btn pk' id='lk'>Báo thiếu " + nf(k.left) + "</button>") + (no || full(b)) + (myList().todo.length > 1 ? "<div class='two'><button class='btn' id='bk'>Danh sách mã</button><button class='btn' id='rt'>Trả lại mã</button></div>" : "<div class='two'><button class='btn' id='bx'>Quét mã thùng</button><button class='btn' id='rt'>Trả lại mã</button></div>") + "</div>";
 }
 function vQty(b) {
   var l = lineOf(line), k = K(), act = b && b.total && qty === "";
@@ -507,11 +579,14 @@ function vSummary(b) {
 }
 function bind(b) {
   var b2 = summary, on = function (id, f) { if ($(id)) $(id).onclick = f; };
+  on("bx", function () { if (opening) return; bx = true; sku = null; seek = false; saved = null; taken = null; draw();   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
+  }); each("[data-n]", function (x) { x.onclick = function () { enterBox(+x.dataset.n); }; });
+  on("eg", entGo); on("eu", function () { ent.line = -1; draw(); }); on("ex", function () { push({ type: "cancel", box: b.no }); bx = true; draw(); }); each("[data-el]", function (x) { x.onclick = function () { ent.line = +x.dataset.el; ent.loc = lineOf(ent.line).loc; draw(); }; });
   on("out", logout); on("tb", function () { if (size || mg) return; if (num) { num = null; return draw(); } showBox = !showBox; summary = null; draw(); });
   on("cl", function () { startClose(b); }); on("sv", function () { saveSize(); }); on("sp", function () { saveSize(true); });
   on("mo", function () { var y = S.boxes.get(mg.to); if (y.dim) return doMerge(); size = { no: y.no, from: mg.from, d: ["", "", ""], i: 0, was: "" }; draw(); }); on("ng", numGo); on("na", function () { num.q = String(sumQ(inBox(b, num.line))); numGo(); });
   on("on", function () { var o = odd; odd = null; report(o.loc, o.sku); });
-  on("bk", function () { if (opening) return; if (size) size = null; else if (mg) { if (mg.to) mg.to = 0; else mg = null; } else if (num) num = null; else if (odd) odd = null; else if (summary) summary = null; else if (showBox) showBox = false; else if (line) { line = null; qty = ""; } else { sku = null; seek = false; } draw(); });
+  on("bk", function () { if (opening) return; if (size) size = null; else if (mg) { if (mg.to) mg.to = 0; else mg = null; } else if (num) num = null; else if (ent) { if (sending) return; if (ent.line && entLines(ent.sku).length > 1) { ent.line = 0; ent.q = ""; } else ent = null; } else if (odd) odd = null; else if (summary) summary = null; else if (showBox) showBox = false; else if (bx) { bx = false; saved = null; } else if (line) { line = null; qty = ""; } else { sku = null; seek = false; } draw(); });
   on("rt", giveBack); on("ad", confirmQty); on("sh", askShort); on("nw", openBox); on("rp", function () { reprint(b2); }); on("ro", function () { boxMenu(S.boxes.get(b2)); });
   on("lk", function () { var k = K(), n = k.left; push({ type: "lack", line: k.ids[0], qty: n }); sound(true); toast("Đã báo thiếu " + nf(n)); finish(); draw(); });
   on("sk", function () { seek = true; draw(); }); on("em", function () { empty(+$("em").dataset.e); });
