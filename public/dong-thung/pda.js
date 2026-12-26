@@ -18,7 +18,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 12;         // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 13;         // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -72,22 +72,43 @@ function flush() {
   flushing = step().then(function (ok) { flushing = null; refold(); draw(); loadBad(); return ok; }, function (e) { flushing = null; throw e; });
   return flushing;
 }
+var asked = 0;
 function poll() {
-  if (!token || !job || document.hidden) return Promise.resolve();
+  asked = Date.now(); if (!token || !job || document.hidden) return Promise.resolve();
   return flush().then(function () { return token && job ? call("ev?job=" + job.id + "&after=" + seq) : null; }).then(function (j) { if (!j) return; take(j);
     if (j.status !== "mo") { job = null; return start(); }
     if (renew(j.ui)) return;
-    if (j.rev !== job.rev) return loadJob(job.id); refold(); draw(); }).catch(function (e) { if (e.status === 401) expired(); else draw(); });
+    if (j.rev !== job.rev || redo) return loadJob(job.id); refold(); draw(); }).catch(function (e) { if (e.status === 401) expired(); else draw(); });
 }
 /* Máy chủ đã có bản mới: tự tải lại lúc tay đang rảnh (không đếm dở, không nhập cỡ thùng, đã gửi hết), chờ 3 phút mới thử lại nếu vẫn ra trang cũ */
 function renew(v) {
   if (!(v > UI) || queue.length || qty !== "" || size || num || mg || ent || tr && tr.pick || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
   LS.set("dt-re", Date.now()); location.reload(); return true;
 }
-setInterval(poll, 30000);
-setInterval(function () { if (tr && !queue.length) poll(); }, 8000);   // đang xếp xe: cập nhật số các máy khác vừa quét
+/* Máy chủ tự báo khi có máy khác ghi (/tin.js), kèm luôn dòng mới nên không phải hỏi. Rớt đường dây thì tự hỏi định kỳ như cũ. */
+var wire = window.KhoTin ? KhoTin("nx/pack/live", function () { return token ? KhoTin.code("t", token) : null; }, news, function () { if (job) poll(); }) : { on: false, kick: function () {} };
+var ahead = [], gapT = 0, soonT = 0, touched = 0;
+["pointerdown", "touchstart", "keydown", "input"].forEach(function (k) { document.addEventListener(k, function () { touched = Date.now(); }, true); });
+function soon() {   // gom nhiều tin thành một lần vẽ, và chờ tay rời màn hình: vẽ lại đúng lúc đang bấm thì mất lần bấm đó
+  if (soonT) return; var go = function () { var w = (inp.value || inb.value ? 1800 : 700) - (Date.now() - touched); if (w > 0) { soonT = setTimeout(go, w); return; } soonT = 0; if (!token || !job || !S) return; refold(); still(); draw(); };
+  soonT = setTimeout(go, tr ? 300 : 1500);
+}
+function catchUp() { clearTimeout(gapT); gapT = setTimeout(poll, 500 + Math.random() * 1500); }   // thiếu tin: hỏi lại, mỗi máy lệch nhau một chút
+function news(m) {
+  if (!token || !m) return; if (m.moi && !job) return start(); if (!job || m.job !== job.id) return;
+  if (m.again || m.ask) return m.again ? soonLoad() : catchUp();
+  if (m.ev) { ahead.push(m); var n; do { n = ahead.length; ahead = ahead.filter(function (x) { if (x.from > seq) return true; take(x); return false; }); } while (ahead.length < n && ahead.length); if (ahead.length > 50) ahead = []; if (ahead.length) catchUp(); soon(); }
+  if (m.rev > job.rev) {
+    if (m.prev !== job.rev || m.status !== "mo" || Object.keys(m.data.own || {}).some(function (k) { return m.data.own[k].some(function (u) { return !users[u]; }); })) return soonLoad();   // có người mới hoặc nhảy bản: tải lại đợt
+    for (var k in m.data) job[k] = m.data[k]; job.rev = m.rev; soon();
+  }
+}
+var loadT = 0; function soonLoad() { clearTimeout(loadT); loadT = setTimeout(poll, 300 + Math.random() * 1200); redo = true; }
+var redo = false;   // đợt có thay đổi phải tải lại dù số bản không lệch
+setInterval(function () { if (Date.now() - asked >= (wire.on ? 118000 : 28000)) poll(); }, 5000);
+setInterval(function () { if (tr && !queue.length && !wire.on) poll(); }, 8000);   // đang xếp xe: cập nhật số các máy khác vừa quét
 setInterval(function () { if (queue.length || !net) poll(); }, 4000);
-setInterval(function () { var b = summary && S && S.boxes.get(summary); if (b && !b.printed && !queue.length && net && Date.now() - sumAt < 180000) poll(); }, 3000);   // chờ xem máy in đã nhận tem chưa
+setInterval(function () { var b = summary && S && S.boxes.get(summary); if (b && !b.printed && !queue.length && net && !wire.on && Date.now() - sumAt < 180000) poll(); }, 3000);   // chờ xem máy in đã nhận tem chưa
 document.addEventListener("visibilitychange", function () { if (!document.hidden) { poll(); relink(); } });
 window.addEventListener("online", poll);
 
@@ -222,7 +243,7 @@ function busyBy(x) { sku = null; line = null; qty = ""; summary = null; showBox 
 function hold(x, off) {
   opening = { text: off ? "Đang trả mã…" : "Đang nhận mã…" }; summary = null; showBox = false; draw();
   return flush().then(function (ok) { if (!ok) throw new Error("mạng"); return call("claim", { job: job.id, sku: x, off: off ? 1 : undefined }); })
-    .then(function (j) { opening = null; if (!job) return false; job.own = j.own; ownRev = j.rev; if (j.rev === job.rev + 1) job.rev = j.rev; return true; }, function (e) { opening = null; throw e; });
+    .then(function (j) { opening = null; if (!job) return false; if (j.rev >= job.rev) { job.own = j.own; ownRev = j.rev; if (j.rev === job.rev + 1) job.rev = j.rev; } return true; }, function (e) { opening = null; throw e; });
 }
 function claim(x) {
   var h = myList().todo[0], o = D.owners(job, x).length;   // danh sách trong máy có thể trễ nửa phút, nên có người hay chưa thì hỏi máy chủ
@@ -494,7 +515,7 @@ var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.st
 
 /* ---------- Đăng nhập ---------- */
 var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
-function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); relink(); }
+function expired() { token = null; LS.set("dt-token", null); wire.kick(); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); relink(); }
 function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users; if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
 function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
@@ -521,7 +542,7 @@ function card(code) {
 }
 function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); relink(); out.catch(function () {}); }); }
 /* Dòng nhỏ ở màn quét thẻ: số bản và trang đã nhận được gì từ đầu quét, chụp lại là biết hỏng ở đâu */
-var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + ".1" + (/Chrome\/(\d+)/.test(navigator.userAgent) ? " · Chrome " + RegExp.$1 : "") + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
+var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + "" + (/Chrome\/(\d+)/.test(navigator.userAgent) ? " · Chrome " + RegExp.$1 : "") + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
 ["keydown", "input", "paste"].forEach(function (t) { document.addEventListener(t, function (e) { if (!token) seen(t === "keydown" ? "phím " + (e.key && e.key.length > 1 ? e.key : "chữ") : t === "input" ? "vào ô" : "dán"); }, true); });
 function drawLogin() {
   if (token) return; keyb(); bx = false; cur = inp; now1 = ""; L.mode === "card" ? showBars(1, "Thẻ") : showBars(0); setTimeout(focus, 0); if (later.length) setTimeout(runLater, 0);
@@ -545,7 +566,7 @@ var keys = function () { return "<div class='keys'>" + ["1", "2", "3", "4", "5",
 var each = function (q, f) { Array.prototype.forEach.call($("view").querySelectorAll(q), f); };
 
 /* ---------- Đợt xuất ---------- */
-function start() { keyb();
+function start() { keyb(); wire.kick();
   $("view").innerHTML = "<div class='body'><p class='mu'>Đang tải…</p></div>";
   return call("jobs").then(function (j) { var js = j.jobs.filter(function (x) { return x.status === "mo"; }), want = LS.get("dt-job", null), w = js.filter(function (x) { return x.id === want; })[0];
     if (js.length === 1) return loadJob(js[0].id); if (w) return loadJob(w.id);
@@ -555,15 +576,19 @@ function start() { keyb();
 }
 function loadJob(id) {
   var keep = job && job.id === id;
-  return call("job?id=" + encodeURIComponent(id)).then(function (j) { if (keep && job && j.job.rev < ownRev) j.job.own = job.own; else ownRev = 0; job = j.job; lines = j.lines; users = {}; j.users.forEach(function (u) { users[u.id] = u.name; }); LS.set("dt-job", id); read = D.scanner(job, lines); if (!keep) { evs = []; seq = 0; newUid = null; reset(); }
+  return call("job?id=" + encodeURIComponent(id)).then(function (j) { if (keep && job && j.job.rev < job.rev) { j.job = job; if (j.lines.length < lines.length) j.lines = lines; } else if (keep && job && j.job.rev < ownRev) j.job.own = job.own; else ownRev = 0; job = j.job; lines = j.lines; redo = false; users = {}; j.users.forEach(function (u) { users[u.id] = u.name; }); LS.set("dt-job", id); read = D.scanner(job, lines); if (!keep) { evs = []; seq = 0; newUid = null; reset(); }
     var more = function () { return call("ev?job=" + id + "&after=" + seq).then(function (x) { if (renew(x.ui)) return new Promise(function () {}); take(x); if (x.ev.length >= 20000) return more(); }); };   // máy chủ có bản mới: tải lại luôn, không hiện giao diện cũ
     return more(); }).then(function () { refold();
       var f = keep ? null : LS.get("dt-draft", null), b = mybox();
       if (f && f.job === job.id && f.by === me.id && f.sku && isMine(f.sku) && S.skus.has(f.sku) && !K(f.sku).done) { sku = f.sku; seek = f.seek; if (f.line && S.lines.has(f.line)) { line = f.line; shelf = f.shelf; qty = f.qty; byScan = f.byScan; if (qty !== "") toast("Còn số đang đếm dở: " + qty); } }
       if (f && f.job === job.id && f.by === me.id && f.size && (f.size.no || b && f.box === b.no)) size = f.size;   // thùng đã đóng thì draw kiểm lại còn đóng không
       var xe = keep ? null : LS.get("dt-xe", null); if (!keep) { if (!work) setWork(b || f && f.job === job.id && f.by === me.id ? "dong" : "chon"); tr = work === "xe" ? { k: xe && xe.job === job.id && xe.by === me.id ? xe.k : 0 } : null; }   // đang xếp xe dở
-      if (sku && !isMine(sku)) { toast("Quản lý đã chuyển mã " + sku, true); sku = null; line = null; qty = ""; } else if (sku && K().done && !size) finish();
+      if (still()) finish();
       draw(); flush(); });
+}
+function still() {   // mã đang nhặt còn là của mình không; trả true nếu mã đó vừa xong
+  if (sku && !isMine(sku)) { toast("Quản lý đã chuyển mã " + sku, true); sku = null; line = null; qty = ""; }
+  return sku && K().done && !size;
 }
 
 /* ---------- Vẽ màn hình ---------- */
