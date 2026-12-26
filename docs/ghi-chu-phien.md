@@ -1255,3 +1255,9 @@
 - loadJob kiểm số bản ngay khi vào, không hiện giao diện cũ rồi mới tải lại. Thử bỏ cách "đổi người thì tải lại trang" vì người dùng tải lại vẫn không quét được.
 - Đăng lại functions: 6e0fef7a-aa21-4efb-90cc-dd7a554c701f (UI 12), bản trước 0ef057b8-9897-4c8f-8195-d12553c04825. Không sửa D1.
 - Việc còn dở: CHƯA thử trên PDA thật. Nếu vẫn trống: xem dòng "Bản 12 · …", thử chạm ô rồi quét, bấm ⌨ rồi quét, xem kiểu xuất mã của đầu quét. Chờ người dùng trả lời: gộp tài khoản "Hường" vào "Nguyễn Thị Hường" (chưa làm); thùng 5 / thùng 3 (thùng 5 thật ra chỉ có mã nào, đi xe nào); hai máy in riêng hay chung. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 12.
+
+## 26/12/2026 — Sửa trực tiếp D1: tách thùng 3 ra khỏi thùng 5 (đợt 5fd5370e…, mã phiếu 1224)
+- Người dùng: thùng 5 chỉ có 1 mã, phần còn lại là của thùng 3; "thùng 3 GGKRT001AMB2 10 cái"; trả lời rõ "Chỉ tách thùng 3".
+- Thêm pack_box số 3 (user '', done, luid sua2612.thung3) và 4 sự kiện uid sua2612.thung3.o/.p/.v/.c (seq 1861–1864): mở 3, bỏ 10 cái GGKRT001AMB2 vào 3, lấy 10 cái ra khỏi 5 (ref 5fd5370e21a45f26dff3c4dfdba66f1e.p11), đóng 3. Thùng 5 còn QFKRT011AMM5 × 24. Tổng cả đợt không đổi 15.951 cái.
+- KHÔNG ghi thùng 5 vào xe nào: người dùng nói thùng 5 đã xuất, nhưng danh sách 110 kiện của Xe 1 (6.144 cái) không có thùng 5. Chờ đối chiếu phiếu lái xe đã ký.
+- Còn dở: thùng 3 chưa có kích thước và tem. NHÁP chưa đẩy: PDA không cần bấm ⌨ (người dùng báo "phải ấn vào ký hiệu bàn phím thì mới chạy"; nguyên nhân nghi là inputmode="none" chặn đường bộ gõ của đầu quét; nháp dùng inputmode="url" + virtualkeyboardpolicy="manual").
