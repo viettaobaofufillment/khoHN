@@ -811,6 +811,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <div class="card">
       <div class="row"><h2>Ghi lỗi theo ngày</h2><span class="spacer"></span><span class="muted" style="font-size:13px">Chọn tên, chọn lỗi đã lưu hoặc gõ lỗi mới, nhập số lần rồi bấm +</span></div>
       <div class="edays" id="eDays"></div>
+      <div class="status" id="eSync" role="status"></div>
     </div>
 
     <div class="card">
@@ -1206,6 +1207,12 @@ async function saveRow(date, r){
     date, name, hours: Number(r.hours)||0, ot: Number(ot)||0, otNote: String(otNote||""), posAM:(r.posAM||"").trim(), posPM:(r.posPM||"").trim(), updatedAt: new Date().toISOString() });
 }
 
+// sửa Lịch công → ngày nghỉ ở Xếp lịch tuần đổi theo (tầng 1, Nhập xuất). changes: [{name, date}]
+async function syncWeek(changes, say = notice){
+  if (!changes.length || !window.KhoLichTuan) return;
+  try { const m = await window.KhoLichTuan.fromCong(changes.map(c=>({ name:cleanName(c.name), date:c.date }))); if (m.length) say("Xếp lịch tuần đã đổi theo: " + m.join(" · ")); }
+  catch(e){ notice("Lịch công đã lưu nhưng Xếp lịch tuần chưa đổi theo: " + (e?.message||e?.code||"lỗi") + ". Vào Xếp lịch tuần, bấm “Cập nhật từ Lịch công”."); }
+}
 /* ---------- Lịch ---------- */
 function renderCal(){
   $("mName").textContent = MONTHS[S.m]; $("yName").textContent = S.y;
@@ -1324,11 +1331,13 @@ $("dayBody").onclick = async e => {
       const newId = docId(nr.name.trim())+"_"+S.date.replace(/-/g,"");
       await saveRow(S.date, nr);
       if (newId!==id) await S.col.doc(id).delete();   // đổi tên → bỏ bản ghi cũ
-      S.editing=null;
+      S.editing=null; notice("");
+      if (newId!==id) await syncWeek([...(row ? [{ name:row.name, date:S.date }] : []), { name:nr.name, date:S.date }]);
+      else if (!row || (Number(nr.hours)||0)!==row.hours) await syncWeek([{ name:nr.name, date:S.date }]);   // chỉ sửa vị trí, tăng ca thì ngày nghỉ không đổi
     }
     else if (act==="del"){ S.confirmDel=id; }
     else if (act==="dno"){ S.confirmDel=null; }
-    else if (act==="dyes"){ b.disabled=true; await S.col.doc(id).delete(); S.confirmDel=null; }
+    else if (act==="dyes"){ b.disabled=true; await S.col.doc(id).delete(); S.confirmDel=null; notice(""); if (row) await syncWeek([{ name:row.name, date:S.date }]); }
   } catch(err){ notice("Không lưu được: " + (err?.message||err?.code||"lỗi") + (err?.code==="permission_denied"?" — tài khoản này chỉ có quyền xem.":"")); }
   render();
 };
@@ -1337,7 +1346,7 @@ $("addForm").addEventListener("submit", async e => {
   const r = { name:$("fName").value, hours:$("fHours").value, ...($("fOT").value ? { ot:$("fOT").value } : {}), posAM:$("fAM").value, posPM:$("fPM").value };
   if (!r.name.trim()) return;
   $("fAdd").disabled = true;
-  try { await saveRow(S.date, r); $("addForm").reset(); $("fName").focus(); }
+  try { await saveRow(S.date, r); $("addForm").reset(); $("fName").focus(); notice(""); if (String(r.hours).trim()) await syncWeek([{ name:r.name, date:S.date }]); }
   catch(err){ notice("Không lưu được: " + (err?.message||err?.code||"lỗi")); }
   $("fAdd").disabled = !S.canWrite;
 });
@@ -1419,7 +1428,8 @@ $("pvSave").onclick = async () => {
   const sel = S.preview.filter(r=>r.on && r.name.trim()); if (!sel.length) return;
   $("pvSave").disabled = true; let ok = 0;
   try { for (const r of sel){ await saveRow(S.date, r); ok++; setStatus(`Đang lưu ${ok}/${sel.length}…`); }
-    resetScan(); setStatus(`Đã lưu ${ok} nhân viên vào ngày ${S.date.split("-").reverse().join("/")}.`,"ok"); }
+    const luu = `Đã lưu ${ok} nhân viên vào ngày ${S.date.split("-").reverse().join("/")}.`; resetScan(); setStatus(luu,"ok");
+    await syncWeek(sel.filter(r=>String(r.hours).trim()).map(r=>({ name:r.name, date:S.date })), t => setStatus(`${luu} ${t}`,"ok")); }
   catch(err){ setStatus(`Đã lưu ${ok}/${sel.length}. Lỗi: ` + (err?.message||err?.code||"không rõ"),"err"); $("pvSave").disabled=false; }
 };
 
@@ -1536,6 +1546,7 @@ $("kSave").onclick = async () => {
       if (h>0) n++; done++; kSt(`Đang lưu ${done}/${jobs.length}…`);
     }
     kReset(); kSt(`Đã lưu giờ làm cả tuần: ${sel.length} nhân viên, ${n} ngày công.`,"ok");
+    await syncWeek(jobs.map(([name, date])=>({ name, date })), t => kSt(`Đã lưu giờ làm cả tuần: ${sel.length} nhân viên, ${n} ngày công. ${t}`,"ok"));
   } catch(err){ kSt(`Đã lưu ${done}/${jobs.length}. Lỗi: ` + (err?.message||err?.code||"không rõ"),"err"); $("kSave").disabled = false; }
 };
 $("kSave").disabled = true;
@@ -2573,6 +2584,46 @@ $("wAddStaff").onclick = () => { W.week.auto = false; const p = { id:uid(), name
 // cùng quy tắc với autoStaff: 0 giờ = nghỉ · đến 5,25h là nửa ngày: có vị trí sáng/chiều thì theo đó, không thì ≤4,5h là làm sáng
 const offOfHours = (h, am, pm) => h==null ? "" : h<=0 ? "full" : h<=5.25 ? (am && !pm ? "pm" : pm && !am ? "am" : h<=4.5 ? "pm" : "am") : "";
 const OFFLBL = { "":"Đi làm", am:"Nghỉ sáng", pm:"Nghỉ chiều", full:"Nghỉ" };
+// Lịch công vừa sửa → đổi đúng người, đúng ngày đó trong lịch tuần đã lưu. Tuần chưa lưu thì tự lấy theo Lịch công sẵn rồi.
+// Tạp vụ không có Lịch công nên không đụng. Buổi thành nghỉ thì bỏ vị trí buổi đó để người khác xếp vào được.
+async function fromCong(changes){
+  if (!T1 || !W.db) return []; const msg = [], byWk = new Map();
+  for (const c of changes){ const m = isoOf(mondayOf(new Date(c.date+"T00:00"))); byWk.get(m)?.push(c) || byWk.set(m, [c]); }
+  for (const [m, list] of byWk){
+    const id = "w" + m.replace(/-/g,""), ref = W.db.doc("lichtuan/"+id), cur = () => weekId()===id;
+    if (cur() && W.dirty){ weekSaver.flush(); for (let i=0; i<50 && W.dirty; i++) await new Promise(r=>setTimeout(r,100)); if (W.dirty) throw new Error("lịch tuần đang lưu dở"); }
+    const d0 = new Date(m+"T00:00"), ds = Array.from({length:7},(_,i)=>isoOf(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()+i)));
+    const [sn, cc] = await Promise.all([ref.get(), W.db.collection("chamcong").where("date",">=",ds[0]).where("date","<=",ds[6]).get()]);
+    if (!sn.exists) continue;
+    const wk = sn.data(), rows = new Map(); wk.staff ??= []; wk.plan ??= {};
+    for (const d of cc.docs){ const v = d.data()||{}, k = fold(v.name); if (!k) continue; if (!rows.has(k)) rows.set(k, {}); rows.get(k)[v.date] = v; }
+    const offOf = v => !v ? "full" : offOfHours(v.hours==null || v.hours==="" ? null : Number(v.hours)||0, !!v.posAM, !!v.posPM);
+    let n = 0; const seen = new Set();
+    for (const { name, date } of list){
+      const k = fold(name); if (!k || seen.has(k+date)) continue; seen.add(k+date);
+      const by = rows.get(k), p = wk.staff.find(x=>fold(x.name)===k), dd = `${WDS[ds.indexOf(date)]} ${ddmm(new Date(date+"T00:00"))}`;
+      if (!p){ if (!by || !(Number(by[date]?.hours)>0)) continue;
+        const r = (W.settings.roster||[]).find(x=>fold(x.name)===k), q = r ? fromRoster(r) : fromRoster({ name });
+        if (q.type!=="TP") for (const iso of ds){ const o = offOf(by[iso]); if (o) q.offs[iso] = o; }
+        wk.staff.push(q); n++; msg.push(`thêm ${q.name}, chưa xếp vị trí`); for (const iso of ds) seen.add(k+iso); continue; }
+      if (p.type==="TP" || !by) continue;   // cả tuần không còn dòng Lịch công nào thì để người dùng tự quyết
+      p.offs ??= {}; const old = p.offs[date]||""; let o = offOf(by[date]);
+      if ((o==="am"||o==="pm") && (old==="am"||old==="pm")) o = old;   // đã chọn sẵn buổi nghỉ thì giữ
+      if (o===old) continue;
+      if (o) p.offs[date] = o; else delete p.offs[date];
+      const free = [], pl = wk.plan[p.id]?.[date];
+      for (const s of ["am","pm"]) if (pl?.[s] && (o==="full" || o===s)){ if (pl[s].pos) free.push([s, pl[s].pos]); delete pl[s]; }
+      const mot = x => isBan(x) || isMay(x) || (NX && nxOne(x)), noi = (x, luc) => mot(x) ? `${posName(x)} trống ${luc}` : `bớt 1 người ${posName(x)} ${luc}`;
+      const trong = free.length===2 && free[0][1]===free[1][1] ? noi(free[0][1], "cả ngày") : free.map(([s,x])=>noi(x, "buổi "+SESS[s].toLowerCase())).join(", ");
+      n++; msg.push(`${p.name} ${dd}: ${OFFLBL[o].toLowerCase()}${trong ? `, ${trong}` : !o && !wk.plan[p.id]?.[date]?.am?.pos && !wk.plan[p.id]?.[date]?.pm?.pos ? ", chưa xếp vị trí" : ""}`);
+    }
+    if (!n) continue;
+    await ref.set({ ...wk, updatedAt: new Date().toISOString() });
+    if (cur() && !W.dirty){ W.week = { staff: clone(wk.staff), plan: clone(wk.plan), warnings: clone(wk.warnings||[]), cfgUsed: wk.cfgUsed||null, counts: clone(wk.counts||{}) }; renderStaff(); renderSched(); }
+  }
+  return msg;
+}
+window.KhoLichTuan = { fromCong };
 let CC = null;   // bản xem trước
 $("wFromCong").onclick = async () => {
   const st = $("wCcSt"); if (!W.db || !W.week){ st.className="status err"; st.textContent="Chưa kết nối được dữ liệu."; return; }
@@ -3173,16 +3224,22 @@ async function scRemoveFrom(date, name, codes){
 const isAbsent = t => !!absKind(t);
 const ccId = (name, date) => { const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D")
   .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48) || "nv"; return `${base}-${hash(name)}_${date.replace(/-/g,"")}`; };
+async function syncWk(name, date){   // công vừa đổi → ngày nghỉ ở Xếp lịch tuần đổi theo
+  const st = $("eSync"); st.className = "status"; st.textContent = ""; if (!window.KhoLichTuan) return;
+  try { const m = await window.KhoLichTuan.fromCong([{ name, date }]); if (m.length){ st.className = "status ok"; st.textContent = "Xếp lịch tuần đã đổi theo: " + m.join(" · "); } }
+  catch(e){ st.className = "status err"; st.textContent = "Lỗi đã lưu nhưng Xếp lịch tuần chưa đổi theo: " + (e?.message||e?.code||"lỗi") + ". Vào Xếp lịch tuần, bấm “Cập nhật từ Lịch công”."; }
+}
 async function absentOn(date, name, error){
   if (!E.db) return; const ref = E.db.collection("chamcong").doc(ccId(name, date)), snap = await ref.get(), now = new Date().toISOString();
   if (snap.exists){ const v = snap.data()||{}; if (v.absent) return;
-    await ref.update({ hours: absCut(absKind(error), v.hours), absent: true, hoursBefore: v.hours ?? null, updatedAt: now }); }
+    await ref.update({ hours: absCut(absKind(error), v.hours), absent: true, hoursBefore: v.hours ?? null, updatedAt: now }); await syncWk(name, date); }
 }   // ngày chưa có giờ trên Lịch công thì không cần ghi gì
 async function absentOff(date, name){
   if (!E.db) return; const ref = E.db.collection("chamcong").doc(ccId(name, date)), snap = await ref.get(); if (!snap.exists) return;
   const v = snap.data()||{}; if (!v.absent) return;
   if (v.hoursBefore==null && !v.posAM && !v.posPM) await ref.delete();
   else await ref.update({ hours: v.hoursBefore ?? null, absent: false, hoursBefore: null, updatedAt: new Date().toISOString() });
+  await syncWk(name, date);
 }
 const SCF = [["date","date","w-d"],["order","text","w-o"],["situation","text",""],["staff","text",""],["plan","text",""],["comp","text",""],["fee","text","w-f r"],["image","text",""]];
 const feeNum = v => { const n = Number(String(v??"").replace(/[.,\s]/g,"")); return String(v??"").trim() && isFinite(n) ? n : null; };
