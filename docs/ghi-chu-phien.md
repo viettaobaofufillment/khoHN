@@ -1178,3 +1178,10 @@
 - Đã thử trên bản sao dữ liệu (không ghi web): sửa giờ 0 / 8 / 4, chỉ tăng ca, xóa, thêm người, tạp vụ, ghi và xóa lỗi nghỉ. Chưa thử quét ảnh.
 - Sửa trực tiếp trên web (người dùng cho phép): hn1 `lichtuan/w20261221`, Trần Thu Hà nghỉ 26/12, bỏ Bàn 1. Chỉ một người này đổi.
 - Chờ người dùng: ai thay Máy 2 ngày 26/12 (Ngọc Ánh nghỉ đột xuất), ai làm Đơn bộ & quấn bỉm 26–27/12; Ngọc Ánh chưa có Lịch công Tầng 1.
+
+## 26/12/2026 11:12 — Đã đẩy: nút "Gõ nhầm" và PDA cảnh báo đếm lại khi thừa quá 10 cái (commit 2809e06, gộp ở 248d320; functions 27b31a51)
+- Người dùng dặn "nếu mà thừa quá 10 sp thì cảnh báo luôn cho NV để đếm lại", "Làm nút Gõ nhầm", rồi trả lời rõ "Đẩy cả hai phần".
+- PDA: gõ thừa TRÊN 10 cái (MANY trong pda.js) thì màn đỏ "Thừa N cái, đếm lại!", chưa ghi gì; gõ lại đúng số đó lần nữa mới hiện nút báo thừa. Thừa từ 10 cái trở xuống như cũ. Thùng mở lại cũng áp dụng.
+- Quản lý: hàng thừa có nút "Gõ nhầm", bỏ từng lần báo thừa, lấy lại được ở mục "Đã bỏ vì gõ nhầm". Lưu bằng op settle với ghi chú "gõ nhầm" / "lấy lại", dòng thừa gốc không bị xóa. Nút KHÔNG đổi số trong thùng: thùng đóng cùng lần gõ phải đếm lại rồi sửa bằng PDA.
+- Functions 27b31a51-a495-476c-b62a-78e43fd4a405 chỉ đổi UI 9 thành 10. Không sửa dữ liệu D1. Quay lại bản trước: functions 2a777ce4 kèm trả dongthung.js, dongthung-chung.js, dong-thung/, và CSS .dtxg/.dtxm trong app/index.html về commit e25367f.
+- Việc còn dở: người dùng tự bấm "Gõ nhầm" cho dòng thừa 361 của QFKRT018ALM4 và đếm lại thùng 214; chưa thử trên PDA thật. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 10.
