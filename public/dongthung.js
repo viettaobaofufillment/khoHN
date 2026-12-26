@@ -563,6 +563,6 @@ async function excel(){
   window.XEM(`Dong_thung_${J.ord}.xlsx`, [{ name:"Theo kiện", rows:A, merges:joinRows(A, [0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13], note.length ? 3 : 2), cols:[12, 16, 20, 11, 16, 17, 18, 30, 26, 17, 11, 12, 11, 15], layout:t(A, { group:true, dec3:13 }) }, { name:"Chưa nhặt", rows:B, cols:[20, 32, 12, 12, 12, 26], layout:t(B) }, { name:"Thiếu thừa", rows:C, cols:[20, 32, 12, 13, 11, 21, 21, 26], layout:t(C) }, { name:"Thời gian", rows:G, cols:[26, 15, 12, 10, 22, 20, 12, 26, 14], layout:t(G) }], $("jSt"));
 }
 
-let begun = false; const begin = async () => { if (begun || document.getElementById("app").dataset.tab !== "dong") return; begun = true; try { Q.token = Q.token || localStorage.getItem("dt-ql"); } catch(_){} if (!Q.token) return vLogin(); try { await enter(); } catch(e){ if (e.status !== 401){ V.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; begun = false; } } };
+let begun = false; const begin = async () => { if (begun || document.getElementById("app").dataset.tab !== "dong") return; begun = true; if (!Q.token) return vLogin(); try { await enter(); } catch(e){ if (e.status !== 401){ V.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; begun = false; } } };
 new MutationObserver(begin).observe(document.getElementById("app"), { attributes:true, attributeFilter:["data-tab"] }); begin();
 })();
