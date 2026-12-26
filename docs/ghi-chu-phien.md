@@ -1113,3 +1113,9 @@
 - Bản nháp mới (chưa lên web, chờ người dùng cho đẩy): gộp thùng bằng quét mã (op merge, thùng cũ status 'gop'); thùng mở ra luôn lấy số trống nhỏ nhất (số của thùng đã gộp, rồi số khuyết từ số bắt đầu 53), bỏ cách giữ sẵn dải số cho từng người (data.bands không dùng nữa, dữ liệu cũ để nguyên). Số 3 nhỏ hơn số bắt đầu nên không bị lấy. UI = 7.
 - Khi đẩy: file cộng số trước, chờ web nhận (cache 5 phút), rồi functions, rồi các trang còn lại.
 - Gộp thùng chỉ quét mã, không có ô gõ số thùng. Quản lý chưa gộp được vì PDA chỉ cho nhân viên đăng nhập.
+
+## 26/12/2026 07:38 — Đã đẩy gộp thùng + số thùng liền nhau (commit fd5b6be, 9c7ba28; functions d5dfe71b)
+- Người dùng trả lời rõ "Đẩy gộp thùng và số liền". Đã đẩy theo thứ tự: file cộng số, functions d5dfe71b-a6dd-43b5-a269-daac40ee019d (UI 7), rồi trang PDA và tab Đóng thùng. Web khớp commit, hai trang mở không lỗi, lúc đẩy không ai mở thùng. Không sửa dữ liệu D1.
+- Quay lại bản trước: functions e187d668 kèm trả public/ về commit bf6c10e.
+- Chưa thử trên PDA và máy in thật.
+- Người dùng nhắn thêm 3 việc, mới lên kế hoạch có hình, CHƯA làm: (1) thùng 3 đã có thông tin, cho nhân viên nhập và in tem; (2) màn quét đầu của PDA thêm nút "Quét mã thùng"; (3) danh sách nhân viên cập nhật theo lịch công, ai vẫn đi làm thì giữ thẻ.
