@@ -2589,13 +2589,14 @@ $("wFromCong").onclick = async () => {
     for (const [n, m] of [...cong].sort((a,b)=>a[0].localeCompare(b[0],"vi"))){
       const offs = {}; for (const iso of ds){ const o = iso in m ? offOfHours(m[iso].h, m[iso].am, m[iso].pm) : "full"; if (o) offs[iso] = o; }
       const p = byName.get(n) || byFold.get(fold(n));
+      if (p?.type==="TP") continue;   // tạp vụ không có Lịch công: giữ ngày nghỉ đã chọn tay
       // nửa ngày mà lịch tuần đã chọn sẵn nghỉ sáng / nghỉ chiều thì giữ (giờ không phân biệt chắc chắn được buổi nào)
       if (p) for (const iso of ds){ const cur = p.offs?.[iso]; if ((offs[iso]==="am"||offs[iso]==="pm") && (cur==="am"||cur==="pm")) offs[iso] = cur; }
-      if (!p){ add.push({ name: roster.get(fold(n))?.name || n, offs }); continue; }
+      if (!p){ const r = roster.get(fold(n)); add.push({ name: r?.name || n, offs: r?.type==="TP" ? {} : offs }); continue; }
       seen.add(p.id);
       const diff = ds.filter(iso => (p.offs?.[iso]||"") !== (offs[iso]||""));
       (diff.length ? upd : same).push({ p, offs, diff }); }
-    const gone = staff.filter(p=>!seen.has(p.id));
+    const gone = staff.filter(p=>!seen.has(p.id) && p.type!=="TP"), tapVu = staff.filter(p=>p.type==="TP");
     CC = { add, upd, gone, ds };
     const offTxt = offs => { const l = ds.filter(i=>offs[i]).map(i=>`${WDS[ds.indexOf(i)]} ${OFFLBL[offs[i]].toLowerCase()}`); return l.length ? l.join(", ") : "đi làm cả tuần"; };
     $("wCcPv").innerHTML = `<div class="warn" style="margin-top:8px">
@@ -2604,6 +2605,7 @@ $("wFromCong").onclick = async () => {
       ${upd.length ? `<div style="margin-top:6px"><b>Cập nhật ngày nghỉ ${upd.length} người:</b><ul>${upd.map(u=>`<li>${esc(u.p.name)} — ${u.diff.map(i=>`${WDS[ds.indexOf(i)]}: ${OFFLBL[u.p.offs?.[i]||""]} → <b>${OFFLBL[u.offs[i]||""]}</b>`).join(", ")}</li>`).join("")}</ul></div>` : ""}
       ${gone.length ? `<div style="margin-top:6px"><label><input type="checkbox" id="wCcGone"> Bỏ khỏi lịch tuần ${gone.length} người không có trong Lịch công tuần này: ${gone.map(p=>esc(p.name)).join(", ")}</label></div>` : ""}
       ${!add.length && !upd.length && !gone.length ? `<div style="margin-top:6px">Danh sách và ngày nghỉ đã khớp với Lịch công, không cần đổi.</div>` : ""}
+      ${tapVu.length ? `<div style="margin-top:6px">Giữ nguyên ngày nghỉ đã chọn của tạp vụ (không có Lịch công): ${tapVu.map(p=>esc(p.name)).join(", ")}.</div>` : ""}
       <div class="muted" style="font-size:12px;margin-top:6px">Ngày nghỉ lấy theo giờ trên Lịch công: 0 giờ hoặc không có ngày đó = nghỉ cả ngày · ngày nửa công (đến 5,25 giờ) nghỉ buổi còn lại: theo vị trí sáng/chiều đã ghi, không có thì đến 4,5 giờ là làm sáng, trên 4,5 giờ là làm chiều; ngày nửa buổi mà lịch tuần đã chọn sẵn nghỉ sáng / chiều thì giữ nguyên. Ngày chưa có giờ (vị trí ghi từ lịch tuần) coi là đi làm.</div>
       <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn ghost" id="wCcNo">Bỏ</button>${add.length||upd.length||gone.length?`<button class="btn primary" id="wCcOk">Áp dụng</button>`:""}</div></div>`;
     $("wCcPv").hidden = false; st.textContent = "";
