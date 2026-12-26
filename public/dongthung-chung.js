@@ -10,7 +10,7 @@ var MISS = "gõ nhầm", BACK = "lấy lại";   // ghi chú của op settle cho
 /* Cộng dồn nhật ký → trạng thái từng dòng kệ, từng thùng và từng SKU.
    Hàng cũ (dòng "put" không có tên người) coi như đã xong từ trước: need = số còn lẻ phải nhặt, got = số đã nhặt trong đợt này. */
 function fold(lines, evs) {
-  var S = { lines: new Map(), boxes: new Map(), issues: new Map(), extras: new Map(), skus: new Map(), merged: new Map(), log: [] };
+  var S = { lines: new Map(), boxes: new Map(), issues: new Map(), extras: new Map(), skus: new Map(), merged: new Map(), log: [], crew: new Map() }, nth = 0;
   lines.forEach(function (l) { S.lines.set(l.id, { id: l.id, loc: l.loc, sku: l.sku, qty: l.qty, zone: l.zone, old: 0, got: 0, extra: 0, short: null, by: new Set() });
     if (!S.skus.has(l.sku)) S.skus.set(l.sku, { sku: l.sku, ids: [], need: 0, got: 0, extra: 0, old: 0, oldBoxes: [], lack: null, by: new Set() }); S.skus.get(l.sku).ids.push(l.id); });
   var skuOf = function (l) { return S.skus.get(l.sku); }, dim = function (e) { try { return JSON.parse(e.note).d || null; } catch (_) { return null; } };
@@ -24,7 +24,10 @@ function fold(lines, evs) {
     else if (e.type === "merge") { S.merged.forEach(function (x) { if (x.to === e.box) x.to = +e.ref; }); S.merged.set(e.box, { to: +e.ref }); S.boxes.delete(e.box); S.log.push(e); }
     else if (e.type === "close") { if (b) { if (!b.c0) { b.c0 = e.seq; b.at0 = e.at; } b.status = "done"; b.closed = e.at; b.closedBy = e.user; b.dim = dim(e) || b.dim; } }
     else if (e.type === "dim") { if (b) b.dim = dim(e); }
-    else if (e.type === "reopen") { if (b) { b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
+    else if (e.type === "load") { if (b) b.load = { k: +e.ref, user: e.user, at: e.at, hand: !!e.note, i: ++nth }; if (e.note !== "web") S.crew.set(e.user + "|" + e.ref, true); }   // kiện đã lên xe: quét bằng PDA, tích tay trên PDA ("tay") hoặc trên web ("web")
+    else if (e.type === "unload") { if (b) b.load = null; }
+    else if (e.type === "xong") S.crew.set(e.user + "|" + e.ref, false);   // người này đã bấm “Xong xe”
+    else if (e.type === "reopen") { if (b) { b.load = null; b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
     else if (e.type === "print") { if (b) { b.printed = true; b.asked = false; b.printedAt = e.at; } }
     else if (e.type === "reprint") { if (b) { b.printed = false; b.asked = true; } }
     else if (e.type === "short") { if (l) l.short = { user: e.user, at: e.at }; }
@@ -48,8 +51,20 @@ var withExtra = function (S, x) { var o = []; S.boxes.forEach(function (b) { var
 var blanks = function (job, S) { var hi = 0, o = []; S.boxes.forEach(function (b) { if (!b.user && b.no > hi) hi = b.no; }); for (var i = 1; i < Math.min(hi, job.start || 1); i++) if (!S.boxes.has(i) && !S.merged.has(i)) o.push(i); return o; };
 /* Ngày của thùng là ngày đóng lần đầu (giờ Việt Nam), hôm sau mở ra sửa vẫn thuộc ngày cũ */
 var dayOf = function (at) { return new Date(Date.parse(at) + 252e5).toISOString().slice(0, 10); };
-/* Thùng nằm trên xe nào trong file ngày của nó: 0 = chưa xếp. job.xe[ngày] = { b: { số thùng: [xe, seq lần đóng đầu] }, out: { xe: giờ xuất } }. Khớp cả seq vì số của thùng đã gộp được dùng lại cho thùng mới. */
-var truckOf = function (job, b) { var d = b.at0 && job.xe && job.xe[dayOf(b.at0)], x = d && d.b[b.no]; return x && x[1] === b.c0 ? x[0] : 0; };
+/* Thùng nằm trên xe nào trong file ngày của nó: 0 = chưa xếp. job.xe[ngày] = { b: { số thùng: [xe, seq lần đóng đầu] }, out: { xe: giờ xuất } }. Khớp cả seq vì số của thùng đã gộp được dùng lại cho thùng mới.
+   Đó là xe đã xếp trước (planOf). Kiện đã quét lên xe thì xe quét được mới là xe thật. */
+var truckOf = function (job, b) { return b.load ? b.load.k : planOf(job, b); };
+var outAt = function (job, k) { var r = null; Object.keys(job.xe || {}).forEach(function (d) { r = r || job.xe[d].out[k]; }); return r; };   // số xe dùng chung cho cả đợt
+/* Mọi xe của đợt, từ 1 tới số lớn nhất: all = kiện của xe, on = đã lên xe, left = xếp cho xe này mà chưa quét, crew = người đang quét chưa bấm “Xong xe” */
+function trucks(job, S) {
+  var o = [], at = function (k) { while (o.length < k) o.push({ k: o.length + 1, out: outAt(job, o.length + 1), all: [], on: [], left: [], crew: [] }); return o[k - 1]; };
+  Object.keys(job.xe || {}).forEach(function (d) { Object.keys(job.xe[d].out).forEach(function (k) { at(+k); }); });
+  S.boxes.forEach(function (b) { var k = b.at0 ? truckOf(job, b) : 0, t; if (!k) return; t = at(k); t.all.push(b); (b.load ? t.on : t.left).push(b); });
+  o.forEach(function (t) { [t.all, t.on, t.left].forEach(function (l) { l.sort(function (a, b) { return a.no - b.no; }); }); });
+  S.crew.forEach(function (on, x) { var i = x.lastIndexOf("|"), t = o[+x.slice(i + 1) - 1]; if (on && t) t.crew.push(x.slice(0, i)); });
+  return o;
+}
+var planOf = function (job, b) { var d = b.at0 && job.xe && job.xe[dayOf(b.at0)], x = d && d.b[b.no]; return x && x[1] === b.c0 ? x[0] : 0; };
 /* Thùng đã gộp: hàng giờ nằm ở thùng nào (có thể đã gộp tiếp) */
 var movedTo = function (S, no) { var m = S.merged.get(no); return m ? m.to : no; };
 /* Một kệ xong khi đã đếm đủ số hệ thống ghi ở kệ đó, hoặc người nhặt báo kệ hết hàng */
@@ -97,5 +112,5 @@ function scanner(job, lines) {
     return { kind: "unknown", code: c };
   };
 }
-root.DT = { MISS: MISS, BACK: BACK, withExtra: withExtra, clean: clean, flat: flat, shelves: shelves, fold: fold, blanks: blanks, dayOf: dayOf, truckOf: truckOf, movedTo: movedTo, isDone: isDone, left: left, cbm: cbm, m3: m3, dimText: dimText, ranges: ranges, owners: owners, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
+root.DT = { MISS: MISS, BACK: BACK, withExtra: withExtra, clean: clean, flat: flat, shelves: shelves, fold: fold, blanks: blanks, dayOf: dayOf, truckOf: truckOf, planOf: planOf, outAt: outAt, trucks: trucks, movedTo: movedTo, isDone: isDone, left: left, cbm: cbm, m3: m3, dimText: dimText, ranges: ranges, owners: owners, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
 })(typeof window === "undefined" ? globalThis : window);
