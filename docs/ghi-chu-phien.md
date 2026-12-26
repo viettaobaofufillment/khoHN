@@ -1224,3 +1224,10 @@
 - Chỉ đổi public/xem-excel.js nên mọi file xem trên web đều có (file chung, theo ngày, theo xe, cho khách). Phiếu bàn giao cố ý không có. File tải về vẫn đủ.
 - Cách tìm: không phân biệt hoa thường, dấu; số trần là số kiện, từ 3 chữ số thì tìm cả trong SKU, mã kệ; mã kiện phải gõ đúng cả mã. Kiện nhiều mã hiện cả kiện.
 - Không đổi functions, không sửa D1. Việc còn dở: chưa in thử phiếu bàn giao bằng Excel / WPS thật, chưa thử quét xếp xe trên PDA thật.
+
+## 26/12/2026 14:18 — Đã đẩy: căn lề nút và bảng tiến độ (commit a059a95)
+- Người dùng dặn: "căn lề lệch, tiến độ ai làm thì mới hiện", trả lời rõ "Đẩy căn lề, tiến độ".
+- Nút trong danh sách nhân viên, bảng từng thùng, bảng SKU thiếu thừa xếp thành cột cố định (class .dtact, độ rộng ở --w).
+- Bảng tiến độ chỉ hiện người đã nhận mã hoặc đã mở thùng trong đợt; người đã xóa mà có đóng thùng vẫn hiện.
+- Không đổi functions, không sửa D1.
+- Việc còn dở: người dùng hỏi một quản lý đăng nhập hai máy đều cần in. Hiện hàng tem chờ là chung, hai máy cùng bật in thì tem ra máy nào là ngẫu nhiên (không trùng, không mất). Đang chờ người dùng trả lời hai máy in riêng hay chung một máy in rồi mới vẽ hình. Chưa in thử phiếu bàn giao bằng Excel / WPS thật, chưa thử quét xếp xe trên PDA thật.
