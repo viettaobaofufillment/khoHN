@@ -1157,3 +1157,11 @@
 - Functions 2a777ce4-b9b1-41ad-9123-1cb522df2df5, UI vẫn 9, trang PDA không đổi. Không sửa dữ liệu D1. Lúc đẩy: Xe 1 có 108 thùng ngày 25 và 2 thùng ngày 26, chưa xe nào đánh dấu xuất.
 - Quay lại bản trước: functions 1bee39ec kèm trả public/ về commit 71eeda0.
 - Việc còn dở: chưa mở file bằng Excel / WPS thật. Link cho khách bên Trung Quốc mới là ý tưởng, người dùng dặn để nháp (pages.dev có thể không vào được từ Trung Quốc, và web chưa có mật khẩu nên đừng đưa địa chỉ này cho khách). Số gõ nhầm 451 thay vì 51 (QFKRT018ALM4, kệ 502-28-01): cần đếm lại thùng 214; nút "Gõ nhầm" đã gửi hình, chờ duyệt.
+
+## 26/12/2026 11:01 — Đã đẩy: file theo xe hai thứ tiếng, chỗ ký lái xe và người kiểm (commit fa0f8d1, gộp ở 9526de9)
+- Người dùng dặn: "tải file kèm sẵn tiếng trung", bỏ dòng "2216 · 1224 · xuất lúc…" ở đầu trang xe, dòng "Thực tế đã lên xe" chuyển xuống cuối trang kèm chữ ký lái xe và người kiểm. Trả lời rõ: "đẩy file xe lên trước". Chỉ đẩy đúng phần này.
+- Trang xe (cả file theo xe và file theo ngày): tên trang, tên cột, dòng cộng ghi Việt + Trung; cuối trang có số thực tế, biển số xe, ô ký Lái xe 司机 / Người kiểm 核对人. File theo ngày ghi ngày ở tên trang. KhoExport có thêm layout.sign = { line, sig, mid } và headH; xem-excel.js vẽ được phần ký.
+- Chỉ đổi public/, functions vẫn 2a777ce4, không sửa D1. Quay lại bản trước: trả dongthung.js, xem-excel.js, app/index.html về commit 948de33 (giữ phần Lịch tuần của phiên khác ở bad283a).
+- Lúc đẩy có phiên khác vừa đẩy bad283a (Lịch tuần, tạp vụ) nên đã merge, giữ cả hai phần.
+- Bản nháp CHƯA đẩy, đang chờ người dùng cho đẩy: nút "Gõ nhầm" (settle với ghi chú "gõ nhầm" / "lấy lại", cộng dồn ở dongthung-chung.js) và PDA cảnh báo đếm lại khi thừa quá 10 cái (UI 9 thành 10, cần đăng lại functions).
+- Việc còn dở: chưa in bằng Excel thật; đếm lại thùng 214.
