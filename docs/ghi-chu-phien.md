@@ -1239,3 +1239,11 @@
 - Phiếu bàn giao PDF ở mục Tem thùng đổi sang A4 ngang hai bản, giống phiếu ở tab Đóng thùng. Tem thùng giữ nguyên (so từng byte PDF).
 - Không đổi functions, không sửa D1.
 - Việc còn dở: chưa in và quét thử tem ở kho; tem LPN chưa có mẫu thật, đang dùng kiểu tem kệ; câu hỏi hai máy in riêng hay chung một máy vẫn chờ trả lời.
+
+## 26/12/2026 15:13 — Đã đẩy: PDA nối lại đầu quét ở màn quét thẻ, bản 12 (commit 42dc3c2)
+- Người dùng: "quét thẻ NV vào giao diện cũ 1 lúc sao mới load lại", "ấn đổi người rồi quét thẻ nv kh được", gửi video: máy bíp mà ô Thẻ trống, đã tải lại trang rồi mới quét. Trả lời rõ "Đẩy sửa quét thẻ PDA" (kèm đăng lại máy chủ).
+- Nguyên nhân nghi: con trỏ vào ô lúc ô còn giấu 1px và không nối lại khi ô hiện ra; relink() nhả rồi vào lại trong 1 ms. Nay relink() nhả 160 ms rồi mới vào, và chạy mỗi khi ô từ giấu chuyển sang hiện; chạm thẳng vào ô thì nhả từ touchstart.
+- Màn quét thẻ có dòng nhắc chạm vào ô, số bản và tín hiệu quét đã nhận (chụp dòng này là biết trang có nhận được gì không).
+- loadJob kiểm số bản ngay khi vào, không hiện giao diện cũ rồi mới tải lại. Thử bỏ cách "đổi người thì tải lại trang" vì người dùng tải lại vẫn không quét được.
+- Đăng lại functions: 6e0fef7a-aa21-4efb-90cc-dd7a554c701f (UI 12), bản trước 0ef057b8-9897-4c8f-8195-d12553c04825. Không sửa D1.
+- Việc còn dở: CHƯA thử trên PDA thật. Nếu vẫn trống: xem dòng "Bản 12 · …", thử chạm ô rồi quét, bấm ⌨ rồi quét, xem kiểu xuất mã của đầu quét. Chờ người dùng trả lời: gộp tài khoản "Hường" vào "Nguyễn Thị Hường" (chưa làm); thùng 5 / thùng 3 (thùng 5 thật ra chỉ có mã nào, đi xe nào); hai máy in riêng hay chung. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 12.
