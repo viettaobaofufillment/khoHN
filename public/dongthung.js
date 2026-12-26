@@ -268,8 +268,8 @@ function frame(){
         <div class="row" style="flex-wrap:wrap;margin-top:10px"><input type="search" id="aQ" placeholder="Tìm SKU, mã kệ" aria-label="Tìm SKU" class="dtin"><select id="aF" aria-label="Lọc theo người" class="dtin"></select></div>
         <div class="dtbulk" id="aBar" hidden><b id="aN"></b><div class="row" id="aTo" style="flex-wrap:wrap;gap:6px"></div><button class="btn sm dtsee" id="aGo">Giao</button><button class="btn sm" id="aClr">Bỏ tick</button></div><div class="status" id="aS" role="status"></div>
         <div class="dtown"><div class="tblwrap" style="max-height:480px;overflow:auto"><table><thead><tr><th><input type="checkbox" id="aAll" aria-label="Tick hết các mã đang hiện" style="width:18px;height:18px"></th><th>SKU</th><th class="r">Đã nhặt</th><th>Kệ</th><th>Người làm</th></tr></thead><tbody id="aB"></tbody></table></div>
-        <div class="tblwrap"><table style="min-width:0;width:100%"><thead><tr><th>Người</th><th class="r">Số mã</th><th class="r">Số cái</th><th>Dải số thùng</th></tr></thead><tbody id="aSum"></tbody></table></div></div>
-        <div class="muted" style="font-size:13px;margin-top:8px">Mỗi người giữ sẵn một dải số để các thùng có số liền nhau. Ai làm xong mà còn dư số thì số đó tự chuyển cho người khác dùng.</div>`)}
+        <div class="tblwrap"><table style="min-width:0;width:100%"><thead><tr><th>Người</th><th class="r">Số mã</th><th class="r">Số cái</th></tr></thead><tbody id="aSum"></tbody></table></div></div>
+        <div class="muted" style="font-size:13px;margin-top:8px">Thùng mở ra luôn lấy số trống nhỏ nhất, nên số thùng liền nhau dù nhiều người cùng làm.</div>`)}
       ${setRow("sNo", "Số thùng bắt đầu", more("sNo", "Sửa"), `<div class="nxopts"><label>Thùng mới đánh số từ<input type="number" id="jS" min="1" max="99999" style="width:110px"></label><button class="btn primary" id="jSv">Lưu số</button></div><div class="status" id="jP" role="status"></div>`)}
       ${setRow("sIn", "In tem trên máy này", more("sIn", "Khổ tem") + `<button class="btn sm" id="jInB"></button>`, `<div class="nxopts"><label>Khổ tem<select id="jSize">${T.SIZES.map(x => `<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label><button class="btn" id="jInT">In thử 1 tem</button></div><div class="status" id="jInS" role="status"></div>
         <div class="muted" style="font-size:13px">Bật trên máy tính nối máy in rồi để trang này mở: nhân viên bấm “Đóng thùng” là tem tự ra. Mở trang theo cách thường thì mỗi tem trình duyệt hỏi một lần, bấm Enter là in.</div>
@@ -292,7 +292,7 @@ function frame(){
   $("jAdd").onclick = () => { Q.staffOpen = $("jStaff").hidden; showStaff(); };
   $("jBk").onclick = () => home().catch(e => st("jSt", e.message, "err")); $("jQ").oninput = () => { Q.q = $("jQ").value; pBox(); };
   $("jS").value = J.start; drawPrint();
-  run("jSv", "jP", async () => { const n = Math.round(+$("jS").value); if (!(n >= 1 && n <= 99999)) return st("jP", "Số thùng chưa hợp lệ.", "err"); await call("jobset", { id:Q.job.id, start:n }); await reload(); $("jS").value = Q.job.start; st("jP", "Đã lưu. Thùng đã mở giữ nguyên số, thùng mới lấy số theo dải ở phần Phân công SKU.", "ok"); });
+  run("jSv", "jP", async () => { const n = Math.round(+$("jS").value); if (!(n >= 1 && n <= 99999)) return st("jP", "Số thùng chưa hợp lệ.", "err"); await call("jobset", { id:Q.job.id, start:n }); await reload(); $("jS").value = Q.job.start; st("jP", "Đã lưu. Thùng đã mở giữ nguyên số, thùng mới lấy số trống nhỏ nhất từ số này trở lên.", "ok"); });
   run("jEnd", "jSt", async () => { const on = Q.job.status === "mo", op = [...Q.S.boxes.values()].filter(b => b.status === "open"), rest = [...Q.S.lines.values()].filter(l => !D.isDone(l) && Q.S.skus.get(l.sku).left).length;
     if (on && op.length) return st("jSt", `Còn ${op.length} thùng đang mở (${op.map(b => b.no + " · " + name(b.user)).join(", ")}). Đóng xong hết rồi mới kết thúc đợt.`, "err");
     if (!confirm(on ? (rest ? `Còn ${rest} chỗ chưa lấy xong. ` : "") + "Kết thúc đợt? PDA sẽ không ghi thêm được. Mở lại lúc nào cũng được." : "Mở lại đợt này để đóng tiếp?")) return; await call("jobset", { id:Q.job.id, status: on ? "xong" : "mo" }); await reload(); });
@@ -316,21 +316,23 @@ T.onchange = drawPrint; T.renewBy = async () => (await call("tram", {})).token;
 const BREAKS = [[585, 600], [720, 780], [900, 915]], MIN = 6e4, DAY = 864e5, VN = 7 * 36e5;   // 9:45–10:00, 12:00–13:00, 15:00–15:15
 const span = (a, b) => { const x = a + VN, y = b + VN, d = Math.floor(x / DAY); if (!(y > x) || Math.floor(y / DAY) !== d) return { ms:0, off:0 }; const off = BREAKS.reduce((s, [p, q]) => s + Math.max(0, Math.min(y, d * DAY + q * MIN) - Math.max(x, d * DAY + p * MIN)), 0); return { ms:y - x - off, off }; };
 function times(){
-  const box = new Map(), cur = new Map(), run = new Map(), add = (o, t) => { const k = span(o.last, t); o.b.ms += k.ms; o.b.off += k.off; o.last = Math.max(o.last, t); };
+  const box = new Map(), cur = new Map(), run = new Map(), own = new Map(), gop = new Map(), add = (o, t) => { const k = span(o.last, t); o.b.ms += k.ms; o.b.off += k.off; o.last = Math.max(o.last, t); };
   for (const e of Q.evs){ const t = Date.parse(e.at);
-    if (e.type === "open" || e.type === "reopen"){ const u = Q.S.boxes.get(e.box)?.user; if (!u) continue; if (!box.has(e.box)) box.set(e.box, { user:u, ms:0, off:0 }); const o = { b:box.get(e.box), user:u, from:t, last:t, to:null }; cur.set(e.box, o); (run.get(u) || run.set(u, []).get(u)).push(o); }
+    if (e.type === "open" || e.type === "reopen"){ if (e.type === "open") own.set(e.box, e.user); const u = own.get(e.box); if (!u) continue; if (!box.has(e.box)) box.set(e.box, { user:u, ms:0, off:0 }); const o = { b:box.get(e.box), user:u, from:t, last:t, to:null }; cur.set(e.box, o); (run.get(u) || run.set(u, []).get(u)).push(o); }
     else if (e.type === "cancel"){ const o = cur.get(e.box); if (o){ o.to = t; cur.delete(e.box); box.delete(e.box); } }
     else if (e.type === "close"){ const o = cur.get(e.box); if (o){ add(o, t); o.to = t; cur.delete(e.box); } }
+    else if (e.type === "merge"){ const b = box.get(e.box); if (b){ gop.set(b.user, (gop.get(b.user) || 0) + b.ms); box.delete(e.box); } }   // số thùng có thể được người khác dùng lại
     else if (e.type !== "print"){ const o = e.box != null ? cur.get(e.box) : [...cur.values()].find(x => x.user === e.user); if (o) add(o, t); } }
   for (const o of cur.values()) add(o, Date.now());
   const who = new Map(); for (const [u, l] of run){ let wait = 0; for (let i = 1; i < l.length; i++) if (l[i - 1].to) wait += span(l[i - 1].to, l[i].from).ms; who.set(u, { from:l[0].from, wait }); }
-  return { box, who };
+  return { box, who, gop };
 }
 const dur = ms => { const m = Math.round(ms / MIN); return m < 1 ? "dưới 1 phút" : m < 60 ? m + " phút" : Math.floor(m / 60) + " giờ" + (m % 60 ? " " + m % 60 + " phút" : ""); };
 const today = t => new Date(t).toDateString() === new Date().toDateString() ? hm(t) : dhm(t);
 /* Một dòng cho mỗi người đã mở thùng trong đợt này */
 function people(T){
-  return [...T.who].map(([u, w]) => { const bs = [...Q.S.boxes.values()].filter(b => b.user === u), dn = bs.filter(b => b.status === "done"), ms = dn.reduce((a, b) => a + (T.box.get(b.no)?.ms || 0), 0), pcs = dn.reduce((a, b) => a + b.total, 0), o = bs.find(b => b.status === "open");
+  return [...T.who].map(([u, w]) => { const bs = [...Q.S.boxes.values()].filter(b => b.user === u), dn = bs.filter(b => b.status === "done"), 
+    ms = dn.reduce((a, b) => a + (T.box.get(b.no)?.ms || 0), T.gop.get(u) || 0), pcs = boxesDone().reduce((a, b) => { for (const it of b.items.values()) if (it.user === u) a += it.qty; return a; }, 0), o = bs.find(b => b.status === "open");
     return { user:u, name:name(u), from:w.from, wait:w.wait, n:dn.length, pcs, ms, avg: dn.length ? ms / dn.length : null, rate: ms >= MIN ? Math.round(pcs / ms * 36e5) : null, open:o ? { no:o.no, ms:T.box.get(o.no).ms } : null }; }).sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric:true }));
 }
 const took = x => !x ? "—" : `<b>${dur(x.ms)}</b>${x.off >= MIN ? `<div class="muted" style="font-size:12px">đã trừ ${dur(x.off)} nghỉ</div>` : ""}`;
@@ -338,7 +340,7 @@ const took = x => !x ? "—" : `<b>${dur(x.ms)}</b>${x.off >= MIN ? `<div class=
 const LAU = 10 * MIN, NV = { a:"Đang làm", b:"Lâu chưa quét", c:"Chưa vào làm" };
 function pNow(){
   const box = $("dNv"); if (!box || !$("dNf")) return; const now = Date.now(), day = t => Math.floor((t + VN) / DAY), last = new Map(), open = new Map(), us = new Map(), rows = new Map([...box.querySelectorAll("[data-nv]")].map(r => [r.dataset.nv, r]));
-  for (const e of Q.evs) if (e.user) last.set(e.user, Date.parse(e.at)); for (const b of Q.S.boxes.values()) if (b.status === "open") open.set(b.user, b);
+  for (const e of Q.evs) if (e.user && e.note !== "gop") last.set(e.user, Date.parse(e.at)); for (const b of Q.S.boxes.values()) if (b.status === "open") open.set(b.user, b);
   for (const id of rows.keys()){ const t = last.get(id); us.set(id, { t, k: t == null ? "c" : day(t) === day(now) && span(t, now).ms < LAU ? "a" : "b" }); }
   if (!Q.nv || !Q.hov) Q.nv = [...us.keys()].sort((a, b) => us.get(a).k.localeCompare(us.get(b).k) || name(a).localeCompare(name(b), "vi", { numeric:true })).map(id => ({ id, hide: !!Q.nf && us.get(id).k !== Q.nf }));
   const body = box.querySelector("tbody"); let n = 0, off = false;
@@ -356,7 +358,7 @@ function pTime(){
 const oldBoxes = () => [...Q.S.boxes.values()].filter(b => !b.user).sort((a, b) => a.no - b.no);
 const sizeText = d => d ? `${D.dimText(d)} cm · ${D.m3(D.cbm(d))} m³` : "";
 /* Số bị bỏ trống giữa các thùng đã đóng, để bên nhận không tưởng thiếu thùng */
-const gaps = () => { if (Q.job.status === "mo" && allSkus().some(k => !k.done)) return ""; const ns = new Set([...Q.S.boxes.values()].filter(b => b.user).map(b => b.no)), hi = Math.max(0, ...ns), out = []; for (let n = Q.job.start; n < hi; n++) if (!ns.has(n) && !Q.S.boxes.has(n)) out.push(n); return D.ranges(out); };
+const gaps = () => { if (Q.job.status === "mo" && allSkus().some(k => !k.done)) return ""; const ns = new Set([...Q.S.boxes.values()].filter(b => b.user).map(b => b.no)), hi = Math.max(0, ...ns), out = []; for (let n = Q.job.start; n < hi; n++) if (!ns.has(n) && !Q.S.boxes.has(n)) out.push(n); return D.ranges([...new Set([...out, ...Q.S.merged.keys()])].sort((a, b) => a - b)); };
 
 /* ---------- Ai đang làm mã nào: nhân viên tự nhận, quản lý giao trước, thêm người hoặc thu lại ---------- */
 const staff = () => Q.users.filter(u => u.role === "nv" && u.active).sort((a, b) => a.name.localeCompare(b.name, "vi")), ownOf = sku => D.owners(Q.job, sku).filter(id => Q.users.some(u => u.id === id && u.active));
@@ -378,8 +380,8 @@ async function splitAll(){
   await saveOwn(own, `Đã chia ${nf(ks.length)} mã cho ${us.length} người. PDA tự cập nhật trong nửa phút.`);
 }
 function pOwn(){
-  if (!$("aB")) return; const J = Q.job, us = staff(), sh = shortOf(), all = allSkus(), un = all.filter(k => !k.done && !ownOf(k.sku).length), bd = J.bands || [], chipBtn = (u, on, a) => `<button class="nxchip" data-${a}="${esc(u.id)}" aria-pressed="${on}">${esc(u.name)}</button>`;
-  const band = k => bd.filter(b => b.k === k).map(b => b.a === b.b ? b.a : `${b.a}–${b.b}`).join(", ") || "—", mine = u => all.filter(k => ownOf(k.sku).includes(u)), one = l => l.filter(k => ownOf(k.sku).length === 1);
+  if (!$("aB")) return; const J = Q.job, us = staff(), sh = shortOf(), all = allSkus(), un = all.filter(k => !k.done && !ownOf(k.sku).length), chipBtn = (u, on, a) => `<button class="nxchip" data-${a}="${esc(u.id)}" aria-pressed="${on}">${esc(u.name)}</button>`;
+  const mine = u => all.filter(k => ownOf(k.sku).includes(u)), one = l => l.filter(k => ownOf(k.sku).length === 1);
   $("sZoT").textContent = !us.length ? "Thêm nhân viên trước đã" : `${nf(all.filter(k => !k.done && ownOf(k.sku).length).length)} mã đang làm, ${nf(un.length)} mã chưa ai nhận, ${nf(all.filter(k => k.done).length)} mã xong`;
   $("aWho").innerHTML = us.map(u => chipBtn(u, !Q.split || Q.split.has(u.id), "sp")).join("") || `<span class="muted">Chưa có nhân viên</span>`;
   for (const b of $("aWho").querySelectorAll("[data-sp]")) b.onclick = () => { Q.split = Q.split || new Set(us.map(u => u.id)); Q.split.has(b.dataset.sp) ? Q.split.delete(b.dataset.sp) : Q.split.add(b.dataset.sp); pOwn(); };
@@ -393,7 +395,7 @@ function pOwn(){
   $("aBar").hidden = !Q.tick.size; $("aN").textContent = Q.tick.size === 1 ? `Giao ${[...Q.tick][0]} cho` : `Giao ${Q.tick.size} mã đã tick cho`; $("aTo").innerHTML = us.map(u => chipBtn(u, Q.to.has(u.id), "to")).join("");
   for (const b of $("aTo").querySelectorAll("[data-to]")) b.onclick = () => { Q.to.has(b.dataset.to) ? Q.to.delete(b.dataset.to) : Q.to.add(b.dataset.to); pOwn(); };
   const sum = l => nf(l.reduce((a, k) => a + k.need, 0)), many = all.filter(k => ownOf(k.sku).length > 1);
-  $("aSum").innerHTML = us.map(u => { const l = one(mine(u.id)); return l.length || bd.some(b => b.k === u.id) ? `<tr><td><b>${esc(sh(u.id))}</b></td><td class="r">${l.length}</td><td class="r">${sum(l)}</td><td>${band(u.id)}</td></tr>` : ""; }).join("") + many.map(k => `<tr><td><b>${esc(ownOf(k.sku).map(sh).join(" + "))}</b><div class="muted" style="font-size:12px">chung ${esc(k.sku)}</div></td><td class="r">1</td><td class="r">${nf(k.need)}</td><td>${band("s:" + k.sku)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Chưa ai nhận mã nào.</td></tr>`;
+  $("aSum").innerHTML = us.map(u => { const l = one(mine(u.id)); return l.length ? `<tr><td><b>${esc(sh(u.id))}</b></td><td class="r">${l.length}</td><td class="r">${sum(l)}</td></tr>` : ""; }).join("") + many.map(k => `<tr><td><b>${esc(ownOf(k.sku).map(sh).join(" + "))}</b><div class="muted" style="font-size:12px">chung ${esc(k.sku)}</div></td><td class="r">1</td><td class="r">${nf(k.need)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Chưa ai nhận mã nào.</td></tr>`;
 }
 const waiting = () => [...Q.S.boxes.values()].filter(b => b.status === "done" && (b.user || b.asked) && !b.printed).sort((a, b) => a.no - b.no);
 const boxesDone = () => [...Q.S.boxes.values()].filter(b => b.status === "done");
@@ -401,12 +403,12 @@ const boxesDone = () => [...Q.S.boxes.values()].filter(b => b.status === "done")
 function paint(){
   if (!Q.job || !$("jStat")) return; const S = Q.S, J = Q.job, ls = [...S.lines.values()], ks = allSkus(), bs = [...S.boxes.values()], sys = ks.reduce((a, k) => a + k.need, 0), dn = boxesDone().filter(b => b.user), old = oldBoxes(), opn = bs.filter(b => b.status === "open"), sum = a => a.reduce((x, b) => x + b.total, 0);
   const lack = ks.filter(k => k.lack && k.left), ext = [...S.extras.values()].filter(x => !x.settled), rest = ks.reduce((a, k) => a + (k.done ? 0 : k.left), 0), nT = lack.reduce((a, k) => a + k.left, 0), nE = ext.reduce((a, x) => a + x.qty, 0);
-  const wait = waiting(), late = wait.some(b => Date.now() - Date.parse(b.closed) > 6e4), all = sum(dn), pc = sys ? Math.min(100, all / sys * 100) : 0, vol = dn.reduce((a, b) => a + D.cbm(b.dim), 0), noDim = [...dn, ...old].filter(b => !b.dim).length;
-  $("jStat").innerHTML = [[`${nf(all)} / ${nf(sys)}`, "cái đã đóng"], [nf(dn.length), "thùng xong"], [D.m3(vol), "khối"], ...(noDim ? [[nf(noDim), "thùng thiếu kích thước"]] : []), [nf(opn.length), "đang đóng"], [nf(nT), "thiếu", nT], [nf(nE), "thừa chờ xử lý", nE], [nf(wait.length), "tem chờ in", late], ...(old.length ? [[nf(old.length), `thùng cũ, ${nf(sum(old))} cái`]] : [])].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join(""); $("jBar").style.width = pc + "%";
+  const wait = waiting(), late = wait.some(b => Date.now() - Date.parse(b.closed) > 6e4), all = boxesDone().reduce((a, b) => a + b.total - b.old, 0), pc = sys ? Math.min(100, all / sys * 100) : 0, vol = dn.reduce((a, b) => a + D.cbm(b.dim), 0), noDim = [...dn, ...old].filter(b => !b.dim).length;
+  $("jStat").innerHTML = [[`${nf(all)} / ${nf(sys)}`, "cái đã đóng"], [nf(dn.length), "thùng xong"], [D.m3(vol), "khối"], ...(noDim ? [[nf(noDim), "thùng thiếu kích thước"]] : []), [nf(opn.length), "đang đóng"], [nf(nT), "thiếu", nT], [nf(nE), "thừa chờ xử lý", nE], [nf(wait.length), "tem chờ in", late], ...(old.length ? [[nf(old.length), `thùng cũ, ${nf(bs.reduce((a, b) => a + b.old, 0))} cái`]] : [])].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join(""); $("jBar").style.width = pc + "%";
   const mo = J.status === "mo"; $("jDone").hidden = mo; $("jEnd").textContent = mo ? "Kết thúc" : "Mở lại đợt"; $("sEnT").textContent = mo ? (rest ? `Còn ${nf(rest)} cái chưa nhặt` : "Đã nhặt hết hàng") : "Đợt đã kết thúc, PDA không ghi thêm được";
   $("jPD").textContent = `⬇ PDF ${wait.length} tem đang chờ`; $("jPD").hidden = !wait.length; $("jPO").textContent = `⬇ PDF tem ${old.length} thùng cũ`; $("jPO").hidden = !old.length; $("sNoT").textContent = `Thùng mới đánh số từ ${J.start}${old.length ? `, thùng cũ tới ${old[old.length - 1].no}` : ""}`; const cn = Object.keys(J.codes || {}).length; $("sCdT").textContent = cn ? `Đã có ${nf(cn)} mã` : "Chỉ cần khi quét sản phẩm ra mã khác SKU. File có 2 cột: mã vạch và SKU";
   const gp = gaps(); $("jGap").hidden = !gp; $("jGap").textContent = `Số thùng không dùng, không phải thiếu thùng: ${gp}.`;
-  const last = new Map(); for (const e of Q.evs) if (e.user) last.set(e.user, e.at);
+  const last = new Map(); for (const e of Q.evs) if (e.user && e.note !== "gop") last.set(e.user, e.at);
   const nv = Q.users.filter(u => (u.role === "nv" && u.active) || bs.some(b => b.user === u.id));
   const ps = new Map(people(times()).map(p => [p.user, p])); $("jNo").hidden = !!nv.length; $("jWhoW").hidden = !nv.length;
   $("jWho").innerHTML = nv.map(u => { const p = ps.get(u.id), o = bs.find(x => x.user === u.id && x.status === "open"), my = ks.filter(k => D.owners(J, k.sku).includes(u.id)); return `<tr${last.has(u.id) ? ` title="Quét lần cuối ${hm(last.get(u.id))}"` : ""}><td><b>${esc(u.name)}</b>${u.active ? "" : ` <span class="muted">đã xóa</span>`}</td><td>${my.length ? `${my.filter(k => k.done).length} / ${my.length}` : "—"}</td><td>${o ? `Thùng ${o.no} · ${nf(o.total)} cái` : "—"}</td><td class="r">${p ? p.n : 0}</td><td class="r"><b>${nf(p?.pcs)}</b></td><td class="r">${p?.avg == null ? "—" : dur(p.avg)}</td><td class="r">${p?.rate == null ? "—" : nf(p.rate)}</td></tr>`; }).join("");
@@ -420,7 +422,7 @@ function paint(){
   $("jDf").innerHTML = df.map(k => { const e = ext.filter(x => x.sku === k.sku), q = e.reduce((a, x) => a + x.qty, 0), t = lack.includes(k); return `<tr><td><b>${esc(k.sku)}</b></td><td>${k.ids.map(i => S.lines.get(i)).filter(l => l.need || l.got || l.extra).map(l => `${esc(l.loc)}: ${nf(l.got + l.extra)}/${nf(l.need)}`).join("<br>")}</td><td class="r">${nf(k.need)}</td><td class="r">${nf(k.got + k.extra)}</td><td>${t ? `<span class="dttag t">Thiếu ${nf(k.left)}</span> ` : ""}${q ? `<span class="dttag d">Thừa ${nf(q)}</span>` : ""}</td><td>${esc([...new Set([...k.by, ...(t ? [k.lack.user] : [])])].map(name).join(", "))}</td><td class="r" style="white-space:nowrap">${t ? `<button class="btn sm" data-re="${k.ids[0]}">Đếm lại</button> ` : ""}${q ? `<button class="btn sm" data-xl="${esc(k.sku)}">Đã xử lý</button>` : ""}</td></tr>`; }).join("");
   for (const b of $("jDf").querySelectorAll("[data-re]")) b.onclick = () => op({ type:"unshort", line:+b.dataset.re }).then(() => st("jSt", "Mã này đã quay lại danh sách của người phụ trách để đếm lại.", "ok")).catch(e => st("jSt", e.message, "err"));
   for (const b of $("jDf").querySelectorAll("[data-xl]")) b.onclick = async () => { b.disabled = true; try { for (const x of ext.filter(x => x.sku === b.dataset.xl)) await op({ type:"settle", ref:x.uid, note:"đã xử lý" }); st("jSt", "Đã ghi là xử lý xong hàng thừa.", "ok"); } catch(e){ st("jSt", e.message, "err"); if (b.isConnected) b.disabled = false; } };
-  $("jLgC").hidden = !S.log.length; $("jLg").innerHTML = S.log.slice().reverse().map(e => `<tr><td>${dhm(e.at)}</td><td><b>${esc(name(e.user))}</b></td><td>${e.type === "reopen" ? `mở lại thùng ${e.box}${e.note ? ": " + esc(e.note) : ""}` : `bỏ ${nf(-e.qty - (+e.note || 0))} cái ${esc(S.lines.get(e.line)?.sku)} ra khỏi thùng ${e.box}`}</td></tr>`).join("");
+  $("jLgC").hidden = !S.log.length; $("jLg").innerHTML = S.log.slice().reverse().map(e => `<tr><td>${dhm(e.at)}</td><td><b>${esc(name(e.user))}</b></td><td>${e.type === "merge" ? `gộp thùng ${e.box} (${nf(e.qty)} cái) vào thùng ${e.ref}` : e.type === "reopen" ? `mở lại thùng ${e.box}${e.note ? ": " + esc(e.note) : ""}` : `bỏ ${nf(-e.qty - (+e.note || 0))} cái ${esc(S.lines.get(e.line)?.sku)} ra khỏi thùng ${e.box}`}</td></tr>`).join("");
   pBox();
 }
 function pBox(){
@@ -439,7 +441,7 @@ async function printBoxes(nos){
 }
 async function excel(){
   const S = Q.S, J = Q.job, bs = [...S.boxes.values()].sort((a, b) => a.no - b.no), t = (n, c) => ({ title:[0], sub:[1], head:[2], total:[n], ...c }), sub = `${J.cust}${J.custN ? "-" + J.custN : ""} · ${J.ord} · xuất lúc ${dhm(new Date())}`;
-  const A = [["DANH SÁCH THÙNG"], [sub], ["Số thùng", "Mã thùng", "SKU", "Số lượng", "Tổng cả thùng", "Mã kệ", "Người đóng", "Xong lúc", "Dài (cm)", "Rộng (cm)", "Cao (cm)", "Số khối (m³)"]]; let sum = 0, vol = 0; const gp = gaps(); if (gp) A[1][0] += ` · số thùng không dùng: ${gp}`;
+  const A = [["DANH SÁCH THÙNG"], [sub], ["Số thùng", "Mã thùng", "SKU", "Số lượng", "Tổng cả thùng", "Mã kệ", "Người đóng", "Xong lúc", "Dài (cm)", "Rộng (cm)", "Cao (cm)", "Số khối (m³)"]]; let sum = 0, vol = 0; const gp = gaps(); if (gp) A[1][0] += ` · số thùng không dùng: ${gp}`; if (S.merged.size) A[1][0] += ` · đã gộp: ${[...S.merged].map(([no, x]) => `${no} vào ${x.to}`).join(", ")}`;
   for (const b of bs) D.boxItems(S, b).forEach((x, i) => { A.push([b.no, D.boxCode(J, b.no), x.sku, x.qty, i ? "" : b.total, x.locs.join("; "), name(b.user), b.status === "open" ? "Đang đóng" : b.user ? dhm(b.closed) : "", ...(!i && b.dim ? [...b.dim, D.cbm(b.dim)] : ["", "", "", ""])]); sum += x.qty; if (!i) vol += D.cbm(b.dim); }); A.push(["Cộng", "", "", sum, "", "", "", "", "", "", "", Math.round(vol * 1e6) / 1e6]);
   const ks = allSkus(), who = k => D.owners(J, k.sku).map(name).join(", "), B = [["HÀNG CHƯA NHẶT"], [sub], ["SKU", "Mã kệ", "Hệ thống", "Đã nhặt", "Còn lại", "Người phụ trách"]]; let r = 0; for (const k of ks) if (!k.done){ B.push([k.sku, k.ids.map(i => S.lines.get(i)).filter(l => l.need).map(l => l.loc).join("; "), k.need, k.got, k.left, who(k)]); r += k.left; } B.push(["Cộng", "", "", "", r, ""]);
   const C = [["SKU THIẾU, THỪA SO VỚI HỆ THỐNG"], [sub], ["SKU", "Mã kệ", "Hệ thống", "Vào thùng", "Thiếu", "Thừa (để khu riêng)", "Xử lý hàng thừa", "Người nhặt"]]; let d = 0, e = 0; for (const k of ks){ const t = k.lack ? k.left : 0; if (!t && !k.extra) continue; const x = [...S.extras.values()].filter(x => x.sku === k.sku); C.push([k.sku, k.ids.map(i => S.lines.get(i).loc).join("; "), k.need, k.got, t || "", k.extra || "", x.length ? x.every(y => y.settled) ? "Đã xử lý" : "Chờ xử lý" : "", [...k.by].map(name).join(", ")]); d += t; e += k.extra; } C.push(["Cộng", "", "", "", d, e, "", ""]);
