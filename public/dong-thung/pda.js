@@ -16,7 +16,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 9;          // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 10;         // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -441,8 +441,15 @@ function put(b, l, n, extra) {
 /* Xong một kệ, xong một mã thì chuyển màn hình */
 function after(id) { seek = false; if (id && (D.isDone(lineOf(id)) || !K(lineOf(id).sku).left)) line = null; if (sku && K().done) finish(); else if (sku && !line && K().left && K().todo.length) nextShelf(); }
 function finish() { last = sku; sku = null; line = null; qty = ""; seek = false; }
+/* Thừa quá 10 cái thì phần lớn là gõ nhầm (51 thành 451): bắt đếm lại, gõ lại đúng số đó lần nữa mới cho báo thừa */
+var MANY = 10, again = "";
 function surplus(b, l, k, n, fn) {
-  var ex = n - k.left, all = k.got + k.extra + n; sound(false);
+  var ex = n - k.left, all = k.got + k.extra + n, key = l.sku + "|" + (b ? b.no : 0) + "|" + n; sound(false);
+  if (ex > MANY && again !== key) {
+    again = key; qty = ""; byScan = false; if (ent) ent.q = ""; draw();
+    return layer("err", "<h2>Thừa " + nf(ex) + " cái, đếm lại!</h2><p>" + esc(l.sku) + "</p><div class='cnt2'><span>Vừa gõ<b>" + nf(n) + "</b></span><span>Chỉ còn<b>" + nf(k.left) + "</b></span></div><p>Đếm lại hàng rồi gõ lại số.\nĐếm lại vẫn ra " + nf(n) + " thì gõ " + nf(n) + " lần nữa để báo thừa.</p><div class='sp'></div>", [["Đếm lại", "", function () { closeLayer(); draw(); }]]);
+  }
+  again = "";
   layer("ask", "<div class='res r'><b>Thừa " + nf(ex) + "</b>" + esc(l.sku) + "</div><div class='ln'><div><b>Hệ thống</b></div><span class='q'>" + nf(k.need) + "</span></div><div class='ln'><div><b>Đếm được</b></div><span class='q'>" + nf(all) + "</span></div><div class='res o' style='font-weight:400;font-size:18px;text-align:left;margin-top:12px'>" + (k.left ? "Bỏ <strong>" + nf(k.left) + " cái</strong> vào thùng " + b.no + ".<br>" : "") + "Mang <strong>" + nf(ex) + " cái</strong> ra <strong>khu hàng thừa</strong>, không bỏ vào thùng.</div><div class='sp'></div>",
     [["Đã để riêng " + nf(ex) + " cái, báo thừa", "pk", function () { closeLayer(); fn ? fn(ex) : put(b, l, k.left, ex); }], ["Đếm lại", "", function () { closeLayer(); draw(); }]]);
 }
