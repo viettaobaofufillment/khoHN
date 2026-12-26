@@ -1218,3 +1218,9 @@
 - Bảng từng thùng trên web: ghi xe dưới số thùng; thùng đã xuất ẩn nút sửa kích thước và "Mở lại".
 - Cố ý để nguyên: file chi tiết theo xe, file cho khách, PDF bảng kê xuất kho ở tab Tem thùng. Không đổi functions, không sửa D1.
 - Việc còn dở: người dùng muốn "file onl thêm ô tìm kiếm" (NHÁP, chưa đẩy); chưa in thử bằng Excel / WPS thật; chưa thử quét xếp xe trên PDA thật.
+
+## 26/12/2026 14:07 — Đã đẩy: ô tìm kiếm trong file online (commit fc43d1c)
+- Người dùng dặn: "file onl thêm ô tìm kiếm, t cần mã nào t gõ vào là được", trả lời rõ "Đẩy ô tìm kiếm".
+- Chỉ đổi public/xem-excel.js nên mọi file xem trên web đều có (file chung, theo ngày, theo xe, cho khách). Phiếu bàn giao cố ý không có. File tải về vẫn đủ.
+- Cách tìm: không phân biệt hoa thường, dấu; số trần là số kiện, từ 3 chữ số thì tìm cả trong SKU, mã kệ; mã kiện phải gõ đúng cả mã. Kiện nhiều mã hiện cả kiện.
+- Không đổi functions, không sửa D1. Việc còn dở: chưa in thử phiếu bàn giao bằng Excel / WPS thật, chưa thử quét xếp xe trên PDA thật.
