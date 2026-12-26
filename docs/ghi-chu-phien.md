@@ -1189,3 +1189,10 @@
 ## 26/12/2026 11:56 — Thêm quy tắc: sửa một chỗ thì tự sửa luôn các mục liên quan (chỉ đổi CLAUDE.md và ghi chú, web không đổi)
 - Người dùng dặn: "khi t đã prompt sửa là các mục liên quan cũng tự động chạy logic sửa theo để đồng bộ nhé", "ghi vào rule". Đã ghi vào CLAUDE.md. Đẩy lên web vẫn phải hỏi như cũ.
 - **NHÁP, chưa đẩy, đang chờ người dùng cho đẩy:** đồng bộ hai thứ tiếng cho file Excel chung (Theo thùng, Chưa nhặt, Thiếu thừa, Thời gian), trang Tổng hợp của file theo xe / theo ngày, PDF bảng kê A4 ở tab Tem thùng; bỏ dòng "2216 · 1224 · xuất lúc…". Chỉ đổi dongthung.js, nhapxuat.js và một dòng CSS .xemw, không đổi functions, không đổi dữ liệu. Cố ý để nguyên: file cho khách (đã là tiếng Trung), tem dán thùng (mẫu đã duyệt).
+
+## 26/12/2026 13:16 — Đã đẩy: file xuất kho tách hai loại, hai thứ tiếng, "thùng" thành "kiện" (commit 380707e, chỉ đổi public/)
+- Người dùng trả lời rõ "Đẩy file, làm quét xe". Đây là phần nháp ghi ở mục 11:56, cộng thêm các dặn dò sau: "thùng thay bằng kiện", hai file riêng cho mỗi xe, "file đã xuất chi tiết thì bỏ mục tích đi".
+- Thẻ xe có hai nút: "File chi tiết" (theo SKU, gửi khách, không ô tích, không chữ ký) và "Phiếu bàn giao" (chỉ tổng số kiện, người bàn giao và lái xe ký). Tab Tem thùng có nút "PDF phiếu bàn giao". File ngày cũng bỏ ô tích và chữ ký.
+- Không đổi functions, không sửa dữ liệu D1. Quay lại bản trước: trả app/index.html, dongthung.js, nhapxuat.js về commit d45914f.
+- Chưa mở, in thử bằng Excel hoặc WPS thật.
+- **NHÁP, chưa đẩy:** quét PDA để xếp xe (người dùng mới cho làm nháp). Sẽ phải đăng lại functions và tăng UI lên 11.
