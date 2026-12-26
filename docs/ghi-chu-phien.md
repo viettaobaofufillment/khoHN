@@ -1231,3 +1231,11 @@
 - Bảng tiến độ chỉ hiện người đã nhận mã hoặc đã mở thùng trong đợt; người đã xóa mà có đóng thùng vẫn hiện.
 - Không đổi functions, không sửa D1.
 - Việc còn dở: người dùng hỏi một quản lý đăng nhập hai máy đều cần in. Hiện hàng tem chờ là chung, hai máy cùng bật in thì tem ra máy nào là ngẫu nhiên (không trùng, không mất). Đang chờ người dùng trả lời hai máy in riêng hay chung một máy in rồi mới vẽ hình. Chưa in thử phiếu bàn giao bằng Excel / WPS thật, chưa thử quét xếp xe trên PDA thật.
+
+## 26/12/2026 14:41 — Đã đẩy: in tem SKU, tem vị trí kệ, tem LPN (commit 94ab79d)
+- Người dùng: "bổ sung thêm phần in tem SKU", gửi ảnh mẫu, "size giấy thường in: 5x7 hoặc 4x3", "tem kệ: mã QR ở trên số ở dưới, làm to nhé", "tem SKU kh cần vị trí kệ", tem kệ giấy to hơn nhưng form không đổi, "theo setup này xem" (màn hình in nhãn BEST), "thêm LPN là 4 cái, còn lại bỏ qua kh cần làm / đẩy". Vậy KHÔNG làm nhãn mã vạch SKU (EA, CS, INP, PLT).
+- File mới public/temnhan.js (nạp sau nhapxuat.js). Tab Tem thùng có 4 mục: Tem thùng, Tem SKU, Tem vị trí kệ, Tem LPN. Danh sách chỉ xử lý trên máy, không lưu D1.
+- Mã QR chứa đúng nguyên mã (đã đọc thử từ ảnh tem mẫu: QR = SKU, mức M). Excel thay cả bảng, dán danh sách thì thêm vào bảng. Tối đa 5.000 tem một lần.
+- Phiếu bàn giao PDF ở mục Tem thùng đổi sang A4 ngang hai bản, giống phiếu ở tab Đóng thùng. Tem thùng giữ nguyên (so từng byte PDF).
+- Không đổi functions, không sửa D1.
+- Việc còn dở: chưa in và quét thử tem ở kho; tem LPN chưa có mẫu thật, đang dùng kiểu tem kệ; câu hỏi hai máy in riêng hay chung một máy vẫn chờ trả lời.
