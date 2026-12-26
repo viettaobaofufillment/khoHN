@@ -1171,3 +1171,10 @@
 - Sửa trực tiếp trên web (người dùng cho phép): hn1 `lichtuan/w20261221`, Nguyễn Thị Quyết đi làm T2–T6, nghỉ 26/12 và 27/12. Chỉ ngày nghỉ của một người này đổi.
 - **NHÁP, chưa đẩy:** người dùng dặn "khi sửa ở lịch công thì các trang khác tự đồng bộ luôn nhé". Bản nháp: sửa giờ, xóa, thêm người, quét ảnh ở Lịch công hoặc ghi lỗi nghỉ ở tab Lỗi thì ngày nghỉ ở Xếp lịch tuần tự đổi (Tầng 1, Nhập xuất); buổi nghỉ thì bỏ vị trí buổi đó. Đang chờ người dùng cho đẩy.
 - Chưa sửa, chờ người dùng: Thu Hà 26/12 có lỗi nghỉ (Lịch công 0 giờ) nhưng lịch tuần vẫn xếp Bàn 1; 26/12 Ngọc Ánh nghỉ nên Máy 2 trống; Đơn bộ 26–27/12 chưa có người thay cô Quyết.
+
+## 26/12/2026 — Lịch công tự đồng bộ sang Xếp lịch tuần (commit 7153a59, đã lên web, người dùng cho đẩy đúng phần này)
+- Mục "NHÁP, chưa đẩy" ngay trên nay đã lên web. Áp dụng Tầng 1 và Nhập xuất, không áp dụng Tầng 2. Code: window.KhoLichTuan.fromCong trong public/app/index.html.
+- Sửa giờ, thêm, xóa, đổi tên, quét ảnh ở Lịch công, hoặc ghi / xóa lỗi nghỉ ở tab Lỗi: đổi ngày nghỉ đúng người, đúng ngày trong lịch tuần đã lưu, bỏ vị trí buổi nghỉ và báo vị trí nào trống. Tạp vụ và chữ ở ô vị trí của Lịch công không đồng bộ. Người chưa có Lịch công thì ghi lỗi nghỉ không tự đổi lịch tuần (vd Ngọc Ánh).
+- Đã thử trên bản sao dữ liệu (không ghi web): sửa giờ 0 / 8 / 4, chỉ tăng ca, xóa, thêm người, tạp vụ, ghi và xóa lỗi nghỉ. Chưa thử quét ảnh.
+- Sửa trực tiếp trên web (người dùng cho phép): hn1 `lichtuan/w20261221`, Trần Thu Hà nghỉ 26/12, bỏ Bàn 1. Chỉ một người này đổi.
+- Chờ người dùng: ai thay Máy 2 ngày 26/12 (Ngọc Ánh nghỉ đột xuất), ai làm Đơn bộ & quấn bỉm 26–27/12; Ngọc Ánh chưa có Lịch công Tầng 1.
