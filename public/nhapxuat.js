@@ -65,13 +65,14 @@ async function makePdf(pages, ppm, title, onStep){   // onStep ném lỗi thì d
   const add = b => { const u = typeof b === "string" ? te.encode(b) : b; parts.push(u); len += u.length; };
   const obj = (n, head, data) => { offs[n] = len; add(`${n} 0 obj\n`); if (data){ add(head.replace("@LEN", data.length) + "\nstream\n"); add(data); add("\nendstream"); } else add(head); add("\nendobj\n"); };
   add("%PDF-1.4\n"); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
-  const cv = document.createElement("canvas"), PT = 72 / 25.4, f = x => (x * PT).toFixed(3), kids = [];
+  const cv = document.createElement("canvas"), PT = 72 / 25.4, f = x => (x * PT).toFixed(3), kids = [], seen = new Map(); let no = 4;   // tem in nhiều bản: cùng một trang thì dùng chung ảnh, file không phình
   for (let i = 0; i < pages.length; i++){
-    const pg = pages[i], g = paint(cv, pg, ppm), W = cv.width, H = cv.height, px = g.getImageData(0, 0, W, H).data, bw = (W + 7) >> 3, bits = new Uint8Array(bw * H).fill(255);
+    const pg = pages[i], old = seen.get(pg), n = no; kids.push(`${n} 0 R`);
+    obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(pg.w)} ${f(pg.h)}]/Resources<</XObject<</I ${old || n + 1} 0 R>>>>/Contents ${(old || n + 1) + 1} 0 R>>`);
+    if (old){ no++; if (onStep && (i % 200 === 199 || i === pages.length - 1)){ onStep(i + 1, pages.length); await yieldUi(); } continue; }
+    seen.set(pg, n + 1); no += 3; const g = paint(cv, pg, ppm), W = cv.width, H = cv.height, px = g.getImageData(0, 0, W, H).data, bw = (W + 7) >> 3, bits = new Uint8Array(bw * H).fill(255);
     for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p += 4) if (px[p] < 150) bits[y * bw + (x >> 3)] &= ~(128 >> (x & 7));
-    const n = 4 + i * 3; kids.push(`${n} 0 R`);
     const c = `q ${f(pg.w)} 0 0 ${f(pg.h)} 0 0 cm /I Do Q 0 g ` + (pg.bars || []).map(b => `${f(b[0])} ${f(pg.h - b[1] - b[3])} ${f(b[2])} ${f(b[3])} re`).join(" ") + ((pg.bars || []).length ? " f" : "");
-    obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(pg.w)} ${f(pg.h)}]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);
     obj(n + 1, `<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode/Length @LEN>>`, await deflate(bits));
     obj(n + 2, `<</Length @LEN>>`, te.encode(c));
     if (onStep){ onStep(i + 1, pages.length); await yieldUi(); }
@@ -315,10 +316,17 @@ function listPages(){
         ...(kind[0] === "NHẬP KHO" ? [{ sign:["Người giao 交货人", "Người kiểm 核对人", "Người nhận 收货人"] }] : []) ] })); }
   return all;
 }
-/* Phiếu bàn giao cho lái xe: chỉ tổng số kiện và chỗ ký, mỗi phiếu một tờ */
-const handPages = () => T.orders.flatMap(O => a4Pages({ title:"PHIẾU BÀN GIAO HÀNG · 货物交接单", fs:5, foot:[O.cust, O.order].filter(Boolean).join("-"),
-  blocks:[{ minH:16, cols:[{ t:"Khách 客户", w:60, a:"center" }, { t:"Mã phiếu 单号", w:70, a:"center" }, { t:"Tổng số kiện 总箱数", w:60, a:"center", b:true }], rows:[[[O.cust, O.custN].filter(Boolean).join(" - "), O.order, nf(O.list.length)]] },
-    { h2:"Thực tế đã lên xe 实际装车: ......................... kiện 箱" }, { h2:"Biển số xe 车牌号: ..............................     Ngày 日期: ....... / ....... / ..........." }, { sign:["Người bàn giao 交货人", "Lái xe 司机"] }] }));
+/* Phiếu bàn giao cho lái xe: chỉ tổng số kiện và chỗ ký. Mỗi phiếu một tờ A4 ngang, hai bản cạnh nhau cắt đôi, giống phiếu ở tab Đóng thùng */
+const handPages = () => T.orders.map(O => ({ w:297, h:210, draw: g => {
+  const t = (s, x, y, px, b, a = "left", max = 0) => { g.font = font(px, b, F_A4); const w = max && g.measureText(s).width; if (w > max) g.font = font(px * max / w, b, F_A4); g.textAlign = a; g.textBaseline = "alphabetic"; g.fillText(s, x, y); };
+  const box = (x, y, w, h) => { g.lineWidth = .2; g.strokeRect(x, y, w, h); }, C = [32, 34, 32, 31.5];
+  g.lineWidth = .2; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(148.5, 6); g.lineTo(148.5, 204); g.stroke(); g.setLineDash([]);
+  [[9.5, "Bản kho giữ 仓库留存"], [158, "Bản lái xe giữ 司机留存"]].forEach(([x0, keep]) => { const W = 129.5, cx = x0 + W / 2; let x = x0;
+    t("PHIẾU BÀN GIAO HÀNG · 货物交接单", cx, 22, 6, true, "center", W); t(keep, cx, 30, 4, false, "center");
+    [["Xe", "车辆", ""], ["Khách", "客户", O.cust || O.custN, O.cust && O.custN], ["Mã phiếu", "单号", O.order], ["Tổng số kiện", "总箱数", nf(O.list.length)]].forEach(([a, b, v, v2], i) => { const w = C[i], m = x + w / 2; box(x, 35, w, 14); box(x, 49, w, 19); t(a, m, 41, 4, true, "center"); t(b, m, 46.3, 4, true, "center"); t(v, m, i === 3 ? 61.5 : v2 ? 57.5 : 60, i === 3 ? 8.5 : 4.4, i === 3, "center", w - 3); if (v2) t(v2, m, 63.5, 3.8, false, "center", w - 3); x += w; });
+    box(x0, 68, W, 42); t("Thực tế đã lên xe 实际装车: .............................. kiện 箱", x0 + 3, 79, 4.4); t("Biển số xe 车牌号: ..........................................", x0 + 3, 91, 4.4); t("Ngày 日期: .......... / .......... / ....................", x0 + 3, 103, 4.4);
+    [["Người bàn giao 交货人", 0], ["Lái xe 司机", 1]].forEach(([s, i]) => { box(x0 + i * W / 2, 110, W / 2, 72); const m = x0 + (i + .5) * W / 2; t(s, m, 117, 4.3, true, "center"); t("(Ký, ghi rõ họ tên 签字)", m, 123, 3.8, false, "center"); }); });
+} }));
 const tmFileName = p => { const o = T.orders[0]; return `${p}_${[o.cust, o.order].filter(Boolean).join("-")}${T.orders.length > 1 ? `_va_${T.orders.length-1}_phieu` : ""}.pdf`.replace(/[\\/:*?"<>|\s]+/g, "_"); };
 function tmRender(){
   tmBuild();
