@@ -1261,3 +1261,9 @@
 - Thêm pack_box số 3 (user '', done, luid sua2612.thung3) và 4 sự kiện uid sua2612.thung3.o/.p/.v/.c (seq 1861–1864): mở 3, bỏ 10 cái GGKRT001AMB2 vào 3, lấy 10 cái ra khỏi 5 (ref 5fd5370e21a45f26dff3c4dfdba66f1e.p11), đóng 3. Thùng 5 còn QFKRT011AMM5 × 24. Tổng cả đợt không đổi 15.951 cái.
 - KHÔNG ghi thùng 5 vào xe nào: người dùng nói thùng 5 đã xuất, nhưng danh sách 110 kiện của Xe 1 (6.144 cái) không có thùng 5. Chờ đối chiếu phiếu lái xe đã ký.
 - Còn dở: thùng 3 chưa có kích thước và tem. NHÁP chưa đẩy: PDA không cần bấm ⌨ (người dùng báo "phải ấn vào ký hiệu bàn phím thì mới chạy"; nguyên nhân nghi là inputmode="none" chặn đường bộ gõ của đầu quét; nháp dùng inputmode="url" + virtualkeyboardpolicy="manual").
+
+## 26/12/2026 15:52 — Đã đẩy: PDA quét được không phải bấm ⌨, bản 12.1 (commit 6f64027)
+- Người dùng: "phải ấn vào ký hiệu bàn phím thì mới chạy", trả lời rõ "Đẩy sửa bàn phím PDA".
+- Ô nhận mã dùng inputmode="url" + virtualkeyboardpolicy="manual" thay cho inputmode="none". Chrome không có virtualKeyboard thì "text" ở màn quét thẻ, "none" ở các màn khác. Máy đã bật ⌨ (dt-kb) giữ "text" như cũ.
+- Chỉ đổi public/dong-thung/pda.js. UI vẫn 12, không đăng lại functions, không sửa D1: PDA đang mở phải tải lại trang một lần mới có bản 12.1.
+- Việc còn dở: CHƯA thử trên PDA thật (cần tắt ⌨ rồi quét thử). Nếu vẫn trống thì cân nhắc bật "text" mặc định và xử lý việc bàn phím che nút. Thùng 5 chưa ghi xe; thùng 3 chưa có kích thước, tem; gộp tài khoản Hường, câu hỏi máy in vẫn chờ.
