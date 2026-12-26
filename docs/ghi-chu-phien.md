@@ -1147,3 +1147,13 @@
 - Functions 1bee39ec-e8ab-44e5-8e43-96f64d3fe3fc chỉ đổi số bản PDA (UI) 8 thành 9 để PDA đang mở tự tải trang mới. Web khớp commit, trang PDA và /nx/ mở không lỗi.
 - Không sửa dữ liệu D1. Quay lại bản trước: functions 1a0c4ea5 kèm trả public/ về commit e3957af.
 - Việc còn dở: CHƯA thử trên PDA thật. Nếu quét mà ô vẫn trống: bấm ⌨ rồi quét lại; vẫn trống thì xem cài đặt đầu quét của PDA (phải ở kiểu gõ phím). Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 9.
+
+## 26/12/2026 10:39 — Đã đẩy: file theo xe gộp mọi ngày, file tiếng Trung cho khách (commit 0aec601; functions 2a777ce4)
+- Người dùng dặn "xuất file theo xe xuất kho", "bổ sung luôn vào file online", "file theo xe là đọc hết các ngày", rồi trả lời rõ "Đẩy cả hai file".
+- Số xe dùng chung cho CẢ ĐỢT (trước đây mỗi ngày đánh lại từ 1). Lưu vẫn theo pack_job.data.xe[ngày], nhưng Xe 1 của mọi ngày là một xe. Đánh dấu đã xuất / hủy thì ghi cho mọi ngày có thùng trên xe đó. Xe đã xuất thì không xếp thêm được, kể cả thùng đóng ngày sau: chuyến mới phải là số xe mới.
+- Chia xe: thẻ xe cộng cả đợt, có nút "Xem file" (Xe_1_<phiếu>.xlsx, thêm cột Ngày đóng, tải riêng từng xe hoặc cả file). Nút Excel theo ngày vẫn chỉ có thùng của ngày đó.
+- Nút "File cho khách (tiếng Trung)": trang 装箱进度, 车辆汇总, mỗi xe một trang (có cột trống 实收件数 để đối chiếu), SKU明细. Cố ý KHÔNG có tên nhân viên, mã kệ, hàng thiếu thừa, thùng chưa xếp xe. File Excel chung của đợt có tên nhân viên và mã kệ, không gửi khách.
+- window.XEM nhận thêm tab mở đầu tiên và sheet.one (tải riêng một trang). KhoExport: sheet.foot đổi chữ chân trang khi in.
+- Functions 2a777ce4-b9b1-41ad-9123-1cb522df2df5, UI vẫn 9, trang PDA không đổi. Không sửa dữ liệu D1. Lúc đẩy: Xe 1 có 108 thùng ngày 25 và 2 thùng ngày 26, chưa xe nào đánh dấu xuất.
+- Quay lại bản trước: functions 1bee39ec kèm trả public/ về commit 71eeda0.
+- Việc còn dở: chưa mở file bằng Excel / WPS thật. Link cho khách bên Trung Quốc mới là ý tưởng, người dùng dặn để nháp (pages.dev có thể không vào được từ Trung Quốc, và web chưa có mật khẩu nên đừng đưa địa chỉ này cho khách). Số gõ nhầm 451 thay vì 51 (QFKRT018ALM4, kệ 502-28-01): cần đếm lại thùng 214; nút "Gõ nhầm" đã gửi hình, chờ duyệt.
