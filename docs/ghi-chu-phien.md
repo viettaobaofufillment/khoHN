@@ -1204,3 +1204,9 @@
 - Web Chia xe: "18 / 20 kiện đã lên xe", danh sách chưa quét, ai đang quét; nút "Đã lên xe N"; nhắc trước khi đánh dấu đã xuất hoặc mở phiếu bàn giao. Mục này đổi "thùng" thành "kiện"; phần đóng thùng cố ý giữ "thùng".
 - Functions 0ef057b8-9897-4c8f-8195-d12553c04825, UI 11. Không sửa dữ liệu D1. Quay lại bản trước: functions 27b31a51 kèm trả dong-thung/, dongthung-chung.js, dongthung.js về commit 97fca3a (nếu đã có dòng load thì bản cũ bỏ qua các dòng đó).
 - Việc còn dở: chưa thử trên PDA thật; Xe 1 (110 kiện) xếp từ trước nên hiện chưa quét, người dùng tự bấm "Đánh dấu đã xuất" nếu xe đã đi. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 11.
+
+## 26/12/2026 13:57 — Đánh dấu Xe 1 đã xuất (sửa dữ liệu D1, không đổi code)
+- Người dùng xác nhận "Xe 1 đã đi rồi" và "Đánh dấu đủ 110 kiện" (gồm kiện 200 và 224 đóng xong sáng 26/12).
+- Đã sửa pack_job của đợt ORD 1224: `data.xe["2026-12-25"].out["1"]` và `data.xe["2026-12-26"].out["1"]` = 2026-12-26T06:56:51.295Z, rev 234 → 235. Phần dữ liệu còn lại giữ nguyên. Giờ này là lúc đánh dấu, không phải lúc xe chạy.
+- Hủy: trên web, mục Chia xe, bấm hủy dấu đã xuất của xe 1.
+- Việc còn dở: chưa thử quét xếp xe trên PDA thật.
