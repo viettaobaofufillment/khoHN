@@ -1138,3 +1138,12 @@
 - Không sửa dữ liệu D1. Quay lại bản trước: functions d1469641 kèm trả public/ về commit fad49b9.
 - Số liệu lúc 08:50: file 25/12 có 235 thùng, 11.000 cái; file 26/12 có 3 thùng, 227 cái. Còn 8.468 cái chưa vào thùng nào dù người dùng nói danh sách hôm qua đã xong, đã hỏi lại, chưa có trả lời.
 - Việc còn dở: PDA sau khi bấm "Đổi người" quét thẻ và quét SKU không ăn, màn hình không hiện gì (chưa sửa, máy thử không lặp lại được). Chưa mở file bằng Excel thật, mới in thử bằng LibreOffice.
+
+## 26/12/2026 10:12 — Đã đẩy: PDA có ô nhập SKU và mã thùng thật, bỏ quét kệ (commit 71eeda0; functions 1bee39ec)
+- Người dùng báo: bấm nút quét trên PDA thì ô "Quét SKU" không có động tĩnh, cả ở màn đầu lẫn lúc mở lại thùng. Dặn: thay bằng ô nhập thật, SKU ở trên, mã thùng ở dưới, "đã ấn quét là trang phải đọc được", mở lại thùng thì SKU nào cũng quét được. Sau đó trả lời rõ "Bỏ quét kệ, đẩy luôn".
+- Nguyên nhân tìm được trong code: chạm nút nào là ô quét ẩn mất con trỏ, và mã quét lúc đang gửi / đang mở thùng bị bỏ đi không báo. Đây cũng là chỗ sửa cho lỗi "Đổi người xong quét không ăn" của mục trước.
+- Trang PDA: hai ô nhập luôn hiện, ô nào cũng nhận mọi loại mã; mã quét lúc máy đang gửi thì xếp hàng chờ; nút ⌨ bật bàn phím để gõ tay. Thùng mở lại: quét SKU nào cũng thêm được, chỉ chặn khi người khác đang làm mã đó; mã đã đủ thì tính là hàng thừa.
+- Bỏ quét kệ: trang tự chọn kệ và tự chia số gõ vào các kệ của mã. Lấy ở kệ khác thì bấm "Đổi kệ" hoặc quét kệ. Không đổi thì số từng kệ có thể lệch, tổng theo SKU vẫn đúng. Riêng thùng 3 (thùng cũ) vẫn hỏi kệ hoặc "Không rõ kệ".
+- Functions 1bee39ec-e8ab-44e5-8e43-96f64d3fe3fc chỉ đổi số bản PDA (UI) 8 thành 9 để PDA đang mở tự tải trang mới. Web khớp commit, trang PDA và /nx/ mở không lỗi.
+- Không sửa dữ liệu D1. Quay lại bản trước: functions 1a0c4ea5 kèm trả public/ về commit e3957af.
+- Việc còn dở: CHƯA thử trên PDA thật. Nếu quét mà ô vẫn trống: bấm ⌨ rồi quét lại; vẫn trống thì xem cài đặt đầu quét của PDA (phải ở kiểu gõ phím). Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 9.
