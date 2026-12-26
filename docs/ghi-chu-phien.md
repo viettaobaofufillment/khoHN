@@ -1284,3 +1284,10 @@
 - Khi được phép đẩy, làm đúng thứ tự: (1) tạo 3 chỉ mục trên D1; (2) tạo Worker kho-tin có Durable Object Tin; (3) thêm binding TIN vào Pages production; (4) đăng lại functions (UI 13); (5) đẩy public/. Kiểm pack_ev_box đã có trên D1 trước bước 4 (câu lệnh dùng INDEXED BY).
 - Nháp Hàng đến và nháp này cùng sửa functions/api, lib/dongthung.js, public/dongthung.js, app/index.html: đẩy cái nào trước thì cái sau phải ghép lại.
 - Không sửa D1, không đăng gì lên Cloudflare. Tránh truy vấn D1 quét cả bảng khi gần hết hạn mức ngày.
+
+## 26/12/2026 17:31 (giờ VN) – Đẩy phần đóng thùng đọc nhẹ + máy chủ tự báo (PDA bản 13)
+- Người dùng trả lời "Đẩy cả hai phần". Commit web `08f6f10`. Functions đăng lại: `75cc5911-cef2-4bb1-a59c-5e87aa8d56a3` (bản trước để quay lại: `6e0fef7a-aa21-4efb-90cc-dd7a554c701f`).
+- D1: thêm 3 mục lục `pack_line_sku`, `pack_ev_line`, `pack_ev_load`. Không sửa dữ liệu nào.
+- **CHƯA xong phần tự báo:** Worker `kho-tin` chưa tạo được, Cloudflare báo lỗi 10063 (tài khoản chưa có địa chỉ workers.dev). Đây là thiết lập chung của tài khoản nên chưa tự tạo, đang hỏi người dùng. Vì thế Pages chưa có binding `TIN`, `/api/.../live` trả 501, trang tự quay về hỏi định kỳ như cũ.
+- Khi có địa chỉ workers.dev: PUT `tin/worker.js` thành Worker `kho-tin` (migration v1, class `Tin`), tắt workers.dev của Worker đó, thêm `durable_object_namespaces.TIN` vào Pages production, rồi đăng lại functions để binding có hiệu lực.
+- Chưa thử trên PDA thật. Nháp Hàng đến KHÔNG đẩy; khi đẩy phải ghép lên bản 13.
