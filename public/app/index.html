@@ -486,7 +486,8 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
   .kttbl td:nth-child(3){grid-area:1/2/3/3}.kttbl td:nth-child(4){grid-area:1/3/3/4}.kttbl td:nth-child(6){grid-area:1/4;text-align:right}.kttbl td:nth-child(5){grid-area:2/4;text-align:center}
 }
 /* Khung xem Excel trước khi tải */
-.xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word}.xemw th{background:#d9e1f2;color:#1f2d3d}.xemw .t td{font-weight:700;font-size:15px;text-align:center}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .r{text-align:right}
+.xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word}.xemw th{background:#d9e1f2;color:#1f2d3d}.xemw .t td{font-weight:700;font-size:15px;text-align:center}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .g td{background:var(--hover)}
+.xemw .r{text-align:right}
 @media (max-width:640px){.xemx{padding:6px}.xemx>.card{padding:12px}}
 #tmMapBox summary{cursor:pointer;font-size:13px;color:var(--lav-ink);font-weight:700}
 .dbdet td{background:var(--paper2,#faf7ff);font-size:12px}.dbdet .tg{margin:2px 4px 2px 0}
@@ -1085,6 +1086,7 @@ window.KhoExport = (() => {
         : { font:F({ bold:true, sz:16, color:{rgb:"3D2600"} }), fill:{ fgColor:{rgb:"FFC000"} }, alignment:{ horizontal:"center", vertical:"center" }, border }); }
     for (const r of Lt.sub||[]){ mergeRow(r); put(r, 0, P ? { font:F({ sz:11, color:{rgb:"000000"} }), alignment:{ horizontal:"center", vertical:"center" } }
       : { font:F({ italic:true, sz:10, color:{rgb:"8A5A00"} }), alignment:{ horizontal:"left", vertical:"center" } }); }
+    for (const r of Lt.write||[]){ rowsH[r] = { hpt: 34 }; put(r, 0, { font:F({ sz:13, color:{rgb:"000000"} }), alignment:{ horizontal:"left", vertical:"center" } }); }   // dòng để viết tay sau khi in
     const head = Lt.head||[], tot = Lt.total||[], wrap = Lt.wrap||[];
     if (!head.length) return;
     const start = Math.min(...head);
@@ -1092,22 +1094,32 @@ window.KhoExport = (() => {
     let band = 0;
     for (let r=start; r<=last; r++){
       const isH = head.includes(r), isT = tot.includes(r);
-      if (!isH && !isT) band++;
+      if (Lt.rowH && !isH) rowsH[r] = { hpt: Lt.rowH };
+      if (!isH && !isT && !(Lt.group && r > start && sh.rows[r][0] === sh.rows[r-1][0])) band++;   // group: các dòng cùng ô đầu chung một màu
       for (let c=0; c<width; c++){
-        const s = { font:F({ bold: isH || isT, sz: isH ? 11 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
+        const s = { font:F({ bold: isH || isT, sz: isH ? 11 : !isT && Lt.tick === c ? 18 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
           alignment:{ horizontal: P && !isH && (Lt.left||[]).includes(c) ? "left" : "center", vertical:"center", wrapText: isH || wrap.includes(c) }, border };
         if (P){ if (isH && Lt.headFill) s.fill = { fgColor:{rgb:Lt.headFill} }; }
         else if (isH) s.fill = { fgColor:{rgb:"FFE699"} };          // tiêu đề cột: vàng nhạt
         else if (isT) s.fill = { fgColor:{rgb:"F8CBAD"} };     // dòng tổng: cam nhạt
         else if (band % 2 === 0) s.fill = { fgColor:{rgb:"FFF6E0"} };   // dòng xen kẽ: kem
         const a = X.utils.encode_cell({r, c});
-        if (ws[a] && ws[a].t==="n" && !isH) ws[a].z = Lt.thousands?.includes(c) ? "#,##0" : Number.isInteger(ws[a].v) ? "0" : "0.##";
+        if (ws[a] && ws[a].t==="n" && !isH) ws[a].z = Lt.thousands?.includes(c) ? "#,##0" : Lt.dec3 === c ? "0.000" : Number.isInteger(ws[a].v) ? "0" : "0.##";
         put(r, c, s);
       }
     }
     const ref = X.utils.decode_range(ws["!ref"] || "A1"); ref.e.c = Math.max(ref.e.c, width-1); ref.e.r = Math.max(ref.e.r, last); ws["!ref"] = X.utils.encode_range(ref);
   }
-  /* sheets: [{name, rows:[[...]], cols:[độ rộng], merges:[{s:{r,c},e:{r,c}}], layout}] */
+  /* print: in ra vừa khổ A4 dọc, dòng tiêu đề cột lặp lại ở mỗi tờ, chân trang ghi số tờ. Thư viện chưa ghi được phần này nên thêm thẳng vào file */
+  function fitA4(X, wb, sheets){
+    wb.Workbook = { Names: sheets.flatMap((s, i) => s.print ? [{ Name:"_xlnm.Print_Titles", Sheet:i, Ref:`'${wb.SheetNames[i].replace(/'/g, "''")}'!$${s.layout.head[0] + 1}:$${s.layout.head[0] + 1}` }] : []) };
+    const z = X.CFB.read(new Uint8Array(X.write(wb, { bookType:"xlsx", type:"array" })), { type:"array" });
+    sheets.forEach((s, i) => { if (!s.print) return; const f = X.CFB.find(z, `/xl/worksheets/sheet${i + 1}.xml`); let t = new TextDecoder().decode(f.content);
+      t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => m + '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;C&amp;A · tờ &amp;P/&amp;N</oddFooter></headerFooter>');
+      f.content = new TextEncoder().encode(t); f.size = f.content.length; });
+    return new Uint8Array(X.CFB.write(z, { fileType:"zip", type:"array", compression:true }));
+  }
+  /* sheets: [{name, rows:[[...]], cols:[độ rộng], merges:[{s:{r,c},e:{r,c}}], layout, print}] */
   async function save(filename, sheets, stEl, btn){
     const st = (t, c) => { if (stEl){ stEl.textContent = t; stEl.className = "status" + (c ? " " + c : ""); } };
     if (!dl){ st("Chưa dùng được tính năng tải file ở chế độ xem này. Mở trang trong claude.ai rồi thử lại.", "err"); return; }
@@ -1116,9 +1128,9 @@ window.KhoExport = (() => {
       st("Đang tạo file Excel…"); const X = await loadX(); const wb = X.utils.book_new();
       for (const sh of sheets){ const ws = X.utils.aoa_to_sheet(sh.rows);
         if (sh.cols) ws["!cols"] = sh.cols.map(w => ({ wch: w })); if (sh.merges) ws["!merges"] = sh.merges.slice();
-        styleSheet(X, ws, sh);
+        styleSheet(X, ws, sh); if (sh.print) ws["!margins"] = { left:.4, right:.4, top:.4, bottom:.6, header:.2, footer:.25 };
         X.utils.book_append_sheet(wb, ws, String(sh.name).slice(0, 31)); }
-      const buf = X.write(wb, { bookType: "xlsx", type: "array" });
+      const buf = sheets.some(s => s.print) ? fitA4(X, wb, sheets) : X.write(wb, { bookType: "xlsx", type: "array" });
       await dl.save({ filename, data: new Blob([buf]) });
       st("Đã xuất file " + filename + ".", "ok");
     } catch(e){
