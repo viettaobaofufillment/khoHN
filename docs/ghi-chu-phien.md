@@ -1165,3 +1165,9 @@
 - Lúc đẩy có phiên khác vừa đẩy bad283a (Lịch tuần, tạp vụ) nên đã merge, giữ cả hai phần.
 - Bản nháp CHƯA đẩy, đang chờ người dùng cho đẩy: nút "Gõ nhầm" (settle với ghi chú "gõ nhầm" / "lấy lại", cộng dồn ở dongthung-chung.js) và PDA cảnh báo đếm lại khi thừa quá 10 cái (UI 9 thành 10, cần đăng lại functions).
 - Việc còn dở: chưa in bằng Excel thật; đếm lại thùng 214.
+
+## 26/12/2026 — Lịch tuần: nút "Cập nhật từ Lịch công" giữ ngày nghỉ của tạp vụ (commit bad283a, đã lên web, người dùng cho đẩy đúng phần này)
+- Người dùng báo: sửa cô Quyết đi làm, nghỉ T7 và CN, cập nhật xong vẫn như cũ. Nguyên nhân: tạp vụ không có Lịch công, nút coi ngày không có dòng là nghỉ cả ngày. Nay nút bỏ qua người loại Tạp vụ (cả ở mục "Bỏ khỏi lịch tuần"). Dùng chung trang nên Tầng 2 cũng áp dụng, dữ liệu Tầng 2 không đổi.
+- Sửa trực tiếp trên web (người dùng cho phép): hn1 `lichtuan/w20261221`, Nguyễn Thị Quyết đi làm T2–T6, nghỉ 26/12 và 27/12. Chỉ ngày nghỉ của một người này đổi.
+- **NHÁP, chưa đẩy:** người dùng dặn "khi sửa ở lịch công thì các trang khác tự đồng bộ luôn nhé". Bản nháp: sửa giờ, xóa, thêm người, quét ảnh ở Lịch công hoặc ghi lỗi nghỉ ở tab Lỗi thì ngày nghỉ ở Xếp lịch tuần tự đổi (Tầng 1, Nhập xuất); buổi nghỉ thì bỏ vị trí buổi đó. Đang chờ người dùng cho đẩy.
+- Chưa sửa, chờ người dùng: Thu Hà 26/12 có lỗi nghỉ (Lịch công 0 giờ) nhưng lịch tuần vẫn xếp Bàn 1; 26/12 Ngọc Ánh nghỉ nên Máy 2 trống; Đơn bộ 26–27/12 chưa có người thay cô Quyết.
