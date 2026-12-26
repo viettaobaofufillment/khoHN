@@ -1128,3 +1128,13 @@
 - Dữ liệu sửa trực tiếp trên D1: Bùi Thu Giang (u0b7827b1b9) và Lê Thu Hà (ua868cd14e1) đổi role nv thành ql, xóa phiên đăng nhập cũ của hai người (quét lại thẻ một lần). Thẻ và PIN giữ nguyên.
 - Quay lại bản trước: functions d5dfe71b kèm trả public/ về commit 5958c7a.
 - Việc còn dở: danh sách nhân viên CHƯA cập nhật theo lịch, để người dùng tự bấm (PIN người mới chỉ hiện một lần). Chưa thử trên PDA và máy in thật. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 8.
+
+## 26/12/2026 08:52 — Đã đẩy: tách file theo ngày, chia thùng lên xe, Excel gộp ô và có ô tích (commit faa73d7, a3e841d; functions 1a0c4ea5)
+- Người dùng duyệt hình rồi dặn "xong đẩy luôn", giữa chừng thêm: Excel thùng nhiều mã phải gộp ô mã thùng và tổng; file in của xe phải có ô tích để đếm kiện lên xe. Đẩy theo thứ tự: functions 1a0c4ea5-21e9-4b5d-9fee-bb557ed9a2b2 (UI vẫn 8, trang PDA không đổi), dongthung-chung.js, rồi các trang. Web khớp commit, các trang mở không lỗi.
+- Đóng thùng có mục "Chia xe". Ngày của thùng là ngày đóng LẦN ĐẦU theo giờ Việt Nam (mở ra sửa hôm sau vẫn thuộc ngày cũ), tính từ nhật ký, không có bước chốt nào phải chạy.
+- Xe lưu trong pack_job.data.xe[ngày] = { b: { số thùng: [xe, seq lần đóng đầu] }, out: { xe: giờ xuất } }. Kèm seq vì số của thùng đã gộp được dùng lại. Không thêm bảng. Đường dẫn mới: POST xe (chỉ quản lý).
+- Xe đánh dấu đã xuất thì thùng trên xe bị khóa: không mở lại, gộp, đổi kích thước (mã lỗi shipped). Hủy dấu thì sửa lại được.
+- Excel theo ngày: trang Tổng hợp, mỗi xe một trang, trang Chưa xếp. Trang xe có cột "Đã lên xe" ☐, dòng ghi tay (số thực tế, biển số, người kiểm), in vừa A4 dọc. KhoExport.save có thêm print, layout.group, tick, write, rowH, dec3. Excel chung của đợt cũng gộp ô theo thùng.
+- Không sửa dữ liệu D1. Quay lại bản trước: functions d1469641 kèm trả public/ về commit fad49b9.
+- Số liệu lúc 08:50: file 25/12 có 235 thùng, 11.000 cái; file 26/12 có 3 thùng, 227 cái. Còn 8.468 cái chưa vào thùng nào dù người dùng nói danh sách hôm qua đã xong, đã hỏi lại, chưa có trả lời.
+- Việc còn dở: PDA sau khi bấm "Đổi người" quét thẻ và quét SKU không ăn, màn hình không hiện gì (chưa sửa, máy thử không lặp lại được). Chưa mở file bằng Excel thật, mới in thử bằng LibreOffice.
