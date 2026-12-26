@@ -8,3 +8,9 @@ binding = "DB"
 database_name = "kho-hn"
 # database_id của cơ sở dữ liệu kho-hn trên Cloudflare
 database_id = "506d7933-f4a3-4005-90ae-beca3b65e45b"
+
+# đường dây báo tin (Worker kho-tin, mã ở tin/). Thiếu phần này web vẫn chạy, chỉ là các máy phải tự hỏi như trước
+[[durable_objects.bindings]]
+name = "TIN"
+class_name = "Tin"
+script_name = "kho-tin"
