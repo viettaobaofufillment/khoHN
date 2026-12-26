@@ -15,12 +15,12 @@ function fold(lines, evs) {
   var skuOf = function (l) { return S.skus.get(l.sku); }, dim = function (e) { try { return JSON.parse(e.note).d || null; } catch (_) { return null; } };
   evs.forEach(function (e) {
     var b = e.box == null ? null : S.boxes.get(e.box), l = e.line == null ? null : S.lines.get(e.line);
-    if (e.type === "open") S.boxes.set(e.box, { no: e.box, user: e.user, status: "open", only: e.ref || null, dim: null, opened: e.at, closed: null, closedBy: null, total: 0, items: new Map(), printed: false, reopened: 0 });
-    else if (e.type === "cancel") S.boxes.delete(e.box);
+    if (e.type === "open") { var gone = S.merged.get(e.box); S.merged.delete(e.box); S.boxes.set(e.box, { was: gone || null, no: e.box, user: e.user, status: "open", only: e.ref || null, dim: null, opened: e.at, closed: null, closedBy: null, total: 0, items: new Map(), printed: false, reopened: 0 }); }   // số của thùng đã gộp được dùng lại cho thùng mới
+    else if (e.type === "cancel") { if (b && b.was) S.merged.set(e.box, b.was); S.boxes.delete(e.box); }
     else if (e.type === "put") { if (!b) return; b.items.set(e.uid, { uid: e.uid, line: e.line, qty: e.qty, at: e.at, user: e.user }); b.total += e.qty; if (!l) return;
       if (e.user) { l.got += e.qty; l.by.add(e.user); skuOf(l).by.add(e.user); } else l.old += e.qty; }   // người để trống = hàng từ file cũ, dù đã gộp sang thùng mới
     else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; var was = b.items.get(e.ref); b.items.delete(e.ref); b.total += e.qty; if (l) { if (was.user) l.got += e.qty; else l.old += e.qty; } if (b.reopened && e.note !== "gop") S.log.push(e); }
-    else if (e.type === "merge") { S.merged.set(e.box, { to: +e.ref, user: b ? b.user : "" }); S.boxes.delete(e.box); S.log.push(e); }
+    else if (e.type === "merge") { S.merged.forEach(function (x) { if (x.to === e.box) x.to = +e.ref; }); S.merged.set(e.box, { to: +e.ref }); S.boxes.delete(e.box); S.log.push(e); }
     else if (e.type === "close") { if (b) { b.status = "done"; b.closed = e.at; b.closedBy = e.user; b.dim = dim(e) || b.dim; } }
     else if (e.type === "dim") { if (b) b.dim = dim(e); }
     else if (e.type === "reopen") { if (b) { b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
@@ -40,7 +40,7 @@ function fold(lines, evs) {
   return S;
 }
 /* Thùng đã gộp: hàng giờ nằm ở thùng nào (có thể đã gộp tiếp) */
-var movedTo = function (S, no) { var m, i = 0; while ((m = S.merged.get(no)) && i++ < 99) no = m.to; return no; };
+var movedTo = function (S, no) { var m = S.merged.get(no); return m ? m.to : no; };
 /* Một kệ xong khi đã đếm đủ số hệ thống ghi ở kệ đó, hoặc người nhặt báo kệ hết hàng */
 var isDone = function (l) { return !!l.short || l.got + l.extra >= l.need; };
 var left = function (l) { return isDone(l) ? 0 : l.need - l.got - l.extra; };
@@ -48,7 +48,7 @@ var cbm = function (d) { return d ? d[0] * d[1] * d[2] / 1e6 : 0; };   // cm →
 var m3 = function (v) { return v.toFixed(3).replace(".", ","); };
 var dimText = function (d) { return d ? d.join("×") : ""; };
 var ranges = function (ns) { var o = []; for (var i = 0; i < ns.length; i++) { var j = i; while (ns[j + 1] === ns[j] + 1) j++; o.push(j > i ? ns[i] + "–" + ns[j] : "" + ns[i]); i = j; } return o.join(", "); };
-/* Ai phụ trách mã này. Mã từ 2 người trở lên là mã làm chung, có dải số thùng riêng */
+/* Ai phụ trách mã này. Mã từ 2 người trở lên là mã làm chung, dùng thùng riêng */
 var owners = function (job, sku) { return job.own && job.own[sku] || []; };
 /* Gộp các dòng cùng SKU trong một thùng: [{sku, qty, locs}] theo thứ tự bỏ vào */
 function boxItems(S, b) {
