@@ -1185,3 +1185,7 @@
 - Quản lý: hàng thừa có nút "Gõ nhầm", bỏ từng lần báo thừa, lấy lại được ở mục "Đã bỏ vì gõ nhầm". Lưu bằng op settle với ghi chú "gõ nhầm" / "lấy lại", dòng thừa gốc không bị xóa. Nút KHÔNG đổi số trong thùng: thùng đóng cùng lần gõ phải đếm lại rồi sửa bằng PDA.
 - Functions 27b31a51-a495-476c-b62a-78e43fd4a405 chỉ đổi UI 9 thành 10. Không sửa dữ liệu D1. Quay lại bản trước: functions 2a777ce4 kèm trả dongthung.js, dongthung-chung.js, dong-thung/, và CSS .dtxg/.dtxm trong app/index.html về commit e25367f.
 - Việc còn dở: người dùng tự bấm "Gõ nhầm" cho dòng thừa 361 của QFKRT018ALM4 và đếm lại thùng 214; chưa thử trên PDA thật. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 10.
+
+## 26/12/2026 11:56 — Thêm quy tắc: sửa một chỗ thì tự sửa luôn các mục liên quan (chỉ đổi CLAUDE.md và ghi chú, web không đổi)
+- Người dùng dặn: "khi t đã prompt sửa là các mục liên quan cũng tự động chạy logic sửa theo để đồng bộ nhé", "ghi vào rule". Đã ghi vào CLAUDE.md. Đẩy lên web vẫn phải hỏi như cũ.
+- **NHÁP, chưa đẩy, đang chờ người dùng cho đẩy:** đồng bộ hai thứ tiếng cho file Excel chung (Theo thùng, Chưa nhặt, Thiếu thừa, Thời gian), trang Tổng hợp của file theo xe / theo ngày, PDF bảng kê A4 ở tab Tem thùng; bỏ dòng "2216 · 1224 · xuất lúc…". Chỉ đổi dongthung.js, nhapxuat.js và một dòng CSS .xemw, không đổi functions, không đổi dữ liệu. Cố ý để nguyên: file cho khách (đã là tiếng Trung), tem dán thùng (mẫu đã duyệt).
