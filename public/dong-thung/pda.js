@@ -135,7 +135,14 @@ $("f1").onclick = function (e) { if (e.target.id === "kb" || e.target.id === "g1
 $("f2").onclick = function (e) { if (e.target.id === "g2") return; if (opening || !job || !S) return; var b = mybox(); cur = inb;
   if (!bx && !size && !mg && !num && !line && !odd && !(b && (b.free || b.reopened || showBox))) { bx = true; sku = null; seek = false; saved = null; taken = null; summary = null; draw(); } if (e.target !== inb) relink(); };   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
 $("g1").onclick = $("g2").onclick = function () { fire(true); };
-function keyb() { inp.setAttribute("inputmode", kb ? "text" : "none"); inb.setAttribute("inputmode", kb ? "text" : "none"); $("kb").className = kb ? "on" : ""; }
+/* inputmode="none" khóa bàn phím nhưng khóa luôn đường nhận mã của PDA đẩy mã qua bộ gõ (máy bíp mà ô trống). Nay ô nhận chữ bình thường, chỉ dặn trình duyệt đừng tự bật bàn phím.
+   Trình duyệt cũ không có cách dặn đó thì chỉ mở ở màn quét thẻ, các màn khác giữ như trước để bàn phím không che nút. */
+var vk = "virtualKeyboard" in navigator;
+function keyb() {
+  var card = !token && L && L.mode === "card", m = kb ? "text" : vk ? "url" : card ? "text" : "none";   // "url": bộ gõ tiếng Việt không bỏ dấu vào mã
+  [inp, inb].forEach(function (el) { if (el.getAttribute("inputmode") !== m) el.setAttribute("inputmode", m); if (vk && !kb) el.setAttribute("virtualkeyboardpolicy", "manual"); else el.removeAttribute("virtualkeyboardpolicy"); });
+  $("kb").className = kb ? "on" : "";
+}
 $("kb").onclick = function () { kb = !kb; LS.set("dt-kb", kb || null); keyb(); relink(); toast(kb ? "Đã bật bàn phím, gõ mã cũng được" : "Đã tắt bàn phím"); }; keyb();
 document.addEventListener("click", function (e) {   // màn quét thẻ: chạm đâu cũng nối lại đầu quét
   if (!token && L.mode === "card" && !(e.target.closest && e.target.closest("button")) && !mine2(e.target)) return relink(); focus(); setTimeout(focus, 0); });
@@ -514,12 +521,12 @@ function card(code) {
 }
 function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); relink(); out.catch(function () {}); }); }
 /* Dòng nhỏ ở màn quét thẻ: số bản và trang đã nhận được gì từ đầu quét, chụp lại là biết hỏng ở đâu */
-var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
+var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + ".1" + (/Chrome\/(\d+)/.test(navigator.userAgent) ? " · Chrome " + RegExp.$1 : "") + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
 ["keydown", "input", "paste"].forEach(function (t) { document.addEventListener(t, function (e) { if (!token) seen(t === "keydown" ? "phím " + (e.key && e.key.length > 1 ? e.key : "chữ") : t === "input" ? "vào ô" : "dán"); }, true); });
 function drawLogin() {
-  if (token) return; bx = false; cur = inp; now1 = ""; L.mode === "card" ? showBars(1, "Thẻ") : showBars(0); setTimeout(focus, 0); if (later.length) setTimeout(runLater, 0);
+  if (token) return; keyb(); bx = false; cur = inp; now1 = ""; L.mode === "card" ? showBars(1, "Thẻ") : showBars(0); setTimeout(focus, 0); if (later.length) setTimeout(runLater, 0);
   if (L.mode === "card") {
-    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p><p class='c' style='margin-top:14px'><b>Quét mà không vào?</b> Chạm vào ô Thẻ ở trên rồi quét lại.</p><p class='mu c' id='bn' style='margin-top:10px;font-size:14px'></p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
+    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p><p class='c' style='margin-top:14px'><b>Quét mà không vào?</b> Bấm nút ⌨ ở ô Thẻ rồi quét lại.</p><p class='mu c' id='bn' style='margin-top:10px;font-size:14px'></p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
     seen(); $("pn").onclick = function () { L.mode = "pin"; L.msg = ""; drawLogin(); }; return;
   }
   var h = "<div class='body'><h1>Đóng thùng</h1>";
@@ -538,7 +545,7 @@ var keys = function () { return "<div class='keys'>" + ["1", "2", "3", "4", "5",
 var each = function (q, f) { Array.prototype.forEach.call($("view").querySelectorAll(q), f); };
 
 /* ---------- Đợt xuất ---------- */
-function start() {
+function start() { keyb();
   $("view").innerHTML = "<div class='body'><p class='mu'>Đang tải…</p></div>";
   return call("jobs").then(function (j) { var js = j.jobs.filter(function (x) { return x.status === "mo"; }), want = LS.get("dt-job", null), w = js.filter(function (x) { return x.id === want; })[0];
     if (js.length === 1) return loadJob(js[0].id); if (w) return loadJob(w.id);
