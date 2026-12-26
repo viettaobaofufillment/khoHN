@@ -1291,3 +1291,10 @@
 - **CHƯA xong phần tự báo:** Worker `kho-tin` chưa tạo được, Cloudflare báo lỗi 10063 (tài khoản chưa có địa chỉ workers.dev). Đây là thiết lập chung của tài khoản nên chưa tự tạo, đang hỏi người dùng. Vì thế Pages chưa có binding `TIN`, `/api/.../live` trả 501, trang tự quay về hỏi định kỳ như cũ.
 - Khi có địa chỉ workers.dev: PUT `tin/worker.js` thành Worker `kho-tin` (migration v1, class `Tin`), tắt workers.dev của Worker đó, thêm `durable_object_namespaces.TIN` vào Pages production, rồi đăng lại functions để binding có hiệu lực.
 - Chưa thử trên PDA thật. Nháp Hàng đến KHÔNG đẩy; khi đẩy phải ghép lên bản 13.
+
+## 26/12/2026 17:39 (giờ VN) – Bật phần máy chủ tự báo
+- Người dùng trả lời "Tạo và bật tự báo". Đã tạo địa chỉ workers.dev của tài khoản: `khohn` (chỉ để Cloudflare cho tạo Worker, không ai mở; web vẫn là khohn.pages.dev).
+- Tạo Worker `kho-tin` (class `Tin`, migration v1), đã tắt workers.dev và preview của Worker này. Namespace `0feebdfb687147189598a2b72bc8aebb`, gắn vào Pages production tên `TIN`.
+- Functions đăng lại cùng mã, sha256 `fb208978…`: `ed87f177-4367-49e2-9a9a-a9d552534485`. Quay lại: `75cc5911…` (bản 13, không tự báo) hoặc `6e0fef7a…` (bản 12).
+- Lưu ý khi đăng lại functions: gắn binding xong phải đăng lại mới có hiệu lực; bản đăng thẳng không dùng được lệnh retry.
+- Đã thử từ trình duyệt trên web thật: hn1 và nx nối được, giữ được 30 giây; nx/pack chặn khi chưa đăng nhập. Chưa thử trên PDA thật. Không sửa dữ liệu D1.
