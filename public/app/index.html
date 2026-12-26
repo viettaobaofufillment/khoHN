@@ -488,6 +488,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 /* Khung xem Excel trước khi tải */
 .xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word;word-break:keep-all}.xemw th{background:#d9e1f2;color:#1f2d3d;white-space:pre-line}.xemw .t td{font-weight:700;font-size:15px;text-align:center}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .g td{background:var(--hover)}
 .xemw .r{text-align:right}
+.xemp{display:flex;flex-wrap:wrap}.xemp>div{flex:1 1 300px;min-width:0;padding:14px}.xemp>div+div{border-left:2px dashed var(--line)}.xemp table{width:100%;table-layout:fixed}.xemp td{text-align:center;white-space:pre-line}
 @media (max-width:640px){.xemx{padding:6px}.xemx>.card{padding:12px}}
 #tmMapBox summary{cursor:pointer;font-size:13px;color:var(--lav-ink);font-weight:700}
 .dbdet td{background:var(--paper2,#faf7ff);font-size:12px}.dbdet .tg{margin:2px 4px 2px 0}
@@ -1074,7 +1075,7 @@ window.KhoExport = (() => {
   /* Định dạng bảng: layout = {title:[dòng tiêu đề], sub:[dòng ghi chú], head:[dòng tiêu đề cột], total:[dòng tổng], wrap:[cột xuống dòng]} */
   function styleSheet(X, ws, sh){
     const Lt = sh.layout; if (!Lt) return;
-    const width = Lt.width || Math.max(...sh.rows.map(r=>r.length)), last = Lt.sign ? Lt.sign.line - 1 : sh.rows.length - 1;
+    const width = Lt.width || Math.max(...sh.rows.map(r=>r.length)), last = sh.rows.length - 1;
     const P = !!Lt.plain;   // plain: mẫu đen trắng như biểu mẫu công ty
     const ln = { style:"thin", color:{ rgb: P ? "000000" : "E0B466" } }, border = { top:ln, bottom:ln, left:ln, right:ln };
     const F = (o={}) => ({ name:"Arial", sz:11, ...o });
@@ -1082,6 +1083,16 @@ window.KhoExport = (() => {
     const merges = (ws["!merges"] ??= []);
     const mergeRow = r => { if (!merges.some(m=>m.s.r<=r && m.e.r>=r && m.s.c===0)) merges.push({ s:{r, c:0}, e:{r, c:width-1} }); };
     const rowsH = (ws["!rows"] ??= []);
+    if (Lt.slip){   // phiếu hai bản cạnh nhau: tên phiếu, ai giữ, tiêu đề, số liệu, dòng ghi tay, hai ô ký; giữa là đường cắt nét đứt
+      const { at, cut } = Lt.slip, bk = { style:"thin", color:{ rgb:"000000" } }, box = { top:bk, bottom:bk, left:bk, right:bk }, al = (h, v) => ({ horizontal:h, vertical:v, wrapText:true });
+      [34, 24, 40, 50, 112, 190].forEach((h, r) => rowsH[r] = { hpt:h });
+      for (const c of at){ for (const r of [0, 1, 4]) merges.push({ s:{ r, c }, e:{ r, c:c + 3 } }); for (const x of [c, c + 2]) merges.push({ s:{ r:5, c:x }, e:{ r:5, c:x + 1 } });
+        for (let x = c; x < c + 4; x++){ put(0, x, { font:F({ bold:true, sz:15 }), alignment:al("center", "center") }); put(1, x, { font:F({ italic:true, sz:11 }), alignment:al("center", "center") });
+          put(2, x, { font:F({ bold:true }), alignment:al("center", "center"), fill:{ fgColor:{ rgb:"FFE699" } }, border:box }); put(3, x, { font:F(x === c + 3 ? { bold:true, sz:22 } : { sz:12 }), alignment:al("center", "center"), border:box });
+          put(4, x, { font:F({ sz:12 }), alignment:{ ...al("left", "center"), indent:1 }, border:box }); put(5, x, { font:F({ bold:true, sz:12 }), alignment:al("center", "top"), border:box }); } }
+      for (let r = 0; r <= last; r++) put(r, cut, { border:{ left:{ style:"dashed", color:{ rgb:"808080" } } } });
+      return;
+    }
     for (const r of Lt.title||[]){ mergeRow(r); rowsH[r] = { hpt: P ? 26 : 32 };
       for (let c=0; c<width; c++) put(r, c, P ? { font:F({ bold:true, sz:16, color:{rgb:"000000"} }), alignment:{ horizontal:"center", vertical:"center" } }
         : { font:F({ bold:true, sz:16, color:{rgb:"3D2600"} }), fill:{ fgColor:{rgb:"FFC000"} }, alignment:{ horizontal:"center", vertical:"center" }, border }); }
@@ -1092,16 +1103,13 @@ window.KhoExport = (() => {
     if (!head.length) return;
     const start = Math.min(...head);
     for (const r of head) rowsH[r] = { hpt: Lt.headH || 30 };
-    if (Lt.sign){ const { line, sig, mid } = Lt.sign, w1 = width - 1, al = (h, v) => ({ horizontal:h, vertical:v, wrapText:true });   // cuối trang: dòng ghi tay, rồi hai ô chữ ký trong một dòng cao (một dòng thì không bị cắt đôi giữa hai tờ)
-      merges.push({ s:{ r:line, c:0 }, e:{ r:line, c:w1 } }, { s:{ r:sig, c:0 }, e:{ r:sig, c:mid - 1 } }, { s:{ r:sig, c:mid }, e:{ r:sig, c:w1 } }); rowsH[line] = { hpt: Lt.sign.lineH || 46 }; rowsH[sig] = { hpt:120 };
-      put(line, 0, { font:F({ sz:13 }), alignment:al("left", "center") }); for (const c of [0, mid]) put(sig, c, { font:F({ bold:true, sz:12 }), alignment:al("center", "top") }); }
     let band = 0;
     for (let r=start; r<=last; r++){
       const isH = head.includes(r), isT = tot.includes(r);
       if (Lt.rowH && !isH) rowsH[r] = { hpt: Lt.rowH };
       if (!isH && !isT && !(Lt.group && r > start && sh.rows[r][0] === sh.rows[r-1][0])) band++;   // group: các dòng cùng ô đầu chung một màu
       for (let c=0; c<width; c++){
-        const s = { font:F({ bold: isH || isT, sz: isH ? 11 : !isT && Lt.tick === c ? 18 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
+        const s = { font:F({ bold: isH || isT, sz: isH ? 11 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
           alignment:{ horizontal: P && !isH && (Lt.left||[]).includes(c) ? "left" : "center", vertical:"center", wrapText: isH || wrap.includes(c) }, border };
         if (P){ if (isH && Lt.headFill) s.fill = { fgColor:{rgb:Lt.headFill} }; }
         else if (isH) s.fill = { fgColor:{rgb:"FFE699"} };          // tiêu đề cột: vàng nhạt
@@ -1116,10 +1124,10 @@ window.KhoExport = (() => {
   }
   /* print: in ra vừa khổ A4 dọc, dòng tiêu đề cột lặp lại ở mỗi tờ, chân trang ghi số tờ. Thư viện chưa ghi được phần này nên thêm thẳng vào file */
   function fitA4(X, wb, sheets){
-    wb.Workbook = { Names: sheets.flatMap((s, i) => s.print ? [{ Name:"_xlnm.Print_Titles", Sheet:i, Ref:`'${wb.SheetNames[i].replace(/'/g, "''")}'!$${s.layout.head[0] + 1}:$${s.layout.head[0] + 1}` }] : []) };
+    wb.Workbook = { Names: sheets.flatMap((s, i) => s.print && s.layout.head ? [{ Name:"_xlnm.Print_Titles", Sheet:i, Ref:`'${wb.SheetNames[i].replace(/'/g, "''")}'!$${s.layout.head[0] + 1}:$${s.layout.head[0] + 1}` }] : []) };
     const z = X.CFB.read(new Uint8Array(X.write(wb, { bookType:"xlsx", type:"array" })), { type:"array" });
     sheets.forEach((s, i) => { if (!s.print) return; const f = X.CFB.find(z, `/xl/worksheets/sheet${i + 1}.xml`); let t = new TextDecoder().decode(f.content);
-      t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => m + '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;C&amp;A · ' + (s.foot || 'tờ &amp;P/&amp;N') + '</oddFooter></headerFooter>');
+      t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => (s.wide ? '<printOptions horizontalCentered="1"/>' : '') + m + `<pageSetup paperSize="9" orientation="${s.wide ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="${s.wide ? 1 : 0}"/>` + (s.foot === "" ? '' : '<headerFooter><oddFooter>&amp;C&amp;A · ' + (s.foot || 'tờ &amp;P/&amp;N') + '</oddFooter></headerFooter>'));
       f.content = new TextEncoder().encode(t); f.size = f.content.length; });
     return new Uint8Array(X.CFB.write(z, { fileType:"zip", type:"array", compression:true }));
   }
