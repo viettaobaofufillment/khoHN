@@ -21,7 +21,7 @@ function fold(lines, evs) {
       if (e.user) { l.got += e.qty; l.by.add(e.user); skuOf(l).by.add(e.user); } else l.old += e.qty; }   // người để trống = hàng từ file cũ, dù đã gộp sang thùng mới
     else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; var was = b.items.get(e.ref); b.items.delete(e.ref); b.total += e.qty; if (l) { if (was.user) l.got += e.qty; else l.old += e.qty; } if (b.reopened && e.note !== "gop") S.log.push(e); }
     else if (e.type === "merge") { S.merged.forEach(function (x) { if (x.to === e.box) x.to = +e.ref; }); S.merged.set(e.box, { to: +e.ref }); S.boxes.delete(e.box); S.log.push(e); }
-    else if (e.type === "close") { if (b) { b.status = "done"; b.closed = e.at; b.closedBy = e.user; b.dim = dim(e) || b.dim; } }
+    else if (e.type === "close") { if (b) { if (!b.c0) { b.c0 = e.seq; b.at0 = e.at; } b.status = "done"; b.closed = e.at; b.closedBy = e.user; b.dim = dim(e) || b.dim; } }
     else if (e.type === "dim") { if (b) b.dim = dim(e); }
     else if (e.type === "reopen") { if (b) { b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
     else if (e.type === "print") { if (b) { b.printed = true; b.asked = false; b.printedAt = e.at; } }
@@ -41,6 +41,10 @@ function fold(lines, evs) {
 }
 /* Thùng đánh dấu từ trước mà file cũ thiếu thông tin: số khuyết giữa các thùng cũ, dưới số thùng bắt đầu */
 var blanks = function (job, S) { var hi = 0, o = []; S.boxes.forEach(function (b) { if (!b.user && b.no > hi) hi = b.no; }); for (var i = 1; i < Math.min(hi, job.start || 1); i++) if (!S.boxes.has(i) && !S.merged.has(i)) o.push(i); return o; };
+/* Ngày của thùng là ngày đóng lần đầu (giờ Việt Nam), hôm sau mở ra sửa vẫn thuộc ngày cũ */
+var dayOf = function (at) { return new Date(Date.parse(at) + 252e5).toISOString().slice(0, 10); };
+/* Thùng nằm trên xe nào trong file ngày của nó: 0 = chưa xếp. job.xe[ngày] = { b: { số thùng: [xe, seq lần đóng đầu] }, out: { xe: giờ xuất } }. Khớp cả seq vì số của thùng đã gộp được dùng lại cho thùng mới. */
+var truckOf = function (job, b) { var d = b.at0 && job.xe && job.xe[dayOf(b.at0)], x = d && d.b[b.no]; return x && x[1] === b.c0 ? x[0] : 0; };
 /* Thùng đã gộp: hàng giờ nằm ở thùng nào (có thể đã gộp tiếp) */
 var movedTo = function (S, no) { var m = S.merged.get(no); return m ? m.to : no; };
 /* Một kệ xong khi đã đếm đủ số hệ thống ghi ở kệ đó, hoặc người nhặt báo kệ hết hàng */
@@ -88,5 +92,5 @@ function scanner(job, lines) {
     return { kind: "unknown", code: c };
   };
 }
-root.DT = { clean: clean, flat: flat, shelves: shelves, fold: fold, blanks: blanks, movedTo: movedTo, isDone: isDone, left: left, cbm: cbm, m3: m3, dimText: dimText, ranges: ranges, owners: owners, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
+root.DT = { clean: clean, flat: flat, shelves: shelves, fold: fold, blanks: blanks, dayOf: dayOf, truckOf: truckOf, movedTo: movedTo, isDone: isDone, left: left, cbm: cbm, m3: m3, dimText: dimText, ranges: ranges, owners: owners, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
 })(typeof window === "undefined" ? globalThis : window);
