@@ -486,7 +486,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
   .kttbl td:nth-child(3){grid-area:1/2/3/3}.kttbl td:nth-child(4){grid-area:1/3/3/4}.kttbl td:nth-child(6){grid-area:1/4;text-align:right}.kttbl td:nth-child(5){grid-area:2/4;text-align:center}
 }
 /* Khung xem Excel trước khi tải */
-.xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word}.xemw th{background:#d9e1f2;color:#1f2d3d}.xemw .t td{font-weight:700;font-size:15px;text-align:center}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .g td{background:var(--hover)}
+.xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word}.xemw th{background:#d9e1f2;color:#1f2d3d;white-space:pre-line}.xemw .t td{font-weight:700;font-size:15px;text-align:center}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .g td{background:var(--hover)}
 .xemw .r{text-align:right}
 @media (max-width:640px){.xemx{padding:6px}.xemx>.card{padding:12px}}
 #tmMapBox summary{cursor:pointer;font-size:13px;color:var(--lav-ink);font-weight:700}
@@ -1073,7 +1073,7 @@ window.KhoExport = (() => {
   /* Định dạng bảng: layout = {title:[dòng tiêu đề], sub:[dòng ghi chú], head:[dòng tiêu đề cột], total:[dòng tổng], wrap:[cột xuống dòng]} */
   function styleSheet(X, ws, sh){
     const Lt = sh.layout; if (!Lt) return;
-    const width = Lt.width || Math.max(...sh.rows.map(r=>r.length)), last = sh.rows.length - 1;
+    const width = Lt.width || Math.max(...sh.rows.map(r=>r.length)), last = Lt.sign ? Lt.sign.line - 1 : sh.rows.length - 1;
     const P = !!Lt.plain;   // plain: mẫu đen trắng như biểu mẫu công ty
     const ln = { style:"thin", color:{ rgb: P ? "000000" : "E0B466" } }, border = { top:ln, bottom:ln, left:ln, right:ln };
     const F = (o={}) => ({ name:"Arial", sz:11, ...o });
@@ -1090,7 +1090,10 @@ window.KhoExport = (() => {
     const head = Lt.head||[], tot = Lt.total||[], wrap = Lt.wrap||[];
     if (!head.length) return;
     const start = Math.min(...head);
-    for (const r of head) rowsH[r] = { hpt: 30 };
+    for (const r of head) rowsH[r] = { hpt: Lt.headH || 30 };
+    if (Lt.sign){ const { line, sig, mid } = Lt.sign, w1 = width - 1, al = (h, v) => ({ horizontal:h, vertical:v, wrapText:true });   // cuối trang: dòng ghi tay, rồi hai ô chữ ký trong một dòng cao (một dòng thì không bị cắt đôi giữa hai tờ)
+      merges.push({ s:{ r:line, c:0 }, e:{ r:line, c:w1 } }, { s:{ r:sig, c:0 }, e:{ r:sig, c:mid - 1 } }, { s:{ r:sig, c:mid }, e:{ r:sig, c:w1 } }); rowsH[line] = { hpt:46 }; rowsH[sig] = { hpt:120 };
+      put(line, 0, { font:F({ sz:13 }), alignment:al("left", "center") }); for (const c of [0, mid]) put(sig, c, { font:F({ bold:true, sz:12 }), alignment:al("center", "top") }); }
     let band = 0;
     for (let r=start; r<=last; r++){
       const isH = head.includes(r), isT = tot.includes(r);
@@ -1108,7 +1111,7 @@ window.KhoExport = (() => {
         put(r, c, s);
       }
     }
-    const ref = X.utils.decode_range(ws["!ref"] || "A1"); ref.e.c = Math.max(ref.e.c, width-1); ref.e.r = Math.max(ref.e.r, last); ws["!ref"] = X.utils.encode_range(ref);
+    const ref = X.utils.decode_range(ws["!ref"] || "A1"); ref.e.c = Math.max(ref.e.c, width-1); ref.e.r = Math.max(ref.e.r, sh.rows.length - 1); ws["!ref"] = X.utils.encode_range(ref);
   }
   /* print: in ra vừa khổ A4 dọc, dòng tiêu đề cột lặp lại ở mỗi tờ, chân trang ghi số tờ. Thư viện chưa ghi được phần này nên thêm thẳng vào file */
   function fitA4(X, wb, sheets){
