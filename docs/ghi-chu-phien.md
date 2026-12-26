@@ -1210,3 +1210,11 @@
 - Đã sửa pack_job của đợt ORD 1224: `data.xe["2026-12-25"].out["1"]` và `data.xe["2026-12-26"].out["1"]` = 2026-12-26T06:56:51.295Z, rev 234 → 235. Phần dữ liệu còn lại giữ nguyên. Giờ này là lúc đánh dấu, không phải lúc xe chạy.
 - Hủy: trên web, mục Chia xe, bấm hủy dấu đã xuất của xe 1.
 - Việc còn dở: chưa thử quét xếp xe trên PDA thật.
+
+## 26/12/2026 14:04 — Đã đẩy: phiếu bàn giao A4 ngang hai bản, file Excel chung có Xe và Trạng thái (commit a9a97b0)
+- Người dùng dặn: phiếu bàn giao "đổi thành bản a4 xoay ngang, nhân 2 lên mỗi bên giữ 1 bản"; file Dong_thung_1224 "vẫn chưa đồng bộ". Trả lời rõ "Đẩy cả hai lên web".
+- Phiếu bàn giao: layout.slip trong KhoExport (app/index.html) và xem-excel.js, thay cho layout.sign / tick cũ. Sheet có wide:true thì in A4 ngang vừa một tờ, foot:"" thì không có chân trang.
+- File Excel chung: cột Xe và Trạng thái (xeText / outText dùng chung với file theo xe). Bản xem hiện số khối đủ 3 số lẻ ở mọi file, file có đặt khổ in thì ghi "Khổ in: A4 dọc / ngang".
+- Bảng từng thùng trên web: ghi xe dưới số thùng; thùng đã xuất ẩn nút sửa kích thước và "Mở lại".
+- Cố ý để nguyên: file chi tiết theo xe, file cho khách, PDF bảng kê xuất kho ở tab Tem thùng. Không đổi functions, không sửa D1.
+- Việc còn dở: người dùng muốn "file onl thêm ô tìm kiếm" (NHÁP, chưa đẩy); chưa in thử bằng Excel / WPS thật; chưa thử quét xếp xe trên PDA thật.
