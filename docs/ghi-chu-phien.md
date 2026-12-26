@@ -1119,3 +1119,12 @@
 - Quay lại bản trước: functions e187d668 kèm trả public/ về commit bf6c10e.
 - Chưa thử trên PDA và máy in thật.
 - Người dùng nhắn thêm 3 việc, mới lên kế hoạch có hình, CHƯA làm: (1) thùng 3 đã có thông tin, cho nhân viên nhập và in tem; (2) màn quét đầu của PDA thêm nút "Quét mã thùng"; (3) danh sách nhân viên cập nhật theo lịch công, ai vẫn đi làm thì giữ thẻ.
+
+## 26/12/2026 08:03 — Đã đẩy: nút Quét mã thùng, nhập thùng 3, cập nhật nhân viên theo lịch, quản lý làm trên PDA (commit ce212ce, 9889758; functions d1469641)
+- Người dùng trả lời rõ "Đẩy cả ba và đổi quản lý". Đẩy theo thứ tự: dongthung-chung.js, functions d1469641-b276-4413-84ec-21f9ab13f1d3 (UI 8), rồi trang PDA và tab Đóng thùng. Web khớp commit, các trang mở không lỗi.
+- PDA: màn đầu có nút "Quét mã thùng", quét tem là ra việc của thùng (thêm/bớt, kích thước, gộp). Trong màn đó có "Nhập thùng N" cho thùng cũ thiếu thông tin (số khuyết nhỏ hơn số bắt đầu; đợt đang chạy chỉ có thùng 3). Op open có thêm no, ghi note 'cu'; op put có nk (không rõ kệ), ghi note 'nk'. Hàng trong thùng cũ không cần nhận mã, không cho vượt số hệ thống còn lại.
+- Web: Cài đặt › Nhân viên và thẻ QR › "Cập nhật theo lịch hôm nay", có bảng xem trước. POST users với tên đã xóa thì mở lại đúng người cũ (giữ thẻ và PIN). Quản lý không bị xóa theo lịch. Khu nào chưa đọc được lịch thì không cho cập nhật.
+- Quản lý quét thẻ hoặc gõ PIN trên PDA thì có quyền nhân viên (phiên có đầu "nv."). Vào trang quản lý phải gõ PIN trên web.
+- Dữ liệu sửa trực tiếp trên D1: Bùi Thu Giang (u0b7827b1b9) và Lê Thu Hà (ua868cd14e1) đổi role nv thành ql, xóa phiên đăng nhập cũ của hai người (quét lại thẻ một lần). Thẻ và PIN giữ nguyên.
+- Quay lại bản trước: functions d5dfe71b kèm trả public/ về commit 5958c7a.
+- Việc còn dở: danh sách nhân viên CHƯA cập nhật theo lịch, để người dùng tự bấm (PIN người mới chỉ hiện một lần). Chưa thử trên PDA và máy in thật. Bản nháp kiểm kho khi khôi phục phải tăng UI lên trên 8.
