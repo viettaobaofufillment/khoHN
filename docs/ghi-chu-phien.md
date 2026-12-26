@@ -1240,6 +1240,14 @@
 - Không đổi functions, không sửa D1.
 - Việc còn dở: chưa in và quét thử tem ở kho; tem LPN chưa có mẫu thật, đang dùng kiểu tem kệ; câu hỏi hai máy in riêng hay chung một máy vẫn chờ trả lời.
 
+## 26/12/2026 — Lịch chiều 26/12 Tầng 1 theo sơ đồ, Thắng làm bảo vệ (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng: "Sửa lịch và Thắng"; "thắng làm bảo vệ hôm nay ngày mai". hn1 `lichtuan/w20261221`:
+  - 26/12 chiều: Tiến Anh → B8, Minh Phương → M6, Thùy Dương → M2, Ngọc Huyền → Nhặt hàng. Buổi sáng giữ nguyên.
+  - Quang Thắng: 26/12 cả ngày và 27/12 sáng → "Bảo vệ" (27/12 chiều vẫn nghỉ). Lịch công không đổi.
+  - Ngọc Ánh nghỉ 26/12: bỏ ô M2 cũ.
+- Người Tầng 2 sang hỗ trợ (Hành, Bảo Thy, Anh Tú, Bích Ngọc) không ghi vào lịch Tầng 1. Đóng góp Tầng 2 chưa có giờ hỗ trợ của Hành và Bích Ngọc, không sửa vì thuộc Tầng 2.
+- Chờ người dùng: sáng 27/12 chỉ còn Thanh Tâm, Tiến Anh nhặt; Đơn bộ & quấn bỉm 27/12 chưa có người thay cô Quyết; vị trí 20/12 trên lịch web chưa điền; Ngọc Ánh chưa có Lịch công.
+
 ## 26/12/2026 15:13 — Đã đẩy: PDA nối lại đầu quét ở màn quét thẻ, bản 12 (commit 42dc3c2)
 - Người dùng: "quét thẻ NV vào giao diện cũ 1 lúc sao mới load lại", "ấn đổi người rồi quét thẻ nv kh được", gửi video: máy bíp mà ô Thẻ trống, đã tải lại trang rồi mới quét. Trả lời rõ "Đẩy sửa quét thẻ PDA" (kèm đăng lại máy chủ).
 - Nguyên nhân nghi: con trỏ vào ô lúc ô còn giấu 1px và không nối lại khi ô hiện ra; relink() nhả rồi vào lại trong 1 ms. Nay relink() nhả 160 ms rồi mới vào, và chạy mỗi khi ô từ giấu chuyển sang hiện; chạm thẳng vào ô thì nhả từ touchstart.
