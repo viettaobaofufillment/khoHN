@@ -395,7 +395,7 @@ async function tmLoad(file){
 $("tmFile").onchange = e => { tmLoad(e.target.files[0]); e.target.value = ""; };
 function dropZone(id, fn){ const d = $(id); d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over"); d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); fn(e.dataTransfer.files[0]); }; }
 dropZone("tmDrop", tmLoad);
-window.NX = { paint, readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js
+window.NX = { a4Pages, paint, readBook, mapCols, findHeader, makePdf, download, labelPages, code128, font, F_LABEL, norm, str, num, RE_TOTAL, dropZone };   // dùng lại ở /dongthung.js
 try { const v = localStorage.getItem("kho-kho-tem"); if ([...$("tmSize").options].some(o => o.value === v)) $("tmSize").value = v; } catch(_){}   // khổ tem nhớ theo từng máy
 $("tmSize").addEventListener("change", () => { try { localStorage.setItem("kho-kho-tem", $("tmSize").value); } catch(_){} });
 // vẽ lại ngay khi gõ (không đợi rời ô), để trang không xê dịch đúng lúc bấm nút
