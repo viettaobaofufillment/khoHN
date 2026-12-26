@@ -111,7 +111,7 @@ function a4Pages(o){
   y += 3;
   for (const b of o.blocks){
     if (b.h2){ if (y > H - 45) newPage(); y += 6; T(b.h2, M, y, 4.4, true); y += 2.5; continue; }
-    if (b.sign){ if (y > H - 45) newPage(); y += 8; b.sign.forEach((s, i) => { const x = M + (W - 2*M) * (i + .5) / b.sign.length; T(s, x, y, 3.8, true, "center"); T("(Ký, ghi rõ họ tên)", x, y + 4.5, 3, false, "center"); }); y += 30; continue; }
+    if (b.sign){ if (y > H - 45) newPage(); y += 8; b.sign.forEach((s, i) => { const x = M + (W - 2*M) * (i + .5) / b.sign.length; T(s, x, y, 3.8, true, "center"); T("(Ký, ghi rõ họ tên 签字)", x, y + 4.5, 3, false, "center"); }); y += 30; continue; }
     const sum = b.cols.reduce((a, c) => a + c.w, 0), k = (W - 2*M) / sum, xs = [M]; for (const c of b.cols) xs.push(xs[xs.length-1] + c.w * k);
     const layout = (cells, bold) => { MG.font = font(fs, bold, F_A4); const ls = b.cols.map((c, i) => wrapText(MG, cells[i] ?? "", c.w * k - 2)); return { ls, h: Math.max(b.minH || 0, Math.max(...ls.map(l => l.length)) * lh + 1.6) }; };
     const row = (cells, bold, thick) => { const { ls, h } = layout(cells, bold);
@@ -167,7 +167,7 @@ $("temView").innerHTML = `
     <details id="tmMapBox"><summary>Cột đang dùng trong file</summary><div class="nxopts" id="tmMap" style="margin-top:8px"></div></details>
     <div id="tmWarn"></div>
     <div class="nxstat" id="tmStat"></div>
-    <div class="row"><button class="btn primary" id="tmPdf">⬇ PDF tem thùng</button><button class="btn" id="tmPrint">🖨 Mở tem để in</button><button class="btn" id="tmList">⬇ PDF bảng kê A4</button><span class="status" id="tmSt2" role="status"></span></div>
+    <div class="row"><button class="btn primary" id="tmPdf">⬇ PDF tem thùng</button><button class="btn" id="tmPrint">🖨 Mở tem để in</button><button class="btn" id="tmList">⬇ PDF bảng kê A4</button><button class="btn" id="tmBg">⬇ PDF phiếu bàn giao</button><span class="status" id="tmSt2" role="status"></span></div>
     <div class="tmgrid"><div class="tmprev"><canvas id="tmCv"></canvas><div class="row" style="justify-content:center"><button class="btn sm" id="tmPrev" aria-label="Tem trước">‹</button><span id="tmPos" class="num"></span><button class="btn sm" id="tmNext" aria-label="Tem sau">›</button></div></div>
       <div class="tblwrap" style="max-height:520px;overflow:auto"><table><thead><tr><th>Thùng</th><th class="r">Số SKU</th><th class="r">PCS</th><th>SKU trong thùng</th></tr></thead><tbody id="tmBody"></tbody></table></div></div>
   </div>`;
@@ -304,17 +304,21 @@ function labelPages(O, B, W, H, sum){
 }
 const ranges = ns => { const o = []; for (let i = 0; i < ns.length; i++){ let j = i; while (ns[j+1] === ns[j] + 1) j++; o.push(j > i ? `${ns[i]}–${ns[j]}` : `${ns[i]}`); i = j; } return o.join(", "); };
 function listPages(){
-  const kind = $("tmKind").value === "nhap" ? "NHẬP KHO" : "XUẤT KHO", all = [];
+  const kind = $("tmKind").value === "nhap" ? ["NHẬP KHO", "入库"] : ["XUẤT KHO", "出库"], all = [];
   for (const O of T.orders){
     const by = new Map(); for (const b of O.list) for (const it of b.items){ const e = by.get(it.sku) || by.set(it.sku, { name:"", qty:0, ns:[] }).get(it.sku); e.name ||= it.name; e.qty += it.qty; e.ns.push(b.n); }
     const rows = []; for (const b of O.list) b.items.forEach((it, i) => rows.push(Object.assign([i ? "" : String(b.n), it.sku, it.name, nf(it.qty), i ? "" : String(b.items.length), i ? "" : nf(b.pcs)], { group: !i, cont: `${b.n} (tiếp)` })));
-    all.push(...a4Pages({ title:`BẢNG KÊ THÙNG ${kind}`, foot:[O.cust, O.order].filter(Boolean).join("-"),
-      sub:[`Mã phiếu: ${O.order}`, `Khách: ${[O.cust, O.custN].filter(Boolean).join(" - ")}`, `Tổng: ${nf(O.list.length)} thùng · ${nf(O.skus)} SKU · ${nf(O.pcs)} PCS · Ngày in: ${dmy(isoOf(new Date()))}`],
-      blocks:[ { h2:"1. Trong từng thùng" }, { cols:[{ t:"Thùng", w:13, a:"center", b:true }, { t:"SKU", w:52 }, { t:"Tên hàng", w:68 }, { t:"PCS", w:17, a:"right", b:true }, { t:"Số SKU", w:16, a:"center" }, { t:"PCS cả thùng", w:24, a:"right" }], rows, total:["Cộng", `${nf(O.skus)} SKU`, "", nf(O.pcs), "", nf(O.pcs)] },
-        { h2:"2. Theo SKU" }, { cols:[{ t:"SKU", w:52 }, { t:"Tên hàng", w:60 }, { t:"Tổng PCS", w:20, a:"right", b:true }, { t:"Số thùng", w:21, a:"center" }, { t:"Nằm ở thùng số", w:37 }], rows:[...by].sort((a, b) => a[0].localeCompare(b[0], "en", { numeric:true })).map(([s, e]) => [s, e.name, nf(e.qty), String(e.ns.length), ranges(e.ns)]) },
-        { sign:["Người giao", "Người kiểm", "Người nhận"] } ] })); }
+    all.push(...a4Pages({ title:`BẢNG KÊ KIỆN ${kind[0]} · ${kind[1]}装箱清单`, foot:[O.cust, O.order].filter(Boolean).join("-"),
+      sub:[`Mã phiếu 单号: ${O.order}`, `Khách 客户: ${[O.cust, O.custN].filter(Boolean).join(" - ")}`, `Tổng 合计: ${nf(O.list.length)} kiện 箱 · ${nf(O.skus)} SKU · ${nf(O.pcs)} PCS · Ngày in 打印日期: ${dmy(isoOf(new Date()))}`],
+      blocks:[ { h2:"1. Trong từng kiện · 按箱明细" }, { cols:[{ t:"Kiện 箱号", w:15, a:"center", b:true }, { t:"SKU", w:52 }, { t:"Tên hàng 品名", w:66 }, { t:"PCS 件数", w:17, a:"right", b:true }, { t:"Số SKU 款数", w:16, a:"center" }, { t:"PCS cả kiện 整箱件数", w:24, a:"right" }], rows, total:["Cộng 合计", `${nf(O.skus)} SKU`, "", nf(O.pcs), "", nf(O.pcs)] },
+        { h2:"2. Theo SKU · 按 SKU 汇总" }, { cols:[{ t:"SKU", w:52 }, { t:"Tên hàng 品名", w:60 }, { t:"Tổng PCS 总件数", w:20, a:"right", b:true }, { t:"Số kiện 箱数", w:21, a:"center" }, { t:"Nằm ở kiện số 所在箱号", w:37 }], rows:[...by].sort((a, b) => a[0].localeCompare(b[0], "en", { numeric:true })).map(([s, e]) => [s, e.name, nf(e.qty), String(e.ns.length), ranges(e.ns)]) },
+        ...(kind[0] === "NHẬP KHO" ? [{ sign:["Người giao 交货人", "Người kiểm 核对人", "Người nhận 收货人"] }] : []) ] })); }
   return all;
 }
+/* Phiếu bàn giao cho lái xe: chỉ tổng số kiện và chỗ ký, mỗi phiếu một tờ */
+const handPages = () => T.orders.flatMap(O => a4Pages({ title:"PHIẾU BÀN GIAO HÀNG · 货物交接单", fs:5, foot:[O.cust, O.order].filter(Boolean).join("-"),
+  blocks:[{ minH:16, cols:[{ t:"Khách 客户", w:60, a:"center" }, { t:"Mã phiếu 单号", w:70, a:"center" }, { t:"Tổng số kiện 总箱数", w:60, a:"center", b:true }], rows:[[[O.cust, O.custN].filter(Boolean).join(" - "), O.order, nf(O.list.length)]] },
+    { h2:"Thực tế đã lên xe 实际装车: ......................... kiện 箱" }, { h2:"Biển số xe 车牌号: ..............................     Ngày 日期: ....... / ....... / ..........." }, { sign:["Người bàn giao 交货人", "Lái xe 司机"] }] }));
 const tmFileName = p => { const o = T.orders[0]; return `${p}_${[o.cust, o.order].filter(Boolean).join("-")}${T.orders.length > 1 ? `_va_${T.orders.length-1}_phieu` : ""}.pdf`.replace(/[\\/:*?"<>|\s]+/g, "_"); };
 function tmRender(){
   tmBuild();
@@ -326,7 +330,7 @@ function tmRender(){
   const s = k => T.orders.reduce((a, o) => a + (k === "b" ? o.list.length : o[k]), 0);
   $("tmStat").innerHTML = [[T.orders.length, "phiếu"], [s("b"), "thùng"], [new Set(T.orders.flatMap(o => o.list.flatMap(b => b.items.map(x => x.sku)))).size, "SKU"], [s("pcs"), "PCS"], [T.pages.length, "tem in ra"]].map(([v, l]) => `<div><b class="num">${nf(v)}</b><span>${l}</span></div>`).join("");
   $("tmBody").innerHTML = T.orders.map(O => (T.orders.length > 1 ? `<tr><td colspan="4"><b>${esc([O.cust, O.order].filter(Boolean).join("-"))}</b> ${esc(O.custN)}</td></tr>` : "") + O.list.map(b => `<tr><td class="num"><b>${b.n}</b>/${O.total}</td><td class="r num">${b.items.length}</td><td class="r num"><b>${nf(b.pcs)}</b></td><td>${b.items.map(x => `${esc(x.sku)} <b class="num">×${nf(x.qty)}</b>`).join("<br>")}</td></tr>`).join("")).join("");
-  for (const b of ["tmPdf", "tmPrint", "tmList"]) $(b).disabled = !ok;
+  for (const b of ["tmPdf", "tmPrint", "tmList", "tmBg"]) $(b).disabled = !ok; $("tmBg").hidden = $("tmKind").value === "nhap";
   T.i = 0; tmPreview(); T.blob = null; clearTimeout(tmPre); if (ok) tmPre = setTimeout(() => tmMake().catch(() => {}), 500); return ok;   // dựng sẵn PDF để bấm in là mở ngay
 }
 function tmPreview(){
@@ -358,6 +362,8 @@ const tmWait = w => { const d = w.document; d.title = "Tem thùng"; d.body.inner
   return (i, n) => { tmStep(i, n); if (w.closed) return; d.querySelector("span").textContent = `Đang tạo tem ${i}/${n}`; d.querySelector("i").style.width = i / n * 100 + "%"; }; };
 $("tmPrint").onclick = () => { const w = window.open("", "_blank"); tmGo($("tmPrint"), async () => { const u = URL.createObjectURL(await tmMake(w && !T.blob ? tmWait(w) : tmStep)); if (w) w.location.replace(u); else throw new Error("trình duyệt chặn mở tab mới, hãy bấm nút tải PDF"); return "Đã mở tem ở tab mới, bấm Ctrl+P để in."; }).then(() => { if (w && !T.blob) w.close(); }); };
 $("tmList").onclick = () => tmGo($("tmList"), async () => { const n = tmFileName("Bang_ke"); download(await makePdf(listPages(), 12, n), n); return "Đã tải " + n; });
+$("tmKind").addEventListener("change", () => { $("tmBg").hidden = $("tmKind").value === "nhap"; });
+$("tmBg").onclick = () => tmGo($("tmBg"), async () => { const n = tmFileName("Ban_giao"); download(await makePdf(handPages(), 12, n), n); return "Đã tải " + n; });
 $("tmPrev").onclick = () => { if (T.i > 0){ T.i--; tmPreview(); } }; $("tmNext").onclick = () => { if (T.i < T.pages.length-1){ T.i++; tmPreview(); } };
 function tmMapUI(){
   const { sh, r } = T.head, opts = c => `<option value="">(không có)</option>` + sh.rows[r].map((h, i) => `<option value="${i}" ${i === c ? "selected" : ""}>${esc(str(h) || "Cột " + (i+1))}</option>`).join("");
