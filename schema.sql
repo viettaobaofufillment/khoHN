@@ -30,9 +30,4 @@ CREATE TABLE IF NOT EXISTS pack_prt (job TEXT NOT NULL, box INTEGER NOT NULL, at
 CREATE TABLE IF NOT EXISTS pack_ev (seq INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL UNIQUE, job TEXT NOT NULL, at TEXT NOT NULL, user TEXT NOT NULL, type TEXT NOT NULL, box INTEGER, line INTEGER, qty INTEGER, ref TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS pack_ev_job ON pack_ev (job, seq);
 CREATE INDEX IF NOT EXISTS pack_ev_box ON pack_ev (job, box);
--- cộng số của từng mã mà không phải đọc cả đợt
-CREATE INDEX IF NOT EXISTS pack_line_sku ON pack_line (job, sku);
-CREATE INDEX IF NOT EXISTS pack_ev_line ON pack_ev (job, line, type, qty) WHERE line IS NOT NULL;
--- xe đã có kiện nào quét lên chưa
-CREATE INDEX IF NOT EXISTS pack_ev_load ON pack_ev (job, ref) WHERE type = 'load';
 CREATE UNIQUE INDEX IF NOT EXISTS pack_ev_void ON pack_ev (ref) WHERE type = 'void';

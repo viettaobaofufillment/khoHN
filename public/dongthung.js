@@ -10,7 +10,7 @@ const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toS
 const st = (id, t, c) => { const e = $(id); if (e){ e.textContent = t || ""; e.className = "status" + (c ? " " + c : ""); } };
 const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], cards:[], view:"td", q:"", tmp:uid(), open:new Set(), ros:null, staffOpen:null, pick:new Set(), known:new Set(), wide:new Set(), tick:new Set(), rm:new Set(), to:new Set(), split:null, aq:"", af:"", nf:"", nv:null, hov:false };
 try { Q.token = localStorage.getItem("dt-ql"); } catch(_){}
-const keep = t => { Q.token = t; try { t ? localStorage.setItem("dt-ql", t) : localStorage.removeItem("dt-ql"); } catch(_){} wire.kick(); };
+const keep = t => { Q.token = t; try { t ? localStorage.setItem("dt-ql", t) : localStorage.removeItem("dt-ql"); } catch(_){} };
 
 async function call(act, body){
   let r; try { r = await fetch("/api/nx/pack/" + act, { method: body ? "POST" : "GET", cache:"no-store", headers:{ "content-type":"application/json", "x-pack-token":Q.token || "" }, body: body ? JSON.stringify(body) : undefined }); }
@@ -255,21 +255,9 @@ async function openJob(id){
   for (;;){ const x = await call(`ev?job=${id}&after=${Q.seq}`); take(x); if (x.ev.length < 20000) break; }
   frame(); paint(); fresh(); bindPicker(active);
 }
-async function reload(){ const j = await call("job?id=" + encodeURIComponent(Q.job.id)), had = Q.job.rev; Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.S = D.fold(Q.lines, Q.evs); if (Q.job.rev < had) asked = 0; paint(); fresh(); drawStaff(active()); }
-/* Máy chủ tự báo khi PDA ghi gì (/tin.js), kèm luôn dòng mới. Rớt đường dây thì 8 giây hỏi một lần như cũ, đang nối thì 2 phút hỏi lại một lần cho chắc */
-let ticking = false, asked = 0, stale = false, ahead = [], paintT = 0;
-const showing = () => !document.hidden && document.getElementById("app").dataset.tab === "dong";
-const wire = window.KhoTin ? KhoTin("nx/pack/live", () => Q.token ? KhoTin.code("t", Q.token) : null, news, () => { asked = 0; }) : { on:false, kick(){} };
-const soon = () => { stale = true; paintT = paintT || setTimeout(() => { paintT = 0; if (stale && Q.job && showing()){ stale = false; paint(); pNow(); } }, 1200); };
-function news(m){
-  if (!Q.job || m.job !== Q.job.id) return; if (m.ask || m.again){ asked = 0; if (m.again) Q.job.rev = -1; return; }   // lượt kế tiếp hỏi lại hoặc tải lại đợt
-  if (m.ev){ ahead.push(m); for (let n = -1; n !== ahead.length && ahead.length;){ n = ahead.length; ahead = ahead.filter(x => { if (x.from > Q.seq) return true; for (const e of x.ev) if (e.seq > Q.seq){ Q.evs.push(e); Q.seq = e.seq; } return false; }); } if (ahead.length){ asked = 0; if (ahead.length > 50) ahead = []; } }
-  if (m.rev > Q.job.rev){ if (m.prev !== Q.job.rev || m.status !== Q.job.status || Object.values(m.data.own || {}).flat().some(u => !Q.users.some(x => x.id === u))) asked = 0; else Object.assign(Q.job, m.data, { rev:m.rev }); }
-  Q.S = D.fold(Q.lines, Q.evs); soon();
-}
-setInterval(async () => { wire.kick(); if (ticking || !Q.job || !showing()) return;
-  if (wire.on && Date.now() - asked < 118000){ if (stale) soon(); else { if (waiting().length) paint(); else if ([...Q.S.boxes.values()].some(b => b.status === "open")) pTime(); pNow(); } st("jNet", "Tự cập nhật · " + new Date(wire.at).toLocaleTimeString("vi-VN")); return; }
-  ticking = true; asked = Date.now();
+async function reload(){ const j = await call("job?id=" + encodeURIComponent(Q.job.id)); Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.S = D.fold(Q.lines, Q.evs); paint(); fresh(); drawStaff(active()); }
+let ticking = false;
+setInterval(async () => { if (ticking || !Q.job || document.hidden || document.getElementById("app").dataset.tab !== "dong") return; ticking = true;
   try { const id = Q.job.id, x = await call(`ev?job=${id}&after=${Q.seq}`); if (Q.job?.id === id){ const had = x.ev.length; if (had) take(x); if (x.rev !== Q.job.rev || x.status !== Q.job.status) await reload(); else if (had) paint(); else if (waiting().length) paint(); else if ([...Q.S.boxes.values()].some(b => b.status === "open")) pTime(); pNow(); st("jNet", "Cập nhật " + new Date().toLocaleTimeString("vi-VN")); } } catch(e){ st("jNet", "Mất kết nối, số có thể chưa mới nhất", "err"); } ticking = false; }, 8000);
 
 /* Ba mục: Tiến độ (mở ra là thấy), Các thùng, Cài đặt (những việc chỉ làm một lần) */
