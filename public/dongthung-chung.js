@@ -15,9 +15,9 @@ function fold(lines, evs) {
   var skuOf = function (l) { return S.skus.get(l.sku); }, dim = function (e) { try { return JSON.parse(e.note).d || null; } catch (_) { return null; } };
   evs.forEach(function (e) {
     var b = e.box == null ? null : S.boxes.get(e.box), l = e.line == null ? null : S.lines.get(e.line);
-    if (e.type === "open") { var gone = S.merged.get(e.box); S.merged.delete(e.box); S.boxes.set(e.box, { was: gone || null, no: e.box, user: e.user, status: "open", only: e.ref || null, dim: null, opened: e.at, closed: null, closedBy: null, total: 0, items: new Map(), printed: false, reopened: 0 }); }   // số của thùng đã gộp được dùng lại cho thùng mới
+    if (e.type === "open") { var gone = S.merged.get(e.box); S.merged.delete(e.box); S.boxes.set(e.box, { was: gone || null, no: e.box, user: e.user, status: "open", only: e.ref || null, free: e.note === "cu", dim: null, opened: e.at, closed: null, closedBy: null, total: 0, items: new Map(), printed: false, reopened: 0 }); }   // số của thùng đã gộp được dùng lại cho thùng mới
     else if (e.type === "cancel") { if (b && b.was) S.merged.set(e.box, b.was); S.boxes.delete(e.box); }
-    else if (e.type === "put") { if (!b) return; b.items.set(e.uid, { uid: e.uid, line: e.line, qty: e.qty, at: e.at, user: e.user }); b.total += e.qty; if (!l) return;
+    else if (e.type === "put") { if (!b) return; b.items.set(e.uid, { uid: e.uid, line: e.line, qty: e.qty, at: e.at, user: e.user, nk: e.note === "nk" }); b.total += e.qty; if (!l) return;
       if (e.user) { l.got += e.qty; l.by.add(e.user); skuOf(l).by.add(e.user); } else l.old += e.qty; }   // người để trống = hàng từ file cũ, dù đã gộp sang thùng mới
     else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; var was = b.items.get(e.ref); b.items.delete(e.ref); b.total += e.qty; if (l) { if (was.user) l.got += e.qty; else l.old += e.qty; } if (b.reopened && e.note !== "gop") S.log.push(e); }
     else if (e.type === "merge") { S.merged.forEach(function (x) { if (x.to === e.box) x.to = +e.ref; }); S.merged.set(e.box, { to: +e.ref }); S.boxes.delete(e.box); S.log.push(e); }
@@ -39,6 +39,8 @@ function fold(lines, evs) {
     k.done = !k.need || !k.todo.length && (!k.left || !!k.lack); k.oldBoxes.sort(function (a, b) { return a - b; }); });
   return S;
 }
+/* Thùng đánh dấu từ trước mà file cũ thiếu thông tin: số khuyết giữa các thùng cũ, dưới số thùng bắt đầu */
+var blanks = function (job, S) { var hi = 0, o = []; S.boxes.forEach(function (b) { if (!b.user && b.no > hi) hi = b.no; }); for (var i = 1; i < Math.min(hi, job.start || 1); i++) if (!S.boxes.has(i) && !S.merged.has(i)) o.push(i); return o; };
 /* Thùng đã gộp: hàng giờ nằm ở thùng nào (có thể đã gộp tiếp) */
 var movedTo = function (S, no) { var m = S.merged.get(no); return m ? m.to : no; };
 /* Một kệ xong khi đã đếm đủ số hệ thống ghi ở kệ đó, hoặc người nhặt báo kệ hết hàng */
@@ -53,7 +55,7 @@ var owners = function (job, sku) { return job.own && job.own[sku] || []; };
 /* Gộp các dòng cùng SKU trong một thùng: [{sku, qty, locs}] theo thứ tự bỏ vào */
 function boxItems(S, b) {
   var m = new Map();
-  b.items.forEach(function (it) { var l = S.lines.get(it.line); if (!l) return; var x = m.get(l.sku); if (!x) m.set(l.sku, x = { sku: l.sku, qty: 0, locs: [] }); x.qty += it.qty; if (x.locs.indexOf(l.loc) < 0) x.locs.push(l.loc); });
+  b.items.forEach(function (it) { var l = S.lines.get(it.line); if (!l) return; var x = m.get(l.sku); if (!x) m.set(l.sku, x = { sku: l.sku, qty: 0, locs: [] }); x.qty += it.qty; var at = it.nk ? "không rõ kệ" : l.loc; if (x.locs.indexOf(at) < 0) x.locs.push(at); });
   return Array.from(m.values());
 }
 /* Mã trên thẻ nhân viên: địa chỉ trang kèm #THE-<mã>, camera quét thì mở trang, máy quét trong trang thì đăng nhập */
@@ -86,5 +88,5 @@ function scanner(job, lines) {
     return { kind: "unknown", code: c };
   };
 }
-root.DT = { clean: clean, flat: flat, shelves: shelves, fold: fold, movedTo: movedTo, isDone: isDone, left: left, cbm: cbm, m3: m3, dimText: dimText, ranges: ranges, owners: owners, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
+root.DT = { clean: clean, flat: flat, shelves: shelves, fold: fold, blanks: blanks, movedTo: movedTo, isDone: isDone, left: left, cbm: cbm, m3: m3, dimText: dimText, ranges: ranges, owners: owners, boxItems: boxItems, boxCode: boxCode, cardOf: cardOf, scanner: scanner };
 })(typeof window === "undefined" ? globalThis : window);
