@@ -18,7 +18,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 11;         // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 12;         // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -98,9 +98,10 @@ var ac = null; function sound(ok) { try { ac = ac || new (window.AudioContext ||
 var inp = $("scan"), inb = $("scanb"), bars = $("bars"), tm = 0, inAt = 0, slow = false, cur = inp, kb = LS.get("dt-kb", false), later = [], hitT = 0, hitE = null, now1 = "";   // now1: mã đang làm, hiện sẵn trong ô trên
 var typing = function () { return !token || work !== "chon" && (size || !mg && (line || num || ent && ent.line > 0 || ent && ent.line < 0)); };   // đang gõ số: từng phím vào ngay
 var mine2 = function (a) { return a === inp || a === inb; };
-function focus() { var a = document.activeElement; if (a !== cur && !(a && !mine2(a) && /INPUT|TEXTAREA/.test(a.tagName))) try { cur.focus({ preventScroll: true }); } catch (_) { cur.focus(); } lamp(); }
+var holdF = 0, relT = 0;   // đang nhả ô để nối lại thì chưa vào lại vội
+function focus() { if (Date.now() < holdF) return; var a = document.activeElement; if (a !== cur && !(a && !mine2(a) && /INPUT|TEXTAREA/.test(a.tagName))) try { cur.focus({ preventScroll: true }); } catch (_) { cur.focus(); } lamp(); }
 /* Nối lại với đầu quét: rời ô rồi vào lại để máy mở kết nối mới */
-function relink() { if (document.activeElement) document.activeElement.blur(); focus(); }
+function relink() { var a = document.activeElement; if (a && mine2(a)) a.blur(); holdF = Date.now() + 150; clearTimeout(relT); relT = setTimeout(function () { holdF = 0; focus(); }, 160); }   // vào lại ngay trong cùng nhịp thì Android coi như chưa rời ô
 function lamp() {
   var live = document.activeElement === cur && (!document.hasFocus || document.hasFocus()), hit = Date.now() < hitT;
   [[$("f1"), inp, $("g1")], [$("f2"), inb, $("g2")]].forEach(function (f) { var me = f[1] === cur; if (f[1] === hitE && hit) return;
@@ -130,15 +131,20 @@ document.addEventListener("mousedown", function (e) { if (!mine2(e.target)) e.pr
 /* Con trỏ lỡ nằm ngoài ô mà mã vẫn tới trang thì đưa vào ô */
 document.addEventListener("keydown", function (e) { if (mine2(e.target) || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (inp.value || inb.value) fire(true); } else if (e.key && e.key.length === 1) { e.preventDefault(); cur.value += e.key; focus(); typed.call(cur); } });
 document.addEventListener("paste", function (e) { if (mine2(e.target)) return; var t = e.clipboardData && e.clipboardData.getData("text"); if (t) { e.preventDefault(); cur.value = t; fire(false); } });
-$("f1").onclick = function (e) { if (e.target.id === "kb" || e.target.id === "g1") return; cur = inp; if (bx) { bx = false; saved = null; draw(); } relink(); };
+$("f1").onclick = function (e) { if (e.target.id === "kb" || e.target.id === "g1") return; cur = inp; if (bx) { bx = false; saved = null; draw(); } if (e.target !== inp) relink(); };
 $("f2").onclick = function (e) { if (e.target.id === "g2") return; if (opening || !job || !S) return; var b = mybox(); cur = inb;
-  if (!bx && !size && !mg && !num && !line && !odd && !(b && (b.free || b.reopened || showBox))) { bx = true; sku = null; seek = false; saved = null; taken = null; summary = null; draw(); } relink(); };   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
+  if (!bx && !size && !mg && !num && !line && !odd && !(b && (b.free || b.reopened || showBox))) { bx = true; sku = null; seek = false; saved = null; taken = null; summary = null; draw(); } if (e.target !== inb) relink(); };   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
 $("g1").onclick = $("g2").onclick = function () { fire(true); };
 function keyb() { inp.setAttribute("inputmode", kb ? "text" : "none"); inb.setAttribute("inputmode", kb ? "text" : "none"); $("kb").className = kb ? "on" : ""; }
 $("kb").onclick = function () { kb = !kb; LS.set("dt-kb", kb || null); keyb(); relink(); toast(kb ? "Đã bật bàn phím, gõ mã cũng được" : "Đã tắt bàn phím"); }; keyb();
-document.addEventListener("click", function () { focus(); setTimeout(focus, 0); }); setInterval(focus, 1000); window.addEventListener("focus", relink);
+document.addEventListener("click", function (e) {   // màn quét thẻ: chạm đâu cũng nối lại đầu quét
+  if (!token && L.mode === "card" && !(e.target.closest && e.target.closest("button")) && !mine2(e.target)) return relink(); focus(); setTimeout(focus, 0); });
+setInterval(focus, 1000); window.addEventListener("focus", relink);
+/* Chạm thẳng vào ô: nhả ô ra trước để cú chạm mở kết nối mới với đầu quét, không chỉ đặt lại con trỏ */
+document.addEventListener("touchstart", function (e) { if (mine2(e.target) && e.target === document.activeElement && !e.target.value) { holdF = Date.now() + 600; e.target.blur(); } }, true);
 /* Ô nào hiện, đang chờ quét gì. n = 0 giấu ô (vẫn nhận mã), 1 chỉ ô trên, 2 cả hai ô */
-function showBars(n, label) { bars.className = n ? "" : "mini"; $("f2").hidden = n < 2; label = label || "SKU"; if ($("l1").textContent !== label) { $("l1").textContent = label; hitT = 0; } if (n < 2 || !bx && !inb.value && cur === inb && document.activeElement !== inb) cur = inp; if (bx && n > 1) cur = inb; }
+function showBars(n, label) { var hid = bars.className === "mini"; bars.className = n ? "" : "mini"; if (n && hid) relink();   // con trỏ đặt lúc ô còn giấu thì đầu quét không thấy ô: hiện ra là nối lại
+  $("f2").hidden = n < 2; label = label || "SKU"; if ($("l1").textContent !== label) { $("l1").textContent = label; hitT = 0; } if (n < 2 || !bx && !inb.value && cur === inb && document.activeElement !== inb) cur = inp; if (bx && n > 1) cur = inb; }
 function setBars(b) {
   var add = b && (b.free || b.reopened); now1 = size || num || mg || summary ? "" : add ? ent && ent.line ? ent.sku : "" : line || odd ? sku || "" : "";
   if (work === "chon") { now1 = ""; return showBars(0); }
@@ -481,7 +487,7 @@ var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.st
 
 /* ---------- Đăng nhập ---------- */
 var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
-function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); }
+function expired() { token = null; LS.set("dt-token", null); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); relink(); }
 function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users; if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
 function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
@@ -506,12 +512,15 @@ function card(code) {
     L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; reset(); setWork("chon"); return start();
   }).catch(function (e) { fail("Chưa vào được", e.offline ? "Không có mạng, tới chỗ có wifi rồi quét lại thẻ." : e.message); });
 }
-function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var t = token; call("logout", {}).catch(function () {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); relink(); }); }
+function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); relink(); out.catch(function () {}); }); }
+/* Dòng nhỏ ở màn quét thẻ: số bản và trang đã nhận được gì từ đầu quét, chụp lại là biết hỏng ở đâu */
+var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
+["keydown", "input", "paste"].forEach(function (t) { document.addEventListener(t, function (e) { if (!token) seen(t === "keydown" ? "phím " + (e.key && e.key.length > 1 ? e.key : "chữ") : t === "input" ? "vào ô" : "dán"); }, true); });
 function drawLogin() {
   if (token) return; bx = false; cur = inp; now1 = ""; L.mode === "card" ? showBars(1, "Thẻ") : showBars(0); setTimeout(focus, 0); if (later.length) setTimeout(runLater, 0);
   if (L.mode === "card") {
-    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
-    $("pn").onclick = function () { L.mode = "pin"; L.msg = ""; drawLogin(); }; return;
+    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p><p class='c' style='margin-top:14px'><b>Quét mà không vào?</b> Chạm vào ô Thẻ ở trên rồi quét lại.</p><p class='mu c' id='bn' style='margin-top:10px;font-size:14px'></p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
+    seen(); $("pn").onclick = function () { L.mode = "pin"; L.msg = ""; drawLogin(); }; return;
   }
   var h = "<div class='body'><h1>Đóng thùng</h1>";
   if (!L.users) h += "<p class='mu'>" + (L.msg || "Đang tải…") + "</p>";
@@ -540,7 +549,7 @@ function start() {
 function loadJob(id) {
   var keep = job && job.id === id;
   return call("job?id=" + encodeURIComponent(id)).then(function (j) { if (keep && job && j.job.rev < ownRev) j.job.own = job.own; else ownRev = 0; job = j.job; lines = j.lines; users = {}; j.users.forEach(function (u) { users[u.id] = u.name; }); LS.set("dt-job", id); read = D.scanner(job, lines); if (!keep) { evs = []; seq = 0; newUid = null; reset(); }
-    var more = function () { return call("ev?job=" + id + "&after=" + seq).then(function (x) { take(x); if (x.ev.length >= 20000) return more(); }); };
+    var more = function () { return call("ev?job=" + id + "&after=" + seq).then(function (x) { if (renew(x.ui)) return new Promise(function () {}); take(x); if (x.ev.length >= 20000) return more(); }); };   // máy chủ có bản mới: tải lại luôn, không hiện giao diện cũ
     return more(); }).then(function () { refold();
       var f = keep ? null : LS.get("dt-draft", null), b = mybox();
       if (f && f.job === job.id && f.by === me.id && f.sku && isMine(f.sku) && S.skus.has(f.sku) && !K(f.sku).done) { sku = f.sku; seek = f.seek; if (f.line && S.lines.has(f.line)) { line = f.line; shelf = f.shelf; qty = f.qty; byScan = f.byScan; if (qty !== "") toast("Còn số đang đếm dở: " + qty); } }
