@@ -1267,3 +1267,11 @@
 - Ô nhận mã dùng inputmode="url" + virtualkeyboardpolicy="manual" thay cho inputmode="none". Chrome không có virtualKeyboard thì "text" ở màn quét thẻ, "none" ở các màn khác. Máy đã bật ⌨ (dt-kb) giữ "text" như cũ.
 - Chỉ đổi public/dong-thung/pda.js. UI vẫn 12, không đăng lại functions, không sửa D1: PDA đang mở phải tải lại trang một lần mới có bản 12.1.
 - Việc còn dở: CHƯA thử trên PDA thật (cần tắt ⌨ rồi quét thử). Nếu vẫn trống thì cân nhắc bật "text" mặc định và xử lý việc bàn phím che nút. Thùng 5 chưa ghi xe; thùng 3 chưa có kích thước, tem; gộp tài khoản Hường, câu hỏi máy in vẫn chờ.
+
+## 26/12/2026 — NHÁP, CHƯA đẩy lên web: tab Hàng đến (nháp cất ở commit 5e7bc49, gỡ ở b5be8c8)
+- Lấy lại nháp: `git checkout 5e7bc49 -- functions lib public/hangden.js public/hangden-chung.js`, riêng public/app/index.html, public/dongthung.js, public/nhapxuat.js thì cherry-pick 5e7bc49 để không đè bản mới. Có đổi lib/ và functions/ nên khi được phép phải đăng lại functions; không thêm bảng D1 (dùng bảng docs, mục hangden, hangve, hangviec, hangkd).
+- Người dùng: nói "bốc dỡ", không nói "dỡ"; lịch và danh sách tách riêng; có ô nhập tay; dán nguyên văn tin nhắn khách hoặc bên vận chuyển thì web tự điền.
+- Trên 30 khối/ngày = nhiều hàng (số tạm chọn); xe trên 6 khối thuê bốc dỡ. Web không giữ CCCD, số điện thoại, địa chỉ.
+- KDocs tự lấy: đã viết phía máy chủ (KDOCS_URL, KDOCS_TOKEN là biến bí mật Cloudflare), mới thử với KDocs giả, chưa nối sheet thật.
+- Định mức 26/12: nhận hàng 26,67 khối, kiểm đếm nhập kho 9 khối, lên kệ 9 khối /người/ngày 8h; kiểm kê chưa có định mức. Đã vẽ hình phần nhắc tăng tốc kiểm, lô gấp, khách giục, thiếu mấy người; CHỜ người dùng duyệt và chọn hạn kiểm.
+- Không sửa D1, không đăng lại functions.
