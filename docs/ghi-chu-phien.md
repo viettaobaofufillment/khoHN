@@ -1275,3 +1275,12 @@
 - KDocs tự lấy: đã viết phía máy chủ (KDOCS_URL, KDOCS_TOKEN là biến bí mật Cloudflare), mới thử với KDocs giả, chưa nối sheet thật.
 - Định mức 26/12: nhận hàng 26,67 khối, kiểm đếm nhập kho 9 khối, lên kệ 9 khối /người/ngày 8h; kiểm kê chưa có định mức. Đã vẽ hình phần nhắc tăng tốc kiểm, lô gấp, khách giục, thiếu mấy người; CHỜ người dùng duyệt và chọn hạn kiểm.
 - Không sửa D1, không đăng lại functions.
+
+## 26/12/2026 — NHÁP, CHƯA đẩy lên web: máy chủ tự báo + đóng thùng đọc nhẹ (nháp cất ở commit 467f045, gỡ ở e278cac)
+- Lý do: gói free Cloudflare. Lúc 16:58 ngày 26/12 đã dùng 42.488/100.000 lượt gọi và 4,08/5 triệu dòng đọc D1. Người dùng: "vì sao cần tự hỏi nhiều như vậy? nếu đổi sang cách khác free lần gọi thì có được không", rồi "Làm nháp cả hai".
+- Phần 1: Worker mới "kho-tin" (tin/worker.js, một Durable Object, WebSocket ngủ được) + lib/tin.js + public/tin.js. Ghi xong thì gửi luôn dòng mới xuống các máy. Đang nối vẫn hỏi lại 2 phút một lần, trạm in 30 giây. Rớt đường dây hoặc chưa có kho-tin thì tự hỏi như cũ.
+- Phần 2: 3 chỉ mục mới pack_line_sku, pack_ev_line, pack_ev_load (schema.sql); stock(), put, trucks() chỉ đọc dòng của SKU hoặc kiện cần hỏi. Không đổi dữ liệu đã có.
+- Đo cùng lượng việc trên máy thử: 244 → 46 lượt gọi, 103.115 → 1.863 dòng đọc. Bài thử cũ đạt hết, trừ nx1.js, foc.js cũng hỏng y vậy với bản đang chạy. Trang mới + máy chủ cũ và ngược lại đều chạy.
+- Khi được phép đẩy, làm đúng thứ tự: (1) tạo 3 chỉ mục trên D1; (2) tạo Worker kho-tin có Durable Object Tin; (3) thêm binding TIN vào Pages production; (4) đăng lại functions (UI 13); (5) đẩy public/. Kiểm pack_ev_box đã có trên D1 trước bước 4 (câu lệnh dùng INDEXED BY).
+- Nháp Hàng đến và nháp này cùng sửa functions/api, lib/dongthung.js, public/dongthung.js, app/index.html: đẩy cái nào trước thì cái sau phải ghép lại.
+- Không sửa D1, không đăng gì lên Cloudflare. Tránh truy vấn D1 quét cả bảng khi gần hết hạn mức ngày.
