@@ -1298,3 +1298,8 @@
 - Functions đăng lại cùng mã, sha256 `fb208978…`: `ed87f177-4367-49e2-9a9a-a9d552534485`. Quay lại: `75cc5911…` (bản 13, không tự báo) hoặc `6e0fef7a…` (bản 12).
 - Lưu ý khi đăng lại functions: gắn binding xong phải đăng lại mới có hiệu lực; bản đăng thẳng không dùng được lệnh retry.
 - Đã thử từ trình duyệt trên web thật: hn1 và nx nối được, giữ được 30 giây; nx/pack chặn khi chưa đăng nhập. Chưa thử trên PDA thật. Không sửa dữ liệu D1.
+
+## 27/12/2026 — SOC: đánh giá Google Alerts sau 7 ngày (không sửa code, không deploy)
+- 09:07: Shopee Uni 0 mục, báo chí 0 mục, TikTok 1 mục (bài hướng dẫn liên kết Lark, không phải thông báo chính sách). Không truy cập trang Shopee/TikTok, không đưa gì lên SOC.
+- Đề xuất không bật kiểm tra RSS hằng ngày. Chi tiết ở `soc/PROJECT_STATUS.md`.
+- Còn dở: chờ người dùng cho biết các bài sàn đăng 20–27/12 và chọn cách theo dõi tiếp.
