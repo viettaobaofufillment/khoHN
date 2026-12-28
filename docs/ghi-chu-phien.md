@@ -1341,3 +1341,11 @@
 - Người dùng: "Đưa lên và bật agent". Thêm bài TikTok Shop "Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027", bảng hạn và nhãn trong lịch. Còn thiếu lịch hãng vận chuyển của TikTok Shop và link bài gốc của sàn (đã ghi là chưa xác minh).
 - Agent chạy 8h41 mỗi sáng, chỉ báo và làm nháp, người dùng duyệt rồi mới đưa lên. Chi tiết: mục "Agent tìm mỗi sáng" trong `soc/PROJECT_STATUS.md`. Thôi dùng Google Alerts.
 - Chỉ sửa `soc/` và `public/soc/`. Không đăng lại functions, không sửa dữ liệu trên web Kho HN.
+
+## 28/12/2026 — Nhập xuất: Lịch công và lịch tuần 28/12–03/01 (ghi trực tiếp trên web, người dùng cho ghi: "Ghi lịch Nhập xuất")
+- Nguồn: ảnh "Lịch làm việc 28/12–03/01 · Nhập Xuất" và sơ đồ vị trí NX 28/12 (đã duyệt). Số người mỗi ngày khớp đầu cột ảnh (8, 7, 8, 9, 5, 7, 8).
+- nx `chamcong`: thêm 52 dòng (src lich-nx; cả ngày 8, sáng 4,25, chiều 4,75; nghỉ/phép không có công). Dòng cũ không đổi.
+- nx `lichtuan/w20261228`: tạo mới, 11 người. Ngày 28/12 theo sơ đồ (ô manual). Từ 29/12 là em tự xếp (chưa có sơ đồ): giữ chỗ của 28/12; Hoài Nam, Thảo Anh, Thanh Dung theo tuần trước; Oanh 02/01 sang Khu kiểm hàng đến vì Thanh Dung ở MB 2. Có sơ đồ ngày nào thì sửa ngày đó.
+- Không đưa vào: Hoàng Hiếu, Văn Hồng (ảnh có 2 dòng), Xuân Tiến (ảnh chưa có lịch); Thùy Trang, Quang Hậu (người khu khác sang hỗ trợ).
+- Chỗ trống: Cửa nhận - Giao hàng 01–02/01; Nhận hàng hoàn 01–03/01; Lên kệ hàng đến chiều 29/12; Lên kệ hàng hoàn cả tuần (chiều 28/12 có Quang Hậu hỗ trợ).
+- Chờ người dùng: Minh Chính 28/12 làm cả ngày hay sáng (ảnh lịch ghi "sáng", sơ đồ không ghi (S); đang để sáng); ảnh lịch Vận đơn Tầng 1 tuần 28/12–03/01.
