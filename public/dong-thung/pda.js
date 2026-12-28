@@ -7,7 +7,8 @@
    Riêng MỞ THÙNG phải có mạng, vì máy chủ cấp số thùng và xác nhận chưa ai dùng số đó.
    Quét tem thùng đã đóng thì chọn: thêm / bớt hàng (mở lại thùng), nhập kích thước (thùng vẫn đóng), hoặc gộp sang thùng khác.
    Đóng thùng xong thì máy chủ đưa tem vào hàng chờ, trạm in (/nx/?tram=1) tự in.
-   Quét thẻ xong thì chọn việc: Đóng thùng hoặc Xếp xe, hai phần tách riêng. Tải lại trang vẫn ở đúng việc đang làm; quét lại thẻ của mình hoặc bấm “Đổi việc” để chọn lại.
+   Quét thẻ xong thì chọn việc: Đóng thùng, Xếp xe hoặc Kiểm kê, các phần tách riêng. Tải lại trang vẫn ở đúng việc đang làm; quét lại thẻ của mình hoặc bấm “Đổi việc” để chọn lại.
+   Kiểm kê nằm ở kiem.js: đang kiểm kê thì mã quét và màn hình do file đó giữ.
    Xếp xe: chọn xe rồi quét tem từng kiện, quét sót thì tích tay. Lần quét cũng nằm trong hàng chờ như trên nên mất mạng vẫn quét được. */
 (function () {
 "use strict";
@@ -18,7 +19,7 @@ var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return 
 var uid = function () { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
 var token = LS.get("dt-token", null), me = LS.get("dt-me", null), queue = LS.get("dt-q", []), refused = LS.get("dt-bad", []);
 var job = null, lines = [], users = {}, evs = [], seq = 0, S = null, read = null, net = true, busy = false;
-var UI = 13;         // số bản của trang, giống UI trong lib/dongthung.js
+var UI = 14;         // số bản của trang, giống UI trong lib/dongthung.js
 var sku = null;      // mã đang nhặt
 var line = null;     // dòng kệ đang đếm (id)
 var shelf = "";      // mã kệ vừa quét
@@ -31,15 +32,15 @@ var mg = null;       // đang gộp thùng: {from, to, uid}; to = 0 là đang ch
 var bx = false;      // đã bấm "Quét mã thùng", đang chờ quét tem của thùng đã đóng
 var ent = null;      // đang nhập hàng có sẵn trong thùng cũ thiếu thông tin (b.free): {sku, line, loc, q, scan}; line = 0 là đang chọn kệ, -1 là không rõ kệ
 var saved = null;    // vừa xong việc với thùng đã đóng, để báo ở màn hình chính: {no} lưu kích thước, {no, from} gộp thùng
-var work = LS.get("dt-work", null);   // đang làm việc gì: "chon" = màn hình chọn việc, "dong" = đóng thùng, "xe" = xếp xe
+var work = LS.get("dt-work", null);   // đang làm việc gì: "chon" = màn hình chọn việc, "dong" = đóng thùng, "xe" = xếp xe, "kiem" = kiểm kê (kiem.js)
 var setWork = function (w) { work = w; LS.set("dt-work", w); tr = w === "xe" ? { k: 0 } : null; };
 var tr = null;       // đang xếp xe: {k: số xe, 0 = đang chọn xe; pick: kiện đang tích tay {số kiện: 1} hoặc null; last: kiện vừa quét {no, again}; bad: các kiện máy chủ không nhận}
 var reset = function () { tr = null; sku = null; line = null; qty = ""; byScan = false; showBox = false; size = null; seek = false; last = null; summary = null; taken = null; num = null; mg = null; saved = null; bx = false; ent = null; };
 
 /* ---------- Mạng ---------- */
-function call(act, body) {
+function call(act, body, api) {
   var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
-  return fetch(API + act, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-pack-token": token || "" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: ctl ? ctl.signal : undefined })
+  return fetch((api || API) + act, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", "x-pack-token": token || "" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: ctl ? ctl.signal : undefined })
     .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
     .then(function (x) { clearTimeout(t); if (x.r.ok) { net = true; return x.j; }
       var e = new Error(x.j && x.j.error ? x.j.error.message : "Máy chủ báo lỗi " + x.r.status); e.status = x.r.status; e.code = x.j && x.j.error ? x.j.error.code : ""; e.final = !!(x.j && x.j.error) && x.r.status >= 400 && x.r.status < 500 && x.r.status !== 429; throw e; },
@@ -74,7 +75,7 @@ function flush() {
 }
 var asked = 0;
 function poll() {
-  asked = Date.now(); if (!token || !job || document.hidden) return Promise.resolve();
+  asked = Date.now(); if (token && !document.hidden) KIEM.tick(); if (!token || !job || document.hidden || KIEM.on()) return Promise.resolve();   // đang kiểm kê thì không hỏi đợt xuất
   return flush().then(function () { return token && job ? call("ev?job=" + job.id + "&after=" + seq) : null; }).then(function (j) { if (!j) return; take(j);
     if (j.status !== "mo") { job = null; return start(); }
     if (renew(j.ui)) return;
@@ -82,7 +83,7 @@ function poll() {
 }
 /* Máy chủ đã có bản mới: tự tải lại lúc tay đang rảnh (không đếm dở, không nhập cỡ thùng, đã gửi hết), chờ 3 phút mới thử lại nếu vẫn ra trang cũ */
 function renew(v) {
-  if (!(v > UI) || queue.length || qty !== "" || size || num || mg || ent || tr && tr.pick || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
+  if (!(v > UI) || queue.length || KIEM.pending() || KIEM.busy() || qty !== "" || size || num || mg || ent || tr && tr.pick || opening || sending || openLayer || Date.now() - (LS.get("dt-re") || 0) < 180000) return false;
   LS.set("dt-re", Date.now()); location.reload(); return true;
 }
 /* Máy chủ tự báo khi có máy khác ghi (/tin.js), kèm luôn dòng mới nên không phải hỏi. Rớt đường dây thì tự hỏi định kỳ như cũ. */
@@ -90,12 +91,12 @@ var wire = window.KhoTin ? KhoTin("nx/pack/live", function () { return token ? K
 var ahead = [], gapT = 0, soonT = 0, touched = 0;
 ["pointerdown", "touchstart", "keydown", "input"].forEach(function (k) { document.addEventListener(k, function () { touched = Date.now(); }, true); });
 function soon() {   // gom nhiều tin thành một lần vẽ, và chờ tay rời màn hình: vẽ lại đúng lúc đang bấm thì mất lần bấm đó
-  if (soonT) return; var go = function () { var w = (inp.value || inb.value ? 1800 : 700) - (Date.now() - touched); if (w > 0) { soonT = setTimeout(go, w); return; } soonT = 0; if (!token || !job || !S) return; refold(); still(); draw(); };
+  if (soonT) return; var go = function () { var w = (inp.value || inb.value ? 1800 : 700) - (Date.now() - touched); if (w > 0) { soonT = setTimeout(go, w); return; } soonT = 0; if (!token || !job || !S) return; refold(); if (KIEM.on()) return; still(); draw(); };
   soonT = setTimeout(go, tr ? 300 : 1500);
 }
 function catchUp() { clearTimeout(gapT); gapT = setTimeout(poll, 500 + Math.random() * 1500); }   // thiếu tin: hỏi lại, mỗi máy lệch nhau một chút
 function news(m) {
-  if (!token || !m) return; if (m.moi && !job) return start(); if (!job || m.job !== job.id) return;
+  if (!token || !m) return; if (KIEM.on()) return; if (m.moi && !job) return start(); if (!job || m.job !== job.id) return;
   if (m.again || m.ask) return m.again ? soonLoad() : catchUp();
   if (m.ev) { ahead.push(m); var n; do { n = ahead.length; ahead = ahead.filter(function (x) { if (x.from > seq) return true; take(x); return false; }); } while (ahead.length < n && ahead.length); if (ahead.length > 50) ahead = []; if (ahead.length) catchUp(); soon(); }
   if (m.rev > job.rev) {
@@ -107,7 +108,7 @@ var loadT = 0; function soonLoad() { clearTimeout(loadT); loadT = setTimeout(pol
 var redo = false;   // đợt có thay đổi phải tải lại dù số bản không lệch
 setInterval(function () { if (Date.now() - asked >= (wire.on ? 118000 : 28000)) poll(); }, 5000);
 setInterval(function () { if (tr && !queue.length && !wire.on) poll(); }, 8000);   // đang xếp xe: cập nhật số các máy khác vừa quét
-setInterval(function () { if (queue.length || !net) poll(); }, 4000);
+setInterval(function () { if (queue.length || KIEM.pending() || !net) poll(); }, 4000);
 setInterval(function () { var b = summary && S && S.boxes.get(summary); if (b && !b.printed && !queue.length && net && !wire.on && Date.now() - sumAt < 180000) poll(); }, 3000);   // chờ xem máy in đã nhận tem chưa
 document.addEventListener("visibilitychange", function () { if (!document.hidden) { poll(); relink(); } });
 window.addEventListener("online", poll);
@@ -116,8 +117,8 @@ window.addEventListener("online", poll);
 var ac = null; function sound(ok) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); (ok ? [[1200, 0, .09]] : [[220, 0, .22], [180, .27, .3]]).forEach(function (n) { var o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "square"; o.frequency.value = n[0]; g.gain.value = ok ? .25 : .35; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + n[1]); o.stop(ac.currentTime + n[1] + n[2]); }); } catch (_) {} if (!ok && navigator.vibrate) navigator.vibrate([150, 80, 150]); }
 
 /* ---------- Ô nhận mã ---------- */
-var inp = $("scan"), inb = $("scanb"), bars = $("bars"), tm = 0, inAt = 0, slow = false, cur = inp, kb = LS.get("dt-kb", false), later = [], hitT = 0, hitE = null, now1 = "";   // now1: mã đang làm, hiện sẵn trong ô trên
-var typing = function () { return !token || work !== "chon" && (size || !mg && (line || num || ent && ent.line > 0 || ent && ent.line < 0)); };   // đang gõ số: từng phím vào ngay
+var inp = $("scan"), inb = $("scanb"), bars = $("bars"), tm = 0, inAt = 0, slow = false, cur = inp, kb = LS.get("dt-kb", false), later = [], hitT = 0, hitE = null, now1 = "", now2 = "";   // now1: mã đang làm, hiện sẵn trong ô trên
+var typing = function () { return token && KIEM.on() ? KIEM.typing() : !token || work !== "chon" && (size || !mg && (line || num || ent && ent.line > 0 || ent && ent.line < 0)); };   // đang gõ số: từng phím vào ngay
 var mine2 = function (a) { return a === inp || a === inb; };
 var holdF = 0, relT = 0;   // đang nhả ô để nối lại thì chưa vào lại vội
 function focus() { if (Date.now() < holdF) return; var a = document.activeElement; if (a !== cur && !(a && !mine2(a) && /INPUT|TEXTAREA/.test(a.tagName))) try { cur.focus({ preventScroll: true }); } catch (_) { cur.focus(); } lamp(); }
@@ -126,7 +127,7 @@ function relink() { var a = document.activeElement; if (a && mine2(a)) a.blur();
 function lamp() {
   var live = document.activeElement === cur && (!document.hasFocus || document.hasFocus()), hit = Date.now() < hitT;
   [[$("f1"), inp, $("g1")], [$("f2"), inb, $("g2")]].forEach(function (f) { var me = f[1] === cur; if (f[1] === hitE && hit) return;
-    var has = f[1] === inp && now1; f[0].className = "sf" + (me ? live ? has ? " hit" : " on" : " off" : ""); f[1].placeholder = me && !live ? "Chạm vào đây rồi quét" : has ? now1 : me ? "Sẵn sàng quét" : ""; f[2].hidden = !(slow && f[1].value); });
+    var has = f[1] === inp ? now1 : now2; f[0].className = "sf" + (me ? live ? has ? " hit" : " on" : " off" : has && KIEM.on() ? " hit" : ""); f[1].placeholder = me && !live ? "Chạm vào đây rồi quét" : has ? has : me ? "Sẵn sàng quét" : ""; f[2].hidden = !(slow && f[1].value); });
 }
 /* Mã vừa vào thì hiện luôn trong ô, để biết trang đã đọc được */
 function shown(el, x) { hitT = 0; lamp(); hitE = el; hitT = Date.now() + 1500; el.placeholder = x; el.parentNode.className = "sf hit"; setTimeout(lamp, 1550); }
@@ -141,19 +142,19 @@ function typed() {
   var el = this, now = Date.now(); clearTimeout(tm); if (el.value.length > 1 && inAt && now - inAt > 120) slow = true; if (!el.value) slow = false; inAt = now; hitT = 0; lamp();
   if (/[\r\n\t]/.test(el.value)) return fire(false);
   tm = setTimeout(function () { if (typing() || !slow && el.value.length > 3) return fire(false); if (!el.value) return; slow = true; lamp();
-    tm = setTimeout(function () { if (read && token && read(el.value).kind !== "unknown") fire(false); }, 1500); }, 180);
+    tm = setTimeout(function () { if (token && (KIEM.on() ? KIEM.read(el.value).kind !== "unknown" : read && read(el.value).kind !== "unknown")) fire(false); }, 1500); }, 180);
 }
 [inp, inb].forEach(function (el) {
   el.addEventListener("input", typed); el.addEventListener("focus", lamp); el.addEventListener("blur", function () { setTimeout(lamp, 60); });
-  el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !el.value && typing() && token) key("⌫"); });
+  el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !el.value && typing() && token) KIEM.on() ? KIEM.press("⌫") : key("⌫"); });
 });
 /* Chạm nút không làm con trỏ rời ô nhận mã, nên đầu quét không bị mất kết nối */
 document.addEventListener("mousedown", function (e) { if (!mine2(e.target)) e.preventDefault(); }, true);
 /* Con trỏ lỡ nằm ngoài ô mà mã vẫn tới trang thì đưa vào ô */
 document.addEventListener("keydown", function (e) { if (mine2(e.target) || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (inp.value || inb.value) fire(true); } else if (e.key && e.key.length === 1) { e.preventDefault(); cur.value += e.key; focus(); typed.call(cur); } });
 document.addEventListener("paste", function (e) { if (mine2(e.target)) return; var t = e.clipboardData && e.clipboardData.getData("text"); if (t) { e.preventDefault(); cur.value = t; fire(false); } });
-$("f1").onclick = function (e) { if (e.target.id === "kb" || e.target.id === "g1") return; cur = inp; if (bx) { bx = false; saved = null; draw(); } if (e.target !== inp) relink(); };
-$("f2").onclick = function (e) { if (e.target.id === "g2") return; if (opening || !job || !S) return; var b = mybox(); cur = inb;
+$("f1").onclick = function (e) { if (e.target.id === "kb" || e.target.id === "g1") return; if (KIEM.on() && now1) { if (e.target !== inp) relink(); return; } cur = inp; if (bx) { bx = false; saved = null; draw(); } if (e.target !== inp) relink(); };
+$("f2").onclick = function (e) { if (e.target.id === "g2") return; if (KIEM.on()) { cur = inb; if (e.target !== inb) relink(); return; } if (opening || !job || !S) return; var b = mybox(); cur = inb;
   if (!bx && !size && !mg && !num && !line && !odd && !(b && (b.free || b.reopened || showBox))) { bx = true; sku = null; seek = false; saved = null; taken = null; summary = null; draw(); } if (e.target !== inb) relink(); };   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
 $("g1").onclick = $("g2").onclick = function () { fire(true); };
 /* inputmode="none" khóa bàn phím nhưng khóa luôn đường nhận mã của PDA đẩy mã qua bộ gõ (máy bíp mà ô trống). Nay ô nhận chữ bình thường, chỉ dặn trình duyệt đừng tự bật bàn phím.
@@ -173,7 +174,10 @@ document.addEventListener("touchstart", function (e) { if (mine2(e.target) && e.
 /* Ô nào hiện, đang chờ quét gì. n = 0 giấu ô (vẫn nhận mã), 1 chỉ ô trên, 2 cả hai ô */
 function showBars(n, label) { var hid = bars.className === "mini"; bars.className = n ? "" : "mini"; if (n && hid) relink();   // con trỏ đặt lúc ô còn giấu thì đầu quét không thấy ô: hiện ra là nối lại
   $("f2").hidden = n < 2; label = label || "SKU"; if ($("l1").textContent !== label) { $("l1").textContent = label; hitT = 0; } if (n < 2 || !bx && !inb.value && cur === inb && document.activeElement !== inb) cur = inp; if (bx && n > 1) cur = inb; }
+/* Kiểm kê: ô trên là kệ, ô dưới là SKU. Quét ở ô nào cũng nhận đủ cả hai loại mã */
+function kkBars(loc, s, hien) { now1 = loc; now2 = s; showBars(hien ? loc ? 2 : 1 : 0, "Mã kệ"); $("bx").textContent = "SKU"; cur = loc && hien ? inb : inp; hitT = 0; lamp(); }
 function setBars(b) {
+  now2 = ""; $("bx").textContent = "Mã thùng";
   var add = b && (b.free || b.reopened); now1 = size || num || mg || summary ? "" : add ? ent && ent.line ? ent.sku : "" : line || odd ? sku || "" : "";
   if (work === "chon") { now1 = ""; return showBars(0); }
   if (tr) { now1 = ""; return tr.k && !tr.pick ? showBars(1, "Mã kiện") : showBars(0); }
@@ -195,9 +199,10 @@ var openLayer = null, scanAt = 0;
 function got(raw) {
   var cd = D.cardOf(raw); if (cd) return card(cd);
   if (!token) return pinType(raw);
+  if (KIEM.on()) return KIEM.got(raw);
   if (!job || !S || opening || sending) return keepScan(raw);
   var c = D.clean(raw), i;
-  if (work === "chon" && !openLayer) return c ? err("Chọn việc trước", "Bấm “Đóng thùng” hoặc “Xếp xe” rồi mới quét.") : undefined;
+  if (work === "chon" && !openLayer) return c ? err("Chọn việc trước", "Bấm “Đóng thùng”, “Xếp xe” hoặc “Kiểm kê” rồi mới quét.") : undefined;
   if ((size || !mg && (line || num || ent && ent.line)) && openLayer !== "ask" && openLayer !== "box" && /^\d{0,4}$/.test(c)) { if (c === "") return Date.now() - scanAt < 500 ? undefined : size ? saveSize() : num ? numGo() : ent ? entGo() : confirmQty(); for (i = 0; i < c.length; i++) key(c[i]); return; }   // phím số trên PDA
   if (c === "") return;
   scanAt = Date.now();   // Enter đến trễ ngay sau mã quét không được tính là phím xác nhận
@@ -515,32 +520,36 @@ var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.st
 
 /* ---------- Đăng nhập ---------- */
 var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
-function expired() { token = null; LS.set("dt-token", null); wire.kick(); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; closeLayer(); who(); relink(); }
+function expired() { token = null; LS.set("dt-token", null); wire.kick(); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; KIEM.drop(); closeLayer(); who(); relink(); }
 function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users; if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
 function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
   if (L.wait) return;
-  if (queue.length && queue[0].by !== L.pick) { L.pin = ""; L.msg = "Máy này còn " + queue.length + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Người đó đăng nhập lại để gửi đã."; return drawLogin(); }
+  if (held() && holder() !== L.pick) { L.pin = ""; L.msg = "Máy này còn " + held() + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Người đó đăng nhập lại để gửi đã."; return drawLogin(); }
   L.wait = true; L.msg = ""; drawLogin();
   call("login", { user: L.pick, pin: L.pin, pda: 1 }).then(function (j) { L.wait = false; L.pin = ""; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); sound(true); setWork("chon"); return start(); })
     .catch(function (e) { L.wait = false; L.pin = ""; L.msg = e.offline ? "Không có mạng" : e.message; sound(false); drawLogin(); });
 }
+/* Số chưa gửi trong máy, của đóng thùng và của kiểm kê */
+var held = function () { return queue.length + KIEM.pending(); }, holder = function () { return queue.length ? queue[0].by : KIEM.by(); };
 /* Vào bằng thẻ: đang có người khác trong máy thì gửi hết số của người đó rồi mới đổi */
 function bye(t) { if (t) fetch(API + "logout", { method: "POST", headers: { "content-type": "application/json", "x-pack-token": t }, body: "{}" }).catch(function () {}); }
 function card(code) {
   if (L.wait || opening || sending) return keepScan("THE-" + code);
   if (token && ent && ent.q && S) return entBusy();
   if (token && line && qty !== "" && S) return err("Chưa bỏ vào thùng", sku + ": đang gõ " + qty + " cái.\nBấm “Bỏ vào thùng” hoặc xóa số trước khi đổi người.");
-  L.wait = true; L.msg = ""; closeLayer(); if (!token) drawLogin(); else if (!S) $("view").innerHTML = "<div class='body'><p class='mu'>Đang vào…</p></div>";
-  var fail = function (t, m) { L.wait = false; if (token && S) return err(t, m); sound(false); L.msg = m; if (token) return start().then(function () { err(t, m); }); drawLogin(); };
-  (token && queue.length ? flush() : Promise.resolve()).then(function () { return call("scan", { code: code }); }).then(function (j) {
-    if (queue.length && queue[0].by !== j.me.id) { bye(j.token); return fail("Chưa đổi người được", "Máy này còn " + queue.length + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Chờ có mạng, hoặc người đó quét thẻ để gửi đã."); }
-    var same = token && S && me && me.id === j.me.id, old = token; L.wait = false; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); if (old !== token) bye(old); sound(true);
+  if (token && KIEM.on() && KIEM.busy()) return err("Chưa lưu số đếm", KIEM.sku() + "\nLưu số hoặc bấm quay lại trước khi đổi người.");
+  L.wait = true; L.msg = ""; closeLayer(); if (!token) drawLogin(); else if (!S && !KIEM.on()) $("view").innerHTML = "<div class='body'><p class='mu'>Đang vào…</p></div>";
+  var fail = function (t, m) { L.wait = false; if (token && (S || KIEM.on())) return err(t, m); sound(false); L.msg = m; if (token) return start().then(function () { err(t, m); }); drawLogin(); };
+  (token && held() ? Promise.all([flush(), KIEM.flush()]) : Promise.resolve()).then(function () { return call("scan", { code: code }); }).then(function (j) {
+    if (held() && holder() !== j.me.id) { bye(j.token); return fail("Chưa đổi người được", "Máy này còn " + held() + " thao tác chưa gửi của " + (me ? me.name : "người trước") + ". Chờ có mạng, hoặc người đó quét thẻ để gửi đã."); }
+    var same = token && (S || KIEM.on()) && me && me.id === j.me.id, old = token; L.wait = false; token = j.token; me = j.me; LS.set("dt-token", token); LS.set("dt-me", me); if (old !== token) bye(old); sound(true);
+    if (same && KIEM.on()) { if (KIEM.busy()) return KIEM.draw(); return menu(); }
     if (same) { if (size || mg || num || ent || tr && tr.pick || work === "chon") toast("Đang là " + me.name + " rồi"); else toMenu(); return draw(); }
-    L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; reset(); setWork("chon"); return start();
+    L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; reset(); KIEM.drop(); setWork("chon"); return start();
   }).catch(function (e) { fail("Chưa vào được", e.offline ? "Không có mạng, tới chỗ có wifi rồi quét lại thẻ." : e.message); });
 }
-function logout() { if (queue.length) return err("Còn " + queue.length + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; who(); relink(); out.catch(function () {}); }); }
+function logout() { if (held()) return err("Còn " + held() + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; KIEM.drop(); who(); relink(); out.catch(function () {}); }); }
 /* Dòng nhỏ ở màn quét thẻ: số bản và trang đã nhận được gì từ đầu quét, chụp lại là biết hỏng ở đâu */
 var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + "" + (/Chrome\/(\d+)/.test(navigator.userAgent) ? " · Chrome " + RegExp.$1 : "") + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
 ["keydown", "input", "paste"].forEach(function (t) { document.addEventListener(t, function (e) { if (!token) seen(t === "keydown" ? "phím " + (e.key && e.key.length > 1 ? e.key : "chữ") : t === "input" ? "vào ô" : "dán"); }, true); });
@@ -566,13 +575,14 @@ var keys = function () { return "<div class='keys'>" + ["1", "2", "3", "4", "5",
 var each = function (q, f) { Array.prototype.forEach.call($("view").querySelectorAll(q), f); };
 
 /* ---------- Đợt xuất ---------- */
-function start() { keyb(); wire.kick();
+function start() { keyb(); wire.kick(); if (work === "kiem") return KIEM.open();
+  KIEM.preload().then(function () { if (token && !KIEM.on() && work === "chon" && !openLayer) job && S ? draw() : job === null && $("kiem0") && kiem0(); }, function () {});
   $("view").innerHTML = "<div class='body'><p class='mu'>Đang tải…</p></div>";
   return call("jobs").then(function (j) { var js = j.jobs.filter(function (x) { return x.status === "mo"; }), want = LS.get("dt-job", null), w = js.filter(function (x) { return x.id === want; })[0];
     if (js.length === 1) return loadJob(js[0].id); if (w) return loadJob(w.id);
-    job = null; $("view").innerHTML = "<div class='top'><b>" + esc(me.name) + "</b><button class='tag' id='out'>Đổi người</button></div><div class='body'><h1>" + (js.length ? "Chọn đợt xuất" : "Chưa có đợt xuất nào") + "</h1>" + (js.length ? "" : "<p class='mu'>Chờ quản lý tạo đợt, trang tự cập nhật.</p>") + js.map(function (x) { return "<button class='btn' style='margin-top:10px' data-j='" + esc(x.id) + "'>" + esc(x.name) + "</button>"; }).join("") + "</div>";
-    $("out").onclick = logout; each("[data-j]", function (b) { b.onclick = function () { loadJob(b.dataset.j); }; }); if (!js.length) setTimeout(function () { if (token && !job) start(); }, 15000);
-  }).catch(function (e) { if (e.status === 401) return expired(); $("view").innerHTML = "<div class='body'><p>Không tải được, đang thử lại…</p></div>"; setTimeout(function () { if (token && !job) start(); }, 4000); });
+    job = null; $("view").innerHTML = "<div class='top'><b>" + esc(me.name) + "</b><button class='tag' id='out'>Đổi người</button></div><div class='body'><h1>" + (js.length ? "Chọn đợt xuất" : "Chưa có đợt xuất nào") + "</h1>" + (js.length ? "" : "<p class='mu'>Chờ quản lý tạo đợt, trang tự cập nhật.</p>") + js.map(function (x) { return "<button class='btn' style='margin-top:10px' data-j='" + esc(x.id) + "'>" + esc(x.name) + "</button>"; }).join("") + "<div id='kiem0'></div></div>";
+    showBars(0); kiem0(); $("out").onclick = logout; each("[data-j]", function (b) { b.onclick = function () { loadJob(b.dataset.j); }; }); if (!js.length) setTimeout(function () { if (token && !job && !KIEM.on()) start(); }, 15000);
+  }).catch(function (e) { if (e.status === 401) return expired(); $("view").innerHTML = "<div class='body'><p>Không tải được, đang thử lại…</p></div>"; setTimeout(function () { if (token && !job && !KIEM.on()) start(); }, 4000); });
 }
 function loadJob(id) {
   var keep = job && job.id === id;
@@ -593,6 +603,7 @@ function still() {   // mã đang nhặt còn là của mình không; trả true
 
 /* ---------- Vẽ màn hình ---------- */
 function draw() {
+  if (token && KIEM.on()) return KIEM.draw();
   if (!token || !job || !S) return;
   var b = mybox(), z = size && size.no && S.boxes.get(size.no); if (size && size.no ? !z || z.status !== "done" : !b) size = null; if (!b) showBox = false;
   if (mg) { var mf = S.boxes.get(mg.from), mt = mg.to ? S.boxes.get(mg.to) : null; if (!opening && (!mf || mf.status !== "done")) mg = null; else if (mg.to && (!mt || mt.status !== "done")) mg.to = 0; if (size && size.from && !(mg && mg.to === size.no)) size = null; }
@@ -652,12 +663,16 @@ function vHome(b) {
   return h + "<div class='big'>✓</div><h1 class='c'>Không còn mã nào để nhận</h1><p class='mu c' style='margin-top:8px'>" + (b && b.total ? "Đóng nốt thùng " + b.no + " là xong." : "Các mã còn lại đang có người làm.") + "</p></div>" + (b && b.total ? "<div class='foot'><button class='btn pk' id='cl'>Đóng thùng " + b.no + "</button></div>" : "");
 }
 /* ---------- Chọn việc ---------- */
+var nutKiem = function () { var m = KIEM.moTa(); return "<button class='job kk' data-w='kiem'><b>Kiểm kê</b><span>" + (m ? m.t : "Đang tải…") + "</span></button>"; };
+/* Chưa có đợt xuất nào thì vẫn vào kiểm kê được */
+function kiem0() { var e = $("kiem0"); if (!e) return; e.innerHTML = nutKiem(); e.firstChild.onclick = function () { setWork("kiem"); KIEM.open(); }; }
+function menu() { KIEM.off(); toMenu(); closeLayer(); if (!(job && S)) return start(); draw(); poll(); KIEM.preload().then(function () { if (work === "chon" && !openLayer) draw(); }, function () {}); }
 function toMenu() { bx = false; saved = null; taken = null; summary = null; showBox = false; odd = null; setWork("chon"); }
 function vMenu(b) {
   var m = myList().todo.length, f = freeList().length, n = 0; S.boxes.forEach(function (x) { if (x.status === "done" && !x.load && !D.outAt(job, D.truckOf(job, x))) n++; });
   var any = D.trucks(job, S).some(function (t) { return !t.out && t.all.length; });
   return "<div class='body' data-v='menu'><h1>Bạn làm việc nào?</h1><button class='job' data-w='dong'><b>Đóng thùng</b><span>" + (b ? "Thùng " + b.no + " đang mở dở" + (b.total ? ", " + nf(b.total) + " cái" : "") : m ? "Bạn còn " + nf(m) + " mã đang làm" : f ? "Còn " + nf(f) + " mã chưa ai nhận" : "Không còn mã nào để nhận") + "</span></button>" +
-    "<button class='job xe' data-w='xe'" + (n || any ? "" : " disabled") + "><b>Xếp xe</b><span>" + (n ? "Còn " + nf(n) + " kiện chưa lên xe" : any ? "Các kiện đã lên xe hết" : "Chưa có kiện nào đóng xong") + "</span></button></div>";
+    "<button class='job xe' data-w='xe'" + (n || any ? "" : " disabled") + "><b>Xếp xe</b><span>" + (n ? "Còn " + nf(n) + " kiện chưa lên xe" : any ? "Các kiện đã lên xe hết" : "Chưa có kiện nào đóng xong") + "</span></button>" + nutKiem() + "</div>";
 }
 /* ---------- Xếp xe ---------- */
 var truck = function (k) { return D.trucks(job, S)[k - 1] || { k: k, all: [], on: [], left: [], crew: [] }; };
@@ -705,7 +720,7 @@ function loadBad() {
 }
 function bindTruck() {
   var on = function (id, f) { if ($(id)) $(id).onclick = f; };
-  on("dv", function () { toMenu(); draw(); }); each("[data-w]", function (y) { y.onclick = function () { setWork(y.dataset.w); draw(); poll(); }; }); if (!tr) return;
+  on("dv", function () { toMenu(); draw(); }); each("[data-w]", function (y) { y.onclick = function () { setWork(y.dataset.w); if (work === "kiem") return KIEM.open(); draw(); poll(); }; }); if (!tr) return;
   on("tc", function () { tr = { k: 0 }; draw(); });
   each("[data-t]", function (y) { y.onclick = function () { tr = { k: +y.dataset.t }; draw(); poll(); }; });
   each("[data-u]", function (y) { y.onclick = function () { var n = +y.dataset.u, k = tr.k; ask("Bỏ kiện " + n + " khỏi xe " + k + "?", "Dùng khi quét nhầm hoặc đã lấy kiện xuống.", "Bỏ khỏi xe", function () { closeLayer(); tr.last = null; push({ type: "unload", box: n, ref: k }); draw(); }); }; });
@@ -800,5 +815,8 @@ function fromLink() { var c = D.cardOf(location.hash); if (location.hash) try { 
 window.addEventListener("hashchange", function () { var c = fromLink(); if (c) card(c); });
 /* Quét bằng camera có thể mở thêm trang mới: trang cũ thấy đổi người thì tự tải lại, không giữ người cũ */
 window.addEventListener("storage", function (e) { if (e.key !== "dt-token") return; var t = null; try { t = e.newValue ? JSON.parse(e.newValue) : null; } catch (_) {} if (t !== token) location.reload(); });
+var KIEM = window.KIEM({ $: $, esc: esc, nf: nf, LS: LS, call: call, sound: sound, toast: toast, err: err, ask: ask, closeLayer: closeLayer, keys: keys, each: each, focus: focus, bars: kkBars, menu: menu, expired: expired, renew: renew,
+  me: function () { return me; }, token: function () { return token; }, net: function () { return net; }, layer: function () { return openLayer; }, scanned: function () { scanAt = Date.now(); }, enterLate: function () { return Date.now() - scanAt < 500; },
+  stop: function (t, m, b) { layerErr(t, m, [[b, "pk", function () { closeLayer(); KIEM.draw(); }]]); }, show: function (t, m, b, fn) { layer("ask", "<h2>" + esc(t) + "</h2><p>" + esc(m) + "</p><div class='sp'></div>", [[b, "pk", function () { closeLayer(); fn(); }], ["Để sau", "", function () { closeLayer(); KIEM.draw(); }]]); } });
 focus(); var first = fromLink(); if (first) { if (!token) who(); card(first); } else if (token && me) start(); else who();
 })();
