@@ -1320,6 +1320,11 @@
 - Môi trường khoHN: thêm `www.bigseller.com`, `res.bigseller.pro` (người dùng duyệt).
 - Còn dở: chờ người dùng duyệt nháp TikTok và việc bật agent chạy theo lịch. Chưa có lịch hãng vận chuyển của TikTok Shop trong nguồn đọc được.
 
+## 28/12/2026 — Lịch 27/12 Tầng 1: Thu Hà, Hữu Nguyên sang nhặt (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng gửi bảng hiệu suất BEST 27/12, rồi "Đổi Hà và Nguyên". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Trần Thu Hà M4 → Nhặt hàng (nhặt 714, không đóng); Nguyễn Hữu Nguyên M2 → Nhặt hàng (nhặt 919, không đóng). Chỉ hai người này đổi.
+- Chưa sửa, chờ người dùng xác nhận hoặc gửi sơ đồ 27/12: Huyền Trang (lịch Bàn 1, đóng 1.893 đơn, nhiều khả năng đóng máy); Minh Phương (lịch Bàn 8, đóng 918, nhặt 586); Tiến Anh (nhặt 315, đóng 309); Thanh Tâm (nhặt 485, đóng 355).
+- Đức Kiên (Nhập xuất) nhặt 410 đơn cho Tầng 1 ngày 27/12, Đóng góp chưa ghi hỗ trợ, chưa biết giờ. Đơn bộ & quấn bỉm 27/12 chưa biết ai làm.
+
 ## 28/12/2026 ~09:05 — Nhập xuất: đẩy lên web tab "Hàng đến" (người dùng cho đẩy: "Đẩy lịch Hàng đến")
 - Commit `8f49548`, functions deployment `568f63b2-f9e0-4e42-a898-154435526ef5` (sha256 w.js `0ba813c8…`). Quay lại bản trước: deployment `ed87f177-4367-49e2-9a9a-a9d552534485`.
 - `/nx/` có tab Hàng đến cho quản lý, dùng chung mã PIN với Đóng thùng: Lịch / Danh sách / Nhập lịch (dán tin khách, tin vận chuyển, dòng Excel, bảng KDocs, hoặc nhập tay). Trên 6 khối một xe thì ghi thuê bốc dỡ, trên 30 khối một ngày là ngày nhiều hàng.
