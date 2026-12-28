@@ -1324,3 +1324,8 @@
 - Người dùng gửi bảng hiệu suất BEST 27/12, rồi "Đổi Hà và Nguyên". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Trần Thu Hà M4 → Nhặt hàng (nhặt 714, không đóng); Nguyễn Hữu Nguyên M2 → Nhặt hàng (nhặt 919, không đóng). Chỉ hai người này đổi.
 - Chưa sửa, chờ người dùng xác nhận hoặc gửi sơ đồ 27/12: Huyền Trang (lịch Bàn 1, đóng 1.893 đơn, nhiều khả năng đóng máy); Minh Phương (lịch Bàn 8, đóng 918, nhặt 586); Tiến Anh (nhặt 315, đóng 309); Thanh Tâm (nhặt 485, đóng 355).
 - Đức Kiên (Nhập xuất) nhặt 410 đơn cho Tầng 1 ngày 27/12, Đóng góp chưa ghi hỗ trợ, chưa biết giờ. Đơn bộ & quấn bỉm 27/12 chưa biết ai làm.
+
+## 28/12/2026 — SOC: đưa lịch TikTok Shop lên web và bật agent tìm mỗi sáng (commit f0b18d8, ĐÃ LÊN WEB)
+- Người dùng: "Đưa lên và bật agent". Thêm bài TikTok Shop "Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027", bảng hạn và nhãn trong lịch. Còn thiếu lịch hãng vận chuyển của TikTok Shop và link bài gốc của sàn (đã ghi là chưa xác minh).
+- Agent chạy 8h41 mỗi sáng, chỉ báo và làm nháp, người dùng duyệt rồi mới đưa lên. Chi tiết: mục "Agent tìm mỗi sáng" trong `soc/PROJECT_STATUS.md`. Thôi dùng Google Alerts.
+- Chỉ sửa `soc/` và `public/soc/`. Không đăng lại functions, không sửa dữ liệu trên web Kho HN.
