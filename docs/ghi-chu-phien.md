@@ -1398,3 +1398,9 @@
 - Còn dở: 8 người có trong lịch công nhưng chưa có trong danh sách và chưa có thẻ, phải hỏi người dùng trước khi thêm.
 - Đã kiểm tra trên web lúc 17:12: 7 file khớp bản đẩy, trang Nhập xuất và trang PDA mở không lỗi.
 - Lưu ý khi đẩy: từ 17:07 đến 17:12 trang PDA bị lỗi (`window.KIEM is not a function`) vì bộ nhớ đệm trả `index.html` cũ kèm `pda.js` mới. Lúc đó không có ai đóng thùng. Lần sau, nếu thêm file JS mới mà file cũ phụ thuộc vào, đẩy file mới và `index.html` trước, chờ hơn 5 phút rồi mới đẩy file dùng tới nó, hoặc đẩy ngoài giờ làm.
+
+## 28/12/2026 17:42 — Thêm 8 người trong lịch công vào danh sách nhân viên (sửa trực tiếp D1, người dùng: "Thêm 8 người, tạo thẻ")
+- `pack_user`: bật lại 7 người đã bị xóa khỏi danh sách trước đó (Bùi Thị Oanh, Hoàng Ngọc Anh, Nguyễn Thảo Anh, Nguyễn Thị Nhật Minh, Nguyễn Đức Kiên, Ngô Thị Thanh Dung, Vũ Đức Mạnh), giữ nguyên mã và thẻ cũ. Thêm mới Nguyễn Văn Nam (`u51be2e20cb`) và tạo thẻ trong `pack_card`. Tất cả vai trò nhân viên.
+- Đã đối chiếu mã thẻ của cả 8 người với máy chủ: khớp. PIN của Nguyễn Văn Nam là số ngẫu nhiên không ai biết, cần dùng PIN thì quản lý bấm đặt lại.
+- Muốn quay lại: xóa trong danh sách nhân viên trên web (đặt `active = 0`).
+- Không đổi code, không đăng lại functions.
