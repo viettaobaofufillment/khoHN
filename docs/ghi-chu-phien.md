@@ -1396,3 +1396,5 @@
 - Quét kệ và quét SKU không gọi web. Mỗi kệ gọi 1 lần khi bấm xong kệ; mất mạng thì giữ trên máy và tự gửi lại.
 - Chưa thử trên PDA thật.
 - Còn dở: 8 người có trong lịch công nhưng chưa có trong danh sách và chưa có thẻ, phải hỏi người dùng trước khi thêm.
+- Đã kiểm tra trên web lúc 17:12: 7 file khớp bản đẩy, trang Nhập xuất và trang PDA mở không lỗi.
+- Lưu ý khi đẩy: từ 17:07 đến 17:12 trang PDA bị lỗi (`window.KIEM is not a function`) vì bộ nhớ đệm trả `index.html` cũ kèm `pda.js` mới. Lúc đó không có ai đóng thùng. Lần sau, nếu thêm file JS mới mà file cũ phụ thuộc vào, đẩy file mới và `index.html` trước, chờ hơn 5 phút rồi mới đẩy file dùng tới nó, hoặc đẩy ngoài giờ làm.
