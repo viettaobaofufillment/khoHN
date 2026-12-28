@@ -1319,3 +1319,8 @@
 - Bảng hạn Shopee đang có trên SOC khớp từng dòng với bài tổng hợp của BigSeller (bài 5226).
 - Môi trường khoHN: thêm `www.bigseller.com`, `res.bigseller.pro` (người dùng duyệt).
 - Còn dở: chờ người dùng duyệt nháp TikTok và việc bật agent chạy theo lịch. Chưa có lịch hãng vận chuyển của TikTok Shop trong nguồn đọc được.
+
+## 28/12/2026 — Lịch 27/12 Tầng 1: Thu Hà, Hữu Nguyên sang nhặt (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng gửi bảng hiệu suất BEST 27/12, rồi "Đổi Hà và Nguyên". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Trần Thu Hà M4 → Nhặt hàng (nhặt 714, không đóng); Nguyễn Hữu Nguyên M2 → Nhặt hàng (nhặt 919, không đóng). Chỉ hai người này đổi.
+- Chưa sửa, chờ người dùng xác nhận hoặc gửi sơ đồ 27/12: Huyền Trang (lịch Bàn 1, đóng 1.893 đơn, nhiều khả năng đóng máy); Minh Phương (lịch Bàn 8, đóng 918, nhặt 586); Tiến Anh (nhặt 315, đóng 309); Thanh Tâm (nhặt 485, đóng 355).
+- Đức Kiên (Nhập xuất) nhặt 410 đơn cho Tầng 1 ngày 27/12, Đóng góp chưa ghi hỗ trợ, chưa biết giờ. Đơn bộ & quấn bỉm 27/12 chưa biết ai làm.
