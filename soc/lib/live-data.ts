@@ -9,6 +9,11 @@ const TET_DL_2027 = "https://banhang.shopee.vn/edu/article/29014";
 const TET_DL_2027_READ = "2026-12-21T13:30:00+07:00";
 const USER_APPROVED = "Người dùng (duyệt trong chat)";
 
+// Thông báo của TikTok Shop, đọc từ ảnh chụp thông báo đăng lại trên blog BigSeller. Chưa có link bài gốc trên trang của sàn.
+const TT_DL_2027 = "https://www.bigseller.com/blog/articleDetails/lich-xu-ly-don-hang-tet-duong-lich-2027.5228.htm";
+const TT_DL_2027_READ = "2026-12-28T09:02:00+07:00";
+const TT_ID = "tiktok-tet-duong-lich-2027";
+
 export const SOURCES: Source[] = [
   {
     id: "src-shopee-uni",
@@ -25,18 +30,18 @@ export const SOURCES: Source[] = [
     note: "Người dùng gửi link hoặc ảnh chụp, Claude đọc khi được yêu cầu. Không đọc tự động vì điều khoản Shopee (mục 3.1) cấm.",
   },
   {
-    id: "src-google-alerts",
+    id: "src-agent-tim-kiem",
     platform: "shopee",
-    name: "Google Alerts (Shopee Uni, TikTok Shop, báo chí)",
-    short_name: "Google Alerts",
+    name: "Agent tìm thông báo vận chuyển của Shopee và TikTok Shop",
+    short_name: "Agent tìm kiếm",
     url: "—",
-    source_type: "rss",
+    source_type: "web_page",
     enabled: true,
-    last_checked_at: "2026-12-21T13:57:00+07:00",
-    last_success_at: "2026-12-21T13:57:00+07:00",
+    last_checked_at: null,
+    last_success_at: null,
     last_error: null,
     health: "ok",
-    note: "Đang thử nghiệm 20/12 – 27/12/2026. Chỉ đọc nguồn cấp của Google, không vào trang sàn. Link nguồn cấp không công khai.",
+    note: "Chạy mỗi sáng từ 29/12/2026. Tìm qua công cụ tìm kiếm và các trang đăng lại thông báo, không tự vào trang của sàn vì điều khoản cấm. Người dùng duyệt trong chat rồi mới đưa lên. Tin có thể đến chậm hoặc bị sót.",
   },
   {
     id: "src-tiktok-academy",
@@ -153,6 +158,54 @@ export const POLICIES: PublishedPolicy[] = [
     ],
     effective_is_derived: true,
   },
+  {
+    id: TT_ID,
+    discovered_update_id: "search-2026-12-28-bigseller-5228",
+    platform: "tiktok",
+    title: "Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027",
+    summary:
+      "TikTok Shop gia hạn xử lý đơn tạo từ 31/12/2026 đến 03/01/2027. Đơn tạo sau 18h ngày 31/12 và cả ngày 01/01 được gửi đến hết 02/01. Không áp dụng cho đơn đặt trước và đơn nhà bán tự vận chuyển.",
+    content: [
+      "1. Hạn vận chuyển đơn hàng",
+      "- Đơn 31/12 trước 18h: 31/12",
+      "- Đơn 31/12 sau 18h: 02/01",
+      "- Đơn 01/01 cả ngày: 02/01",
+      "- Đơn 02/01 trước 18h: 02/01",
+      "- Đơn 02/01 sau 18h: 04/01",
+      "- Đơn 03/01 cả ngày: 04/01",
+      "",
+      "2. Đơn không được gia hạn",
+      "- Đơn đặt trước (Pre-order).",
+      "- Đơn nhà bán tự vận chuyển (Ship-by-Seller).",
+      "",
+      "3. Lưu ý của sàn",
+      "- Ngày 01/01/2027 là ngày nghỉ lễ, không tính là ngày làm việc khi xử lý đơn.",
+      "- Không bán trong dịp lễ thì bật Chế độ Nghỉ lễ.",
+      "- Lịch của hãng vận chuyển khác nhau theo khu vực: liên hệ hãng để chốt lịch lấy hàng.",
+    ].join("\n"),
+    operational_impact:
+      "Đơn TikTok Shop tạo trước 18h ngày 31/12 phải gửi ngay trong ngày 31/12. Ngày 02/01 gửi dồn: đơn sau 18h ngày 31/12, cả ngày 01/01 và đơn 02/01 trước 18h.",
+    category: "holiday",
+    impact_level: "important",
+    uncertainty_notes: [
+      "Chưa có link bài gốc trên trang TikTok Shop. Bảng hạn đọc từ ảnh chụp thông báo của TikTok Shop; mục 2 và 3 theo lời bài viết của BigSeller. Nên đối chiếu trong Trung tâm nhà bán hàng.",
+      "Ngày TikTok Shop đăng thông báo chưa xác minh (bài BigSeller đăng ngày 18/12/2026).",
+      "Lịch làm việc của từng hãng vận chuyển trên TikTok Shop chưa có trong nguồn đọc được.",
+      "Khoảng 31/12/2026 – 04/01/2027 là do Claude tổng hợp từ bảng hạn, thông báo không ghi khoảng hiệu lực chung.",
+      "Thông báo ghi \"trước 6h chiều\" và \"sau 6h chiều\", không nói đơn tạo đúng 18h00 thuộc nhóm nào.",
+    ],
+    published_at: null,
+    discovered_at: TT_DL_2027_READ,
+    effective_from: "2026-12-31",
+    effective_until: "2027-01-04",
+    source_url: TT_DL_2027,
+    fetched_at: TT_DL_2027_READ,
+    status: "published",
+    approved_by: USER_APPROVED,
+    approved_at: "2026-12-28T09:04:00+07:00",
+    toc: ["Hạn vận chuyển đơn", "Đơn không được gia hạn", "Lưu ý của sàn"],
+    effective_is_derived: true,
+  },
 ];
 
 const tet = (e: Omit<HolidayEvent, "platform" | "source_url" | "approved_by">): HolidayEvent => ({
@@ -163,6 +216,28 @@ const tet = (e: Omit<HolidayEvent, "platform" | "source_url" | "approved_by">): 
 });
 
 export const HOLIDAYS: HolidayEvent[] = [
+  {
+    id: "tt27-han-gui-don",
+    platform: "tiktok",
+    title: "TikTok Shop: hạn gửi đơn dịp Tết Dương lịch 2027",
+    short_title: "TikTok: hạn gửi đơn",
+    day_labels: {
+      "2026-12-31": "TikTok: hạn gửi đơn 31/12",
+      "2027-01-02": "TikTok: gửi dồn đơn lễ",
+      "2027-01-04": "TikTok: hạn gửi đơn 02–03/01",
+    },
+    countdown: { title: "TikTok: hạn gửi đơn Tết", detail: "Đơn tạo trước 18h 31/12: gửi trong ngày" },
+    event_type: "processing_deadline",
+    start_date: "2026-12-31",
+    end_date: "2027-01-04",
+    affected_party: "Nhà bán TikTok Shop, trừ đơn đặt trước và đơn tự vận chuyển",
+    operational_notes:
+      "Đơn 31/12 trước 18h gửi trong ngày 31/12. Đơn 31/12 sau 18h, đơn 01/01 và đơn 02/01 trước 18h gửi trong ngày 02/01. Đơn 02/01 sau 18h và đơn 03/01 gửi trong ngày 04/01.",
+    uncertainty_notes: ["Lịch làm việc của từng hãng vận chuyển trên TikTok Shop chưa có trong nguồn đọc được."],
+    source_url: TT_DL_2027,
+    verification_status: "verified",
+    approved_by: USER_APPROVED,
+  },
   tet({
     id: "tet27-han-ban-giao",
     title: "Tết Dương lịch 2027: hạn bàn giao đơn thay đổi",
@@ -418,6 +493,25 @@ export const DEADLINE_TABLES: DeadlineTable[] = [
       { order_date: "2026-12-31", order_time: "Trước 18h", deadlines: ["2026-12-31T23:59"] },
       { order_date: "2026-12-31", order_time: "Từ 18h", deadlines: ["2027-01-02T11:59"] },
       { order_date: "2027-01-01", order_time: "Cả ngày", deadlines: ["2027-01-02T23:59"] },
+    ],
+  },
+  {
+    policy_id: TT_ID,
+    platform: "tiktok",
+    source_url: TT_DL_2027,
+    id: "tt27-han-gui-don",
+    title: "Hạn vận chuyển đơn TikTok Shop",
+    section: 1,
+    columns: ["Phải vận chuyển không trễ hơn"],
+    short_columns: ["Hạn gửi"],
+    holiday: "2027-01-01",
+    rows: [
+      { order_date: "2026-12-31", order_time: "Trước 18h", deadlines: ["2026-12-31"] },
+      { order_date: "2026-12-31", order_time: "Sau 18h", deadlines: ["2027-01-02"] },
+      { order_date: "2027-01-01", order_time: "Cả ngày", deadlines: ["2027-01-02"] },
+      { order_date: "2027-01-02", order_time: "Trước 18h", deadlines: ["2027-01-02"] },
+      { order_date: "2027-01-02", order_time: "Sau 18h", deadlines: ["2027-01-04"] },
+      { order_date: "2027-01-03", order_time: "Cả ngày", deadlines: ["2027-01-04"] },
     ],
   },
 ];

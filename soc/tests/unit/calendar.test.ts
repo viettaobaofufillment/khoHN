@@ -24,7 +24,7 @@ describe("Lịch tháng", () => {
     const ids = (d: string) => eventsOn(HOLIDAYS, d).map((e) => e.id);
     expect(ids("2026-12-27")).toEqual([]);
     expect(ids("2027-01-01").sort()).toEqual(
-      ["tet27-buu-cuc", "tet27-giao-nhanh", "tet27-han-ban-giao", "tet27-spx-nghi", "tet27-trong-ngay"].sort(),
+      ["tet27-buu-cuc", "tet27-giao-nhanh", "tet27-han-ban-giao", "tet27-spx-nghi", "tet27-trong-ngay", "tt27-han-gui-don"].sort(),
     );
     expect(ids("2027-01-08")).toEqual(["tet27-han-ban-giao"]);
     expect(ids("2027-01-09")).toEqual([]);

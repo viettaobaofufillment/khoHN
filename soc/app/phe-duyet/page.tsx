@@ -15,7 +15,7 @@ export default function ApprovalPage() {
       />
       <Card className="space-y-2 p-5 text-sm leading-relaxed text-slate-700">
         <p>
-          Quy trình: người dùng gửi link hoặc ảnh chụp thông báo (hoặc Claude báo tin mới từ Google Alerts). Claude
+          Quy trình: người dùng gửi link hoặc ảnh chụp thông báo (hoặc Claude tự tìm thấy tin mới). Claude
           tóm tắt và ghi rõ những điểm chưa xác minh. Người dùng đồng ý trong chat thì Claude mới đưa bài lên website.
         </p>
         <p>AI không tự công bố. Thông tin nguồn không ghi rõ được để là &quot;Chưa xác minh&quot;.</p>

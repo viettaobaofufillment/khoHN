@@ -99,7 +99,7 @@ export default async function PolicyDetailPage({ params }: PageProps<"/thong-bao
           />
           {policy.effective_is_derived && (
             <p className="text-xs text-slate-500">
-              * Bản tin không ghi khoảng hiệu lực chung, khoảng này được tổng hợp từ các bảng. Xem{" "}
+              * Thông báo không ghi khoảng hiệu lực chung, khoảng này được tổng hợp từ các bảng. Xem{" "}
               <a href={`#${UNCERTAINTY_ID}`} className="font-semibold text-amber-700 hover:underline">
                 điểm chưa xác minh
               </a>
