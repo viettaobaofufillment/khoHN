@@ -123,9 +123,13 @@ test("ô chọn ngày ghi lại ngày theo thứ tự ngày/tháng/năm", async 
   await expect(page.getByText("Đã chọn: 02/01/2027 (ngày/tháng/năm)")).toBeVisible();
 });
 
-test("TikTok Shop chưa có bài thì báo rõ, không hiện bài giả", async ({ page }) => {
-  await page.goto(at("/"));
-  await expect(page.getByText("Chưa có thông báo nào được duyệt.")).toBeVisible();
+test("TikTok Shop: có bảng hạn gửi đơn Tết, ghi rõ là bài đăng lại", async ({ page }) => {
+  await page.goto(at("/tiktok-shop"));
+  await page.getByRole("link", { name: /Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027/ }).click();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(7);
+  await expect(page.getByText("Lịch làm việc của từng hãng vận chuyển trên TikTok Shop chưa có")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mở bài đăng lại" }).last()).toBeVisible();
+  await expect(page.getByRole("link", { name: /bài gốc|nguồn gốc/ })).toHaveCount(0);
 });
 
 test("tổng quan: lịch 14 ngày và đếm ngược đổi theo ngày xem", async ({ page, isMobile }) => {
@@ -217,7 +221,8 @@ test("lịch vận hành có ngày SPX nghỉ 01/01/2027", async ({ page }) => {
 test("tra cứu không dấu tìm được bài có dấu", async ({ page }) => {
   await page.goto(at("/tra-cuu"));
   await page.getByRole("searchbox", { name: "Từ khóa" }).fill("tet duong lich");
-  await expect(page.getByRole("heading", { name: /Tết Dương lịch 2027/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bản tin Tết Dương lịch 2027" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027" })).toBeVisible();
 });
 
 test("có nút quay về Kho HN; /soc tự chuyển sang /soc/", async ({ page }) => {

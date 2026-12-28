@@ -25,11 +25,14 @@ export function countdownText(e: HolidayEvent, today: string): string {
   return left === 0 ? "hôm nay" : "đang diễn ra";
 }
 
-/** Thẻ đếm ngược: ngày nghỉ gần nhất đứng đầu, còn lại theo ngày. Sự kiện đã qua tự biến mất. */
+/** Thẻ đếm ngược: ngày nghỉ gần nhất đứng đầu, rồi việc sắp tới theo ngày, việc đang diễn ra xếp cuối. Sự kiện đã qua tự biến mất. */
 export function countdownEvents(events: HolidayEvent[], today: string, limit = 4): HolidayEvent[] {
   const rows = upcomingEvents(events, today)
     .filter((e) => e.countdown)
-    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+    .sort(
+      (a, b) =>
+        Number(a.start_date < today) - Number(b.start_date < today) || a.start_date.localeCompare(b.start_date),
+    );
   const off = rows.find((e) => e.event_type === "day_off");
   return (off ? [off, ...rows.filter((e) => e !== off)] : rows).slice(0, limit);
 }

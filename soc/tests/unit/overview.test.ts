@@ -4,7 +4,7 @@ import { CARRIER_SCHEDULES, DEADLINE_TABLES, HOLIDAYS } from "@/lib/live-data";
 import { countdownEvents, countdownText, newPolicyCount, upcomingEvents } from "@/lib/overview";
 
 const event = (id: string) => HOLIDAYS.find((h) => h.id === id)!;
-const cards = (day: string) => countdownEvents(HOLIDAYS, day).map((e) => `${e.id.slice(6)}: ${countdownText(e, day)}`);
+const cards = (day: string) => countdownEvents(HOLIDAYS, day).map((e) => `${e.id.replace("tet27-", "")}: ${countdownText(e, day)}`);
 
 describe("Tổng quan", () => {
   it("lịch 14 ngày đủ tuần, bắt đầu Thứ 2", () => {
@@ -18,16 +18,16 @@ describe("Tổng quan", () => {
     expect(cards("2026-12-22")).toEqual([
       "spx-nghi: còn 10 ngày",
       "han-ban-giao: còn 6 ngày",
+      "tt27-han-gui-don: còn 9 ngày",
       "trong-ngay: còn 9 ngày",
-      "khieu-nai-hoan: còn 11 ngày",
     ]);
     expect(cards("2027-01-01")).toEqual([
       "spx-nghi: hôm nay",
+      "khieu-nai-hoan: còn 1 ngày", // hạn sắp tới phải đứng trước việc đang diễn ra
       "han-ban-giao: đang diễn ra",
-      "trong-ngay: đang diễn ra",
-      "khieu-nai-hoan: còn 1 ngày",
+      "tt27-han-gui-don: đang diễn ra",
     ]);
-    expect(cards("2027-01-03")).toEqual(["han-ban-giao: đang diễn ra"]);
+    expect(cards("2027-01-03")).toEqual(["han-ban-giao: đang diễn ra", "tt27-han-gui-don: đang diễn ra"]);
     expect(cards("2027-01-09")).toEqual([]);
     expect(upcomingEvents(HOLIDAYS, "2026-12-22")).toHaveLength(HOLIDAYS.length);
   });
@@ -55,6 +55,13 @@ describe("Tổng quan", () => {
       const expected = want.filter(Boolean).join(". ") || (d === e.start_date ? "Bắt đầu hạn bàn giao Tết" : null);
       expect(labelOn(e, d)?.replace("Bàn giao dồn", "Hạn bàn giao") ?? null, d).toBe(expected);
     }
+  });
+
+  it("TikTok Shop: ngày có nhãn trong lịch là đúng các ngày có hạn trong bảng", () => {
+    const e = event("tt27-han-gui-don");
+    const days = DEADLINE_TABLES.find((t) => t.id === "tt27-han-gui-don")!.rows.map((r) => r.deadlines[0]);
+    expect(Object.keys(e.day_labels!).sort()).toEqual([...new Set(days)].sort());
+    expect([e.start_date, e.end_date]).toEqual([days[0], days.at(-1)]);
   });
 
   it("nhãn bưu cục nghỉ khớp bảng bưu cục", () => {

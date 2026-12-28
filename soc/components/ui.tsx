@@ -14,6 +14,7 @@ import {
   REVIEW_STATUS_STYLE,
 } from "@/lib/labels";
 import type { Category, ImpactLevel, Platform, PolicyStatus, ReviewStatus } from "@/lib/types";
+import { isOfficialUrl } from "@/lib/source-url";
 
 export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -116,6 +117,7 @@ export function UncertaintyBox({ notes, compact }: { notes: string[]; compact?: 
   );
 }
 
+/** Link nguồn. Trang không phải của sàn (đăng lại thông báo) thì ghi rõ, không gọi là bài gốc. */
 export function SourceLink({ url, label = "Mở nguồn gốc" }: { url: string; label?: string }) {
   return (
     <a
@@ -124,7 +126,7 @@ export function SourceLink({ url, label = "Mở nguồn gốc" }: { url: string;
       rel="noopener noreferrer nofollow"
       className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-900 hover:underline"
     >
-      {label}
+      {isOfficialUrl(url) ? label : "Mở bài đăng lại"}
       <ExternalLink className="h-3.5 w-3.5" aria-hidden />
     </a>
   );
