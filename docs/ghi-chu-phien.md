@@ -1370,3 +1370,11 @@
 - Lịch mở ra là 5 tuần từ thứ Hai tuần trước; bấm ‹ › xem cả tháng, "Hôm nay" quay lại 5 tuần. Lô quá hẹn chưa về hiện đỏ ở đúng ngày hẹn; có nút "Quá hẹn chưa về" và "Chưa rõ ngày" trên lịch. Excel cả tháng thêm cột "Quá hẹn chưa về".
 - Sửa lỗi: dán riêng phần mới của sheet, cột ngày ghi "12月22日" không có năm thì trước đây web không đọc được hoặc hiểu nhầm năm. Giờ đọc được, có hay không có dòng tiêu đề đều được. Bảng cũ đọc lại không đổi dòng nào.
 - Còn dở: sheet KDocs có hàng tháng 12 (và có thể từ tháng 3) mà bản người dùng dán trước đó dừng ở 27/2/2026. Chờ người dùng chép phần đó, đủ tới cột số kiện nhận. 5 dòng trong ảnh người dùng gửi chưa đưa lên vì ảnh thiếu cột ngày nhận.
+
+## 28/12/2026 15:40 — Hàng đến: đưa cả sheet KDocs vào lịch và sửa cách đọc (người dùng cho: "Đẩy dữ liệu và cách đọc")
+- Commit `e742986`, chỉ đổi `public/hangden-chung.js`, không đăng lại functions.
+- **Dữ liệu D1 (bảng `docs`, site `nx`, cột `hangden`):** thêm 951 lô, cập nhật 59 lô cũ (chủ yếu điền ngày trống), không xóa lô nào, tổng 1.277 lô từ 11/2025 đến 28/12/2026. Điểm quay lại trước khi nạp: bookmark `00000156-00000000-0000514f-0eb3251f420c3bf6996456cbb074696f`.
+- Quy tắc người dùng dặn: ô ngày trống thì lấy theo dòng trên. Áp dụng cho ngày đặt và ngày dự kiến (không lấy nếu làm ngày dự kiến sớm hơn ngày đặt, hoặc ngày đặt muộn hơn ngày nhận). Ngày nhận trống nghĩa là chưa về; có số kiện nhận mà trống ngày thì tính đã về theo ngày hẹn xe hoặc ngày dự kiến.
+- Cách đọc mới: "1/8" bị Excel đổi thành 2026-01-08; các kiểu 21/7-2026, 28-31/7-2026, 预计5/23-25, 7/77/2026; ngày hẹn xe và số khối bị đổi thành số ngày (46055); 4,673 mất dấu phẩy thành 4673; 0.163*3; số khối và số kiện ghi nhầm cột. Số điện thoại lọt trong cột mã lô không lưu.
+- File KDocs 1,3 GB vì có ảnh: dùng trang `Lay_chu_hang_den.html` (gửi người dùng, không ở trong repo) lấy riêng phần chữ ngay trên máy.
+- Còn chờ người dùng xem: 5 lô quá hẹn từ tháng 11, lô 6/11 ghi 16132 khối (đang hiểu là 16,132), 79 lô cũ hơn không ghi ngày nhận.
