@@ -1353,3 +1353,10 @@
 ## 28/12/2026 — Minh Chính 28/12: giữ buổi sáng theo ảnh lịch (không sửa dữ liệu)
 - Người dùng: "theo lịch mà làm". Ảnh lịch ghi Minh Chính 28/12 "sáng", nên web giữ 4,25 giờ và chỉ có ô buổi sáng.
 - Quy tắc: khi ảnh lịch làm việc và sơ đồ vị trí lệch nhau về buổi làm thì theo ảnh lịch; sơ đồ dùng để lấy vị trí.
+
+## 28/12/2026 13:08 — Nhập xuất: đưa dữ liệu vào lịch "Hàng đến" (sửa trực tiếp D1, người dùng cho: "thông tin t đã nhập về hàng đến đẩy hết vào lịch")
+- Thêm 326 lô vào bảng `docs` (site `nx`, col `hangden`), trước đó mục này trống. Gồm 321 lô từ bảng KDocs người dùng dán (11/2025–02/2026), 4 lô đọc từ 3 ảnh tin nhắn, 1 lô từ tin ngày 28/12. Không sửa dòng nào đã có, không đổi code, không deploy.
+- Xử lý bằng đúng mã của web (`HD.doc`, `HD.tin`, `sach`, `HD.ghep`), nạp bằng D1 import, đối chiếu sha256 dữ liệu trên web với bản gốc: khớp.
+- Quay lại: xóa các dòng `site='nx' AND col='hangden'` có `updated_at` của lần nạp này (cả 326 dòng cùng một giờ). Bookmark D1 trước khi nạp: `00000154-00000000-0000514f-91a3fd88360c8e6ce2647f440e73d7f8` (khôi phục theo bookmark sẽ mất cả dữ liệu khác nhập sau đó, chỉ dùng khi bất đắc dĩ).
+- Còn dở: 1 lô hẹn 26/12 chưa rõ đã về chưa; 1 lô 22 kiện chưa có khách và ngày về; lô mã NR82324 đang ghi khách 8027 nhưng trước đây là 8059. Các tháng 3–11/2026 chưa có dữ liệu.
+- Dữ liệu khách, mã lô không đưa vào repo.
