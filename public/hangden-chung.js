@@ -38,26 +38,37 @@ function cot(rows){
 /* ---------- Đọc từng ô ---------- */
 /* Ngày ghi "12月22日" không có năm: sheet xếp theo thời gian nên lấy lần gần nhất sau dòng trên, không quá hôm nay 14 ngày. Dòng đầu chưa có mốc thì lấy lần gần hôm nay nhất trong quá khứ */
 const khongNam = (m, d, ref, today) => { if (!today) return ref && gan(m, d, ref); const y = +today.slice(0, 4), c = [y - 2, y - 1, y, y + 1].map(z => ngay(z, m, d)).filter(x => x && lech(x, today) <= 14); return ref ? c.find(x => lech(x, ref) >= -20) || gan(m, d, ref) : c.pop() || null; };
-const docDat = (s, ref, today) => { s = s.trim(); let m = serial(s); if (m) return m; if ((m = /^(20\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(s))) return ngay(+m[1], +m[2], +m[3]); if ((m = /^(\d{1,2})月(\d{1,2})/.exec(s))) return khongNam(+m[1], +m[2], ref, today); return null; };
 const trong = (d, ref, lo, hi) => d && lech(d, ref) >= lo && lech(d, ref) <= hi;
+/* "14/7/2026", "21/7-2026", "28-31/7-2026", "28/29-/7-2026", "21/7-22/7/2026": ngày trước, tháng sau; ghi một khoảng thì lấy ngày đầu */
+const NTN = /^(\d{1,2})(?:[\/-]\d{1,2}-?(?=\/\d{1,2}[\/-]20))?\/(\d{1,2})(?:-\d{1,2}\/\d{1,2})?[\/-](20\d\d)/;
+/* Sheet tự đổi "1/8" thành 2026-01-08 (ngày với tháng bị đảo). ds = các cách hiểu, lấy cách đầu tiên nằm trong khoảng lo..hi ngày quanh mốc */
+const hop = (ds, ref, lo, hi) => ds.findIndex(d => trong(d, ref, lo, hi));
+const docDat = (s, ref, today) => { s = s.trim(); let m = serial(s); if (m) return m; if ((m = NTN.exec(s))) return ngay(+m[3], +m[2], +m[1]); if ((m = /^(20\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(s))) return ngay(+m[1], +m[2], +m[3]); if ((m = /^(\d{1,2})月(\d{1,2})/.exec(s))) return khongNam(+m[1], +m[2], ref, today); return null; };
 function docDuKien(s, ref){   // → [ngày, điều cần xem]
-  s = s.trim(); if (!s) return [null]; let d = serial(s), m = /^(?:20\d\d[.\/-])?(\d{1,2})[.\/月-](\d{1,2})/.exec(s); if (!d && !m) return [null, "ngày dự kiến không đọc được"];
-  d = d || gan(+m[1], +m[2], ref); if (trong(d, ref, -7, 30)) return [d]; if (m && trong(gan(+m[2], +m[1], ref), ref, -7, 30)) return [gan(+m[2], +m[1], ref), +m[1] > 12 ? undefined : "ngày dự kiến có thể đảo ngày với tháng"];
+  s = s.trim().replace(/^预计?\s*/, "").replace(/^(20\d\d)(\d\d)(\d\d)(?!\d)/, "$1-$2-$3").replace(/^20(\d\d)-(\d\d)-\d\d$/, (x, m, n) => +m <= 12 ? +m + "." + +n : x); if (!s) return [null];   // "12.8-10" bị sheet đổi thành 2012-08-10
+  const n = NTN.exec(s), nd = n && gan(+n[2], +n[1], ref); if (trong(nd, ref, -7, 30)) return [nd];
+  let d = serial(s), m = /^(?:20\d\d[.\/-])?(\d{1,2})[.\/月-](\d{1,2})/.exec(s); if (!d && !m) return [null, "ngày dự kiến không đọc được"];
+  d = d || gan(+m[1], +m[2], ref); const dao = m && gan(+m[2], +m[1], ref); if (trong(d, ref, -7, 30) && !(lech(d, ref) > 14 && trong(dao, ref, -3, 10))) return [d]; if (m && trong(gan(+m[2], +m[1], ref), ref, -7, 30)) return [gan(+m[2], +m[1], ref), +m[1] > 12 ? undefined : "ngày dự kiến có thể đảo ngày với tháng"];
   return [null, "ngày dự kiến quá xa ngày đặt"];
 }
-function docNhan(s, ref){
-  s = s.trim().split("\n")[0]; if (!s) return [null]; let d = serial(s), m; if (d) return [d];
-  if ((m = /^(20\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(s))) d = [+m[2], +m[3], +m[1]]; else if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d\d)/.exec(s))) d = [+m[2], +m[1], +m[3]]; else return [null, "ngày nhận không đọc được"];
-  const n = gan(d[0], d[1], ref); if (!n) return [null, "ngày nhận không đọc được"]; if (Math.abs(lech(n, ref)) > 45) return [n, "ngày nhận quá xa ngày đặt"]; return [n, +n.slice(0, 4) !== d[2] ? "ngày nhận sai năm" : null];
+function docNhan(s, ref, today){
+  s = s.trim().split("\n")[0].replace(/[`'’]/g, ""); if (!s) return [null]; let d = serial(s), m, dao = false, nam = null; if (d) return [d];
+  const th = x => +x > 12 && x.length > 1 ? (+x.slice(-2) <= 12 ? +x.slice(-2) : +x.slice(-1)) : +x;   // gõ dính: 7/77 là 7/7, 1/110 là 1/10
+  if ((m = /^(20\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(s))) { d = [+m[2], +m[3]]; nam = +m[1]; dao = true; } else if ((m = /^(\d{1,2})[\/.-](\d{1,3})[\/.-](20\d\d)/.exec(s))) { d = [th(m[2]), +m[1]]; nam = +m[3]; }
+  else if ((m = /(?<![\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/.exec(s))) d = [+m[2], +m[1]]; else return [null, "ngày nhận không đọc được"];   // "bảo hán 4/3"
+  const n = gan(d[0], d[1], ref), xa = x => today && x && lech(x, today) > 1; if (n && !xa(n) && trong(n, ref, -5, 10)) return [n, nam && +n.slice(0, 4) !== nam ? "ngày nhận sai năm" : null];
+  const c = [dao && gan(d[1], d[0], ref), gan(+ref.slice(5, 7), d[1], ref)], i = hop(c, ref, -5, 10); if (i >= 0 && !xa(c[i])) return [c[i], i ? "ngày nhận có thể gõ nhầm tháng" : n && Math.abs(lech(n, ref)) <= 45 ? "ngày nhận có thể đảo ngày với tháng" : null];
+  if (!n) return [null, "ngày nhận không đọc được"]; if (Math.abs(lech(n, ref)) > 45) return [n, "ngày nhận quá xa ngày đặt"]; return [n, nam && +n.slice(0, 4) !== nam ? "ngày nhận sai năm" : null];
 }
-const so = s => { s = String(s).replace(/,/g, "."); const a = s.match(/\d+(?:\.\d+)?/g); if (!a) return null; return /\+/.test(s) || /^\s*[\d.]+\s*\n\s*[\d.]+\s*$/.test(s) ? r3(a.reduce((x, y) => x + +y, 0)) : +a[0]; };
-const HANG = [["Bảo Hán", /\bbao ?han\b|\bhao han\b|\bbh\b/], ["BEST", /\bbest\b/], ["Thủy Hiếu", /thuy hieu/], ["Vĩnh Lập", /vinh lap/], ["An Phát", /an phat/], ["VHG", /\bvhg\b/], ["Thành Kỳ", /thanh ky/], ["Sơn Duy", /son duy/], ["Trung Việt", /trung viet/]];
+const so = s => { s = String(s).replace(/,/g, ".").replace(/^0(\d\d)m/, "0.$1"); if (/\d\s*\*\s*\d/.test(s)) return r3(s.split("+").reduce((t, x) => t + (x.match(/\d+(?:\.\d+)?/g) || [0]).reduce((p, y) => p * y, 1), 0)); const a = s.match(/\d+(?:\.\d+)?/g); if (!a) return null; return /\+/.test(s) || /^\s*[\d.]+\s*\n\s*[\d.]+\s*$/.test(s) ? r3(a.reduce((x, y) => x + +y, 0)) : +a[0]; };
+const HANG = [["Bảo Hán", /\bbao ?han\b|\bhao han\b|\bbh\b/], ["BEST", /\bbest(?=\d|\b)|\bbets\b/], ["Thủy Hiếu", /thuy hieu/], ["Vĩnh Lập", /vinh lap/], ["An Phát", /an phat/], ["VHG", /\bvhg\b/], ["Thành Kỳ", /thanh ky/], ["Sơn Duy", /son duy/], ["Trung Việt", /trung viet/], ["AQH", /\baqh\b/], ["VTB", /\bvtb\b/]];
 function docXe(s, ref, e){   // → { h, t, x, w }
   const o = { h:null, t:null, x:null, w:null }, f = flat(s); if (!f) return o;
   for (const [n, re] of HANG) if (re.test(f)){ o.x = n; break; }
   if (!o.x){ const m = /^\s*([A-Za-zÀ-ỹ][A-Za-zÀ-ỹ ]{2,24}?)\s*-?\s*\d{1,2}(?:-\d{1,2})?\/\d{1,2}/.exec(s); if (m && !/khong|司机/.test(flat(m[1]))) o.x = m[1].trim().toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); }
+  const z = serial(s.trim()); if (z){ o.h = [z, gan(+z.slice(8), +z.slice(5, 7), ref)].find(x => trong(x, ref, -3, 21)) || null; return o; }   // sheet đổi "2/2" thành số 46055
   let m = /(?<![\d:])(\d{1,2})(?::(\d{2})|h(\d{2})?)(?!\d)/.exec(f); if (m && +m[1] < 24) o.t = p2(+m[1]) + ":" + (m[2] || m[3] || "00");
-  const ds = [...s.matchAll(/(?<![\d\/])(\d{1,2})(?:-\d{1,2})?\/(\d{1,2})(?!\d)/g)].map(x => [+x[2], +x[1]]), cn = /(?:改)?(\d{1,2})[.月](\d{1,2})\s*(?:日|送|号)/.exec(s); if (cn) ds.push([+cn[1], +cn[2]]);
+  const ds = [...s.matchAll(/(?<![\d\/])(\d{1,2})(?:-\d{1,2})?\/(\d{1,2})(?!\d)/g)].map(x => +x[2] > 12 ? [+x[1], +x[2]] : [+x[2], +x[1]]), cn = /(?:改)?(\d{1,2})[.月](\d{1,2})\s*(?:日|送|号)/.exec(s); if (cn) ds.push([+cn[1], +cn[2]]);
   for (const [mo, d] of ds.reverse()){ const x = gan(mo, d, ref); if (trong(x, ref, -3, 21)){ o.h = x; return o; } }
   if (ds.length){ const y = gan(+(e || ref).slice(5, 7), ds[0][1], e || ref); if (trong(y, ref, -3, 21)){ o.h = y; o.w = "ngày hẹn xe có thể gõ nhầm tháng"; } }
   return o;
@@ -67,27 +78,29 @@ const maOf = s => [...new Set((String(s).match(/[A-Za-z0-9][A-Za-z0-9-]{7,}/g) |
 const khoa = l => { const a = maOf(l.ma); return (a.length ? a : maOf(l.lo)).join(" "); };
 const cungMa = (a, b) => { const x = new Set(khoa(a).split(" ").filter(Boolean)); return khoa(b).split(" ").some(y => x.has(y)); };
 const chungMa = (a, b) => { const x = new Set([...maOf(a.ma), ...maOf(a.lo)]); return [...maOf(b.ma), ...maOf(b.lo)].some(y => x.has(y)); };   // lô nhập tay: so cả mã lô lẫn mã nhập kho
-const oMa = (s, w) => { s = String(s).replace(/=?DISPIMG\([^)]*\)/g, () => { w.push("mã trong sheet là ảnh, web không đọc được"); return ""; }); return s.replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n").trim().slice(0, 600); };
+const oMa = (s, w) => { s = String(s).replace(/=?DISPIMG\([^)]*\)/g, () => { w.push("mã trong sheet là ảnh, web không đọc được"); return ""; }); return s.replace(/(?<![\dA-Za-z])0[35789]\d{8}(?!\d)/g, "").replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n").trim().slice(0, 600); };
 
 /* ---------- Bảng → danh sách lô ---------- */
 function doc(text, today){
   const rows = tach(text), C = cot(rows); if (!C) throw new Error("không thấy dòng tiêu đề, hãy chép cả bảng từ dòng “ngày đặt chỗ”");
-  const out = []; let ref = null, cur = null;
+  const out = []; let ref = null, cur = null, tre = null;
   for (let i = C.r + 1; i < rows.length; i++){
     const g = k => C.m[k] == null ? "" : String(rows[i][C.m[k]] ?? "").trim(), T = Object.fromEntries(["b","e","kh","k","v","lo","ma","h","g","a"].map(k => [k, g(k)])); if (!Object.values(T).some(Boolean)) continue;
     const w = []; let b = T.b ? docDat(T.b, ref, today) : null; if (T.b && !b) w.push("ngày đặt không đọc được"); if (!b && !ref){ const d = /(\d{1,2})[\/.](\d{1,2})[\/.](20\d\d)/.exec(T.g || T.e); ref = d ? ngay(+d[3], +d[2], +d[1]) : null; } if (b) ref = b; if (!ref){ out.skip = (out.skip || 0) + 1; continue; }
-    const [e, we] = docDuKien(T.e, ref), X = docXe(T.h, ref, e), [n, wn] = docNhan(T.g, ref); if (we && !X.h) w.push(we); if (X.w) w.push(X.w); if (wn) w.push(wn);
-    let k = so(T.k), v = /kg/i.test(T.v) ? null : so(T.v), a = so(T.a);
+    const [e, we] = docDuKien(T.e, ref), X = docXe(T.h, ref, e), [n, wn] = docNhan(T.g, ref, today); if (we && !X.h) w.push(we); if (X.w) w.push(X.w); if (wn && !(/^ngày nhận có thể/.test(wn) && [X.h, e].some(d => d && Math.abs(lech(n, d)) <= 2))) w.push(wn);
+    let k = so(T.k), v = /kg/i.test(T.v) ? null : so(T.v), a = so(T.a); const ks = (T.k.match(/\d+/g) || []).map(Number);
+    if (ks.length > 1 && /[^\d.\s]/.test(T.k) && !/\+/.test(T.k)) k = ks.includes(a) ? a : /件/.test(T.k) ? ks.reduce((x, y) => x + y, 0) : k;   // "4000个200捆" nhận 200 bó; "窗帘126，纸箱17件" là 143
+    if (k % 1 && k === v) k = a; if (v >= 1e3 && k && k < 100 && !(v % 1) && k < v / 3 && !(a > v / 3)){ const x = v >= 45000 && v <= 47999 && serial(T.v); v = x ? +(+x.slice(8) + "." + +x.slice(5, 7)) : r3(v / 1e3); w.push("số khối trong sheet bị đổi định dạng, web đoán lại"); }   // 4.673 thành 4673; 1.5 thành ngày 1/5
     if (a != null && /^\d{4,}$/.test(T.a) && T.a.length % 2 === 0){ const z = T.a.slice(0, T.a.length / 2); if (z === T.a.slice(z.length) && k && Math.abs(z - k) <= k * .1){ a = +z; w.push("số kiện nhận gõ lặp hai lần"); } }
     if (k != null && v != null && ((k % 1 && !(v % 1)) || (v > k && !(v % 1) && (a != null ? Math.abs(a - v) < Math.abs(a - k) : v >= 3 * k)))){ [k, v] = [v, k]; w.push("số kiện và số khối bị đảo cột"); } else if (v != null && k != null && v > k * 2) w.push("số khối lớn hơn số kiện");
     if (k != null) k = Math.round(k); if (a != null) a = Math.round(a);
-    let dn = n; if (!n && !T.g && a && (T.b || T.kh)){ dn = X.h || e; if (dn) w.push("có số kiện nhận mà thiếu ngày nhận"); }
+    let dn = n; if (!n && a && (T.b || T.kh)){ dn = X.h || e || (tre >= ref ? tre : ref); if (dn){ w.push("có số kiện nhận mà thiếu ngày nhận"); const j = w.indexOf(wn); if (j >= 0) w.splice(j, 1); } }
     const lo = oMa(T.lo, w), ma = oMa(T.ma, w), kh = T.kh.replace(/\s+/g, " ").slice(0, 60), rec = dn ? [{ d:dn, k:a }] : [];
     /* Dòng không có ngày đặt, không có khách: phần còn lại của lô ngay trên (về làm nhiều lần, hoặc ghi thêm mã) */
     if (!T.b && !kh && k == null && cur){ const had = cur.r.reduce((s, x) => s + (x.k || 0), 0), fit = cur.k != null && had + (a || 0) <= cur.k, same = ma && cungMa(cur, { ma, lo });
       if ((lo || ma) && (fit || same || !n || a == null) || (!lo && !ma && fit && n)){ if (n && (a != null || !cur.r.length)) cur.r.push(rec[0]); if (ma && !cur.ma.includes(ma)) cur.ma += (cur.ma ? "\n" : "") + ma; if (lo && !cur.lo.includes(lo)) cur.lo += (cur.lo ? "\n" : "") + lo; for (const x of w) if (!cur.w.includes(x)) cur.w.push(x); continue; } }
     const l = { b, e, h:X.h, t:X.t, x:X.x, kh, k, v, lo, ma, r:rec, bs:b ? [b] : [], w:[...new Set(w)], s:i + 1, raw:{ e:T.e.slice(0, 40), h:X.x || X.h ? (X.x || "") + (/\d{1,2}(?:-\d{1,2})?\/\d{1,2}/.exec(T.h) ? " " + /\d{1,2}(?:-\d{1,2})?\/\d{1,2}/.exec(T.h)[0] : "") : "", k:T.k.slice(0, 20), v:T.v.slice(0, 20), g:T.g.slice(0, 24), a:T.a.slice(0, 20) } };
-    if (!b) l.w.push("không có ngày đặt"); if (!kh) l.w.push("không ghi khách"); out.push(l); cur = l;
+    if (e) tre = e; if (!b || !T.e) l.tren = { b:ref, e:T.e ? null : tre }; if (!kh) l.w.push("không ghi khách"); out.push(l); cur = l;
   }
   return gop(out);
 }
@@ -100,6 +113,7 @@ function gop(ls){
       const bs = [...new Set([...o.bs, ...l.bs])]; Object.assign(o, { b:l.b || o.b, e:l.e || (l.b ? null : o.e), h:l.h || (l.b ? null : o.h), t:l.t || (l.b ? null : o.t), x:l.x || o.x, kh:l.kh || o.kh, k:l.k ?? o.k, v:l.v ?? o.v, r:l.r, w:[...new Set([...(l.b ? [] : o.w), ...l.w.filter(x => l.b || !/^không/.test(x))])], s:l.s, raw:l.raw, bs }); bao++; continue; }
     if (o && l.k === o.k && (!l.r.length || l.r[0].d === o.r[0].d && l.r[0].k === o.r[0].k)){ trung++; o.bs = [...new Set([...o.bs, ...l.bs])]; if (!o.w.includes("ghi lại sau khi đã nhận")) o.w.push("ghi lại sau khi đã nhận"); continue; }
     out.push(l); if (key) by.set(key, l); }
+  for (const l of out) if (l.tren){ const t = l.tren, rd = l.r[0]?.d; delete l.tren; if (!l.b && !(rd && t.b > rd)){ l.b = t.b; l.bs = [t.b]; } if (!l.e && !l.h && t.e && t.e >= (l.b || t.b)) l.e = t.e; }
   for (const l of out) if (l.bs.length > 1 && !l.r.length) l.w.push(`đã báo ${l.bs.length} lần, chưa về`);
   return { lots:out, bao, trung, skip:ls.skip || 0 };
 }
