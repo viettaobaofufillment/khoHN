@@ -1360,3 +1360,7 @@
 - Quay lại: xóa các dòng `site='nx' AND col='hangden'` có `updated_at` của lần nạp này (cả 326 dòng cùng một giờ). Bookmark D1 trước khi nạp: `00000154-00000000-0000514f-91a3fd88360c8e6ce2647f440e73d7f8` (khôi phục theo bookmark sẽ mất cả dữ liệu khác nhập sau đó, chỉ dùng khi bất đắc dĩ).
 - Còn dở: 1 lô hẹn 26/12 chưa rõ đã về chưa; 1 lô 22 kiện chưa có khách và ngày về; lô mã NR82324 đang ghi khách 8027 nhưng trước đây là 8059. Các tháng 3–11/2026 chưa có dữ liệu.
 - Dữ liệu khách, mã lô không đưa vào repo.
+
+## 28/12/2026 13:14 — Hàng đến: sửa khách của lô 16 kiện (sửa trực tiếp D1, người dùng: "16 kiện của 8059")
+- Lô `h75e8fe20670d88b981a6` (hẹn 28/12, 16 kiện, 1,1 khối): khách 8027 → 8059, bỏ dòng cảnh báo mã NR82324. Chỉ đổi lô này.
+- Người dùng tự kiểm tra và tự bấm "Đã về" cho các lô, không cần hỏi lại. Còn lô 22 kiện chưa có khách và ngày về.
