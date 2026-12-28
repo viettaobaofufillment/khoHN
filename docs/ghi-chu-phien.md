@@ -1308,3 +1308,7 @@
 - Người dùng: "Chuyển Huyền Trang". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Lê Huyền Trang Bàn 1 → Nhặt hàng. Chỉ một người này đổi, Lịch công không đổi.
 - Lúc sửa đã là 28/12, nên đây là lịch của ngày đã qua. Chưa rõ thực tế 27/12 Trang có nhặt không và ai làm Đơn bộ & quấn bỉm, đang hỏi người dùng.
 - Tuần 28/12–03/01 của Tầng 1 chưa có lịch tuần đã lưu.
+
+## 28/12/2026 — Lịch 27/12 Tầng 1: trả Huyền Trang về Bàn 1 (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng: "Trang vẫn ở Bàn 1", "Trả Trang về Bàn 1". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Lê Huyền Trang Nhặt hàng → Bàn 1. Mục ngay trên không còn hiệu lực; lịch giống hệt trước khi chuyển.
+- Chờ người dùng: ai làm Đơn bộ & quấn bỉm 27/12; Lịch công và lịch tuần 28/12–03/01 của Tầng 1; vị trí 20/12 trên lịch web; Lịch công của Ngọc Ánh.
