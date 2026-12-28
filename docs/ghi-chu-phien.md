@@ -1319,3 +1319,11 @@
 - Bảng hạn Shopee đang có trên SOC khớp từng dòng với bài tổng hợp của BigSeller (bài 5226).
 - Môi trường khoHN: thêm `www.bigseller.com`, `res.bigseller.pro` (người dùng duyệt).
 - Còn dở: chờ người dùng duyệt nháp TikTok và việc bật agent chạy theo lịch. Chưa có lịch hãng vận chuyển của TikTok Shop trong nguồn đọc được.
+
+## 28/12/2026 ~09:05 — Nhập xuất: đẩy lên web tab "Hàng đến" (người dùng cho đẩy: "Đẩy lịch Hàng đến")
+- Commit `8f49548`, functions deployment `568f63b2-f9e0-4e42-a898-154435526ef5` (sha256 w.js `0ba813c8…`). Quay lại bản trước: deployment `ed87f177-4367-49e2-9a9a-a9d552534485`.
+- `/nx/` có tab Hàng đến cho quản lý, dùng chung mã PIN với Đóng thùng: Lịch / Danh sách / Nhập lịch (dán tin khách, tin vận chuyển, dòng Excel, bảng KDocs, hoặc nhập tay). Trên 6 khối một xe thì ghi thuê bốc dỡ, trên 30 khối một ngày là ngày nhiều hàng.
+- Dữ liệu nằm trong bảng `docs` có sẵn (site `nx`, col `hangden`, `hangve`, `hangviec`, `hangkd`), không thêm bảng, không qua `/api/nx/db`. Các máy đang mở không tự thấy lô mới của nhau, bấm lại hoặc F5 mới thấy.
+- **Không sửa dữ liệu D1.** Lịch trên web đang trống, người dùng tự dán bảng KDocs và tin nhắn vào. Tin nhắn mẫu của khách không đưa vào repo.
+- UI của PDA vẫn là 13, luồng đóng thùng không đổi. Đã chạy lại bài thử đóng thùng, xếp xe, gộp thùng, nhập kích thước, in tem: đạt hết.
+- Còn dở: nhắc hạn kiểm / lô gấp / thiếu người (chờ người dùng chốt hạn kiểm mấy ngày); tự lấy KDocs (chưa bật, thiếu mã `KDOCS_URL`, `KDOCS_TOKEN`).
