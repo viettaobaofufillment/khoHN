@@ -1382,3 +1382,9 @@
 ## 28/12/2026 15:35 — Chia xe: file cho các kiện chưa xếp (người dùng cho: "Đẩy file Chưa xếp")
 - Commit `1594a4e`, chỉ đổi `public/dongthung.js`, không đăng lại functions, không sửa D1.
 - Thẻ "Chưa xếp" có nút "File chi tiết": mọi kiện chưa xếp của tất cả các ngày, cùng cột với file từng xe, tên `Chua_xep_xe_<phiếu>.xlsx`. Không có phiếu bàn giao. File từng xe và file cho khách cố ý không có kiện chưa xếp.
+
+## 28/12/2026 15:44 — File cho khách kiểu mới (người dùng cho: "Đẩy file cho khách")
+- Commit `44b2604`, chỉ đổi `public/dongthung.js`, không đăng lại functions, không sửa D1.
+- File cho khách (tiếng Trung) giờ gồm: 总表 (trang tổng, mỗi xe một dòng, dòng chưa xếp xe, dòng cộng), mỗi xe một trang, và 未装车 (kiện đã đóng chưa xếp xe, tất cả các ngày). Thay ghi chú trước: kiện chưa xếp nay **có** trong file cho khách, theo yêu cầu người dùng.
+- Tiến độ đóng hàng gộp thành một dòng ở đầu 总表. Bỏ trang SKU明细 vì người dùng không liệt kê; muốn lại thì xem bản trước commit này.
+- Vẫn không có tên nhân viên, mã kệ, thùng đang đóng dở.
