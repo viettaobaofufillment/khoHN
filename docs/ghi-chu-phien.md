@@ -1303,3 +1303,8 @@
 - 09:07: Shopee Uni 0 mục, báo chí 0 mục, TikTok 1 mục (bài hướng dẫn liên kết Lark, không phải thông báo chính sách). Không truy cập trang Shopee/TikTok, không đưa gì lên SOC.
 - Đề xuất không bật kiểm tra RSS hằng ngày. Chi tiết ở `soc/PROJECT_STATUS.md`.
 - Còn dở: chờ người dùng cho biết các bài sàn đăng 20–27/12 và chọn cách theo dõi tiếp.
+
+## 28/12/2026 — Lịch 27/12 Tầng 1: Huyền Trang chuyển sang nhặt (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng: "Chuyển Huyền Trang". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Lê Huyền Trang Bàn 1 → Nhặt hàng. Chỉ một người này đổi, Lịch công không đổi.
+- Lúc sửa đã là 28/12, nên đây là lịch của ngày đã qua. Chưa rõ thực tế 27/12 Trang có nhặt không và ai làm Đơn bộ & quấn bỉm, đang hỏi người dùng.
+- Tuần 28/12–03/01 của Tầng 1 chưa có lịch tuần đã lưu.
