@@ -32,15 +32,17 @@ function cot(rows){
   for (let r = 0; r < Math.min(rows.length, 15); r++){ const t = rows[r].map(flat), m = {}; for (const [k, re] of COT){ const c = t.findIndex((x, i) => re.test(x) && !Object.values(m).includes(i)); if (c >= 0) m[k] = c; }
     const q = t.map((x, i) => /so kien|货物件数/.test(x) ? i : -1).filter(i => i >= 0); if (q.length) m.k = q[0]; if (q.length > 1) m.a = q[1];
     if (m.kh != null && m.k != null && (m.e != null || m.g != null)) return { r, m }; }
-  return rows.some(r => r.length >= 9 && /^20\d\d[.\/-]/.test(r[0].trim())) ? { r:-1, m:{ b:0, e:1, kh:2, k:3, v:4, lo:5, ma:6, h:7, g:8, a:9 } } : null;   // quên chép dòng tiêu đề: theo đúng thứ tự cột của sheet
+  return rows.some(r => r.length >= 9 && /^20\d\d[.\/-]/.test(r[0].trim()) || r.length >= 7 && /^\d{1,2}月\d{1,2}日?$/.test(r[0].trim())) ? { r:-1, m:{ b:0, e:1, kh:2, k:3, v:4, lo:5, ma:6, h:7, g:8, a:9 } } : null;   // quên chép dòng tiêu đề: theo đúng thứ tự cột của sheet
 }
 
 /* ---------- Đọc từng ô ---------- */
-const docDat = (s, ref) => { s = s.trim(); let m = serial(s); if (m) return m; if ((m = /^(20\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(s))) return ngay(+m[1], +m[2], +m[3]); if ((m = /^(\d{1,2})月(\d{1,2})/.exec(s)) && ref) return gan(+m[1], +m[2], ref); return null; };
+/* Ngày ghi "12月22日" không có năm: sheet xếp theo thời gian nên lấy lần gần nhất sau dòng trên, không quá hôm nay 14 ngày. Dòng đầu chưa có mốc thì lấy lần gần hôm nay nhất trong quá khứ */
+const khongNam = (m, d, ref, today) => { if (!today) return ref && gan(m, d, ref); const y = +today.slice(0, 4), c = [y - 2, y - 1, y, y + 1].map(z => ngay(z, m, d)).filter(x => x && lech(x, today) <= 14); return ref ? c.find(x => lech(x, ref) >= -20) || gan(m, d, ref) : c.pop() || null; };
+const docDat = (s, ref, today) => { s = s.trim(); let m = serial(s); if (m) return m; if ((m = /^(20\d\d)[.\/-](\d{1,2})[.\/-](\d{1,2})/.exec(s))) return ngay(+m[1], +m[2], +m[3]); if ((m = /^(\d{1,2})月(\d{1,2})/.exec(s))) return khongNam(+m[1], +m[2], ref, today); return null; };
 const trong = (d, ref, lo, hi) => d && lech(d, ref) >= lo && lech(d, ref) <= hi;
 function docDuKien(s, ref){   // → [ngày, điều cần xem]
   s = s.trim(); if (!s) return [null]; let d = serial(s), m = /^(?:20\d\d[.\/-])?(\d{1,2})[.\/月-](\d{1,2})/.exec(s); if (!d && !m) return [null, "ngày dự kiến không đọc được"];
-  d = d || gan(+m[1], +m[2], ref); if (trong(d, ref, -7, 30)) return [d]; if (m && trong(gan(+m[2], +m[1], ref), ref, -7, 30)) return [gan(+m[2], +m[1], ref), "ngày dự kiến có thể đảo ngày với tháng"];
+  d = d || gan(+m[1], +m[2], ref); if (trong(d, ref, -7, 30)) return [d]; if (m && trong(gan(+m[2], +m[1], ref), ref, -7, 30)) return [gan(+m[2], +m[1], ref), +m[1] > 12 ? undefined : "ngày dự kiến có thể đảo ngày với tháng"];
   return [null, "ngày dự kiến quá xa ngày đặt"];
 }
 function docNhan(s, ref){
@@ -68,12 +70,12 @@ const chungMa = (a, b) => { const x = new Set([...maOf(a.ma), ...maOf(a.lo)]); r
 const oMa = (s, w) => { s = String(s).replace(/=?DISPIMG\([^)]*\)/g, () => { w.push("mã trong sheet là ảnh, web không đọc được"); return ""; }); return s.replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n").trim().slice(0, 600); };
 
 /* ---------- Bảng → danh sách lô ---------- */
-function doc(text){
+function doc(text, today){
   const rows = tach(text), C = cot(rows); if (!C) throw new Error("không thấy dòng tiêu đề, hãy chép cả bảng từ dòng “ngày đặt chỗ”");
   const out = []; let ref = null, cur = null;
   for (let i = C.r + 1; i < rows.length; i++){
     const g = k => C.m[k] == null ? "" : String(rows[i][C.m[k]] ?? "").trim(), T = Object.fromEntries(["b","e","kh","k","v","lo","ma","h","g","a"].map(k => [k, g(k)])); if (!Object.values(T).some(Boolean)) continue;
-    const w = []; let b = T.b ? docDat(T.b, ref) : null; if (T.b && !b) w.push("ngày đặt không đọc được"); if (!b && !ref){ const d = /(\d{1,2})[\/.](\d{1,2})[\/.](20\d\d)/.exec(T.g); ref = d ? ngay(+d[3], +d[2], +d[1]) : null; } if (b) ref = b; if (!ref){ out.skip = (out.skip || 0) + 1; continue; }
+    const w = []; let b = T.b ? docDat(T.b, ref, today) : null; if (T.b && !b) w.push("ngày đặt không đọc được"); if (!b && !ref){ const d = /(\d{1,2})[\/.](\d{1,2})[\/.](20\d\d)/.exec(T.g || T.e); ref = d ? ngay(+d[3], +d[2], +d[1]) : null; } if (b) ref = b; if (!ref){ out.skip = (out.skip || 0) + 1; continue; }
     const [e, we] = docDuKien(T.e, ref), X = docXe(T.h, ref, e), [n, wn] = docNhan(T.g, ref); if (we && !X.h) w.push(we); if (X.w) w.push(X.w); if (wn) w.push(wn);
     let k = so(T.k), v = /kg/i.test(T.v) ? null : so(T.v), a = so(T.a);
     if (a != null && /^\d{4,}$/.test(T.a) && T.a.length % 2 === 0){ const z = T.a.slice(0, T.a.length / 2); if (z === T.a.slice(z.length) && k && Math.abs(z - k) <= k * .1){ a = +z; w.push("số kiện nhận gõ lặp hai lần"); } }
