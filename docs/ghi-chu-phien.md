@@ -1332,3 +1332,7 @@
 - **Không sửa dữ liệu D1.** Lịch trên web đang trống, người dùng tự dán bảng KDocs và tin nhắn vào. Tin nhắn mẫu của khách không đưa vào repo.
 - UI của PDA vẫn là 13, luồng đóng thùng không đổi. Đã chạy lại bài thử đóng thùng, xếp xe, gộp thùng, nhập kích thước, in tem: đạt hết.
 - Còn dở: nhắc hạn kiểm / lô gấp / thiếu người (chờ người dùng chốt hạn kiểm mấy ngày); tự lấy KDocs (chưa bật, thiếu mã `KDOCS_URL`, `KDOCS_TOKEN`).
+
+## 28/12/2026 — Lịch 27/12 Tầng 1: Huyền Trang đóng Máy 4 (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng: "Trang đóng Máy 4", "Đổi Trang sang Máy 4". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Lê Huyền Trang B1 → M4 (đóng 1.893 đơn). Chỉ một người này đổi. Thay cho mục "trả Huyền Trang về Bàn 1" ở trên.
+- Vẫn chờ người dùng: chỗ đóng 27/12 của Minh Phương, Tiến Anh, Thanh Tâm; giờ Đức Kiên sang nhặt cho Tầng 1; ai làm Đơn bộ & quấn bỉm 27/12; Lịch công và lịch tuần 28/12–03/01.
