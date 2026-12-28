@@ -1378,3 +1378,7 @@
 - Cách đọc mới: "1/8" bị Excel đổi thành 2026-01-08; các kiểu 21/7-2026, 28-31/7-2026, 预计5/23-25, 7/77/2026; ngày hẹn xe và số khối bị đổi thành số ngày (46055); 4,673 mất dấu phẩy thành 4673; 0.163*3; số khối và số kiện ghi nhầm cột. Số điện thoại lọt trong cột mã lô không lưu.
 - File KDocs 1,3 GB vì có ảnh: dùng trang `Lay_chu_hang_den.html` (gửi người dùng, không ở trong repo) lấy riêng phần chữ ngay trên máy.
 - Còn chờ người dùng xem: 5 lô quá hẹn từ tháng 11, lô 6/11 ghi 16132 khối (đang hiểu là 16,132), 79 lô cũ hơn không ghi ngày nhận.
+
+## 28/12/2026 15:35 — Chia xe: file cho các kiện chưa xếp (người dùng cho: "Đẩy file Chưa xếp")
+- Commit `1594a4e`, chỉ đổi `public/dongthung.js`, không đăng lại functions, không sửa D1.
+- Thẻ "Chưa xếp" có nút "File chi tiết": mọi kiện chưa xếp của tất cả các ngày, cùng cột với file từng xe, tên `Chua_xep_xe_<phiếu>.xlsx`. Không có phiếu bàn giao. File từng xe và file cho khách cố ý không có kiện chưa xếp.
