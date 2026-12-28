@@ -1388,3 +1388,11 @@
 - File cho khách (tiếng Trung) giờ gồm: 总表 (trang tổng, mỗi xe một dòng, dòng chưa xếp xe, dòng cộng), mỗi xe một trang, và 未装车 (kiện đã đóng chưa xếp xe, tất cả các ngày). Thay ghi chú trước: kiện chưa xếp nay **có** trong file cho khách, theo yêu cầu người dùng.
 - Tiến độ đóng hàng gộp thành một dòng ở đầu 总表. Bỏ trang SKU明细 vì người dùng không liệt kê; muốn lại thì xem bản trước commit này.
 - Vẫn không có tên nhân viên, mã kệ, thùng đang đóng dở.
+
+## 28/12/2026 17:08 — Kiểm kê tồn kho bằng PDA và tab Kiểm tồn (người dùng cho: "Đẩy phần kiểm kê")
+- Commit `7626975`, functions deployment `2923d13f-7f3c-4b58-829b-67c340a51c77` (sha256 w.js `803dd722…`). Quay lại bản trước: deployment `568f63b2-f9e0-4e42-a898-154435526ef5`. Bản functions này gồm luôn chỗ sửa nhỏ của `lib/hangden.js` đã ghi ở mục 14:09.
+- **Không thêm bảng D1, không sửa dữ liệu.** Phần này dùng bảng `docs` (site `nx`), các cột mới `tondot` (đợt), `tonke` (file tồn), `tonkhu` (khu đã giao), `tondem` (số đếm từng kệ), chỉ có dữ liệu khi người dùng bắt đầu dùng.
+- Quản lý (tab "Kiểm tồn"): đưa file tồn lên bằng tay vì chưa nối API, chia khu kệ cho từng người, xem tiến độ, mục Kiểm lại, đặt ngưỡng lệch, tải Excel. Nhân viên (PDA, việc "Kiểm kê"): quét thẻ, quét kệ, quét SKU, nhập số, thấy "đã quét/hệ thống". Lệch nhiều thì bắt đếm lại. Chỉ kiểm hàng tình trạng tốt.
+- Quét kệ và quét SKU không gọi web. Mỗi kệ gọi 1 lần khi bấm xong kệ; mất mạng thì giữ trên máy và tự gửi lại.
+- Chưa thử trên PDA thật.
+- Còn dở: 8 người có trong lịch công nhưng chưa có trong danh sách và chưa có thẻ, phải hỏi người dùng trước khi thêm.
