@@ -1325,6 +1325,18 @@
 - Chưa sửa, chờ người dùng xác nhận hoặc gửi sơ đồ 27/12: Huyền Trang (lịch Bàn 1, đóng 1.893 đơn, nhiều khả năng đóng máy); Minh Phương (lịch Bàn 8, đóng 918, nhặt 586); Tiến Anh (nhặt 315, đóng 309); Thanh Tâm (nhặt 485, đóng 355).
 - Đức Kiên (Nhập xuất) nhặt 410 đơn cho Tầng 1 ngày 27/12, Đóng góp chưa ghi hỗ trợ, chưa biết giờ. Đơn bộ & quấn bỉm 27/12 chưa biết ai làm.
 
+## 28/12/2026 ~09:05 — Nhập xuất: đẩy lên web tab "Hàng đến" (người dùng cho đẩy: "Đẩy lịch Hàng đến")
+- Commit `8f49548`, functions deployment `568f63b2-f9e0-4e42-a898-154435526ef5` (sha256 w.js `0ba813c8…`). Quay lại bản trước: deployment `ed87f177-4367-49e2-9a9a-a9d552534485`.
+- `/nx/` có tab Hàng đến cho quản lý, dùng chung mã PIN với Đóng thùng: Lịch / Danh sách / Nhập lịch (dán tin khách, tin vận chuyển, dòng Excel, bảng KDocs, hoặc nhập tay). Trên 6 khối một xe thì ghi thuê bốc dỡ, trên 30 khối một ngày là ngày nhiều hàng.
+- Dữ liệu nằm trong bảng `docs` có sẵn (site `nx`, col `hangden`, `hangve`, `hangviec`, `hangkd`), không thêm bảng, không qua `/api/nx/db`. Các máy đang mở không tự thấy lô mới của nhau, bấm lại hoặc F5 mới thấy.
+- **Không sửa dữ liệu D1.** Lịch trên web đang trống, người dùng tự dán bảng KDocs và tin nhắn vào. Tin nhắn mẫu của khách không đưa vào repo.
+- UI của PDA vẫn là 13, luồng đóng thùng không đổi. Đã chạy lại bài thử đóng thùng, xếp xe, gộp thùng, nhập kích thước, in tem: đạt hết.
+- Còn dở: nhắc hạn kiểm / lô gấp / thiếu người (chờ người dùng chốt hạn kiểm mấy ngày); tự lấy KDocs (chưa bật, thiếu mã `KDOCS_URL`, `KDOCS_TOKEN`).
+
+## 28/12/2026 — Lịch 27/12 Tầng 1: Huyền Trang đóng Máy 4 (sửa trực tiếp trên web, người dùng cho sửa đúng phần này)
+- Người dùng: "Trang đóng Máy 4", "Đổi Trang sang Máy 4". hn1 `lichtuan/w20261221`, 27/12 cả ngày: Lê Huyền Trang B1 → M4 (đóng 1.893 đơn). Chỉ một người này đổi. Thay cho mục "trả Huyền Trang về Bàn 1" ở trên.
+- Vẫn chờ người dùng: chỗ đóng 27/12 của Minh Phương, Tiến Anh, Thanh Tâm; giờ Đức Kiên sang nhặt cho Tầng 1; ai làm Đơn bộ & quấn bỉm 27/12; Lịch công và lịch tuần 28/12–03/01.
+
 ## 28/12/2026 — SOC: đưa lịch TikTok Shop lên web và bật agent tìm mỗi sáng (commit f0b18d8, ĐÃ LÊN WEB)
 - Người dùng: "Đưa lên và bật agent". Thêm bài TikTok Shop "Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027", bảng hạn và nhãn trong lịch. Còn thiếu lịch hãng vận chuyển của TikTok Shop và link bài gốc của sàn (đã ghi là chưa xác minh).
 - Agent chạy 8h41 mỗi sáng, chỉ báo và làm nháp, người dùng duyệt rồi mới đưa lên. Chi tiết: mục "Agent tìm mỗi sáng" trong `soc/PROJECT_STATUS.md`. Thôi dùng Google Alerts.
