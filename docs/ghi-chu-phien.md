@@ -1364,3 +1364,9 @@
 ## 28/12/2026 13:14 — Hàng đến: sửa khách của lô 16 kiện (sửa trực tiếp D1, người dùng: "16 kiện của 8059")
 - Lô `h75e8fe20670d88b981a6` (hẹn 28/12, 16 kiện, 1,1 khối): khách 8027 → 8059, bỏ dòng cảnh báo mã NR82324. Chỉ đổi lô này.
 - Người dùng tự kiểm tra và tự bấm "Đã về" cho các lô, không cần hỏi lại. Còn lô 22 kiện chưa có khách và ngày về.
+
+## 28/12/2026 14:09 — Nhập xuất: đẩy lịch Hàng đến kiểu mới và sửa lỗi dán (người dùng cho: "Đẩy lịch và sửa lỗi")
+- Commit `6ccae61`. Chỉ đổi phần tĩnh, **không đăng lại functions, không sửa D1**. `lib/hangden.js` có đổi một chỗ (truyền ngày hôm nay khi tự lấy KDocs) nhưng chưa có trên Cloudflare; phần tự lấy KDocs đang tắt nên không ảnh hưởng, lần đăng functions sau sẽ có.
+- Lịch mở ra là 5 tuần từ thứ Hai tuần trước; bấm ‹ › xem cả tháng, "Hôm nay" quay lại 5 tuần. Lô quá hẹn chưa về hiện đỏ ở đúng ngày hẹn; có nút "Quá hẹn chưa về" và "Chưa rõ ngày" trên lịch. Excel cả tháng thêm cột "Quá hẹn chưa về".
+- Sửa lỗi: dán riêng phần mới của sheet, cột ngày ghi "12月22日" không có năm thì trước đây web không đọc được hoặc hiểu nhầm năm. Giờ đọc được, có hay không có dòng tiêu đề đều được. Bảng cũ đọc lại không đổi dòng nào.
+- Còn dở: sheet KDocs có hàng tháng 12 (và có thể từ tháng 3) mà bản người dùng dán trước đó dừng ở 27/2/2026. Chờ người dùng chép phần đó, đủ tới cột số kiện nhận. 5 dòng trong ảnh người dùng gửi chưa đưa lên vì ảnh thiếu cột ngày nhận.
