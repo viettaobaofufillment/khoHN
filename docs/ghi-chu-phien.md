@@ -1349,3 +1349,7 @@
 - Không đưa vào: Hoàng Hiếu, Văn Hồng (ảnh có 2 dòng), Xuân Tiến (ảnh chưa có lịch); Thùy Trang, Quang Hậu (người khu khác sang hỗ trợ).
 - Chỗ trống: Cửa nhận - Giao hàng 01–02/01; Nhận hàng hoàn 01–03/01; Lên kệ hàng đến chiều 29/12; Lên kệ hàng hoàn cả tuần (chiều 28/12 có Quang Hậu hỗ trợ).
 - Chờ người dùng: Minh Chính 28/12 làm cả ngày hay sáng (ảnh lịch ghi "sáng", sơ đồ không ghi (S); đang để sáng); ảnh lịch Vận đơn Tầng 1 tuần 28/12–03/01.
+
+## 28/12/2026 — Minh Chính 28/12: giữ buổi sáng theo ảnh lịch (không sửa dữ liệu)
+- Người dùng: "theo lịch mà làm". Ảnh lịch ghi Minh Chính 28/12 "sáng", nên web giữ 4,25 giờ và chỉ có ô buổi sáng.
+- Quy tắc: khi ảnh lịch làm việc và sơ đồ vị trí lệch nhau về buổi làm thì theo ảnh lịch; sơ đồ dùng để lấy vị trí.
