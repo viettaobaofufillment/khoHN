@@ -1500,3 +1500,11 @@
 - Đã chuyển 3 kiện sang xe 2 và 1 kiện sang xe 3, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (mã thao tác bắt đầu bằng `sua2912.xe.`). Tổng giờ là 109, 124, 110, 62 kiện. Giờ xuất của các xe giữ nguyên.
 - Còn dở: 6 kiện chưa rõ đi xe nào, chờ người dùng xem lại. Xe 4 chưa đánh dấu đã xuất.
 - Nháp, **chưa được đẩy**: ghi hộp bìa đi kèm xe (cần đăng lại functions), gom gọn thanh tab.
+
+## 29/12/2026 (14:45) — Ghi hộp bìa đi kèm xe (người dùng cho: "Đẩy và ghi số hộp")
+- Commit `35e4133` (gộp nhánh `10e93d3`). Đăng lại functions: bản đang chạy `13395ab6-1f43-4b51-89b7-129d341fb579`, bản trước để quay lại `8a3186ba-a787-40e6-b933-576e96f9bf69`.
+- Chia xe: mỗi thẻ xe có nút ghi hộp bìa (dài, rộng, cao theo cm, số cái), chỉ quản lý. Hiện ở phiếu bàn giao, file từng xe, file cho khách và bản xem trên web. File theo ngày cố ý không có.
+- Kỹ thuật: `POST pack/bia`, lưu ở `pack_job.data.bia[xe]`. Không thêm bảng.
+- Sửa trực tiếp D1, đợt Xuất kho 24/12: xe 3 có 2 cỡ, 4.000 cái; xe 4 có 5 cỡ, 8.530 cái. Phần xếp xe giữ nguyên.
+- Chưa thử trên web thật bằng tài khoản quản lý (không có mã PIN).
+- Còn chờ người dùng: 6 kiện chưa rõ xe, xe 4 chưa đánh dấu đã xuất; nháp gom gọn thanh tab chưa được đẩy; đề xuất đổi chữ nút "Đã về" và nhãn "Chờ … báo" ở lịch Hàng đến (mới có hình, chưa làm).
