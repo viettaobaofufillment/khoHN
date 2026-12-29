@@ -133,21 +133,25 @@ function doiKhach(l, Q){   // → tên quen nếu nhận ra, kèm điều cần 
   if (t) l.kh = t; else if (gio.length) l.w.push(`gần giống khách ${gio[0]}, xem lại`); return l;
 }
 const NHAN = [["kh", /^(?:客户|ID ?khách(?: hàng)?|khách(?: hàng)?)\s*(?:ID|编号|代码)?\s*:?/i], ["v", /^(?:货物)?(?:方数|体积|立方)\s*:?|^số khối\s*:?/i], ["k", /^(?:货物)?件数\s*:?|^số kiện\s*:?/i], ["ma", /^入库单号?\s*:?|^mã nhập kho\s*:?/i], ["e", /^(?:预约)?(?:入仓|到仓|送货)(?:时间|日期)\s*:?|^(?:ngày )?dự kiến(?: đến| về)?\s*:?/i], ["kho", /^预约\s*(?=\d+\s*号仓)/], ["lo", /^(?:物流单号|货批编号|运单号|mã lô)\s*:?/i]];
-const MA = /[A-Za-z]{0,6}\d{5,}/, CHUYEN = /^[A-Z]{2}\d{4}-[A-Z0-9]{4}$/, moi = (today, ng) => ({ b:today, e:null, h:null, t:null, x:null, kh:"", k:null, v:null, lo:"", ma:"", r:[], bs:[today], w:[], ng });
+const MA = /[A-Za-z]{0,6}\d{5,}/, CHUYEN = /^[A-Z]{2}\d{4}-[A-Z0-9]{4}$/, laMa = d => d.length < 80 && MA.test(d) && /^[A-Za-z0-9\s*+/,，、;:()._#-]+(?:件|kiện)?$/i.test(d) && !/^\d{1,2}:\d{2}/.test(d) && !/^(?:\+?84|0)\d{9}$/.test(d.replace(/[\s.-]/g, "")), moi = (today, ng) => ({ b:today, e:null, h:null, t:null, x:null, kh:"", k:null, v:null, lo:"", ma:"", r:[], bs:[today], w:[], ng });
 function tin(text, today, Q = { ten:[], ma:{} }){
   if (Array.isArray(text)) return tinBang(text, today, Q); const T = String(text || ""), chu = T.normalize("NFKC"), out = []; if (/\t/.test(T) && !/客户\s*ID\s*:/i.test(chu)) return tinBang(T, today, Q);
-  let c = null, o = null, dau = null; const dong = () => { if (c && (c.n >= 2 || (c.kh && c.lo))) out.push(c); c = null; o = null; }, them = (k, v) => { if (v) c[k] = c[k] ? c[k] + "\n" + v : v; };
-  for (let d of chu.replace(/\r\n?/g, "\n").split("\n")){
+  let c = null, o = null, dau = null; const dong = () => { if (c && (c.n >= 2 || (c.kh && c.lo))) out.push(c); else if (c && c.co.lo && c.lo && out.length) out[out.length - 1].du = c.lo.split("\n")[0].slice(0, 30); c = null; o = null; }, them = (k, v) => { if (v) c[k] = c[k] ? c[k] + "\n" + v : v; };
+  /* Mã vận đơn ghi sau số kiện, số khối: của lô đang đọc hay mở đầu lô sau? Mục kế tiếp là mục lô này chưa có thì còn trong lô. Mục đó đã có rồi thì nhìn mã cuối tin: sau nó còn "khách" nghĩa là tin này ghi mã ở đầu mỗi lô. */
+  const D = chu.replace(/\r\n?/g, "\n").split("\n"), tron = d => d.trim().replace(/^\[[^\]]*\]\s*(?:[^:]{1,40}:)?\s*/, ""), nh = D.map(d => { const x = tron(d).replace(/^\d{1,2}\s*[,.、)]\s*(?=\D)/, ""), f = NHAN.find(([, re]) => re.test(x)); return f ? f[0] : laMa(x) ? "lo" : null; }), cuoi = nh.lastIndexOf("lo"), dauLo = nh.indexOf("kh", cuoi + 1) >= 0;
+  const cua = i => { if (c.lo) return false; const so = /^(\d{1,2})\s*[,.、)]\s*\D/.exec(tron(D[i])); if (so) return +so[1] > 1; const sau = nh.slice(i + 1).find(x => x && x !== "lo"); return !sau || !c.co[sau] || !dauLo; };
+  for (let [i, d] of D.entries()){
     d = d.trim(); const g = /^\[([^\]]*)\]\s*(?:[^:]{1,40}:)?\s*/.exec(d); if (g){ const n = /(\d{1,2})\/(\d{1,2})(?:\/(20\d\d))?/.exec(g[1]); dau = n ? gan(+n[2], +n[1], today) : dau; d = d.slice(g[0].length); }
     const x = d.replace(/^\d{1,2}\s*[,.、)]\s*(?=\D)/, ""), f = NHAN.find(([, re]) => re.test(x));
-    if (f){ const v = x.replace(f[1], "").trim(); if (c && c.co[f[0]] || (c && f[0] === "lo" && c.n >= 2)) dong(); c = c || { n:0, co:{}, b:dau }; c.co[f[0]] = 1; if (f[0] !== "lo") c.n++; o = f[0]; them(o, v); continue; }
+    if (f){ const v = x.replace(f[1], "").trim(); if (c && c.co[f[0]] || (c && f[0] === "lo" && c.n >= 2 && !cua(i))) dong(); c = c || { n:0, co:{}, b:dau }; c.co[f[0]] = 1; if (f[0] !== "lo") c.n++; o = f[0]; them(o, v); continue; }
     if (!d || /^@/.test(d) || !MA.test(d) || /^\d{1,2}:\d{2}/.test(d)){ if (!d && o !== "lo" && o !== "ma") o = null; continue; }
-    if (c && o !== "ma" && o !== "lo" && c.n >= 2) dong(); c = c || { n:0, co:{}, b:dau }; them(o === "ma" && c.n ? "ma" : "lo", d.replace(/\s*@.*$/, "")); }
+    if (c && o !== "ma" && o !== "lo" && c.n >= 2){ if (laMa(d) && cua(i)) o = "lo"; else dong(); } c = c || { n:0, co:{}, b:dau }; them(o === "ma" && c.n ? "ma" : "lo", d.replace(/\s*@.*$/, "")); }
   dong();
   return out.map(c => { const l = moi(today, c.co.lo ? "kh" : "vc"), w = l.w; if (c.b && lech(c.b, today) <= 0 && lech(c.b, today) >= -30){ l.b = c.b; l.bs = [c.b]; }
     l.kh = (c.kh || "").replace(/[·.\s]+$/, "").replace(/\s+/g, " ").slice(0, 60); l.lo = oMa((c.lo || "").replace(/, */g, "，"), w); l.ma = oMa(c.ma || "", w); l.k = c.k ? so(c.k) : null; l.v = c.v ? so(c.v.replace(/m\s*3/gi, "")) : null; if (l.k != null) l.k = Math.round(l.k);
     if (c.e){ const [e, x] = docDuKien(c.e, l.b); l.e = e; if (x) w.push(x); }
     const ks = [...(c.lo || "").matchAll(/(?<![\w-])(\d{1,4})\s*(?:k|件|kiện)(?![\w])/gi)].map(m => +m[1]), t = ks.reduce((a, b) => a + b, 0); if (ks.length && l.k != null && t !== l.k) w.push(`cộng từng mã được ${t} kiện, tin ghi ${l.k}`);
+    if (c.du) w.push(`còn mã ${c.du} chưa rõ của lô nào`);
     const kho = /^(\d+)/.exec(c.kho || ""); if (kho && kho[1] !== "2") w.push(`tin ghi kho số ${kho[1]}, không phải kho 2`); return xem(doiKhach(l, Q), today); });
 }
 /* Dòng Excel của bên vận chuyển, không có tiêu đề: mã vận đơn, mã hàng;số kiện, số kiện, số khối, số kg, mã chuyến, địa chỉ nhận. Ô người nhận chỉ lấy mã khách, địa chỉ và số điện thoại không giữ. */
