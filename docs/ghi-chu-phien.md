@@ -1527,3 +1527,8 @@
 - Lô chưa về: nút "Đánh dấu đã về". Lô đã về: nhãn xanh "✓ Đã về dd/mm" và nút "Bỏ dấu" (lô sheet đã ghi nhận thì không có nút). Nhãn "Chờ … báo" thành "Chưa có tin của khách", "Chưa có tin bên vận chuyển", cả ở thẻ Nhập lịch. Điện thoại: hàng nút nằm dưới mỗi lô.
 - Lỗi có sẵn, CHƯA sửa, đã báo người dùng: `HD.tin` gặp dòng 物流单号 nằm sau từ 2 mục khác thì tách sang lô mới rồi bỏ mất, nên thiếu mã vận đơn và các dòng ghi sau nó.
 - Còn chờ người dùng: nháp thanh tab chưa được đẩy; sửa lỗi đọc tin ở trên.
+
+## 29/12/2026 — Nhập lịch: đọc tin khách không mất mã vận đơn (người dùng cho: "Đẩy sửa đọc tin")
+- Commit `e1f0b91`: chỉ đổi `public/hangden-chung.js`, hàm `tin`. Không đăng lại functions (máy chủ không dùng hàm này), không sửa dữ liệu.
+- 物流单号 hoặc dòng mã trần nằm giữa hay cuối tin thì gắn vào lô đang đọc; tin nhiều lô xem mục kế tiếp và mã cuối tin để biết mã ở đầu hay cuối mỗi lô. Mã thừa thì nhắc "còn mã … chưa rõ của lô nào".
+- Còn chờ người dùng: nháp thanh tab chưa được đẩy.
