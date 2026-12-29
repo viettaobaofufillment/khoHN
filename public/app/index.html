@@ -171,6 +171,22 @@ input[type=number]{max-width:90px}
 #app[data-tab="week"] #wkScan,#app[data-tab="loi"] #wkScan,#app[data-tab="hotro"] #wkScan{display:none!important}
 #app[data-tab="vattu"] #calView,#app[data-tab="vattu"] #monthCard,#app[data-tab="vattu"] #dayView,#app[data-tab="vattu"] #wkScan{display:none!important}
 #app:not([data-tab="vattu"]) #vtView{display:none!important}
+#app[data-tab="com"] :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
+#app:not([data-tab="com"]) #comView{display:none!important}
+#comView{display:flex;flex-direction:column;gap:18px}
+.comtbl{width:100%;max-width:640px;border-collapse:collapse;background:#fff;color:#111}
+.comtbl th,.comtbl td{border:1px solid #333;padding:7px 8px;text-align:center;vertical-align:middle}
+#comView .comtbl{min-width:0}#comView .comtbl tr:last-child td{border-bottom:1px solid #333}.comtbl .h th{background:#fff;color:#111}
+.comtbl .t th{background:#ff0;color:#111;font-size:20px;padding:14px 8px}
+.comtbl .h th,.comtbl .s td{font-size:16px;font-weight:800}
+.comtbl td:first-child{width:60px;font-weight:700}.comtbl td.sl{width:92px}
+.comtbl td.n>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px}.comtbl td.n b{font-size:15px}
+.comtbl .g td{background:#f3f0fa;color:#4b3f86;font-size:13px;font-weight:700;text-align:left}
+.comtbl label{display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-height:32px}.comtbl input[type=checkbox]{width:20px;height:20px;accent-color:#5b49a8}
+.comtbl input[type=number]{width:62px;text-align:center;font-weight:700;border:1px solid #cfc8e2;background:#fff;color:#111;padding:4px}
+.comtbl .off td.n b{text-decoration:line-through;color:#8a8598}.comtbl .wait td.n b{color:#6b6680;font-weight:600}
+@media (max-width:640px){.comtbl th,.comtbl td{padding:6px 4px}.comtbl td:first-child{width:44px}.comtbl td.sl{width:62px}.comtbl input[type=number]{width:52px}.comtbl td.n b{font-size:14px}}
+.comtbl .btn{background:#fff;color:#4b3f86;border-color:#cfc8e2}.comtbl small{flex-basis:100%;font-size:12px;color:#a03325}
 .sctbl{min-width:1250px}.sctbl td{padding:4px 5px;vertical-align:middle}
 .sctbl input{width:100%;min-width:0;padding:4px 6px;font-size:13px}
 .sctbl .w-d{width:132px}.sctbl .w-o{min-width:190px}.sctbl .w-f{width:96px}.sctbl input.r{text-align:right}
@@ -527,6 +543,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="loi" aria-selected="false">Lỗi nhân viên</button>
     <button class="tab" role="tab" data-tab="hotro" aria-selected="false">Đóng góp</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
+    <button class="tab" role="tab" data-tab="com" aria-selected="false">Báo cơm</button>
     <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
     <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng</button>
     <button class="tab" role="tab" data-tab="hang" data-floor="nx" aria-selected="false">Hàng đến</button>
@@ -1026,6 +1043,23 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     </div>
     <datalist id="dlVtLoai"></datalist><datalist id="dlVtPhan"></datalist><datalist id="dlVtDv"></datalist>
   </section>
+  <!-- ===== Báo cơm ===== -->
+  <section id="comView" aria-label="Báo cơm">
+    <div class="card">
+      <div class="row"><h2>Báo cơm</h2><span class="spacer"></span>
+        <button class="btn sm" id="cmPrev" aria-label="Ngày trước">‹</button><input class="sel" type="date" id="cmDate" aria-label="Ngày báo cơm"><button class="btn sm" id="cmNext" aria-label="Ngày sau">›</button><button class="btn sm" id="cmToday">Hôm nay</button></div>
+      <div class="muted" style="font-size:13px">Người làm cả ngày tự có trong danh sách. Người làm buổi sáng thì tích vào ô trước tên nếu ăn cơm. Mọi thay đổi tự lưu.</div>
+      <div class="tblwrap" style="border:0;border-radius:0"><table class="comtbl" id="cmTbl"></table></div>
+      <div class="muted" id="cmNote" style="font-size:13px" hidden></div>
+      <div class="row"><button class="btn primary" id="cmImg">Chép ảnh để gửi</button><button class="btn xbtn" id="cmX" hidden>⬇ Xuất Excel</button><span class="status" id="cmSt" role="status"></span></div>
+    </div>
+    <div class="card">
+      <h2>Thêm người chưa có trong lịch</h2>
+      <form class="row" id="cmAdd"><input type="text" id="cmName" list="cmNames" placeholder="Họ tên" aria-label="Họ tên" style="min-width:200px"><label class="efl">Số suất <input type="number" id="cmSl" min="1" max="99" value="1" style="width:70px"></label>
+        <select class="sel" id="cmKind" aria-label="Thêm cho"><option value="day">Chỉ ngày này</option><option value="fix">Mọi ngày</option></select><button class="btn" type="submit">Thêm</button></form>
+      <datalist id="cmNames"></datalist>
+    </div>
+  </section>
   <!-- ===== Nhập xuất: tem thùng, kiểm tồn (nội dung và xử lý ở /nhapxuat.js) ===== -->
   <section id="temView" data-floor="nx" aria-label="Tem thùng"></section>
   <section id="dtView" data-floor="nx" aria-label="Đóng thùng"></section>
@@ -1120,7 +1154,7 @@ window.KhoExport = (() => {
       return;
     }
     for (const r of Lt.title||[]){ mergeRow(r); rowsH[r] = { hpt: P ? 26 : 32 };
-      for (let c=0; c<width; c++) put(r, c, P ? { font:F({ bold:true, sz:16, color:{rgb:"000000"} }), alignment:{ horizontal:"center", vertical:"center" } }
+      for (let c=0; c<width; c++) put(r, c, P ? { font:F({ bold:true, sz:16, color:{rgb:"000000"} }), alignment:{ horizontal:"center", vertical:"center" }, ...(Lt.titleFill ? { fill:{ fgColor:{rgb:Lt.titleFill} }, border } : {}) }
         : { font:F({ bold:true, sz:16, color:{rgb:"3D2600"} }), fill:{ fgColor:{rgb:"FFC000"} }, alignment:{ horizontal:"center", vertical:"center" }, border }); }
     for (const r of Lt.sub||[]){ mergeRow(r); put(r, 0, P ? { font:F({ sz:11, color:{rgb:"000000"} }), alignment:{ horizontal:"center", vertical:"center" } }
       : { font:F({ italic:true, sz:10, color:{rgb:"8A5A00"} }), alignment:{ horizontal:"left", vertical:"center" } }); }
@@ -1135,7 +1169,7 @@ window.KhoExport = (() => {
       if (Lt.rowH && !isH) rowsH[r] = { hpt: Lt.rowH };
       if (!isH && !isT && !(Lt.group && r > start && sh.rows[r][0] === sh.rows[r-1][0])) band++;   // group: các dòng cùng ô đầu chung một màu
       for (let c=0; c<width; c++){
-        const s = { font:F({ bold: isH || isT, sz: isH ? 11 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
+        const s = { font:F({ bold: isH || isT || !!Lt.bold, sz: isH ? 11 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
           alignment:{ horizontal: P && !isH && (Lt.left||[]).includes(c) ? "left" : "center", vertical:"center", wrapText: isH || wrap.includes(c) }, border };
         if (P){ if (isH && Lt.headFill) s.fill = { fgColor:{rgb:Lt.headFill} }; }
         else if (isH) s.fill = { fgColor:{rgb:"FFE699"} };          // tiêu đề cột: vàng nhạt
@@ -4143,6 +4177,125 @@ if (window.claude?.use){
     if (V.edit) renderRows();
   });
 }
+})();
+</script>
+<script>
+/* ================= Báo cơm: danh sách lấy từ Lịch công, mỗi ngày một bản ghi cauhinh/baocom_<yyyymmdd> ================= */
+(() => {
+if (!document.getElementById("comView")) return;
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad = n => String(n).padStart(2,"0"), isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const at = iso => { const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d); };
+const plus = (iso, n) => { const d = at(iso); d.setDate(d.getDate()+n); return isoOf(d); };
+const mon = iso => plus(iso, -((at(iso).getDay()+6)%7));
+const SITE = location.pathname.split("/")[1] || "";
+const PLACE = { hn1:"Vận Đơn Tầng 1", hn2:"Vận Đơn Tầng 2", nx:"Nhập Xuất" };
+const low = s => String(s||"").normalize("NFC").replace(/\s+/g," ").trim().toLowerCase();
+const cmp = (a,b) => a.name.localeCompare(b.name, "vi");
+const SL2 = new Set(["nguyễn quang thắng", "phạm xuân tiến"]);   // hai người này mỗi ngày 2 suất
+/* người ăn hằng ngày nhưng không có Lịch công; sửa trên web thì lưu ở cauhinh/baocom */
+const FIX0 = { nx:[{ name:"Nguyễn Văn Hồng" }, { name:"Nguyễn Văn Hồng" }, { name:"Bùi Thu Giang" }, { name:"Phạm Xuân Tiến", sl:2 }] };
+/* thời vụ: thêm chữ TV sau tên như mẫu. Tầng 1 lấy theo cột Loại ở Xếp lịch tuần */
+const TV = new Set(["Hoàng Ngọc Anh","Nguyễn K. Hoài Nam","Nguyễn Thảo Anh","Nguyễn Thị Nhật Minh","Nguyễn Văn Nam","Nguyễn Đức Kiên","Ngô Minh Chính","Vũ Đức Mạnh"].map(low));
+const C = { db:null, date:isoOf(new Date()), cong:null, week:null, day:{}, has:false, fix:FIX0[SITE]||[], type:new Map(), other:new Map(), un:[], q:Promise.resolve(), wait:0 };
+const st = (t, c) => { $("cmSt").textContent = t; $("cmSt").className = "status" + (c ? " "+c : ""); };
+
+/* buổi làm trong ngày: full | am | pm | "" (nghỉ) */
+function part(r){ const h = Number(r.hours)||0, am = !!r.posAM, pm = !!r.posPM; if (h<=0) return "";
+  return h>5.25 ? "full" : am && !pm ? "am" : pm && !am ? "pm" : h>=5 ? "pm" : "am"; }
+function list(){
+  const out = [], pmOnly = [], seen = new Set();
+  const put = (name, kind) => { const k = low(name); if (!k || seen.has(k)) return; seen.add(k); if (kind==="pm") pmOnly.push(name); else out.push({ key:k, name, kind, sl: SL2.has(k) ? 2 : 1 }); };
+  for (const r of C.cong||[]){ const p = part(r); if (p) put(r.name, p); else seen.add(low(r.name)); }
+  for (const p of C.week?.staff||[]) if (p.type==="TP"){ const o = p.offs?.[C.date]; if (o!=="full") put(p.name, o==="pm" ? "am" : o==="am" ? "pm" : "full"); }   // tạp vụ không có Lịch công
+  const nth = new Map();
+  C.fix.forEach((f, i) => { const k = low(f.name); if (!k || seen.has(k)) return; const n = (nth.get(k)||0)+1; nth.set(k, n);
+    out.push({ key: n>1 ? k+"#"+n : k, name:f.name, kind:"fix", i, sl:f.sl||1 }); });
+  for (const [f, v] of Object.entries(C.day)) if (f.startsWith("a:") && v?.name) out.push({ key:f, name:v.name, kind:"add", sl:v.sl||1 });
+  for (const r of out){ const e = C.day["e:"+r.key], n = C.day["s:"+r.key]; r.eat = typeof e==="boolean" ? e : r.kind!=="am"; if (n>0) r.sl = n;
+    r.tv = (C.type.get(low(r.name)) || (TV.has(low(r.name)) ? "TV" : ""))==="TV"; r.dup = C.other.get(low(r.name)); }
+  const rank = { full:0, fix:1, add:2, am:3 };
+  out.sort((a,b)=>rank[a.kind]-rank[b.kind] || (a.kind==="fix" ? a.i-b.i : cmp(a,b)));
+  return { rows:out, pmOnly:pmOnly.sort((a,b)=>a.localeCompare(b,"vi")) };
+}
+const label = r => r.name + (r.tv ? " TV" : "");
+const title = () => "Báo cơm " + (PLACE[SITE] || "");
+const dm = () => C.date.slice(8) + "/" + C.date.slice(5,7);
+const sum = rows => rows.reduce((n,r)=>n + (r.eat ? r.sl : 0), 0);
+
+function render(){
+  const { rows, pmOnly } = list(); let stt = 0, h = `<thead><tr class="t"><th colspan="3">${title()}</th></tr><tr class="h"><th>STT</th><th>${dm()}</th><th>SL</th></tr></thead><tbody>`, am = false;
+  for (const r of rows){ const k = esc(r.key), nm = esc(label(r));
+    if (r.kind==="am" && !am){ am = true; h += `<tr class="g"><td colspan="3">Làm buổi sáng: tích vào người ăn cơm</td></tr>`; }
+    const dup = r.dup ? `<small>Cũng có lịch ở ${esc(r.dup)}, chỉ tính ở một nơi</small>` : "";
+    const who = r.kind==="am" ? `<label><input type="checkbox" data-act="tick" ${r.eat?"checked":""}><b>${nm}</b></label>`
+      : `<b>${nm}</b><button class="btn sm" data-act="eat">${r.eat?"Không ăn":"Ăn lại"}</button>${r.kind==="fix"||r.kind==="add"?`<button class="btn sm" data-act="rm" aria-label="Xóa ${nm}">✕</button>`:""}`;
+    h += `<tr data-k="${k}" class="${r.eat?"":r.kind==="am"?"wait":"off"}"><td>${r.eat?++stt:""}</td><td class="n"><div>${who}${dup}</div></td><td class="sl">${r.eat?`<input type="number" min="1" max="99" value="${r.sl}" aria-label="Số suất của ${nm}">`:""}</td></tr>`; }
+  if (!rows.length) h += `<tr><td colspan="3" style="font-weight:400">${C.cong ? "Ngày này chưa có Lịch công. Nhập Lịch công thì tên tự hiện, hoặc thêm tay ở dưới." : "Đang tải…"}</td></tr>`;
+  $("cmTbl").innerHTML = h + `<tr class="s"><td>Tổng</td><td></td><td class="sl" id="cmSum">${sum(rows)}</td></tr></tbody>`;
+  $("cmNote").hidden = !pmOnly.length; $("cmNote").textContent = pmOnly.length ? "Làm buổi chiều nên không tính: " + pmOnly.join(", ") + "." : "";
+}
+
+/* chỉ ghi ô vừa đổi, để hai người cùng tích không đè lên nhau */
+function save(patch){
+  if (!C.db){ st("Chưa kết nối được dữ liệu.", "err"); return; }
+  Object.assign(C.day, patch); render(); const date = C.date, ref = C.db.doc("cauhinh/baocom_" + date.replace(/-/g,"")), body = { ...patch, updatedAt:new Date().toISOString() }; C.wait++;
+  C.q = C.q.then(async () => { try { if (!(await ref.get()).exists) await ref.set({ date, ...body }); else await ref.update(body); st("Đã lưu.", "ok"); }
+    catch(e){ st("Chưa lưu được: " + (e?.message||e?.code||"lỗi"), "err"); } finally { C.wait--; if (!C.wait && date===C.date) ref.get().then(s => { if (!C.wait && date===C.date){ C.day = s.exists ? { ...s.data() } : {}; render(); } }).catch(()=>{}); } });
+}
+async function saveFix(fix){ if (!C.db){ st("Chưa kết nối được dữ liệu.", "err"); return; } const old = C.fix; C.fix = fix; render();
+  try { await C.db.doc("cauhinh/baocom").set({ fixed:fix, updatedAt:new Date().toISOString() }); st("Đã lưu danh sách ăn mọi ngày.", "ok"); } catch(e){ C.fix = old; render(); st("Chưa lưu được: " + (e?.message||"lỗi"), "err"); } }
+
+const rowOf = el => { const k = el.closest("tr")?.dataset.k; return list().rows.find(r=>r.key===k); };
+$("cmTbl").addEventListener("change", e => { const r = rowOf(e.target); if (!r) return;
+  if (e.target.dataset.act==="tick") save({ ["e:"+r.key]: e.target.checked });
+  else if (e.target.type==="number"){ const n = Math.round(Number(e.target.value)); if (n>=1 && n<=99) save({ ["s:"+r.key]: n }); else render(); } });
+$("cmTbl").addEventListener("click", e => { const b = e.target.closest("button[data-act]"); if (!b) return; const r = rowOf(b); if (!r) return;
+  if (b.dataset.act==="eat") return save({ ["e:"+r.key]: !r.eat });
+  if (b.dataset.ok!=="1"){ b.dataset.ok = "1"; b.textContent = r.kind==="fix" ? "Bỏ khỏi mọi ngày?" : "Xóa?"; setTimeout(()=>{ if (b.isConnected){ b.dataset.ok = ""; b.textContent = "✕"; } }, 3000); return; }
+  if (r.kind==="fix") saveFix(C.fix.filter((_,i)=>i!==r.i)); else save({ [r.key]: null }); });
+$("cmAdd").onsubmit = e => { e.preventDefault(); const name = $("cmName").value.normalize("NFC").replace(/\s+/g," ").trim().replace(/\s+TV$/,""), sl = Math.min(99, Math.max(1, Math.round(Number($("cmSl").value))||1)); if (!name){ st("Chưa nhập tên.", "err"); return; }
+  if ($("cmKind").value==="fix") saveFix([...C.fix, { name, sl }]); else save({ ["a:"+Date.now().toString(36)]: { name, sl } }); $("cmName").value = ""; $("cmSl").value = 1; };
+$("cmName").addEventListener("change", () => { if (SL2.has(low($("cmName").value)) && $("cmSl").value==="1") $("cmSl").value = 2; });
+
+/* ảnh đúng mẫu: chỉ người ăn, không có nút */
+function draw(){
+  const rows = list().rows.filter(r=>r.eat), W = 734, x = [6,181,553,728], H1 = 86, H2 = 61, R = 35, H = 2 + H1 + H2 + R*rows.length + 14 + 38 + 4, c = document.createElement("canvas"), k = 2; c.width = W*k; c.height = H*k;
+  const g = c.getContext("2d"); g.scale(k,k); g.fillStyle = "#fff"; g.fillRect(0,0,W,H); g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = "#000"; g.lineWidth = 1;
+  const box = (a,b,y,h,t,f,bg) => { if (bg){ g.fillStyle = bg; g.fillRect(x[a],y,x[b]-x[a],h); } g.strokeRect(x[a]+.5,y+.5,x[b]-x[a],h); if (t!==""){ g.fillStyle = "#000"; g.font = f; g.fillText(t,(x[a]+x[b])/2,y+h/2+1,x[b]-x[a]-10); } };
+  const A = "bold 27px Arial,sans-serif", S = 'bold 25px "Times New Roman",Tinos,serif'; let y = 2;
+  box(0,3,y,H1,title(),"bold 29px Arial,sans-serif","#ff0"); y += H1; ["STT",dm(),"SL"].forEach((t,i)=>box(i,i+1,y,H2,t,A)); y += H2;
+  rows.forEach((r,i)=>{ box(0,1,y,R,String(i+1),A); box(1,2,y,R,label(r),S); box(2,3,y,R,String(r.sl),S); y += R; });
+  for (let i=0;i<3;i++) box(i,i+1,y,14,"",A); y += 14; ["Tổng","",String(sum(rows))].forEach((t,i)=>box(i,i+1,y,38,t,A)); return c;
+}
+const file = () => `Bao_com_${SITE}_${C.date}`;
+$("cmImg").onclick = async () => { const pb = new Promise(r=>draw().toBlob(r,"image/png"));   // iPhone đòi gọi chép ngay lúc bấm
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png":pb })]); st("Đã chép ảnh, dán vào Zalo là gửi được.", "ok"); }
+  catch(_){ const b = await pb, a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = file()+".png"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); st("Máy không cho chép ảnh nên đã tải ảnh về.", "ok"); } };
+$("cmX").onclick = () => { const rows = list().rows.filter(r=>r.eat), out = [[title(),"",""],["STT",dm(),"SL"], ...rows.map((r,i)=>[i+1,label(r),r.sl]), ["Tổng","",sum(rows)]];
+  KhoExport.save(file()+".xlsx", [{ name:"Bao com", rows:out, cols:[10,34,10], layout:{ plain:true, titleFill:"FFFF00", title:[0], head:[1], total:[out.length-1], bold:true, rowH:22 } }], $("cmSt"), $("cmX")); };
+
+/* người có Lịch công ở hai nơi cùng ngày thì báo, tránh đặt trùng suất */
+async function others(){ const date = C.date, m = new Map();
+  await Promise.all(["hn1","hn2","nx"].filter(s=>s!==SITE).map(async s => { try { const r = await fetch(`/api/${s}/db/chamcong?w=` + encodeURIComponent(JSON.stringify([["date","==",date]])), { cache:"no-store" });
+    for (const x of (await r.json()).docs||[]) if (part(x.data) && part(x.data)!=="pm") m.set(low(x.data.name), PLACE[s]); } catch(_){} }));
+  if (date===C.date){ C.other = m; render(); } }
+function open(){
+  C.un.splice(0).forEach(f=>f()); C.cong = null; C.week = null; C.day = {}; C.other = new Map(); $("cmDate").value = C.date; st(""); render(); if (!C.db) return;
+  const err = e => st("Không tải được: " + (e?.message||e?.code||"lỗi"), "err"), date = C.date, id = s => s.replace(/-/g,"");
+  C.un.push(C.db.collection("chamcong").where("date","==",date).onSnapshot(s => { C.cong = s.docs.map(d=>d.data()||{}); render(); }, err),
+    C.db.doc("lichtuan/w" + id(mon(date))).onSnapshot(s => { C.week = s.exists ? s.data() : null; for (const p of C.week?.staff||[]) if (p.type) C.type.set(low(p.name), p.type); render(); }, err),
+    C.db.doc("cauhinh/baocom_" + id(date)).onSnapshot(s => { if (C.wait) return; C.day = s.exists ? { ...s.data() } : {}; render(); }, err));
+  others();
+}
+const go = iso => { if (!iso) return; C.date = iso; open(); };
+$("cmDate").onchange = () => go($("cmDate").value); $("cmPrev").onclick = () => go(plus(C.date,-1)); $("cmNext").onclick = () => go(plus(C.date,1)); $("cmToday").onclick = () => go(isoOf(new Date()));
+$("cmDate").value = C.date; render();
+if (window.claude?.use) claude.use("db").then(db => { if (!db) return; C.db = db;
+  db.doc("cauhinh/baocom").onSnapshot(s => { C.fix = s.exists ? (s.data().fixed||[]) : FIX0[SITE]||[]; render(); }, ()=>{});
+  db.doc("cauhinh/lichtuan").onSnapshot(s => { const r = s.exists ? s.data().roster||[] : []; for (const p of r) if (p.type) C.type.set(low(p.name), p.type); $("cmNames").innerHTML = r.map(p=>`<option value="${esc(p.name)}">`).join(""); render(); }, ()=>{});
+  open(); });
 })();
 </script>
 <script>
