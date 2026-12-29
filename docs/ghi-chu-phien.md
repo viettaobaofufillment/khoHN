@@ -1557,3 +1557,11 @@
 ## 29/12/2026 — Kiện 84 vào xe 1 (sửa trực tiếp D1, người dùng cho: "xe 1 là 84 xe 2 là 82", rồi "nhầm xe 3")
 - Đợt Xuất kho 24/12: kiện 84 từ "Chưa xếp" vào xe 1 (`sua2912.xe.84.2`). Kiện 82 chuyển sang xe 2 rồi trả về xe 3 ngay vì người dùng báo nhầm (`sua2912.xe.82`, `sua2912.xe.82.2`), nên bảng "Đã sửa sau khi xuất" có 2 dòng của kiện 82. Rev 338 → 340, giờ xuất giữ nguyên.
 - Tổng giờ là 110, 127, 110, 57 kiện, chỉ còn 405 "Chưa xếp" (405). Kiện 5 ở xe 2.
+
+## 29/12/2026 18:38 — `f02eace` File tổng theo mẫu (người dùng cho: "Đẩy file tổng")
+- "Xem Excel" ra `Dong_thung_<phiếu>.xlsx` đúng mẫu người dùng gửi: trang `装箱清单` 11 cột (không có mã kệ, người đóng, xong lúc), rồi `1号车`, `2号车`…, `已封箱未装车清单`. Hộp bìa ở cuối trang của xe.
+- Nút mới "Excel nội bộ" ra `Noi_bo_<phiếu>.xlsx`: bản 4 trang như cũ (Theo kiện, Chưa nhặt, Thiếu thừa, Thời gian).
+- `layout.filter` trong `KhoExport.save`: nút lọc mọi cột, ghim dòng tiêu đề. Dùng cho file tổng, file theo xe, file ngày, file cho khách, trang Theo kiện. Bản xem trên web đổi tiêu đề sang màu cam như Excel. Mẫu đen trắng (kiểm tồn, tem) khi tải về giữ nguyên.
+- Chỉ đổi `public/`, không đăng lại functions, không sửa D1. Đối chiếu file dựng từ số liệu thật: khớp 405 kiện, 19.552 cái.
+- Sheet WeCom của người dùng (doc.weixin.qq.com): đã được cho phép mở máy chủ này trong môi trường, nhưng link bắt đăng nhập nên phiên cloud không đọc và không sửa được. Người dùng tự dán từ file.
+- Còn dở: kiện 405 chưa có xe; kiện 3 (xe 4) chưa có kích thước. Nháp chưa được cho đẩy: tab "Sơ đồ kho". Chờ người dùng: đổi ngày hẹn lô SG261215019 trên lịch Hàng đến.
