@@ -1517,3 +1517,7 @@
 - Đợt Xuất kho 24/12, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.5.2`, `.6`, `.84`, `.405`). Tổng giờ là 110, 125, 113, 57 kiện (405). Giờ xuất giữ nguyên.
 - Kiện 188 người dùng xác nhận đi xe 1, web ghi đúng sẵn. Đã rà kiện trùng: trên web không có.
 - Không đổi code. 6 kiện chưa rõ xe đã chốt hết. Còn: xe 4 (57 kiện, khớp tờ giấy) chưa đánh dấu đã xuất, chờ người dùng.
+
+## 29/12/2026 (15:10) — Đánh dấu xe 4 đã xuất (sửa trực tiếp D1, người dùng cho: "Đánh dấu xe 4 đã xuất")
+- Đợt Xuất kho 24/12: xe 4 đủ 57 kiện, 3.099 cái, giờ xuất 15:10 ngày 29/12 là lúc đánh dấu. Cả 4 xe, 405 kiện của đợt đã xuất hết.
+- Không đổi code. Đợt vẫn để "đang mở", người dùng tự kết thúc khi xong. Còn chờ: nháp thanh tab, đề xuất đổi chữ nút "Đã về" ở lịch Hàng đến.
