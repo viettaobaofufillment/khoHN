@@ -1404,3 +1404,9 @@
 - Đã đối chiếu mã thẻ của cả 8 người với máy chủ: khớp. PIN của Nguyễn Văn Nam là số ngẫu nhiên không ai biết, cần dùng PIN thì quản lý bấm đặt lại.
 - Muốn quay lại: xóa trong danh sách nhân viên trên web (đặt `active = 0`).
 - Không đổi code, không đăng lại functions.
+
+## 29/12/2026 09:30 — Hàng đến: bỏ một dấu "Đã về" bấm nhầm (sửa trực tiếp D1, người dùng: "Bỏ dấu Đã về")
+- Xóa đúng một dòng ở bảng `docs`, site `nx`, cột `hangve`, id `hba5027dddaa643562d5e` (đánh dấu lúc 09:18 hôm nay, 32 kiện). Lô vẫn giữ nguyên trong cột `hangden`, quay về ngày dự kiến 30/12, chưa về. Muốn đánh dấu lại thì bấm "Đã về" trên web.
+- Không đổi code, không đăng lại functions.
+- NHÁP, mới có hình, chưa sửa code: thu nhỏ bàn phím PDA. Người dùng chốt giữ đủ 12 phím 3 cột như cũ, chỉ nhỏ lại (cao 36 thay vì 46). Bỏ nút ⌨, thay bằng "Gõ tay" với phím nằm trong trang. Chờ người dùng duyệt hình, và thử PDA thật xem quét được khi ⌨ tắt.
+- Đã gửi video giả lập kiểm kê (bản sao trên máy, dữ liệu bịa). 4 chỗ dễ hiểu nhầm trên PDA chưa sửa: câu "Đủ rồi, bấm Xong kệ" hiện cả khi thiếu; tổng kệ cộng lẫn hàng thừa và thiếu; có mạng lại hoặc xong phần Kiểm lại thì không báo; người kiểm lại thấy lý do lệch của lần trước.
