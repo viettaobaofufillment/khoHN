@@ -1461,3 +1461,8 @@
 - ✕ chỉ tính cho ngày đang xem. Dòng "Không ăn: …" dưới bảng: bấm tên để thêm lại; người ăn mọi ngày có thêm "xóa hẳn".
 - **Dữ liệu nx (ghi trực tiếp):** thêm Nguyễn Thị Huệ, bộ phận Hàng hoàn, ca HC, vào danh sách nhân viên (`cauhinh/lichtuan`), lịch tuần `w20261228` (28/12 nghỉ, chưa xếp vị trí) và Lịch công 29/12–03/01, mỗi ngày 8 giờ. Người khác không đổi.
 - Chưa biết: Huệ ngồi bàn nào, ngày nghỉ, thời vụ hay chính thức. Chưa thêm Huệ vào danh sách PDA và chưa tạo thẻ (`pack_user`, `pack_card`), phải hỏi trước.
+
+## 29/12/2026 — Thêm Nguyễn Thị Huệ vào danh sách PDA và tạo thẻ (sửa trực tiếp D1, người dùng: "thêm luôn")
+- `pack_user`: thêm một dòng `ud1a1f4197f`, vai trò nhân viên. `pack_card`: thêm một thẻ, đã đối chiếu bản băm khớp. Người khác không đổi.
+- PIN là số ngẫu nhiên không ai biết; cần dùng PIN thì quản lý bấm đặt lại. Thẻ: quản lý mở ở Đóng thùng, mục "Nhân viên và thẻ QR", bấm xem thẻ rồi in. Chưa thử quét trên PDA thật.
+- Còn chờ: Huệ ngồi bàn nào, ngày nghỉ, thời vụ hay chính thức.
