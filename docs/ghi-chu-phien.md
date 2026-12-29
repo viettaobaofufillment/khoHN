@@ -1521,3 +1521,9 @@
 ## 29/12/2026 (15:10) — Đánh dấu xe 4 đã xuất (sửa trực tiếp D1, người dùng cho: "Đánh dấu xe 4 đã xuất")
 - Đợt Xuất kho 24/12: xe 4 đủ 57 kiện, 3.099 cái, giờ xuất 15:10 ngày 29/12 là lúc đánh dấu. Cả 4 xe, 405 kiện của đợt đã xuất hết.
 - Không đổi code. Đợt vẫn để "đang mở", người dùng tự kết thúc khi xong. Còn chờ: nháp thanh tab, đề xuất đổi chữ nút "Đã về" ở lịch Hàng đến.
+
+## 29/12/2026 — Lịch Hàng đến: đổi chữ nút "Đã về" (người dùng cho: "Đẩy nút Đã về")
+- Commit `b1d8f51`: chỉ đổi `public/` (hangden.js, hangden-chung.js, app/index.html). Không đăng lại functions, không sửa dữ liệu.
+- Lô chưa về: nút "Đánh dấu đã về". Lô đã về: nhãn xanh "✓ Đã về dd/mm" và nút "Bỏ dấu" (lô sheet đã ghi nhận thì không có nút). Nhãn "Chờ … báo" thành "Chưa có tin của khách", "Chưa có tin bên vận chuyển", cả ở thẻ Nhập lịch. Điện thoại: hàng nút nằm dưới mỗi lô.
+- Lỗi có sẵn, CHƯA sửa, đã báo người dùng: `HD.tin` gặp dòng 物流单号 nằm sau từ 2 mục khác thì tách sang lô mới rồi bỏ mất, nên thiếu mã vận đơn và các dòng ghi sau nó.
+- Còn chờ người dùng: nháp thanh tab chưa được đẩy; sửa lỗi đọc tin ở trên.
