@@ -1051,8 +1051,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
       <div class="cmbar"><div class="cmday"><button class="btn sm" id="cmPrev" aria-label="Ngày trước">‹</button><input class="sel" type="date" id="cmDate" aria-label="Ngày báo cơm"><button class="btn sm" id="cmNext" aria-label="Ngày sau">›</button><button class="btn sm" id="cmToday">Hôm nay</button></div>
         <button class="btn sm primary" id="cmImg">Chép ảnh để gửi</button><button class="btn sm xbtn" id="cmX" hidden>Excel</button></div>
       <table class="comtbl" id="cmTbl"><thead id="cmHead"></thead><tbody id="cmBody"></tbody>
-        <tbody class="add"><tr><td>+</td><td class="n"><div><input type="text" id="cmName" list="cmNames" placeholder="Thêm người" aria-label="Tên người thêm"><select id="cmKind" aria-label="Thêm cho"><option value="day">Chỉ ngày này</option><option value="fix">Mọi ngày</option></select><button class="lk" id="cmAdd"><b>Thêm</b></button></div></td><td><input type="number" id="cmSl" min="1" max="99" value="1" aria-label="Số suất người thêm"></td></tr></tbody>
-        <tfoot><tr class="s"><td>Tổng</td><td></td><td id="cmSum">0</td></tr></tfoot></table>
+        <tbody class="add"><tr><td>+</td><td class="n"><div><input type="text" id="cmName" list="cmNames" placeholder="Thêm người" aria-label="Tên người thêm"><select id="cmKind" aria-label="Thêm cho"><option value="day">Chỉ ngày này</option><option value="fix">Mọi ngày</option></select><button class="lk" id="cmAdd"><b>Thêm</b></button></div></td><td><input type="number" id="cmSl" min="1" max="99" value="1" aria-label="Số suất người thêm"></td></tr></tbody></table>
       <div class="muted" id="cmNote" style="font-size:13px" hidden></div><div class="status" id="cmSt" role="status"></div>
       <datalist id="cmNames"></datalist>
     </div>
@@ -4222,15 +4221,14 @@ const dm = () => C.date.slice(8) + "/" + C.date.slice(5,7);
 const sum = rows => rows.reduce((n,r)=>n + (r.eat ? r.sl : 0), 0);
 
 function render(){
-  const { rows, pmOnly } = list(); let stt = 0, h = "", am = false;
+  const { rows, pmOnly } = list(); let stt = 0, h = "", am = "";   // trên dòng Tổng là người ăn, dưới là người làm buổi sáng chưa tích
   $("cmHead").innerHTML = `<tr class="t"><th colspan="3">${title()}</th></tr><tr class="h"><th>STT</th><th>${dm()}</th><th>SL</th></tr>`;
   for (const r of rows){ if (!r.eat && r.kind!=="am") continue; const nm = esc(label(r));
-    if (r.kind==="am" && !am){ am = true; h += `<tr class="g"><td colspan="3">Làm buổi sáng: tích vào người ăn cơm</td></tr>`; }
     const who = r.kind==="am" ? `<label><input type="checkbox" data-act="tick" ${r.eat?"checked":""}><b>${nm}</b></label>`
       : `<b>${nm}</b><button class="lk x" data-act="out" title="Không ăn" aria-label="${nm} không ăn">✕</button>`;
-    h += `<tr data-k="${esc(r.key)}" class="${r.eat?"":"wait"}"><td>${r.eat?++stt:""}</td><td class="n"><div>${who}</div>${r.dup?`<small>Cũng có lịch ở ${esc(r.dup)}, chỉ tính một nơi</small>`:""}</td><td>${r.eat?`<input type="number" min="1" max="99" value="${r.sl}" aria-label="Số suất của ${nm}">`:""}</td></tr>`; }
+    const row = `<tr data-k="${esc(r.key)}" class="${r.eat?"":"wait"}"><td>${r.eat?++stt:""}</td><td class="n"><div>${who}</div>${r.dup?`<small>Cũng có lịch ở ${esc(r.dup)}, chỉ tính một nơi</small>`:""}</td><td>${r.eat?`<input type="number" min="1" max="99" value="${r.sl}" aria-label="Số suất của ${nm}">`:""}</td></tr>`; if (r.eat) h += row; else am += row; }
   if (!rows.length) h = `<tr><td colspan="3">${C.cong ? "Ngày này chưa có Lịch công. Nhập Lịch công thì tên tự hiện." : "Đang tải…"}</td></tr>`;
-  $("cmBody").innerHTML = h; $("cmSum").textContent = sum(rows);
+  $("cmBody").innerHTML = h + `<tr class="s"><td>Tổng</td><td></td><td id="cmSum">${sum(rows)}</td></tr>` + (am ? `<tr class="g"><td colspan="3">Làm buổi sáng: tích vào người ăn cơm</td></tr>` + am : "");
   const out = rows.filter(r=>!r.eat && r.kind!=="am");
   $("cmNote").innerHTML = (out.length ? `<div>Không ăn: ${out.map(r=>`<span data-k="${esc(r.key)}"><button class="lk" data-act="in" title="Thêm lại">${esc(r.name)} ↩</button>${r.kind==="fix"?`<button class="lk rm" data-act="rm">xóa hẳn</button>`:""}</span>`).join("")}</div>` : "") + (pmOnly.length ? `<div>Làm chiều, không tính: ${esc(pmOnly.join(", "))}.</div>` : "");
   $("cmNote").hidden = !out.length && !pmOnly.length;
