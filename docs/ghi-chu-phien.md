@@ -1537,3 +1537,8 @@
 - Commit `40cf2b3`: chỉ đổi `public/app/index.html`, `public/kho-runtime.js`. Không đăng lại functions, không sửa dữ liệu.
 - Ô chọn khu, tab (nhóm Nhân sự, Kho hàng), Seller Center và nút sáng/tối nằm chung thanh `#tbar`. Máy tính: thanh đứng yên khi cuộn, màn hẹp thành hai hàng. Điện thoại: một hàng hai nút, bảng chọn chia theo nhóm.
 - Người dùng hỏi file `Dong_thung_<phiếu>.xlsx` có trang từng xe không: chưa có, chỉ có cột "Xe". File có trang từng xe là "File chi tiết" và "File cho khách" ở tab Chia xe. Đã đề nghị làm nháp thêm vào file tổng, chờ trả lời.
+
+## 29/12/2026 — Đợt Xuất kho 24/12: 3 kiện của xe 3 tạm bỏ ra "Chưa xếp" (người dùng dặn trực tiếp)
+- Chỉ sửa dữ liệu D1, làm như nút "Bỏ khỏi xe": rev 335 → 336, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.<số>.ra`). So cả JSON, không giá trị nào khác đổi.
+- Tổng giờ là 110, 125, 110, 57 kiện, 3 kiện "Chưa xếp" (405). Giờ xuất và hộp bìa giữ nguyên. Là tạm thời, chờ người dùng báo xếp vào đâu.
+- Nháp "trang từng xe trong file tổng Dong_thung" (chỉ `public/dongthung.js`) đã gửi hình, chưa được cho đẩy.
