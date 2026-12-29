@@ -1410,3 +1410,10 @@
 - Không đổi code, không đăng lại functions.
 - NHÁP, mới có hình, chưa sửa code: thu nhỏ bàn phím PDA. Người dùng chốt giữ đủ 12 phím 3 cột như cũ, chỉ nhỏ lại (cao 36 thay vì 46). Bỏ nút ⌨, thay bằng "Gõ tay" với phím nằm trong trang. Chờ người dùng duyệt hình, và thử PDA thật xem quét được khi ⌨ tắt.
 - Đã gửi video giả lập kiểm kê (bản sao trên máy, dữ liệu bịa). 4 chỗ dễ hiểu nhầm trên PDA chưa sửa: câu "Đủ rồi, bấm Xong kệ" hiện cả khi thiếu; tổng kệ cộng lẫn hàng thừa và thiếu; có mạng lại hoặc xong phần Kiểm lại thì không báo; người kiểm lại thấy lý do lệch của lần trước.
+
+## 29/12/2026 09:31 — Hàng đến: tách mã lô và từng mã nhập kho kèm số kiện (người dùng cho: "Đẩy phần tách mã")
+- Commit `c46c5ec`, chỉ đổi `public/hangden.js` và một dòng CSS trong `public/app/index.html`. Không đăng lại functions, không sửa D1.
+- Chuỗi kiểu "mã lô-mã nhập kho*số件+mã*số件" nay hiện mã lô riêng, mỗi mã một dòng kèm số kiện: danh sách ngày, danh sách tháng/quá hẹn (gập lại, bấm mới mở), thẻ dán tin và Sửa, phiếu việc in (mỗi mã một ô Thực nhận), Excel (cột "Kiện mỗi mã").
+- **Dữ liệu lưu vẫn là chữ gốc**, chỉ tách lúc hiện và in (`maDs`). Thẻ nhập tách ra hai ô, lúc lưu ghép lại đúng kiểu cũ (`roi`, `lay`), vì máy chủ và sheet nhận ra lô bằng chuỗi gốc. Đừng đổi cách lưu mà không sửa `khoa`, `chungMa` trong `hangden-chung.js` và đăng lại functions.
+- Đã chạy trên cả 1.278 lô thật: 73 lô có số kiện từng mã, không lô nào mất chữ. 5 lô có tổng các mã khác số kiện của lô, web hiện cảnh báo, chờ người dùng xem.
+- Còn dở: hình bàn phím PDA 12 phím nhỏ chờ duyệt.
