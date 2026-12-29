@@ -1548,3 +1548,8 @@
 - Tổng giờ là 108, 127, 110, 57 kiện, 3 kiện "Chưa xếp" (405). Trước đó người dùng từng nói xe 1 đủ 110 kiện: giờ thiếu 2, đã báo người dùng.
 - Người dùng đang gửi danh sách để đối chiếu từng xe: xe 3 (110) và xe 4 (57) đã khớp đủ; xe 2 đang gửi dần, xe 1 chưa gửi.
 - Nháp chưa được cho đẩy: tab "Sơ đồ kho" (cần đăng lại functions và ghi bản vẽ, file tồn vào D1), "trang từng xe trong file tổng Dong_thung". Chờ người dùng: đổi ngày hẹn lô SG261215019 trên lịch Hàng đến.
+
+## 29/12/2026 — Kiện 6 vào xe 2, kiện 9 về xe 1 (sửa trực tiếp D1, người dùng cho: "kiện 6 ở xe 2 9 ở xe 1")
+- Đợt Xuất kho 24/12: rev 337 → 338, có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.6.3`, `sua2912.xe.9.2`). So cả JSON, không giá trị nào khác đổi. Giờ xuất giữ nguyên.
+- Tổng giờ là 109, 127, 110, 57 kiện, còn 84 và 405 "Chưa xếp" (405).
+- Đã đối chiếu xong danh sách người dùng gửi cho cả 4 xe. Kiện 5 đang ở xe 2, người dùng từng nói xe 1 đủ 110 kiện. Các kiện 70, 82, 192, 194, 195, 203, 232, 237 giữ như web, theo dấu tích trên giấy.
