@@ -1428,3 +1428,13 @@
 - Bảng `docs`, site `nx`, cột `hangden`: thêm 2 dòng mới id `h9436a8a3c3a7920845c8` (245 kiện, 35,2 khối) và `h45647b20f2d2c423dc26` (36 kiện, 5,32 khối), ngày đặt 29/12, dự kiến về 30/12, bên vận chuyển báo. Không sửa lô khác, tổng 1.282 lô.
 - Ngày 30/12 thành ngày nhiều hàng (44,92 khối): thuê bốc dỡ xe Bảo Hán, né kiểm tồn.
 - Đã gợi ý "gửi ảnh kèm ngày về thì thêm luôn, khỏi hỏi"; người dùng chỉ đồng ý cho 2 lô này, nên các lần sau vẫn phải hỏi trước khi thêm.
+
+## 29/12/2026 — Mục Báo cơm cho Tầng 1, Tầng 2, Nhập xuất (người dùng cho: "Đẩy mục Báo cơm")
+- Commit `595e74f`, chỉ đổi `public/app/index.html`, không đăng lại functions, không thêm bảng, chưa ghi dữ liệu nào.
+- **Quy tắc người dùng dặn:** làm cả ngày tự +1; Nguyễn Quang Thắng và Phạm Xuân Tiến +2; làm buổi sáng thì có tên kèm ô tích, tích mới tính. Mẫu là bảng "Báo cơm Nhập Xuất" nền tiêu đề vàng, cột STT / ngày / SL, dòng Tổng, thời vụ có chữ TV sau tên.
+- Tên lấy từ Lịch công (`chamcong`) của ngày đó. Hơn 5,25 giờ là cả ngày. Nửa ngày: theo posAM/posPM, không có thì 5 giờ trở lên là chiều, dưới 5 là sáng. Làm chiều không tính, ghi tên dưới bảng. Tạp vụ (loại TP) không có Lịch công nên lấy theo lịch tuần đã lưu.
+- Em làm thêm: nút "Không ăn", sửa số suất, thêm người (chỉ ngày này / mọi ngày), nhắc khi một người có lịch ở hai bộ phận cùng ngày, "Chép ảnh để gửi", xuất Excel.
+- Lưu ở bảng `cauhinh` từng trang: `baocom_<yyyymmdd>` (`e:<tên>` ăn hay không, `s:<tên>` số suất, `a:<mã>` người thêm tay) và `baocom` (danh sách ăn mọi ngày). Chưa có `baocom` thì dùng `FIX0` trong code: Nhập xuất có Nguyễn Văn Hồng (2 người), Bùi Thu Giang, Phạm Xuân Tiến.
+- `KhoExport` có thêm hai tùy chọn cho mẫu plain: `titleFill`, `bold`. File Excel khác không đổi.
+- Chưa biết thời vụ của Tầng 2 nên tên ở đó chưa có chữ TV. Người dùng chưa trả lời: Nhật Minh 29/12 có lịch cả ngày nhưng mẫu không có tên.
+- Còn chờ: Lịch công Tầng 2 tuần này; lịch tuần Tầng 1 28/12–03/01 (chưa lưu nên cô Quyết chưa tự hiện ở Báo cơm).
