@@ -1438,3 +1438,15 @@
 - `KhoExport` có thêm hai tùy chọn cho mẫu plain: `titleFill`, `bold`. File Excel khác không đổi.
 - Chưa biết thời vụ của Tầng 2 nên tên ở đó chưa có chữ TV. Người dùng chưa trả lời: Nhật Minh 29/12 có lịch cả ngày nhưng mẫu không có tên.
 - Còn chờ: Lịch công Tầng 2 tuần này; lịch tuần Tầng 1 28/12–03/01 (chưa lưu nên cô Quyết chưa tự hiện ở Báo cơm).
+
+## 29/12/2026 (10:05) — Đẩy phần nhập ảnh Hàng đến (người dùng cho: "Điền mã và đẩy lên web")
+- Commit `fdffd3c` (gộp với mục Báo cơm). Đăng lại functions: bản đang chạy `f135da9b-16b0-481a-afef-a29d97d1d068`, bản trước để quay lại `2923d13f-7f3c-4b58-829b-67c340a51c77`.
+- Hàng đến › Nhập lịch nhận ảnh (dán, kéo thả, chọn file, chụp). Máy người dùng tự đọc chữ bằng tesseract.js tải từ cdn.jsdelivr.net (khoảng 8 MB lần đầu), ảnh không gửi lên máy chủ. File mới `public/doc-anh.js`.
+- Sửa hai lỗi có sẵn: (1) hai lô đi chung xe có chung mã xe bị coi là một lô và ghi đè nhau; (2) khách báo gộp một tin cho nhiều phiếu thì một phiếu bị đổi thành tổng số kiện.
+- Chưa thử: ảnh chụp thật bằng điện thoại, tải bộ đọc chữ trên mạng kho.
+- **Dữ liệu sửa trực tiếp trên web (người dùng cho):**
+  - `hangden`: điền mã nhập kho cho id `h9436a8a3c3a7920845c8`, `h45647b20f2d2c423dc26`.
+  - `loi` ngày 29/12, "đi muộn", theo ảnh báo cáo ngày người dùng gửi kèm câu "add lịch đi muộn": hn1 Hoàng Minh Phương 9 phút; hn2 Ngô Văn Thắng 6 phút, Trần Duy Nhật 2 phút; nx Bùi Thị Oanh 5 phút. Hai người ghi ở hn2 không có trong Lịch công hôm đó, chọn hn2 vì tên chỉ xuất hiện ở Tầng 2.
+- Chưa ghi: Nguyễn Thị Xuân 29/12 thiếu lượt chấm vào (báo cáo có, người dùng chỉ bảo thêm đi muộn).
+- **Yêu cầu mới của người dùng:** "sau này nhập thông tin sẽ có 2 ô: của khách và của dvvc, dùng để khớp lại thôi". Vẽ hình trước, chờ đồng ý mới làm.
+- Còn chờ người dùng: một tin báo hàng 50 kiện / 5 khối về 30/12, có thể trùng với lô 58 kiện / 5,19 khối cùng khách đã có (id `ha80dcc823d4824aa47b4`). Chưa thêm.
