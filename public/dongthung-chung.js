@@ -10,7 +10,7 @@ var MISS = "gõ nhầm", BACK = "lấy lại";   // ghi chú của op settle cho
 /* Cộng dồn nhật ký → trạng thái từng dòng kệ, từng thùng và từng SKU.
    Hàng cũ (dòng "put" không có tên người) coi như đã xong từ trước: need = số còn lẻ phải nhặt, got = số đã nhặt trong đợt này. */
 function fold(lines, evs) {
-  var S = { lines: new Map(), boxes: new Map(), issues: new Map(), extras: new Map(), skus: new Map(), merged: new Map(), log: [], crew: new Map() }, nth = 0;
+  var S = { lines: new Map(), boxes: new Map(), issues: new Map(), extras: new Map(), skus: new Map(), merged: new Map(), log: [], fixes: [], crew: new Map() }, nth = 0;
   lines.forEach(function (l) { S.lines.set(l.id, { id: l.id, loc: l.loc, sku: l.sku, qty: l.qty, zone: l.zone, old: 0, got: 0, extra: 0, short: null, by: new Set() });
     if (!S.skus.has(l.sku)) S.skus.set(l.sku, { sku: l.sku, ids: [], need: 0, got: 0, extra: 0, old: 0, oldBoxes: [], lack: null, by: new Set() }); S.skus.get(l.sku).ids.push(l.id); });
   var skuOf = function (l) { return S.skus.get(l.sku); }, dim = function (e) { try { return JSON.parse(e.note).d || null; } catch (_) { return null; } };
@@ -20,7 +20,7 @@ function fold(lines, evs) {
     else if (e.type === "cancel") { if (b && b.was) S.merged.set(e.box, b.was); S.boxes.delete(e.box); }
     else if (e.type === "put") { if (!b) return; b.items.set(e.uid, { uid: e.uid, line: e.line, qty: e.qty, at: e.at, user: e.user, nk: e.note === "nk" }); b.total += e.qty; if (!l) return;
       if (e.user) { l.got += e.qty; l.by.add(e.user); skuOf(l).by.add(e.user); } else l.old += e.qty; }   // người để trống = hàng từ file cũ, dù đã gộp sang thùng mới
-    else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; var was = b.items.get(e.ref); b.items.delete(e.ref); b.total += e.qty; if (l) { if (was.user) l.got += e.qty; else l.old += e.qty; } if (b.reopened && e.note !== "gop") S.log.push(e); }
+    else if (e.type === "void") { if (!b || !b.items.has(e.ref)) return; var was = b.items.get(e.ref); b.items.delete(e.ref); b.total += e.qty; if (l) { if (was.user) l.got += e.qty; else l.old += e.qty; } if (b.reopened && e.note !== "gop" && e.note !== "sua") S.log.push(e); }
     else if (e.type === "merge") { S.merged.forEach(function (x) { if (x.to === e.box) x.to = +e.ref; }); S.merged.set(e.box, { to: +e.ref }); S.boxes.delete(e.box); S.log.push(e); }
     else if (e.type === "close") { if (b) { if (!b.c0) { b.c0 = e.seq; b.at0 = e.at; } b.status = "done"; b.closed = e.at; b.closedBy = e.user; b.dim = dim(e) || b.dim; } }
     else if (e.type === "dim") { if (b) b.dim = dim(e); }
@@ -28,6 +28,7 @@ function fold(lines, evs) {
     else if (e.type === "unload") { if (b) b.load = null; }
     else if (e.type === "xong") S.crew.set(e.user + "|" + e.ref, false);   // người này đã bấm “Xong xe”
     else if (e.type === "reopen") { if (b) { b.load = null; b.status = "open"; b.closed = null; b.printed = false; b.reopened++; } S.log.push(e); }
+    else if (e.type === "fix") { var f = {}; try { f = JSON.parse(e.note); } catch (_) {} f.to = +e.ref; f.no = e.box; f.at = e.at; f.user = e.user; S.fixes.push(f); S.log.push(e); if (b) b.fixed = true; }   // quản lý sửa hoặc chuyển xe sau khi xe đã đi
     else if (e.type === "print") { if (b) { b.printed = true; b.asked = false; b.printedAt = e.at; } }
     else if (e.type === "reprint") { if (b) { b.printed = false; b.asked = true; } }
     else if (e.type === "short") { if (l) l.short = { user: e.user, at: e.at }; }
