@@ -1542,3 +1542,9 @@
 - Chỉ sửa dữ liệu D1, làm như nút "Bỏ khỏi xe": rev 335 → 336, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.<số>.ra`). So cả JSON, không giá trị nào khác đổi.
 - Tổng giờ là 110, 125, 110, 57 kiện, 3 kiện "Chưa xếp" (405). Giờ xuất và hộp bìa giữ nguyên. Là tạm thời, chờ người dùng báo xếp vào đâu.
 - Nháp "trang từng xe trong file tổng Dong_thung" (chỉ `public/dongthung.js`) đã gửi hình, chưa được cho đẩy.
+
+## 29/12/2026 — Chuyển kiện 5 và 9 sang xe 2 (sửa trực tiếp D1, người dùng cho: "Chuyển 5 và 9 sang xe 2")
+- Đợt Xuất kho 24/12: 2 kiện từ xe 1 sang xe 2, rev 336 → 337, có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.5.3`, `sua2912.xe.9`). So cả JSON, không giá trị nào khác đổi. Giờ xuất giữ nguyên.
+- Tổng giờ là 108, 127, 110, 57 kiện, 3 kiện "Chưa xếp" (405). Trước đó người dùng từng nói xe 1 đủ 110 kiện: giờ thiếu 2, đã báo người dùng.
+- Người dùng đang gửi danh sách để đối chiếu từng xe: xe 3 (110) và xe 4 (57) đã khớp đủ; xe 2 đang gửi dần, xe 1 chưa gửi.
+- Nháp chưa được cho đẩy: tab "Sơ đồ kho" (cần đăng lại functions và ghi bản vẽ, file tồn vào D1), "trang từng xe trong file tổng Dong_thung". Chờ người dùng: đổi ngày hẹn lô SG261215019 trên lịch Hàng đến.
