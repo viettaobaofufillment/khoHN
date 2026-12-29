@@ -1454,3 +1454,10 @@
 ## 29/12/2026 — Thêm 1 lô về 30/12 (người dùng cho)
 - Chỉ sửa dữ liệu: bảng `docs`, site `nx`, cột `hangden`, thêm id `h2aa8555c556a351978c9` (50 kiện, 5 khối, khách báo). Người dùng xác nhận đây là lô mới, không phải lô 58 kiện `ha80dcc823d4824aa47b4`; lô đó giữ nguyên. Tổng 1.283 lô; 30/12 có 4 lô, 363 kiện, 49,92 khối.
 - Hai ô nhập (khách / ĐVVC): đã gửi hình `Hinh_hai_o_nhap_lich.png`, chờ người dùng đồng ý mới làm nháp.
+
+## 29/12/2026 — Báo cơm bản gọn, và nhân viên mới Nguyễn Thị Huệ (người dùng cho: "Đẩy bản gọn", "đẩy"; "Thêm 29/12 đến 03/01")
+- Commit `3282cfd`, chỉ đổi `public/app/index.html`, không đăng lại functions. Cả mục nằm trong một khung, phần thêm người nằm trong bảng.
+- **Người dùng dặn:** gom gọn giao diện, đừng để chữ một nơi ô một nẻo; không ăn thì bấm ✕, tên ra khỏi danh sách.
+- ✕ chỉ tính cho ngày đang xem. Dòng "Không ăn: …" dưới bảng: bấm tên để thêm lại; người ăn mọi ngày có thêm "xóa hẳn".
+- **Dữ liệu nx (ghi trực tiếp):** thêm Nguyễn Thị Huệ, bộ phận Hàng hoàn, ca HC, vào danh sách nhân viên (`cauhinh/lichtuan`), lịch tuần `w20261228` (28/12 nghỉ, chưa xếp vị trí) và Lịch công 29/12–03/01, mỗi ngày 8 giờ. Người khác không đổi.
+- Chưa biết: Huệ ngồi bàn nào, ngày nghỉ, thời vụ hay chính thức. Chưa thêm Huệ vào danh sách PDA và chưa tạo thẻ (`pack_user`, `pack_card`), phải hỏi trước.
