@@ -1466,3 +1466,13 @@
 - `pack_user`: thêm một dòng `ud1a1f4197f`, vai trò nhân viên. `pack_card`: thêm một thẻ, đã đối chiếu bản băm khớp. Người khác không đổi.
 - PIN là số ngẫu nhiên không ai biết; cần dùng PIN thì quản lý bấm đặt lại. Thẻ: quản lý mở ở Đóng thùng, mục "Nhân viên và thẻ QR", bấm xem thẻ rồi in. Chưa thử quét trên PDA thật.
 - Còn chờ: Huệ ngồi bàn nào, ngày nghỉ, thời vụ hay chính thức.
+
+## 29/12/2026 (10:34) — Đẩy hai ô nhập lịch ở Hàng đến (người dùng cho: "Đẩy hai ô nhập lịch")
+- Commit `52e1fc1`. Đăng lại functions: bản đang chạy `e779b616-9d12-44e1-af82-6dc30f53a7d7`, bản trước để quay lại `f135da9b-16b0-481a-afef-a29d97d1d068`.
+- Hàng đến › Nhập lịch có hai ô "Khách báo" và "Bên vận chuyển báo", mỗi ô nhận tin nhắn, dòng Excel, ảnh. Ô nào thì ghi bên đó báo (`ng` = kh / vc), khớp xong là `ng` = `ca`.
+- Khớp hai bên với nhau và với lô chưa về trên lịch: có mã chung, hoặc cùng khách mà số gần nhau. Số lệch hoặc không có mã chung thì người dùng chọn "Cùng một lô" / "Hai lô khác nhau" và chọn số đúng; số của bên kia ghi chú dưới lô.
+- Lô đã khớp hai bên: dán lại sheet hoặc tin cũ chỉ đổi ngày, không đè số đã chọn.
+- Lô mới có một bên có nhãn "Chờ khách báo" / "Chờ bên vận chuyển báo" ở danh sách ngày và cả tháng. Lô lấy từ sheet KDocs không có nhãn. Phiếu việc và Excel cố ý không thêm nhãn.
+- `POST hang/nhap` nhận thêm `id` (ghi thẳng vào lô có sẵn) và `khac` (các lô người dùng bảo là lô khác). Logic ở `HD.khop`, `so2`, `gop2` trong `public/hangden-chung.js`; sửa file này là phải đăng lại functions.
+- Không sửa dữ liệu nào trên web. Chưa thử: ảnh chụp thật bằng điện thoại ở kho; màn quản lý trên web thật (không có mã PIN).
+- Còn chờ người dùng: bàn phím PDA 12 số nhỏ và 4 câu chữ dễ nhầm trên PDA (đã gửi hình, chưa trả lời).
