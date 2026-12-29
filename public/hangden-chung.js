@@ -179,7 +179,7 @@ function ghep(old, neu, id){
   neu = neu.filter(l => {
     const cs = maOf(l.lo), con = cs.length < 2 || l.k == null ? [] : old.filter(o => free(o) && o.ng && o.k != null && maOf(o.lo).some(c => cs.includes(c)) && Math.abs(lech(o.b || l.b || o.e, l.b || o.b || o.e)) <= 45);
     if (con.length > 1){ const t = con.reduce((a, o) => a + o.k, 0), co = con.flatMap(o => maOf(o.lo)), thieu = cs.filter(c => !co.includes(c)), nh = l.r.reduce((a, x) => a + (x.k || 0), 0), w = [t !== l.k && `khách báo gộp ${l.k} kiện, các phiếu cộng ${t}`, thieu.length && `chưa có phiếu của mã ${thieu.join(", ")}`, l.r.length && nh !== t && `cả nhóm nhận ${nh}/${t} kiện`].filter(Boolean);
-      for (const o of con) luu(o, { ...o, kh:o.kh || l.kh, e:l.e || o.e, h:l.h || o.h, t:l.t || o.t, x:l.x || o.x, ma:!l.ma || o.ma.includes(l.ma) ? o.ma : [o.ma, l.ma].filter(Boolean).join("\n"), r:!l.r.length ? o.r : l.r.map(x => ({ d:x.d, k:nh === t && l.r.length === 1 ? o.k : null })), bs:[...new Set([...(o.bs || []), ...l.bs])].sort(), w:[...o.w.filter(x => !/^(không ghi ngày về|khách báo gộp|chưa có phiếu|cả nhóm nhận)/.test(x)), ...w] }); return false; }
+      for (const o of con) luu(o, { ...o, kh:o.kh || l.kh, e:l.e || o.e, h:l.h || o.h, t:l.t || o.t, x:l.x || o.x, ng:l.ng !== "vc" && o.ng === "vc" ? "ca" : o.ng, ma:!l.ma || o.ma.includes(l.ma) ? o.ma : [o.ma, l.ma].filter(Boolean).join("\n"), r:!l.r.length ? o.r : l.r.map(x => ({ d:x.d, k:nh === t && l.r.length === 1 ? o.k : null })), bs:[...new Set([...(o.bs || []), ...l.bs])].sort(), w:[...o.w.filter(x => !/^(không ghi ngày về|khách báo gộp|chưa có phiếu|cả nhóm nhận)/.test(x)), ...w] }); return false; }
     /* Ngược lại: lịch đã có lô gộp, giờ thêm từng phiếu con: chỉ bù ô trống, không đổi số của lô gộp */
     const me = l.ng && cs.length && l.k != null && old.find(o => !o.r.length && o.k > l.k && maOf(o.lo).length > cs.length && cs.every(c => maOf(o.lo).includes(c)));
     if (me){ if (free(me)) luu(me, { ...me, x:me.x || l.x, e:me.e || l.e, h:me.h || l.h, w:me.w }); else out.y++; return false; }
@@ -194,12 +194,51 @@ function ghep(old, neu, id){
     if (!o){ if (a && !l.r.length && old.some(x => x.r.length && (x.k === l.k && key.get(x.id) === a || l.ng && chungMa(x, l)))){ out.y++; continue; }   // đã nhận rồi, bảng còn sót dòng báo cũ
       out.moi++; out.ghi.push({ ...l, id:id() }); continue; }
     if (o.b && l.b && o.b > l.b && !l.r.length){ out.y++; continue; }   // dán lại đoạn cũ: giữ lần báo mới hơn
+    if (o.ng === "ca" && l.ng !== "ca"){ const n = { ...o, b:l.b || o.b, ...(l.e || l.h ? { e:l.e, h:l.h, t:l.t || o.t } : {}), x:o.x || l.x, lo:noi(o.lo, l.lo), ma:noi(o.ma, l.ma), r:l.r.length ? l.r : o.r, bs:[...new Set([...(o.bs || []), ...l.bs])].sort(), w:[...o.w.filter(x => !/báo lại/.test(x)), l.k != null && o.k != null && l.k !== o.k && !o.w.some(x => x.startsWith(`${AI[l.ng === "vc" ? "vc" : "kh"]} báo ${l.k} kiện`)) && `${AI[l.ng === "vc" ? "vc" : "kh"]} báo lại ${l.k} kiện`].filter(Boolean) }; if (sig(n) === sig(o)) out.y++; else { out.doi++; out.ghi.push(n); } continue; }   // đã khớp hai bên: báo lại chỉ đổi ngày, không đổi số đã chọn
+    if (o.ng && l.ng !== o.ng && (l.ng || o.ng === "vc")) l.ng = "ca";
     if (l.ng || o.ng) for (const k of CT) if (l[k] == null || l[k] === "" || (k === "r" && !l.r.length)) l[k] = o[k] ?? l[k];   // nhập tay và sheet bù cho nhau, ô trống không xóa ô đã có
     const bs = [...new Set([...(o.bs || []), ...l.bs])].sort(), w = l.w.filter(x => !/^đã báo/.test(x)); if (bs.length > 1 && !l.r.length) w.push(`đã báo ${bs.length} lần, chưa về`);
     const n = { ...l, bs, w, id:o.id }; if (sig(n) === sig(o)) out.y++; else { out.doi++; out.ghi.push(n); } }
   return out;
 }
 const CT = ["b","e","h","t","x","kh","k","v","lo","ma","r","bs","w","ng"];
+
+/* ---------- Khớp hai bên: khách báo và bên vận chuyển báo ---------- */
+const AI = { kh:"khách", vc:"bên vận chuyển" };
+/* Bên nào đã báo lô này: kh, vc, hay ca (cả hai). Mã nhập kho chỉ khách mới có nên lô cũ ghi "vc" mà có mã nhập kho thì khách đã báo */
+const phia = l => l.ng === "ca" ? "ca" : l.ng === "vc" ? (!l.ma ? "vc" : l.lo ? "ca" : "kh") : "kh";
+const noi = (a, b) => { const co = new Set(maOf(a)), ds = String(a || "").split("\n").filter(Boolean); for (const d of String(b || "").split("\n")){ const m = maOf(d); if (d.trim() && !ds.includes(d) && !(m.length && m.every(x => co.has(x)))) ds.push(d); } return ds.join("\n"); };
+const gan3 = (a, b) => a != null && b != null && Math.abs(a - b) <= Math.max(0.02, 0.03 * Math.max(a, b)) + 1e-9, ngayVe = l => l.h || l.e;
+/* true cùng khách, false khác khách, null là có bên không ghi */
+const cungKh = (a, b) => { if (!a.kh || !b.kh) return null; if (flat(a.kh) === flat(b.kh)) return true; const chu = s => (/([A-Z]+)-?\d{4,6}/.exec(s.toUpperCase()) || [])[1], x = idKh(a.kh), y = idKh(b.kh), p = chu(a.kh), q = chu(b.kh); return x.some(i => y.includes(i)) && (!p || !q || p === q); };
+/* neu: lô vừa nhập (ng là kh hoặc vc); old: lô trên lịch. → nhóm { kh:[], vc:[], ma: có mã chung, tt, lap: lô trên lịch mà bên đó đã báo rồi, trung: dán lặp }.
+   tt: "khop" số giống nhau, "lech" cần người chọn, "le" mới có một bên */
+function khop(neu, old){
+  const cho = old.filter(o => !o.r.length && !(o.m || []).length && !o.bo), out = [], xong = new Set(), con = (ng, moi) => [...neu, ...(moi ? [] : cho)].filter(l => !xong.has(l) && (l.id ? phia(l) : l.ng) === ng), gan45 = (a, b, n) => !a.b || !b.b || Math.abs(lech(a.b, b.b)) <= n;
+  for (const [i, l] of neu.entries()){ if (!khoa(l)) continue; const o = neu.slice(0, i).find(o => o.ng === l.ng && o.k === l.k && khoa(o) === khoa(l) && !xong.has(o)); if (o){ xong.add(l); out.push({ kh:l.ng === "kh" ? [l] : [], vc:l.ng === "vc" ? [l] : [], ma:false, tt:"le", trung:true }); } }
+  for (const l of neu) if (!xong.has(l)){ const o = old.find(o => (phia(o) === "ca" || phia(o) === l.ng) && gan45(l, o, 45) && chungMa(l, o)); if (o){ xong.add(l); out.push({ kh:l.ng === "kh" ? [l] : [], vc:l.ng === "vc" ? [l] : [], ma:false, tt:"le", lap:o }); } }
+  const them = (k, v, ma) => { const g = { kh:[k], vc:v, ma }; g.tt = so2(g).some(x => x.lech) || !ma && !gan3(k.v, sumV(v)) ? "lech" : "khop"; for (const x of [k, ...v]) xong.add(x); out.push(g); };
+  for (const k of con("kh")){ const v = con("vc", !!k.id).filter(v => chungMa(k, v) && gan45(k, v, 45)); if (v.length) them(k, v, true); }
+  /* Không có mã chung: cùng khách, lấy cặp có số gần nhau nhất trước */
+  const cap = []; for (const k of con("kh")) for (const v of con("vc", !!k.id)){ const c = cungKh(k, v), cu = k.id || v.id; if (c === false || (c == null && cu) || !gan45(k, v, 21)) continue; const d = k.k == null || v.k == null ? null : Math.abs(k.k - v.k) / Math.max(k.k, v.k, 1); if (cu && (d == null || d > .3) || c == null && !(d === 0 && gan3(k.v, v.v))) continue; cap.push({ k, v, s:(d ?? 1) * 100 + (k.v == null || v.v == null ? 1 : Math.abs(k.v - v.v) / Math.max(k.v, v.v, .001)) + (cu ? .001 : 0) }); }
+  for (const { k, v } of cap.sort((a, b) => a.s - b.s)) if (!xong.has(k) && !xong.has(v)) them(k, [v], false);
+  for (const l of neu) if (!xong.has(l)) out.push({ kh:l.ng === "kh" ? [l] : [], vc:l.ng === "vc" ? [l] : [], ma:false, tt:"le" });
+  const vt = new Map(neu.map((l, i) => [l, i])), dau = g => Math.min(...[...g.kh, ...g.vc].map(l => vt.get(l) ?? 1e9)); return out.sort((a, b) => dau(a) - dau(b));
+}
+const cong1 = (a, k) => a.some(x => x[k] == null) ? null : r3(a.reduce((s, x) => s + x[k], 0)), sumV = a => cong1(a, "v");
+/* So từng mục của một nhóm. chon: mục này có hai số khác nhau để người dùng chọn */
+function so2(g){
+  const K = g.kh[0], V = g.vc, n = V.length > 1 && !K.id, d = [...new Set(V.map(ngayVe).filter(Boolean))], ma = [...new Set(V.flatMap(v => maOf(v.lo)))], mk = maOf(K.lo), thieu = mk.length && g.ma ? mk.filter(x => !ma.includes(x)) : [], kk = cong1(V, "k"), vv = sumV(V), a = ngayVe(K), kh = V.find(v => v.kh)?.kh || "";
+  return [{ m:"kh", a:K.kh, b:kh, lech:cungKh(K, { kh }) === false, chon:true }, { m:"k", a:K.k, b:kk, lech:K.k != null && kk != null && K.k !== kk, chon:!n }, { m:"v", a:K.v, b:vv, lech:K.v != null && vv != null && !gan3(K.v, vv), chon:!n }, { m:"e", a, b:d[0] || null, lech:!!a && d.some(x => x !== a), chon:true }, { m:"lo", a:K.lo, b:V.map(v => v.lo).filter(Boolean).join("\n"), lech:thieu.length > 0, thieu }, { m:"ma", a:K.ma, b:V.map(v => v.ma).filter(Boolean).join("\n"), lech:false }];
+}
+/* Gộp một nhóm thành các lô để lưu. chon: { kh, k, v, e } = "kh" hay "vc" cho mục lệch. Khách báo gộp nhiều phiếu thì mỗi phiếu một lô, giữ số của phiếu */
+function gop2(g, chon = {}){
+  const K = g.kh[0], V = g.vc, S = Object.fromEntries(so2(g).map(x => [x.m, x])), lay = (m, a, b) => S[m].lech ? (chon[m] === "kh" ? a : b) : b ?? a, ten = v => S.kh.lech ? (chon.kh === "vc" ? v.kh || K.kh : K.kh) : [K.kh, v.kh].sort((a, b) => (b || "").length - (a || "").length)[0] || "", dN = v => { const s = S.e.lech && chon.e === "vc" && ngayVe(v) ? v : ngayVe(K) ? K : v; return { e:s.e, h:s.h, t:s.t || v.t || K.t }; }, bs = v => [...new Set([...(v.bs || []), ...(K.bs || [])])].sort();
+  if (V.length > 1 && !K.id){ const w = [S.k.lech && `khách báo gộp ${K.k} kiện, các phiếu cộng ${S.k.b}`, S.lo.thieu.length && `chưa có phiếu của mã ${S.lo.thieu.join(", ")}`.slice(0, 80)].filter(Boolean); return V.map(v => ({ ...v, b:v.id ? v.b : K.b, kh:ten(v), ...dN(v), x:v.x || K.x, ma:noi(v.ma, K.ma), bs:bs(v), w, ng:"ca" })); }
+  const v = V.length > 1 ? { ...V[0], k:S.k.b, v:S.v.b, lo:S.lo.b } : V[0], k = lay("k", K.k, v.k), kh = lay("v", K.v, v.v), cu = K.id ? K : v, w = ["kh", "vc"].map(p => { const o = p === "kh" ? "a" : "b", t = [S.k.lech && k !== S.k[o] && `${S.k[o]} kiện`, S.v.lech && kh !== S.v[o] && `${S.v[o]} khối`.replace(".", ",")].filter(Boolean); return t.length ? `${AI[p]} báo ${t.join(", ")}` : ""; }).filter(Boolean);
+  const { ng, ...ra } = { ...(K.id ? v : K), ...cu }; if (S.lo.thieu.length) w.push(`chưa có phiếu của mã ${S.lo.thieu.join(", ")}`.slice(0, 80));
+  return [{ ...ra, b:cu.id ? cu.b : K.b, kh:ten(v), ...dN(v), x:v.x || K.x, k, v:kh, lo:noi(v.lo, K.lo), ma:noi(K.ma, v.ma), bs:bs(v), w, ng:"ca" }];
+}
 
 /* ---------- Cộng theo ngày ---------- */
 const ve = l => l.r.length ? l.r : l.m || [];
@@ -221,5 +260,5 @@ const sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0), doi = d => d.slice
 /* Vì sao ngày này né kiểm tồn kho */
 const ne = (d, T) => doi(d) ? "sale đơn đôi" : doi(cong(d, -1)) ? "sau sale" : T && T.nhieu ? "nhiều hàng" : cn(d) ? "Chủ nhật" : null;
 
-globalThis.HD = { tach, doc, gop, ghep, tin, phieu, quen, moi, khoa, cungMa, xep, ne, hen, ve, cong, lech, flat, r3, NHIEU, THUE };
+globalThis.HD = { tach, doc, gop, ghep, tin, phieu, quen, moi, khoa, cungMa, khop, so2, gop2, phia, xep, ne, hen, ve, cong, lech, flat, r3, NHIEU, THUE };
 })();
