@@ -1485,3 +1485,12 @@
 - hn1 `chamcong` ngày 29, 30, 31/12 và 03/01: 8 giờ → 0 giờ, giữ dòng. 28/12, 01/01, 02/01 vốn không có công. Người khác không đổi, không ghi vào Lỗi.
 - Người dùng dặn: khi nào cô Xuân đi làm lại thì người phụ trách tự cập nhật. Phiên khác đừng tự điền lại 8 giờ.
 - Báo cơm Tầng 1 tự bỏ tên. Lịch tuần Tầng 1 28/12–03/01 vẫn chưa lưu; lập từ Lịch công thì cô Xuân tự được ghi nghỉ.
+
+## 29/12/2026 (14:26) — Quản lý sửa, chuyển xe kiện đã xuất kho (người dùng cho: "Làm nháp như hình", "xong thì đẩy hết")
+- Commit `4c13670`. Đăng lại functions: bản đang chạy `8a3186ba-a787-40e6-b933-576e96f9bf69`, bản trước để quay lại `e779b616-9d12-44e1-af82-6dc30f53a7d7`.
+- Chia xe: quản lý tích được kiện đã xuất, có "Chuyển xe" và "Bỏ khỏi xe"; mỗi kiện đã xuất có nút "Sửa" (số cái, thêm hoặc bớt SKU, kích thước), mục Các thùng cũng có. Bắt buộc ghi lý do. PDA vẫn khóa kiện đã xuất.
+- Chuyển sang xe đã đi thì tính là đã xuất theo xe đó. Sang xe chưa đi hoặc bỏ khỏi xe thì kiện coi như còn ở kho, lên xe phải quét lại. Dấu và giờ xuất của các xe giữ nguyên. Số bớt ra quay về "chưa nhặt"; số thêm không vượt số của phiếu.
+- Bảng "Đã sửa sau khi xuất" dưới các thẻ xe ghi lúc, ai, việc, lý do. Phiếu và file cho khách theo số mới, không có lý do.
+- Kỹ thuật: `POST pack/chuyen`, `POST pack/sua` (chỉ quản lý). Sự kiện mới `fix` trong `pack_ev` chỉ để ghi lại; số liệu vẫn theo load, unload, put, void, dim (`note` = "sua", không tính vào giờ làm của nhân viên). Không thêm bảng.
+- Không sửa dữ liệu nào trên web. Chưa thử: màn quản lý trên web thật với xe thật (không có mã PIN).
+- Còn chờ người dùng: có đẩy phần gom gọn thanh tab không (nháp, chưa đưa vào nhánh); bàn phím PDA 12 số nhỏ và 4 câu chữ dễ nhầm trên PDA; số ô cuối của kệ 8054, 1012 và file xuất 30 ngày để làm sơ đồ kho.
