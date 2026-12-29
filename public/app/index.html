@@ -534,7 +534,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .hdtx{width:100%;min-height:120px;height:120px;border:1px dashed var(--faint);border-radius:12px;background:var(--card-2);color:var(--ink);padding:10px 12px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 @media (max-width:760px){.hdlo2 tr{display:grid;grid-template-columns:minmax(0,1fr) 48px 56px;align-items:center}.hdlo2 td{border-bottom:0;border-top:0}.hdlo2 tbody tr{border-bottom:1px solid var(--line)}.hdlo2 tbody tr:last-child{border-bottom:0}.hdlo2 th:last-child{display:none}.hdlo2 td:last-child{grid-column:1/-1;padding-top:0}.hdqh tr{display:grid;grid-template-columns:44px minmax(0,1fr) 48px 56px;align-items:center}.hdqh td{border-bottom:0}.hdqh tbody tr{border-bottom:1px solid var(--line)}.hdqh th:last-child{display:none}.hdqh td:last-child{grid-column:1/-1;padding-top:0}.hdb{flex-wrap:wrap}.hd2,.hdg{grid-template-columns:minmax(0,1fr)}.hdss thead tr,.hdss tbody tr{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr)}.hdss th:first-child{width:auto}.hdss th:last-child{display:none}.hdss .kq{grid-column:2/-1;padding-top:0;border-top:0}.hdss .kq:not(:empty)::before{content:"→ ";color:var(--muted)}.hdss td:not(.kq){border-bottom:0}.hdss td:first-child{grid-row:1/3}.hdk .btn.sm{min-height:36px}.hdss tr:has(.hdch) td.kq{padding-top:0!important}.hdc{gap:4px}.hdc>span{text-align:center;padding:0;font-size:12px}.hdc>span b{display:none}.hdc>span i{display:inline;font-style:normal}.hdd{min-height:52px;padding:5px 2px;align-items:center;border-radius:9px;gap:0}.hdd .n{justify-content:center;font-size:14px}.hdd .n small,.hdd .l,.hdd .w,.hdd .hdt,.hdd .v u{display:none}.hdd .v{font-size:12px;font-weight:600}.hdd.td .n{color:var(--today)}.hdd.qh .n{color:var(--hd-q)}.m0{display:none!important}.m1{display:block}.hdl,.hdl .btn{white-space:normal}#hdL table{min-width:0}.hdi,.hdcs .hdi,.hdcs.ng .hdi{grid-template-columns:repeat(2,minmax(0,1fr))}.hdcs{grid-template-columns:minmax(0,1fr)}.hdcs:not(.ng)>.hdab img{max-height:170px}#hdL td,#hdL th{padding:8px 5px;font-size:13px}.hdl .btn.sm{padding:6px 9px}.hdx{padding:10px}.hdx td,.hdx th{padding:7px 4px;font-size:13px}}
 /* Khung xem Excel trước khi tải */
-.xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word;word-break:keep-all}.xemw th{background:#d9e1f2;color:#1f2d3d;white-space:pre-line}.xemw .t td{font-weight:700;font-size:15px;text-align:center}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .g td{background:var(--hover)}
+.xemx{position:fixed;inset:0;z-index:70;background:rgba(10,14,20,.55);display:flex;padding:14px}.xemx>.card{margin:auto;width:1100px;max-width:100%;max-height:100%}.xemw{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px}.xemw table{min-width:0;width:auto;font-size:13px}.xemw td,.xemw th{border:1px solid var(--line);padding:4px 10px;max-width:420px;overflow-wrap:break-word;word-break:keep-all}.xemw th{background:#ffe699;color:#1f2d3d;white-space:pre-line}.xemw .t td{font-weight:700;font-size:15px;text-align:center;background:#ffc000;color:#3d2600}.xemw .s td{font-weight:700;background:var(--qb)}.xemw .g td{background:var(--hover)}
 .xemw .r{text-align:right}
 .xemp{display:flex;flex-wrap:wrap}.xemp>div{flex:1 1 300px;min-width:0;padding:14px}.xemp>div+div{border-left:2px dashed var(--line)}.xemp table{width:100%;table-layout:fixed}.xemp td{text-align:center;white-space:pre-line}
 @media (max-width:640px){.xemx{padding:6px}.xemx>.card{padding:12px}}
@@ -1144,7 +1144,7 @@ window.KhoExport = (() => {
     s.src = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";   // bản SheetJS có hỗ trợ định dạng ô
     s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error("thiếu thư viện Excel"));
     s.onerror = () => { xp = null; rej(new Error("không tải được thư viện Excel")); }; document.head.appendChild(s); });
-  /* Định dạng bảng: layout = {title:[dòng tiêu đề], sub:[dòng ghi chú], head:[dòng tiêu đề cột], total:[dòng tổng], wrap:[cột xuống dòng]} */
+  /* Định dạng bảng: layout = {title:[dòng tiêu đề], sub:[dòng ghi chú], head:[dòng tiêu đề cột], total:[dòng tổng], wrap:[cột xuống dòng], filter: nút lọc và ghim dòng tiêu đề cột} */
   function styleSheet(X, ws, sh){
     const Lt = sh.layout; if (!Lt) return;
     const width = Lt.width || Math.max(...sh.rows.map(r=>r.length)), last = sh.rows.length - 1;
@@ -1197,10 +1197,11 @@ window.KhoExport = (() => {
   }
   /* print: in ra vừa khổ A4 dọc, dòng tiêu đề cột lặp lại ở mỗi tờ, chân trang ghi số tờ. Thư viện chưa ghi được phần này nên thêm thẳng vào file */
   function fitA4(X, wb, sheets){
-    wb.Workbook = { Names: sheets.flatMap((s, i) => s.print && s.layout.head ? [{ Name:"_xlnm.Print_Titles", Sheet:i, Ref:`'${wb.SheetNames[i].replace(/'/g, "''")}'!$${s.layout.head[0] + 1}:$${s.layout.head[0] + 1}` }] : []) };
+    wb.Workbook = { Names: sheets.flatMap((s, i) => s.print && s.layout?.head ? [{ Name:"_xlnm.Print_Titles", Sheet:i, Ref:`'${wb.SheetNames[i].replace(/'/g, "''")}'!$${s.layout.head[0] + 1}:$${s.layout.head[0] + 1}` }] : []) };
     const z = X.CFB.read(new Uint8Array(X.write(wb, { bookType:"xlsx", type:"array" })), { type:"array" });
-    sheets.forEach((s, i) => { if (!s.print) return; const f = X.CFB.find(z, `/xl/worksheets/sheet${i + 1}.xml`); let t = new TextDecoder().decode(f.content);
-      t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => (s.wide ? '<printOptions horizontalCentered="1"/>' : '') + m + `<pageSetup paperSize="9" orientation="${s.wide ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="${s.wide ? 1 : 0}"/>` + (s.foot === "" ? '' : '<headerFooter><oddFooter>&amp;C&amp;A · ' + (s.foot || 'tờ &amp;P/&amp;N') + '</oddFooter></headerFooter>'));
+    sheets.forEach((s, i) => { if (!s.print && !s.layout?.filter) return; const f = X.CFB.find(z, `/xl/worksheets/sheet${i + 1}.xml`); let t = new TextDecoder().decode(f.content);
+      if (s.layout?.filter){ const h = s.layout.head[0] + 1; t = t.replace(/(<sheetView [^>]*?)\/>/, `$1><pane ySplit="${h}" topLeftCell="A${h + 1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView>`); }   // ghim dòng tiêu đề cột
+      if (s.print) t = t.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>.*?<\/sheetPr>/, "").replace(/<worksheet[^>]*>/, m => m + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>').replace(/<pageMargins[^>]*\/>/, m => (s.wide ? '<printOptions horizontalCentered="1"/>' : '') + m + `<pageSetup paperSize="9" orientation="${s.wide ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="${s.wide ? 1 : 0}"/>` + (s.foot === "" ? '' : '<headerFooter><oddFooter>&amp;C&amp;A · ' + (s.foot || 'tờ &amp;P/&amp;N') + '</oddFooter></headerFooter>'));
       f.content = new TextEncoder().encode(t); f.size = f.content.length; });
     return new Uint8Array(X.CFB.write(z, { fileType:"zip", type:"array", compression:true }));
   }
@@ -1213,9 +1214,10 @@ window.KhoExport = (() => {
       st("Đang tạo file Excel…"); const X = await loadX(); const wb = X.utils.book_new();
       for (const sh of sheets){ const ws = X.utils.aoa_to_sheet(sh.rows);
         if (sh.cols) ws["!cols"] = sh.cols.map(w => ({ wch: w })); if (sh.merges) ws["!merges"] = sh.merges.slice();
-        styleSheet(X, ws, sh); if (sh.print) ws["!margins"] = { left:.4, right:.4, top:.4, bottom:.6, header:.2, footer:.25 };
+        styleSheet(X, ws, sh); if (sh.layout?.filter){ const L = sh.layout, w = Math.max(...sh.rows.map(r => r.length)), end = L.total?.length ? Math.min(...L.total) - 1 : sh.rows.length - 1; if (end > L.head[0]) ws["!autofilter"] = { ref:X.utils.encode_range({ s:{ r:L.head[0], c:0 }, e:{ r:end, c:w - 1 } }) }; }   // filter: nút lọc ở mọi cột, không lọc mất dòng cộng
+        if (sh.print) ws["!margins"] = { left:.4, right:.4, top:.4, bottom:.6, header:.2, footer:.25 };
         X.utils.book_append_sheet(wb, ws, String(sh.name).slice(0, 31)); }
-      const buf = sheets.some(s => s.print) ? fitA4(X, wb, sheets) : X.write(wb, { bookType: "xlsx", type: "array" });
+      const buf = sheets.some(s => s.print || s.layout?.filter) ? fitA4(X, wb, sheets) : X.write(wb, { bookType: "xlsx", type: "array" });
       await dl.save({ filename, data: new Blob([buf]) });
       st("Đã xuất file " + filename + ".", "ok");
     } catch(e){
