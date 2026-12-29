@@ -1423,3 +1423,8 @@
 - Không đổi code, không đăng lại functions.
 - Người dùng báo web không nhập được ảnh. Chưa làm, phải vẽ hình trước: (1) dán hoặc chọn ảnh, web đọc ra thẻ để xem lại; (2) dòng Excel của bên vận chuyển đang bị bỏ cả cột người nhận nên thiếu khách, nên lấy mã khách trong cột đó (vẫn không giữ số điện thoại, địa chỉ); (3) thêm NCC Bát Tràng vào danh sách hãng xe.
 - Người dùng đã dừng lệnh cài thử công cụ đọc ảnh (tesseract.js) trong phiên, không tự cài lại khi chưa hỏi.
+
+## 29/12/2026 09:39 — Hàng đến: thêm 2 lô Bảo Hán từ ảnh phiếu (sửa trực tiếp D1, người dùng: "Thêm 2 lô Bảo Hán")
+- Bảng `docs`, site `nx`, cột `hangden`: thêm 2 dòng mới id `h9436a8a3c3a7920845c8` (245 kiện, 35,2 khối) và `h45647b20f2d2c423dc26` (36 kiện, 5,32 khối), ngày đặt 29/12, dự kiến về 30/12, bên vận chuyển báo. Không sửa lô khác, tổng 1.282 lô.
+- Ngày 30/12 thành ngày nhiều hàng (44,92 khối): thuê bốc dỡ xe Bảo Hán, né kiểm tồn.
+- Đã gợi ý "gửi ảnh kèm ngày về thì thêm luôn, khỏi hỏi"; người dùng chỉ đồng ý cho 2 lô này, nên các lần sau vẫn phải hỏi trước khi thêm.
