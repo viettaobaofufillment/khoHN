@@ -7,7 +7,7 @@
 <style>
 /* Giao diện chung 2 tầng: bảng màu pastel, góc bo tròn (theo tầng 1); bố cục tab, lịch công, quét ảnh theo tầng 2 */
 :root{
-  --bg:#f6f3fa; --paper:#ffffff; --paper-2:#f8f5fd; --ink:#2d2942; --muted:#7b7594; --line:#e9e3f3;
+  --bg:#f6f3fa; --paper:#ffffff; --paper-2:#f8f5fd; --ink:#2d2942; --muted:#696382; --line:#e9e3f3;
   --accent:#ffc6d8; --accent-ink:#4a1d33; --hazard:#5b49a8; --today:#7b61d9; --danger:#c0392b; --ok:#1f7a55;
   --lav:#efe9fb; --lav-ink:#5b49a8; --pink:#ffc6d8; --pink-ink:#4a1d33; --mint:#d6f1e6; --mint-ink:#1f6b50;
   --panel:#ffffff; --bad:#c0392b; --focus:#7b61d9;
@@ -159,9 +159,6 @@ input[type=number]{max-width:90px}
 }
 
 /* ---------- Thanh chuyển giao diện ---------- */
-.tabs{display:flex;gap:4px;background:var(--paper);border-radius:10px;padding:4px;box-shadow:var(--shadow);align-self:flex-start;max-width:100%;overflow-x:auto}
-.tab{border:0;background:transparent;border-radius:7px;padding:8px 16px;font-family:var(--f-display);font-size:18px;font-weight:600;letter-spacing:.02em;white-space:nowrap;color:var(--muted)}
-.tab[aria-selected="true"]{background:var(--hazard);color:var(--accent)}
 #app[data-tab="week"] #calView,#app[data-tab="week"] #monthCard,#app[data-tab="week"] #dayView,
 #app[data-tab="loi"] #calView,#app[data-tab="loi"] #monthCard,#app[data-tab="loi"] #dayView{display:none!important}
 #app:not([data-tab="week"]) #weekView{display:none!important}
@@ -384,26 +381,37 @@ h1,h2,h3{font-weight:800;letter-spacing:0}
 .btn.ghost{background:transparent;color:var(--muted)}
 .btn.danger{color:var(--danger)}
 .btn.sm{padding:4px 12px}
-.tabs{gap:8px;background:transparent;box-shadow:none;padding:0;border-radius:0;flex-wrap:wrap;align-self:stretch;align-items:center}
-.themebtn{margin-left:auto;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px}
-.themebtn:hover{color:var(--lav-ink);border-color:var(--lav-2)}
 select,option{background:var(--paper);color:var(--ink)}
 input[type=date]{color-scheme:inherit}
-.tab{background:var(--paper);color:var(--lav-ink);border-radius:99px;padding:8px 18px;font-size:15px;font-weight:800;letter-spacing:0;box-shadow:var(--shadow)}
-.tab:hover{background:var(--lav)}
-.tab[aria-selected="true"]{background:var(--lav-ink);color:var(--on-strong)}
-.tabwrap{display:contents}.tabbtn,.tabsoc{display:none}
-@media (max-width:640px){   /* điện thoại: đầu trang chỉ một hàng, nút tab bên trái, nút chọn khu (kho-runtime.js) bên phải */
-  .tabwrap{display:block;position:relative;z-index:39;height:40px}
-  .tabbtn{display:flex;align-items:center;gap:3px;width:calc(46% - 4px);height:40px;padding:0 9px 0 11px;border:0;border-radius:99px;background:var(--lav-ink);color:var(--on-strong);font-size:clamp(11px,3.7vw,15px);font-weight:800}
+/* Đầu trang: chọn khu (kho-runtime.js đặt vào), tab theo nhóm, Seller Center, sáng/tối. Máy tính: một hàng, màn hẹp hai hàng, đứng yên khi cuộn */
+.tbar{display:flex;flex-wrap:wrap;align-items:center;margin:-20px calc(-1*max(16px,env(safe-area-inset-right,0px))) 18px calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--paper);box-shadow:0 1px 0 var(--line),0 4px 14px rgba(45,41,66,.06);position:sticky;top:0;z-index:45}
+.tabwrap,.tabs{display:contents}.tabbtn{display:none}
+.tab{border:0;background:none;padding:0 11px;min-height:50px;font-family:var(--f-display);font-size:14.5px;font-weight:700;white-space:nowrap;color:var(--muted);position:relative}
+.tab:hover{color:var(--lav-ink)}.tab:focus-visible{outline-offset:-4px;border-radius:12px}
+.tab[aria-selected="true"]{color:var(--lav-ink);font-weight:800}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--lav-ink)}
+.tnhom{width:1px;height:22px;margin:0 7px;background:var(--line);font-size:0;flex:none}.tnhom:first-child{display:none}
+.tabsoc,.themebtn{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 9px;border:0;border-radius:99px;background:none;color:var(--muted);font-family:var(--f-display);font-size:13.5px;font-weight:700;white-space:nowrap;text-decoration:none}
+.tabsoc{margin-left:auto}.tabsoc:hover,.themebtn:hover{background:var(--lav);color:var(--lav-ink)}
+.themebtn span{display:none}.themebtn svg{width:19px;height:19px;flex:none}.themebtn:not([data-t=light]) .i1,.themebtn:not([data-t=dark]) .i2,.themebtn:is([data-t=light],[data-t=dark]) .i0{display:none}
+body .kho-fl{margin:0 8px 0 0;order:-1}body .kho-fl .b{min-width:0;min-height:36px;gap:8px;padding:0 12px;background:var(--lav);border-color:transparent;color:var(--lav-ink);white-space:nowrap}body .kho-fl .b svg{color:inherit}body .kho-fl ul{right:auto;left:0}
+@media (min-width:641px){html{scroll-padding-top:68px!important}.tbar:not(:has(.kho-fl))::before{content:"";order:-1;width:var(--flw,115px);margin-right:8px}}   /* chừa chỗ sẵn cho ô chọn khu, tab không nhảy lúc mở trang */
+@media (min-width:641px) and (max-width:1350px){.tabsoc span{display:none}}
+@media (min-width:641px) and (max-width:1250px){.tbar.dai{padding-top:7px;padding-left:max(8px,env(safe-area-inset-left,0px))}.tbar.dai .kho-fl{margin-left:8px}.tbar.dai::after{content:"";order:1;flex:0 0 100%}.tbar.dai :is(.tab,.tnhom){order:2}.tbar.dai .tab{padding:0 10px;min-height:44px}.tbar.dai .tnhom{margin:0 5px}}
+@media (min-width:641px) and (max-width:990px){.tbar{padding-top:7px;padding-left:max(8px,env(safe-area-inset-left,0px));position:relative}.tbar .kho-fl{margin-left:8px}.tbar::after{content:"";order:1;flex:0 0 100%}.tbar :is(.tab,.tnhom){order:2}.tbar .tab{padding:0 10px;min-height:44px}}
+@media (max-width:640px){   /* điện thoại: một hàng hai nút, nút tab bên trái mở bảng chọn, nút chọn khu bên phải */
+  .tbar{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 18px;padding:0;height:40px;background:none;box-shadow:none;position:relative;top:auto;z-index:45}
+  .tabwrap{display:block;flex:46 1 0;min-width:0}
+  .tabbtn{display:flex;align-items:center;gap:3px;width:100%;height:40px;padding:0 9px 0 11px;border:0;border-radius:99px;background:var(--lav-ink);color:var(--on-strong);font-size:clamp(11px,3.7vw,15px);font-weight:800}
   .tabbtn span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tabbtn svg{width:16px;height:16px;flex:none;transition:transform .15s}.tabbtn[aria-expanded=true] svg{transform:rotate(180deg)}
   .tabs{display:none;position:absolute;left:0;right:0;top:48px;padding:12px;background:var(--paper);border-radius:20px;box-shadow:0 12px 34px rgba(45,41,66,.3);max-height:calc(100vh - 80px);overflow:auto}
-  .tabs.open{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .tabs .tab{background:var(--lav);box-shadow:none;border-radius:14px;min-height:46px;padding:6px 8px;white-space:normal}.tabs .tab[aria-selected="true"]{background:var(--lav-ink);color:var(--on-strong)}
-  .tabs .tab:nth-of-type(odd):nth-last-of-type(2),.themebtn,.tabsoc{grid-column:1/-1}
-  .themebtn,.tabsoc{display:flex;align-items:center;justify-content:center;margin:0;min-height:44px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--muted);font-size:14px;font-weight:700;text-decoration:none}.themebtn{order:1}
-  body .kho-fl{position:absolute;right:max(16px,env(safe-area-inset-right,0px));width:calc((100% - 32px)*.54 - 4px);margin:0}
-  body .kho-fl .soc{display:none}body .kho-fl .b{width:100%;min-width:0;height:40px;gap:5px;padding:0 12px;font-size:clamp(11px,3.7vw,15px)}body .kho-fl .b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body .kho-fl .b svg{flex:none}
+  .tabs.open{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .tab,.tab[aria-selected="true"]{grid-column:span 2;background:var(--lav);color:var(--lav-ink);border-radius:14px;min-height:46px;padding:4px 6px;font-size:14px;font-weight:800;line-height:1.2;white-space:normal}
+  .tab[aria-selected="true"]{background:var(--lav-ink);color:var(--on-strong)}.tab[aria-selected="true"]::after{content:none}
+  .tnhom,.tnhom:first-child{display:block;grid-column:1/-1;width:auto;height:auto;margin:0;padding:2px 4px 0;background:none;font-family:var(--f-display);font-size:13px;font-weight:800;color:var(--muted)}
+  .tabsoc{grid-column:1/span 3}.themebtn{grid-column:4/span 3}.tabsoc,.themebtn{justify-content:center;margin:0;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:14px;font-size:13px}
+  .themebtn span{display:inline}.themebtn svg{display:none}
+  body .kho-fl{flex:54 1 0;min-width:0;margin:0;order:1}body .kho-fl .b{width:100%;height:40px;gap:5px;font-size:clamp(11px,3.7vw,15px);background:var(--paper);border-color:var(--line);color:var(--ink)}body .kho-fl .b span{overflow:hidden;text-overflow:ellipsis}body .kho-fl .b svg{flex:none;color:var(--muted)}body .kho-fl ul{left:auto;right:0}
 }
 .flip{border:0;border-radius:16px;color:var(--lav-ink)}
 .flip:hover{background:var(--lav);color:var(--lav-ink)}
@@ -534,27 +542,35 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .dbdet td{background:var(--paper2,#faf7ff);font-size:12px}.dbdet .tg{margin:2px 4px 2px 0}
 </style>
 
-<div class="wrap" id="app">
-  <!-- Điện thoại: hàng tab thu lại sau nút #tabBtn, máy tính vẫn hiện đủ như cũ -->
+<header class="tbar" id="tbar">
+  <!-- Điện thoại: tab thu lại sau nút #tabBtn. Ô chọn khu do kho-runtime.js đặt vào đầu thẻ này -->
   <div class="tabwrap"><button class="tabbtn" type="button" id="tabBtn" aria-expanded="false" aria-controls="tabNav"><span>Lịch công</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
   <nav class="tabs" id="tabNav" role="tablist" aria-label="Chọn giao diện">
+    <span class="tnhom" role="presentation">Nhân sự</span>
     <button class="tab" role="tab" data-tab="cong" aria-selected="true">Lịch công</button>
     <button class="tab" role="tab" data-tab="week" data-floor="hn2" aria-selected="false">Xếp lịch tuần</button>
     <button class="tab" role="tab" data-tab="week" data-floor="hn1" aria-selected="false">Xếp lịch tuần</button>
     <button class="tab" role="tab" data-tab="week" data-floor="nx" aria-selected="false">Xếp lịch tuần</button>
     <button class="tab" role="tab" data-tab="loi" aria-selected="false">Lỗi nhân viên</button>
     <button class="tab" role="tab" data-tab="hotro" aria-selected="false">Đóng góp</button>
-    <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
     <button class="tab" role="tab" data-tab="com" aria-selected="false">Báo cơm</button>
-    <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
-    <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng</button>
+    <span class="tnhom" role="presentation">Kho hàng</span>
     <button class="tab" role="tab" data-tab="hang" data-floor="nx" aria-selected="false">Hàng đến</button>
+    <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng</button>
+    <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
     <button class="tab" role="tab" data-tab="ton" data-floor="nx" aria-selected="false">Kiểm tồn</button>
+    <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
     <!-- Kiểm tồn: tạm ẩn, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú ở dòng này và ở #ktView, rồi đăng lại functions (bảng kiemton)
     <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button> -->
-    <button class="themebtn" type="button" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối">Giao diện</button>
-    <a class="tabsoc" href="/soc/">Seller Operation Center</a>
+    <a class="tabsoc" href="/soc/" title="Seller Operation Center: thông báo, chính sách và lịch nghỉ lễ của Shopee, TikTok Shop" aria-label="Seller Operation Center">📣 <span>Seller Center</span></a>
+    <button class="themebtn" type="button" id="themeBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="i0"><circle cx="10" cy="10" r="6.6"/><path d="M10 3.4a6.6 6.6 0 010 13.2z" fill="currentColor"/></g><g class="i1"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1"/></g><path class="i2" d="M16.6 11.9A7 7 0 018.1 3.4a7 7 0 108.5 8.5z"/></svg><span>Giao diện</span></button>
   </nav></div>
+</header>
+<script>   // bỏ tab của khu khác ngay lúc mở, thanh không nhảy
+(() => { const s = location.pathname.split("/")[1], b = document.getElementById("tbar"); for (const t of b.querySelectorAll("[data-floor]")) if (t.dataset.floor !== s) t.remove();
+  b.classList.toggle("dai", s === "nx"); b.style.setProperty("--flw", { hn1:"142px", hn2:"170px" }[s] || "115px"); })();
+</script>
+<div class="wrap" id="app">
   <div id="notice" class="banner" hidden></div>
 
   <!-- ===== Lịch tháng ===== -->
@@ -1110,9 +1126,9 @@ window.absMap = (rows, key) => { const m = new Map(), w = { dx:3, full:2, half:1
   for (const el of document.querySelectorAll("[data-floor]")) if (el.dataset.floor !== site) el.remove();
   /* nút Giao diện: Theo máy → Sáng → Tối, lưu trên từng máy */
   const btn = document.getElementById("themeBtn"), root = document.documentElement;
-  const NAME = { auto:"Giao diện: theo máy", light:"Giao diện: sáng ☀", dark:"Giao diện: tối ☾" }, NEXT = { auto:"light", light:"dark", dark:"auto" };
+  const NAME = { auto:"Giao diện: theo máy", light:"Giao diện: sáng", dark:"Giao diện: tối" }, NEXT = { auto:"light", light:"dark", dark:"auto" };
   const get = () => { try { const t = localStorage.getItem("kho-theme"); return t==="light"||t==="dark" ? t : "auto"; } catch(_){ return "auto"; } };
-  const show = t => { btn.textContent = NAME[t]; btn.title = "Bấm để đổi: theo máy → sáng → tối"; };
+  const show = t => { btn.dataset.t = t; btn.querySelector("span").textContent = NAME[t]; btn.setAttribute("aria-label", NAME[t] + ". Bấm để đổi"); btn.title = NAME[t] + ". Bấm để đổi: theo máy → sáng → tối"; };
   show(get());
   btn.onclick = () => { const t = NEXT[get()];
     try { t==="auto" ? localStorage.removeItem("kho-theme") : localStorage.setItem("kho-theme", t); } catch(_){}
