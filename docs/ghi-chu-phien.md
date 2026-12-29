@@ -1512,3 +1512,8 @@
 ## 29/12/2026 — Chuyển kiện 5 và 43 sang xe 2 (sửa trực tiếp D1, người dùng cho: "Chuyển 5 và 43")
 - Đợt Xuất kho 24/12: 2 kiện từ xe 4 sang xe 2, có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.5`, `sua2912.xe.43`). Tổng giờ là 109, 126, 110, 60 kiện. Giờ xuất giữ nguyên.
 - Không đổi code. Còn chờ người dùng: 4 kiện chưa rõ xe (188 đang ghi xe 1; 6, 84, 405 đang ghi xe 4 nhưng không có trong tờ giấy nào), xe 4 chưa đánh dấu đã xuất.
+
+## 29/12/2026 — Chuyển kiện 5 về xe 1; 6, 84, 405 sang xe 3 (sửa trực tiếp D1, người dùng cho: "5 về xe 1, 3 kiện xe 3")
+- Đợt Xuất kho 24/12, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.5.2`, `.6`, `.84`, `.405`). Tổng giờ là 110, 125, 113, 57 kiện (405). Giờ xuất giữ nguyên.
+- Kiện 188 người dùng xác nhận đi xe 1, web ghi đúng sẵn. Đã rà kiện trùng: trên web không có.
+- Không đổi code. 6 kiện chưa rõ xe đã chốt hết. Còn: xe 4 (57 kiện, khớp tờ giấy) chưa đánh dấu đã xuất, chờ người dùng.
