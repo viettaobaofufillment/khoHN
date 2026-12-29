@@ -1494,3 +1494,9 @@
 - Kỹ thuật: `POST pack/chuyen`, `POST pack/sua` (chỉ quản lý). Sự kiện mới `fix` trong `pack_ev` chỉ để ghi lại; số liệu vẫn theo load, unload, put, void, dim (`note` = "sua", không tính vào giờ làm của nhân viên). Không thêm bảng.
 - Không sửa dữ liệu nào trên web. Chưa thử: màn quản lý trên web thật với xe thật (không có mã PIN).
 - Còn chờ người dùng: có đẩy phần gom gọn thanh tab không (nháp, chưa đưa vào nhánh); bàn phím PDA 12 số nhỏ và 4 câu chữ dễ nhầm trên PDA; số ô cuối của kệ 8054, 1012 và file xuất 30 ngày để làm sơ đồ kho.
+
+## 29/12/2026 (14:36) — Chuyển 4 kiện sang đúng xe (sửa trực tiếp D1, người dùng cho: "Làm cả hai")
+- Người dùng gửi video và 3 ảnh phiếu giấy của xe 1–4, đợt Xuất kho 24/12. So với web: 395/405 kiện khớp, 4 kiện web ghi sai xe rõ ràng.
+- Đã chuyển 3 kiện sang xe 2 và 1 kiện sang xe 3, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (mã thao tác bắt đầu bằng `sua2912.xe.`). Tổng giờ là 109, 124, 110, 62 kiện. Giờ xuất của các xe giữ nguyên.
+- Còn dở: 6 kiện chưa rõ đi xe nào, chờ người dùng xem lại. Xe 4 chưa đánh dấu đã xuất.
+- Nháp, **chưa được đẩy**: ghi hộp bìa đi kèm xe (cần đăng lại functions), gom gọn thanh tab.
