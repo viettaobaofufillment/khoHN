@@ -1553,3 +1553,7 @@
 - Đợt Xuất kho 24/12: rev 337 → 338, có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.6.3`, `sua2912.xe.9.2`). So cả JSON, không giá trị nào khác đổi. Giờ xuất giữ nguyên.
 - Tổng giờ là 109, 127, 110, 57 kiện, còn 84 và 405 "Chưa xếp" (405).
 - Đã đối chiếu xong danh sách người dùng gửi cho cả 4 xe. Kiện 5 đang ở xe 2, người dùng từng nói xe 1 đủ 110 kiện. Các kiện 70, 82, 192, 194, 195, 203, 232, 237 giữ như web, theo dấu tích trên giấy.
+
+## 29/12/2026 — Kiện 84 vào xe 1 (sửa trực tiếp D1, người dùng cho: "xe 1 là 84 xe 2 là 82", rồi "nhầm xe 3")
+- Đợt Xuất kho 24/12: kiện 84 từ "Chưa xếp" vào xe 1 (`sua2912.xe.84.2`). Kiện 82 chuyển sang xe 2 rồi trả về xe 3 ngay vì người dùng báo nhầm (`sua2912.xe.82`, `sua2912.xe.82.2`), nên bảng "Đã sửa sau khi xuất" có 2 dòng của kiện 82. Rev 338 → 340, giờ xuất giữ nguyên.
+- Tổng giờ là 110, 127, 110, 57 kiện, chỉ còn 405 "Chưa xếp" (405). Kiện 5 ở xe 2.
