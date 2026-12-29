@@ -1532,3 +1532,8 @@
 - Commit `e1f0b91`: chỉ đổi `public/hangden-chung.js`, hàm `tin`. Không đăng lại functions (máy chủ không dùng hàm này), không sửa dữ liệu.
 - 物流单号 hoặc dòng mã trần nằm giữa hay cuối tin thì gắn vào lô đang đọc; tin nhiều lô xem mục kế tiếp và mã cuối tin để biết mã ở đầu hay cuối mỗi lô. Mã thừa thì nhắc "còn mã … chưa rõ của lô nào".
 - Còn chờ người dùng: nháp thanh tab chưa được đẩy.
+
+## 29/12/2026 — Gom gọn thanh tab (người dùng cho: "Đẩy thanh tab")
+- Commit `40cf2b3`: chỉ đổi `public/app/index.html`, `public/kho-runtime.js`. Không đăng lại functions, không sửa dữ liệu.
+- Ô chọn khu, tab (nhóm Nhân sự, Kho hàng), Seller Center và nút sáng/tối nằm chung thanh `#tbar`. Máy tính: thanh đứng yên khi cuộn, màn hẹp thành hai hàng. Điện thoại: một hàng hai nút, bảng chọn chia theo nhóm.
+- Người dùng hỏi file `Dong_thung_<phiếu>.xlsx` có trang từng xe không: chưa có, chỉ có cột "Xe". File có trang từng xe là "File chi tiết" và "File cho khách" ở tab Chia xe. Đã đề nghị làm nháp thêm vào file tổng, chờ trả lời.
