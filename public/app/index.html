@@ -173,20 +173,21 @@ input[type=number]{max-width:90px}
 #app:not([data-tab="vattu"]) #vtView{display:none!important}
 #app[data-tab="com"] :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
 #app:not([data-tab="com"]) #comView{display:none!important}
-#comView{display:flex;flex-direction:column;gap:18px}
-.comtbl{width:100%;max-width:640px;border-collapse:collapse;background:#fff;color:#111}
-.comtbl th,.comtbl td{border:1px solid #333;padding:7px 8px;text-align:center;vertical-align:middle}
-#comView .comtbl{min-width:0}#comView .comtbl tr:last-child td{border-bottom:1px solid #333}.comtbl .h th{background:#fff;color:#111}
-.comtbl .t th{background:#ff0;color:#111;font-size:20px;padding:14px 8px}
-.comtbl .h th,.comtbl .s td{font-size:16px;font-weight:800}
-.comtbl td:first-child{width:60px;font-weight:700}.comtbl td.sl{width:92px}
-.comtbl td.n>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px}.comtbl td.n b{font-size:15px}
-.comtbl .g td{background:#f3f0fa;color:#4b3f86;font-size:13px;font-weight:700;text-align:left}
-.comtbl label{display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-height:32px}.comtbl input[type=checkbox]{width:20px;height:20px;accent-color:#5b49a8}
-.comtbl input[type=number]{width:62px;text-align:center;font-weight:700;border:1px solid #cfc8e2;background:#fff;color:#111;padding:4px}
-.comtbl .off td.n b{text-decoration:line-through;color:#8a8598}.comtbl .wait td.n b{color:#6b6680;font-weight:600}
-@media (max-width:640px){.comtbl th,.comtbl td{padding:6px 4px}.comtbl td:first-child{width:44px}.comtbl td.sl{width:62px}.comtbl input[type=number]{width:52px}.comtbl td.n b{font-size:14px}}
-.comtbl .btn{background:#fff;color:#4b3f86;border-color:#cfc8e2}.comtbl small{flex-basis:100%;font-size:12px;color:#a03325}
+#comView{max-width:560px;width:100%;margin:0 auto}#comView .card{gap:10px}
+.cmbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cmbar .sel{width:150px}.cmday{display:flex;align-items:center;gap:4px;margin-right:auto}
+#comView .comtbl{width:100%;min-width:0;border-collapse:collapse;background:#fff;color:#111;color-scheme:light}
+.comtbl th,.comtbl td{border:1px solid #333!important;padding:4px 10px;height:38px;text-align:left;vertical-align:middle;background:#fff;color:#111}
+.comtbl .t th{background:#ff0;font-size:19px;text-align:center;height:48px}.comtbl tr.h>th,.comtbl tr.s>td:not(.z){font-size:15px;font-weight:800!important}
+.comtbl tr>:first-child:not([colspan]){width:52px;text-align:center;font-weight:700;padding:4px}.comtbl tr>:last-child:not([colspan]){width:60px;text-align:center;padding:4px}
+.comtbl .n>div{display:flex;align-items:center;gap:8px}.comtbl .n b{font-size:15px;margin-right:auto}
+.comtbl .g td{background:#f3f0fa;color:#4b3f86;font-size:13px;font-weight:700;height:30px}
+.comtbl label{display:flex;align-items:center;gap:9px;cursor:pointer;flex:1;min-height:30px}.comtbl input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:#5b49a8}
+.comtbl input[type=number]{width:44px;text-align:center;font-weight:700;border:1px solid transparent;border-radius:8px;background:#fff;color:#111;padding:3px 0;appearance:textfield;-moz-appearance:textfield}.comtbl input[type=number]::-webkit-inner-spin-button{display:none}
+.comtbl input[type=number]:is(:hover,:focus),.comtbl .add input[type=number]{border-color:#cfc8e2}
+.comtbl .wait b{color:#6b6680;font-weight:600}
+#comView .lk{border:0;background:none;color:#6a5bb0;font-size:13px;padding:6px 2px;white-space:nowrap}#comView .lk:hover{text-decoration:underline}#comView .x{font-size:15px;min-width:34px;min-height:30px;margin-right:-8px;padding:0}#comView .x:hover{color:#c0392b;text-decoration:none}#cmNote .lk{color:var(--lav-ink);margin-right:8px}#cmNote .rm{color:var(--danger);font-size:12px}.comtbl small{display:block;font-size:12px;color:#a03325;line-height:1.3;padding-bottom:3px}
+.comtbl .add input[type=text],.comtbl .add select{border:1px solid #cfc8e2;border-radius:8px;background:#fff;color:#111;padding:4px 8px;font-size:14px;min-width:0}.comtbl .add input[type=text]{flex:1;width:60px}
+@media (max-width:640px){.comtbl th,.comtbl td{padding:4px 8px}.comtbl tr>:first-child:not([colspan]){width:40px}.comtbl tr>:last-child:not([colspan]){width:52px}.comtbl .n b{font-size:14px}.comtbl .add .n>div{flex-wrap:wrap}.comtbl .add input[type=text]{flex-basis:100%}.comtbl .add select{flex:1}}
 .sctbl{min-width:1250px}.sctbl td{padding:4px 5px;vertical-align:middle}
 .sctbl input{width:100%;min-width:0;padding:4px 6px;font-size:13px}
 .sctbl .w-d{width:132px}.sctbl .w-o{min-width:190px}.sctbl .w-f{width:96px}.sctbl input.r{text-align:right}
@@ -1046,17 +1047,12 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
   <!-- ===== Báo cơm ===== -->
   <section id="comView" aria-label="Báo cơm">
     <div class="card">
-      <div class="row"><h2>Báo cơm</h2><span class="spacer"></span>
-        <button class="btn sm" id="cmPrev" aria-label="Ngày trước">‹</button><input class="sel" type="date" id="cmDate" aria-label="Ngày báo cơm"><button class="btn sm" id="cmNext" aria-label="Ngày sau">›</button><button class="btn sm" id="cmToday">Hôm nay</button></div>
-      <div class="muted" style="font-size:13px">Người làm cả ngày tự có trong danh sách. Người làm buổi sáng thì tích vào ô trước tên nếu ăn cơm. Mọi thay đổi tự lưu.</div>
-      <div class="tblwrap" style="border:0;border-radius:0"><table class="comtbl" id="cmTbl"></table></div>
-      <div class="muted" id="cmNote" style="font-size:13px" hidden></div>
-      <div class="row"><button class="btn primary" id="cmImg">Chép ảnh để gửi</button><button class="btn xbtn" id="cmX" hidden>⬇ Xuất Excel</button><span class="status" id="cmSt" role="status"></span></div>
-    </div>
-    <div class="card">
-      <h2>Thêm người chưa có trong lịch</h2>
-      <form class="row" id="cmAdd"><input type="text" id="cmName" list="cmNames" placeholder="Họ tên" aria-label="Họ tên" style="min-width:200px"><label class="efl">Số suất <input type="number" id="cmSl" min="1" max="99" value="1" style="width:70px"></label>
-        <select class="sel" id="cmKind" aria-label="Thêm cho"><option value="day">Chỉ ngày này</option><option value="fix">Mọi ngày</option></select><button class="btn" type="submit">Thêm</button></form>
+      <div class="cmbar"><div class="cmday"><button class="btn sm" id="cmPrev" aria-label="Ngày trước">‹</button><input class="sel" type="date" id="cmDate" aria-label="Ngày báo cơm"><button class="btn sm" id="cmNext" aria-label="Ngày sau">›</button><button class="btn sm" id="cmToday">Hôm nay</button></div>
+        <button class="btn sm primary" id="cmImg">Chép ảnh để gửi</button><button class="btn sm xbtn" id="cmX" hidden>Excel</button></div>
+      <table class="comtbl" id="cmTbl"><thead id="cmHead"></thead><tbody id="cmBody"></tbody>
+        <tbody class="add"><tr><td>+</td><td class="n"><div><input type="text" id="cmName" list="cmNames" placeholder="Thêm người" aria-label="Tên người thêm"><select id="cmKind" aria-label="Thêm cho"><option value="day">Chỉ ngày này</option><option value="fix">Mọi ngày</option></select><button class="lk" id="cmAdd"><b>Thêm</b></button></div></td><td><input type="number" id="cmSl" min="1" max="99" value="1" aria-label="Số suất người thêm"></td></tr></tbody>
+        <tfoot><tr class="s"><td>Tổng</td><td></td><td id="cmSum">0</td></tr></tfoot></table>
+      <div class="muted" id="cmNote" style="font-size:13px" hidden></div><div class="status" id="cmSt" role="status"></div>
       <datalist id="cmNames"></datalist>
     </div>
   </section>
@@ -4225,16 +4221,18 @@ const dm = () => C.date.slice(8) + "/" + C.date.slice(5,7);
 const sum = rows => rows.reduce((n,r)=>n + (r.eat ? r.sl : 0), 0);
 
 function render(){
-  const { rows, pmOnly } = list(); let stt = 0, h = `<thead><tr class="t"><th colspan="3">${title()}</th></tr><tr class="h"><th>STT</th><th>${dm()}</th><th>SL</th></tr></thead><tbody>`, am = false;
-  for (const r of rows){ const k = esc(r.key), nm = esc(label(r));
+  const { rows, pmOnly } = list(); let stt = 0, h = "", am = false;
+  $("cmHead").innerHTML = `<tr class="t"><th colspan="3">${title()}</th></tr><tr class="h"><th>STT</th><th>${dm()}</th><th>SL</th></tr>`;
+  for (const r of rows){ if (!r.eat && r.kind!=="am") continue; const nm = esc(label(r));
     if (r.kind==="am" && !am){ am = true; h += `<tr class="g"><td colspan="3">Làm buổi sáng: tích vào người ăn cơm</td></tr>`; }
-    const dup = r.dup ? `<small>Cũng có lịch ở ${esc(r.dup)}, chỉ tính ở một nơi</small>` : "";
     const who = r.kind==="am" ? `<label><input type="checkbox" data-act="tick" ${r.eat?"checked":""}><b>${nm}</b></label>`
-      : `<b>${nm}</b><button class="btn sm" data-act="eat">${r.eat?"Không ăn":"Ăn lại"}</button>${r.kind==="fix"||r.kind==="add"?`<button class="btn sm" data-act="rm" aria-label="Xóa ${nm}">✕</button>`:""}`;
-    h += `<tr data-k="${k}" class="${r.eat?"":r.kind==="am"?"wait":"off"}"><td>${r.eat?++stt:""}</td><td class="n"><div>${who}${dup}</div></td><td class="sl">${r.eat?`<input type="number" min="1" max="99" value="${r.sl}" aria-label="Số suất của ${nm}">`:""}</td></tr>`; }
-  if (!rows.length) h += `<tr><td colspan="3" style="font-weight:400">${C.cong ? "Ngày này chưa có Lịch công. Nhập Lịch công thì tên tự hiện, hoặc thêm tay ở dưới." : "Đang tải…"}</td></tr>`;
-  $("cmTbl").innerHTML = h + `<tr class="s"><td>Tổng</td><td></td><td class="sl" id="cmSum">${sum(rows)}</td></tr></tbody>`;
-  $("cmNote").hidden = !pmOnly.length; $("cmNote").textContent = pmOnly.length ? "Làm buổi chiều nên không tính: " + pmOnly.join(", ") + "." : "";
+      : `<b>${nm}</b><button class="lk x" data-act="out" title="Không ăn" aria-label="${nm} không ăn">✕</button>`;
+    h += `<tr data-k="${esc(r.key)}" class="${r.eat?"":"wait"}"><td>${r.eat?++stt:""}</td><td class="n"><div>${who}</div>${r.dup?`<small>Cũng có lịch ở ${esc(r.dup)}, chỉ tính một nơi</small>`:""}</td><td>${r.eat?`<input type="number" min="1" max="99" value="${r.sl}" aria-label="Số suất của ${nm}">`:""}</td></tr>`; }
+  if (!rows.length) h = `<tr><td colspan="3">${C.cong ? "Ngày này chưa có Lịch công. Nhập Lịch công thì tên tự hiện." : "Đang tải…"}</td></tr>`;
+  $("cmBody").innerHTML = h; $("cmSum").textContent = sum(rows);
+  const out = rows.filter(r=>!r.eat && r.kind!=="am");
+  $("cmNote").innerHTML = (out.length ? `<div>Không ăn: ${out.map(r=>`<span data-k="${esc(r.key)}"><button class="lk" data-act="in" title="Thêm lại">${esc(r.name)} ↩</button>${r.kind==="fix"?`<button class="lk rm" data-act="rm">xóa hẳn</button>`:""}</span>`).join("")}</div>` : "") + (pmOnly.length ? `<div>Làm chiều, không tính: ${esc(pmOnly.join(", "))}.</div>` : "");
+  $("cmNote").hidden = !out.length && !pmOnly.length;
 }
 
 /* chỉ ghi ô vừa đổi, để hai người cùng tích không đè lên nhau */
@@ -4247,15 +4245,17 @@ function save(patch){
 async function saveFix(fix){ if (!C.db){ st("Chưa kết nối được dữ liệu.", "err"); return; } const old = C.fix; C.fix = fix; render();
   try { await C.db.doc("cauhinh/baocom").set({ fixed:fix, updatedAt:new Date().toISOString() }); st("Đã lưu danh sách ăn mọi ngày.", "ok"); } catch(e){ C.fix = old; render(); st("Chưa lưu được: " + (e?.message||"lỗi"), "err"); } }
 
-const rowOf = el => { const k = el.closest("tr")?.dataset.k; return list().rows.find(r=>r.key===k); };
-$("cmTbl").addEventListener("change", e => { const r = rowOf(e.target); if (!r) return;
+const rowOf = el => { const k = el.closest("[data-k]")?.dataset.k; return list().rows.find(r=>r.key===k); };
+$("cmBody").addEventListener("change", e => { const r = rowOf(e.target); if (!r) return;
   if (e.target.dataset.act==="tick") save({ ["e:"+r.key]: e.target.checked });
   else if (e.target.type==="number"){ const n = Math.round(Number(e.target.value)); if (n>=1 && n<=99) save({ ["s:"+r.key]: n }); else render(); } });
-$("cmTbl").addEventListener("click", e => { const b = e.target.closest("button[data-act]"); if (!b) return; const r = rowOf(b); if (!r) return;
-  if (b.dataset.act==="eat") return save({ ["e:"+r.key]: !r.eat });
-  if (b.dataset.ok!=="1"){ b.dataset.ok = "1"; b.textContent = r.kind==="fix" ? "Bỏ khỏi mọi ngày?" : "Xóa?"; setTimeout(()=>{ if (b.isConnected){ b.dataset.ok = ""; b.textContent = "✕"; } }, 3000); return; }
-  if (r.kind==="fix") saveFix(C.fix.filter((_,i)=>i!==r.i)); else save({ [r.key]: null }); });
-$("cmAdd").onsubmit = e => { e.preventDefault(); const name = $("cmName").value.normalize("NFC").replace(/\s+/g," ").trim().replace(/\s+TV$/,""), sl = Math.min(99, Math.max(1, Math.round(Number($("cmSl").value))||1)); if (!name){ st("Chưa nhập tên.", "err"); return; }
+for (const id of ["cmBody","cmNote"]) $(id).addEventListener("click", e => { const b = e.target.closest("button[data-act]"); if (!b) return; const r = rowOf(b); if (!r) return; const a = b.dataset.act;
+  if (a==="out") return save(r.kind==="add" ? { [r.key]: null } : { ["e:"+r.key]: false });
+  if (a==="in") return save({ ["e:"+r.key]: true });
+  if (b.dataset.ok!=="1"){ b.dataset.ok = "1"; b.textContent = "xóa ở mọi ngày?"; setTimeout(()=>{ if (b.isConnected){ b.dataset.ok = ""; b.textContent = "xóa hẳn"; } }, 3000); return; }
+  saveFix(C.fix.filter((_,i)=>i!==r.i)); });
+$("cmName").onkeydown = e => { if (e.key==="Enter") $("cmAdd").click(); };
+$("cmAdd").onclick = () => { const name = $("cmName").value.normalize("NFC").replace(/\s+/g," ").trim().replace(/\s+TV$/,""), sl = Math.min(99, Math.max(1, Math.round(Number($("cmSl").value))||1)); if (!name){ st("Chưa nhập tên.", "err"); return; }
   if ($("cmKind").value==="fix") saveFix([...C.fix, { name, sl }]); else save({ ["a:"+Date.now().toString(36)]: { name, sl } }); $("cmName").value = ""; $("cmSl").value = 1; };
 $("cmName").addEventListener("change", () => { if (SL2.has(low($("cmName").value)) && $("cmSl").value==="1") $("cmSl").value = 2; });
 
