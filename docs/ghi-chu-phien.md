@@ -1419,7 +1419,7 @@
 - Còn dở: hình bàn phím PDA 12 phím nhỏ chờ duyệt.
 
 ## 29/12/2026 09:37 — Hàng đến: thêm 2 lô từ ảnh người dùng gửi (sửa trực tiếp D1, người dùng: "Thêm 2 lô")
-- Bảng `docs`, site `nx`, cột `hangden`: thêm 2 dòng mới id `h8c39054d09a4064830a6` (1 kiện, 2,38 khối) và `h8057ac6e876b2d7bc71e` (4 kiện, 0,395 khối). Hãng xe "NCC Bát Tràng", người báo là bên vận chuyển, ngày đặt 29/12, chưa có ngày về nên nằm ở mục "Chưa rõ ngày". Không sửa lô nào khác, tổng 1.280 lô. Muốn bỏ thì bấm Sửa rồi "Xóa lô này" trên web.
+- Bảng `docs`, site `nx`, cột `hangden`: thêm 2 dòng mới id `h8c39054d09a4064830a6` (1 kiện, 2,38 khối) và `h8057ac6e876b2d7bc71e` (4 kiện, 0,395 khối). Hãng xe "NCC Bát Tràng", người báo là bên vận chuyển, ngày đặt 29/12. Sau đó người dùng báo "về hôm nay" nên ghi thêm ngày dự kiến 29/12 cho cả hai, chưa bấm "Đã về". Không sửa lô nào khác, tổng 1.280 lô. Muốn bỏ thì bấm Sửa rồi "Xóa lô này" trên web.
 - Không đổi code, không đăng lại functions.
 - Người dùng báo web không nhập được ảnh. Chưa làm, phải vẽ hình trước: (1) dán hoặc chọn ảnh, web đọc ra thẻ để xem lại; (2) dòng Excel của bên vận chuyển đang bị bỏ cả cột người nhận nên thiếu khách, nên lấy mã khách trong cột đó (vẫn không giữ số điện thoại, địa chỉ); (3) thêm NCC Bát Tràng vào danh sách hãng xe.
 - Người dùng đã dừng lệnh cài thử công cụ đọc ảnh (tesseract.js) trong phiên, không tự cài lại khi chưa hỏi.
