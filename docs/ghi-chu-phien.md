@@ -1480,3 +1480,8 @@
 ## 29/12/2026 — Báo cơm: dòng Tổng lên trên phần làm buổi sáng (người dùng cho: "Đẩy dòng Tổng")
 - Commit `a8c0038`, chỉ đổi `public/app/index.html`, không đăng lại functions, không sửa dữ liệu.
 - Trên dòng Tổng là người ăn; người làm buổi sáng được tích thì chuyển lên trên Tổng, chưa tích thì nằm dưới. Không còn ai chưa tích thì ẩn phần "Làm buổi sáng". Dòng thêm người ở cuối bảng. Ảnh gửi và Excel không đổi.
+
+## 29/12/2026 — Tầng 1: Nguyễn Thị Xuân nghỉ cả tuần (sửa trực tiếp trên web, người dùng cho: "Ghi cô Xuân nghỉ")
+- hn1 `chamcong` ngày 29, 30, 31/12 và 03/01: 8 giờ → 0 giờ, giữ dòng. 28/12, 01/01, 02/01 vốn không có công. Người khác không đổi, không ghi vào Lỗi.
+- Người dùng dặn: khi nào cô Xuân đi làm lại thì người phụ trách tự cập nhật. Phiên khác đừng tự điền lại 8 giờ.
+- Báo cơm Tầng 1 tự bỏ tên. Lịch tuần Tầng 1 28/12–03/01 vẫn chưa lưu; lập từ Lịch công thì cô Xuân tự được ghi nghỉ.
