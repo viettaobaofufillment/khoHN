@@ -1,7 +1,7 @@
 /* Lịch hàng đến: đọc bảng chép từ KDocs và cộng theo ngày. Chỉ tính toán, không đụng trang hay máy chủ (thử được bằng Node).
    Một lô: { b ngày đặt, e ngày dự kiến, h ngày hẹn xe, t giờ hẹn, x hãng xe, kh khách, k kiện, v khối, lo mã lô, ma mã nhập kho,
              r [{ d ngày nhận, k số kiện }], bs các ngày đã báo, w [điều cần xem lại], s số dòng trong bảng, raw chữ gốc để hiện khi xem trước }
-   Web giữ thêm: m [{ d, k }] = bấm "Đã về" trên web, bo = không về nữa. Sheet đã ghi ngày nhận thì lấy theo sheet.
+   Web giữ thêm: m [{ d, k }] = bấm "Đánh dấu đã về" trên web, bo = không về nữa. Sheet đã ghi ngày nhận thì lấy theo sheet.
    Cột lịch hẹn có CCCD, số điện thoại lái xe: chỉ lấy hãng xe, ngày, giờ, không giữ phần còn lại. */
 (() => {
 const NHIEU = 30, THUE = 6;   // trên 30 khối một ngày là nhiều hàng; một xe trên 6 khối thì thuê bốc dỡ
