@@ -1476,3 +1476,7 @@
 - `POST hang/nhap` nhận thêm `id` (ghi thẳng vào lô có sẵn) và `khac` (các lô người dùng bảo là lô khác). Logic ở `HD.khop`, `so2`, `gop2` trong `public/hangden-chung.js`; sửa file này là phải đăng lại functions.
 - Không sửa dữ liệu nào trên web. Chưa thử: ảnh chụp thật bằng điện thoại ở kho; màn quản lý trên web thật (không có mã PIN).
 - Còn chờ người dùng: bàn phím PDA 12 số nhỏ và 4 câu chữ dễ nhầm trên PDA (đã gửi hình, chưa trả lời).
+
+## 29/12/2026 — Báo cơm: dòng Tổng lên trên phần làm buổi sáng (người dùng cho: "Đẩy dòng Tổng")
+- Commit `a8c0038`, chỉ đổi `public/app/index.html`, không đăng lại functions, không sửa dữ liệu.
+- Trên dòng Tổng là người ăn; người làm buổi sáng được tích thì chuyển lên trên Tổng, chưa tích thì nằm dưới. Không còn ai chưa tích thì ẩn phần "Làm buổi sáng". Dòng thêm người ở cuối bảng. Ảnh gửi và Excel không đổi.
