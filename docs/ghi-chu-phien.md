@@ -1450,3 +1450,7 @@
 - Chưa ghi: Nguyễn Thị Xuân 29/12 thiếu lượt chấm vào (báo cáo có, người dùng chỉ bảo thêm đi muộn).
 - **Yêu cầu mới của người dùng:** "sau này nhập thông tin sẽ có 2 ô: của khách và của dvvc, dùng để khớp lại thôi". Vẽ hình trước, chờ đồng ý mới làm.
 - Còn chờ người dùng: một tin báo hàng 50 kiện / 5 khối về 30/12, có thể trùng với lô 58 kiện / 5,19 khối cùng khách đã có (id `ha80dcc823d4824aa47b4`). Chưa thêm.
+
+## 29/12/2026 — Thêm 1 lô về 30/12 (người dùng cho)
+- Chỉ sửa dữ liệu: bảng `docs`, site `nx`, cột `hangden`, thêm id `h2aa8555c556a351978c9` (50 kiện, 5 khối, khách báo). Người dùng xác nhận đây là lô mới, không phải lô 58 kiện `ha80dcc823d4824aa47b4`; lô đó giữ nguyên. Tổng 1.283 lô; 30/12 có 4 lô, 363 kiện, 49,92 khối.
+- Hai ô nhập (khách / ĐVVC): đã gửi hình `Hinh_hai_o_nhap_lich.png`, chờ người dùng đồng ý mới làm nháp.
