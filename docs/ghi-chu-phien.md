@@ -1577,3 +1577,11 @@
 - Số tồn CHƯA ghi vào web: file quá lớn để gửi qua kết nối Cloudflare. Quản lý bấm "Cập nhật file tồn" trong tab rồi chọn file Location_Stock_Export. Web chỉ nhận hàng tốt, tự bỏ dòng "Hàng hư hỏng".
 - 11 file REDUCE giảm hàng hỏng (852 dòng, 4.007 cái) đã đưa người dùng tự nhập lên BEST, chưa kiểm lại sau khi nhập. 275 kệ chỉ có hàng hỏng, trên sơ đồ hiện ô trống.
 - Còn dở: kiện 405 chưa có xe; kiện 3 (xe 4) chưa có kích thước; ngày hẹn lô SG261215019 trên lịch Hàng đến; sơ đồ còn thiếu vị trí dãy 223, 305, 306, LS, B2, C24 đến C42 và cách chia ô 300, 301.
+
+## 30/12/2026 13:42 — `9064009` Sơ đồ kho tầng 2 và tầng 3 (người dùng cho: "Đẩy tầng 2 và 3")
+- `public/sodo.js`, `public/app/index.html`: nút đổi tầng, dãy pallet để sàn (hình "h"), tìm mã kệ hoặc bấm dãy thì tự sang đúng tầng, chú thích màu chỉ hiện khách của tầng đang xem. Không đăng lại functions.
+- Nút "Cập nhật file tồn" nhận nhiều file cùng lúc và nhận thêm file stock của tầng 2, 3 (cột Customer name, grid, Stock Qty; mỗi file tối đa 2.000 dòng nên phải chọn đủ các phần). Dòng của file stock lưu có dấu `#` trước tên khách. File của bên nào chỉ thay hàng của bên đó. Giờ cập nhật từng bên để trong `nay.file` dạng JSON.
+- D1: ghi lại `docs` (nx, sodo, khung) thành bản vẽ ba tầng, kiểm hash khớp, tầng 1 giữ nguyên. Bản vẽ, mã khách và số tồn không ghi vào repo.
+- Số tồn CHƯA có trên web: quản lý tự đưa file BEST và 3 file stock lên trong tab.
+- Người dùng chốt khu pallet tầng 3: ô 1-4 và 5-9 một phía lối chính, phần còn lại chia đôi hai bên lối ở phía kia; riêng dãy đầu tiên có ô 10-14 nằm một hàng sát đầu kệ. Thang vẽ nhỏ, không có ô "lối thang".
+- Còn dở: vị trí 3 ô 9-11 của một dãy pallet cạnh thang giữa; số ngăn các dãy kệ suy từ ô lớn nhất trong file stock, dãy ít hàng có thể thiếu ngăn.
