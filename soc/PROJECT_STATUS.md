@@ -155,6 +155,7 @@ npm start            # chạy bản ../public/soc/ qua bộ định tuyến Kho 
 - Người dùng dặn: agent tự tìm và cập nhật thông tin **vận chuyển** của 2 sàn, không làm email; chỉ lấy thông báo của Shopee và TikTok Shop. Người dùng chọn "Đưa lên và bật agent".
 - Lịch chạy: 8h41 mỗi sáng (giờ VN), mã `trig_012QNN7M8L7a1jn1BQZjC5i5`, chạy trong phiên Claude đang phụ trách SOC. Muốn dừng thì tắt lịch này.
 - Cách tìm: công cụ tìm kiếm và trang đăng lại (`www.bigseller.com`). Không mở trang Shopee/TikTok. Có tin mới thì làm nháp, người dùng duyệt trong chat rồi mới đưa lên.
+- Mỗi sáng xem thêm `https://www.bigseller.com/sitemap.xml` (bài blog có số lớn hơn lần trước; đến 30/12/2026 là 5264), vì công cụ tìm kiếm chậm hơn: bài 5259 đăng 29/12 mà sáng 30/12 tìm kiếm chưa thấy.
 - Bài lấy từ trang đăng lại phải ghi "Chưa có link bài gốc" trong điểm chưa xác minh (có kiểm thử). Nút nguồn tự đổi thành "Mở bài đăng lại".
 - Google Alerts: đã thôi dùng, thay bằng agent. Ba cảnh báo trong tài khoản Google của người dùng vẫn còn, xóa được.
 - Thẻ đếm ngược ở Tổng quan: việc sắp tới đứng trước việc đang diễn ra, để hạn khiếu nại hàng hoàn 02/01 không bị đẩy khỏi 4 thẻ.
@@ -165,3 +166,4 @@ npm start            # chạy bản ../public/soc/ qua bộ định tuyến Kho 
 | 28/12/2026 | TikTok Shop | Gia hạn thời gian xử lý đơn hàng Tết Dương lịch 2027 | Đã đưa lên web (f0b18d8) |
 | 28/12/2026 | Shopee | Kênh Hỏa Tốc: hạn bàn giao 3 tiếng từ 30/11/2026 (theo kết quả tìm kiếm, chưa đọc bài) | Mới nhắc, chưa đưa lên |
 | 28/12/2026 | TikTok Shop | Phí vận chuyển trả hàng thay đổi từ 07/12/2026 (theo kết quả tìm kiếm, chưa đọc bài) | Mới nhắc, chưa đưa lên |
+| 30/12/2026 | TikTok Shop | Bài BigSeller 5259 "Lịch vận chuyển TikTok Shop Tết Dương lịch 2027" (29/12): tổng hợp lịch do từng hãng tự công bố, **không phải thông báo của TikTok Shop** | Đã báo, chưa đưa lên, chờ người dùng |

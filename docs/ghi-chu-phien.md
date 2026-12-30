@@ -1565,3 +1565,7 @@
 - Chỉ đổi `public/`, không đăng lại functions, không sửa D1. Đối chiếu file dựng từ số liệu thật: khớp 405 kiện, 19.552 cái.
 - Sheet WeCom của người dùng (doc.weixin.qq.com): đã được cho phép mở máy chủ này trong môi trường, nhưng link bắt đăng nhập nên phiên cloud không đọc và không sửa được. Người dùng tự dán từ file.
 - Còn dở: kiện 405 chưa có xe; kiện 3 (xe 4) chưa có kích thước. Nháp chưa được cho đẩy: tab "Sơ đồ kho". Chờ người dùng: đổi ngày hẹn lô SG261215019 trên lịch Hàng đến.
+
+## 30/12/2026 — SOC: agent tìm mỗi sáng (không sửa code, không đưa gì lên web)
+- 29/12 và 30/12: chưa có thông báo vận chuyển mới của Shopee, TikTok Shop. Lịch Tết Nguyên đán 2027 chưa sàn nào công bố.
+- Thấy bài BigSeller tổng hợp lịch các hãng cho TikTok Shop dịp 01/01, không phải thông báo của sàn: đã báo người dùng, chưa đưa lên.
