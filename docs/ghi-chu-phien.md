@@ -1589,3 +1589,11 @@
 ## 30/12/2026 13:51 — Sơ đồ kho: thêm 3 ô cạnh thang hàng (sửa trực tiếp D1, người dùng cho: "Đẩy dãy 901")
 - Chỉ ghi lại `docs` (nx, sodo, khung): thêm ô 9, 10, 11 của dãy 901 cạnh thang hàng tầng 3, kiểm hash khớp, các phần khác không đổi. Không sửa code.
 - Lúc ghi, web vẫn chưa có số tồn: chờ quản lý đưa file BEST và 3 file stock lên trong tab.
+
+## 30/12/2026 14:33 — `2bd7741` Sơ đồ kho: kệ ngang tầng 1 vẽ lại, và nạp số tồn (người dùng cho: "Đẩy cả hai")
+- `public/sodo.js`: kệ ngang kê liền một dải, ô dài bằng ô kệ thường. Hình "d" có thêm `keo` (kệ ngang kéo sang dãy bên cạnh, âm là lên, dương là xuống), `hh` (bề sâu kệ), `lo` (bề rộng lối). Không đăng lại functions.
+- Người dùng chốt: kệ ngang của dãy 100 là ô 81-90 liền nhau, đi qua hết lối đi của dãy 101 rồi dừng trước hàng kệ trên của 101 ("vạch C"). Các dãy khác vẽ theo cùng cách. Kệ hai bên lối chính vẽ dài bằng nhau.
+- D1, sửa trực tiếp: ghi lại `docs` (nx, sodo, khung); thêm (nx, sodo, nay) và 23 phần (nx, sodoton), lấy từ file BEST 29/12 và 3 file stock 30/12: 11.337 dòng. Đã đối chiếu hash và tổng số cái. Bảng khác không đổi.
+- Cách nạp dữ liệu lớn mà không cần API key: gọi D1 `/import` (init, PUT file .sql lên địa chỉ tạm, ingest, poll) qua công cụ Cloudflare; mỗi câu SQL dưới 100 KB. Nạp phần chờ trước, kiểm hash, rồi mới ghi `nay` để bật.
+- Đoán, chưa chắc: dãy 200 và 222 kệ ngang kéo xuống dưới; ô 81 ở trên và 90 ở dưới; dãy 212 có 15 ô ngang nên bị ép nhỏ.
+- File BEST là của ngày 29/12: cần file mới để đúng tồn hiện tại, đưa vào nút "Cập nhật file tồn" hoặc gửi trong phiên.
