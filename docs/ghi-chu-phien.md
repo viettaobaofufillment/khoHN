@@ -1597,3 +1597,10 @@
 - Cách nạp dữ liệu lớn mà không cần API key: gọi D1 `/import` (init, PUT file .sql lên địa chỉ tạm, ingest, poll) qua công cụ Cloudflare; mỗi câu SQL dưới 100 KB. Nạp phần chờ trước, kiểm hash, rồi mới ghi `nay` để bật.
 - Đoán, chưa chắc: dãy 200 và 222 kệ ngang kéo xuống dưới; ô 81 ở trên và 90 ở dưới; dãy 212 có 15 ô ngang nên bị ép nhỏ.
 - File BEST là của ngày 29/12: cần file mới để đúng tồn hiện tại, đưa vào nút "Cập nhật file tồn" hoặc gửi trong phiên.
+
+## 30/12/2026 15:19 — `d0abf0d` Hàng đến: chọn ngày về khi đánh dấu (người dùng cho: "Đẩy và sửa 12 lô")
+- Trước đây "Đánh dấu đã về" luôn ghi ngày bấm. Giờ lô đã quá hẹn thì hỏi Đúng hẹn / Hôm nay / Ngày khác; hẹn hôm nay hoặc về sớm vẫn một lần bấm; lô đã đánh dấu có nút Đổi ngày. `POST hang/dau` nhận thêm `d`, không nhận ngày sau hôm nay.
+- Đăng lại functions: bản đang chạy `83f0dfea-e4e0-4ad2-b4fa-e589a80e62b5`, bản trước để quay lại `013afe5d-f28a-4b61-a767-b613ecea809b`.
+- Cách đăng mới, khỏi chép gói bằng tay: nạp gói vào `docs` (nx, tamgoi) bằng D1 `/import`, đọc ra trong công cụ Cloudflare, kiểm hash, đăng rồi xoá phần tạm. Cột data phải là JSON vì có index json_extract.
+- D1, sửa trực tiếp: 12 dấu "đã về" (hangve) đổi về đúng ngày hẹn. Lô SG261215019 giữ 30/12 vì về cùng lô SG261224025.
+- Người dùng nhắn tiếp: giao diện chưa thân thiện, xem và thao tác còn bất tiện, bố trí lại theo luồng. Đang làm hình, chưa đẩy.
