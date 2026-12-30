@@ -1542,3 +1542,30 @@
 - Chỉ sửa dữ liệu D1, làm như nút "Bỏ khỏi xe": rev 335 → 336, mỗi kiện có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.<số>.ra`). So cả JSON, không giá trị nào khác đổi.
 - Tổng giờ là 110, 125, 110, 57 kiện, 3 kiện "Chưa xếp" (405). Giờ xuất và hộp bìa giữ nguyên. Là tạm thời, chờ người dùng báo xếp vào đâu.
 - Nháp "trang từng xe trong file tổng Dong_thung" (chỉ `public/dongthung.js`) đã gửi hình, chưa được cho đẩy.
+
+## 29/12/2026 — Chuyển kiện 5 và 9 sang xe 2 (sửa trực tiếp D1, người dùng cho: "Chuyển 5 và 9 sang xe 2")
+- Đợt Xuất kho 24/12: 2 kiện từ xe 1 sang xe 2, rev 336 → 337, có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.5.3`, `sua2912.xe.9`). So cả JSON, không giá trị nào khác đổi. Giờ xuất giữ nguyên.
+- Tổng giờ là 108, 127, 110, 57 kiện, 3 kiện "Chưa xếp" (405). Trước đó người dùng từng nói xe 1 đủ 110 kiện: giờ thiếu 2, đã báo người dùng.
+- Người dùng đang gửi danh sách để đối chiếu từng xe: xe 3 (110) và xe 4 (57) đã khớp đủ; xe 2 đang gửi dần, xe 1 chưa gửi.
+- Nháp chưa được cho đẩy: tab "Sơ đồ kho" (cần đăng lại functions và ghi bản vẽ, file tồn vào D1), "trang từng xe trong file tổng Dong_thung". Chờ người dùng: đổi ngày hẹn lô SG261215019 trên lịch Hàng đến.
+
+## 29/12/2026 — Kiện 6 vào xe 2, kiện 9 về xe 1 (sửa trực tiếp D1, người dùng cho: "kiện 6 ở xe 2 9 ở xe 1")
+- Đợt Xuất kho 24/12: rev 337 → 338, có dòng "Đã sửa sau khi xuất" kèm lý do (`sua2912.xe.6.3`, `sua2912.xe.9.2`). So cả JSON, không giá trị nào khác đổi. Giờ xuất giữ nguyên.
+- Tổng giờ là 109, 127, 110, 57 kiện, còn 84 và 405 "Chưa xếp" (405).
+- Đã đối chiếu xong danh sách người dùng gửi cho cả 4 xe. Kiện 5 đang ở xe 2, người dùng từng nói xe 1 đủ 110 kiện. Các kiện 70, 82, 192, 194, 195, 203, 232, 237 giữ như web, theo dấu tích trên giấy.
+
+## 29/12/2026 — Kiện 84 vào xe 1 (sửa trực tiếp D1, người dùng cho: "xe 1 là 84 xe 2 là 82", rồi "nhầm xe 3")
+- Đợt Xuất kho 24/12: kiện 84 từ "Chưa xếp" vào xe 1 (`sua2912.xe.84.2`). Kiện 82 chuyển sang xe 2 rồi trả về xe 3 ngay vì người dùng báo nhầm (`sua2912.xe.82`, `sua2912.xe.82.2`), nên bảng "Đã sửa sau khi xuất" có 2 dòng của kiện 82. Rev 338 → 340, giờ xuất giữ nguyên.
+- Tổng giờ là 110, 127, 110, 57 kiện, chỉ còn 405 "Chưa xếp" (405). Kiện 5 ở xe 2.
+
+## 29/12/2026 18:38 — `f02eace` File tổng theo mẫu (người dùng cho: "Đẩy file tổng")
+- "Xem Excel" ra `Dong_thung_<phiếu>.xlsx` đúng mẫu người dùng gửi: trang `装箱清单` 11 cột (không có mã kệ, người đóng, xong lúc), rồi `1号车`, `2号车`…, `已封箱未装车清单`. Hộp bìa ở cuối trang của xe.
+- Nút mới "Excel nội bộ" ra `Noi_bo_<phiếu>.xlsx`: bản 4 trang như cũ (Theo kiện, Chưa nhặt, Thiếu thừa, Thời gian).
+- `layout.filter` trong `KhoExport.save`: nút lọc mọi cột, ghim dòng tiêu đề. Dùng cho file tổng, file theo xe, file ngày, file cho khách, trang Theo kiện. Bản xem trên web đổi tiêu đề sang màu cam như Excel. Mẫu đen trắng (kiểm tồn, tem) khi tải về giữ nguyên.
+- Chỉ đổi `public/`, không đăng lại functions, không sửa D1. Đối chiếu file dựng từ số liệu thật: khớp 405 kiện, 19.552 cái.
+- Sheet WeCom của người dùng (doc.weixin.qq.com): đã được cho phép mở máy chủ này trong môi trường, nhưng link bắt đăng nhập nên phiên cloud không đọc và không sửa được. Người dùng tự dán từ file.
+- Còn dở: kiện 405 chưa có xe; kiện 3 (xe 4) chưa có kích thước. Nháp chưa được cho đẩy: tab "Sơ đồ kho". Chờ người dùng: đổi ngày hẹn lô SG261215019 trên lịch Hàng đến.
+
+## 30/12/2026 — SOC: agent tìm mỗi sáng (không sửa code, không đưa gì lên web)
+- 29/12 và 30/12: chưa có thông báo vận chuyển mới của Shopee, TikTok Shop. Lịch Tết Nguyên đán 2027 chưa sàn nào công bố.
+- Thấy bài BigSeller tổng hợp lịch các hãng cho TikTok Shop dịp 01/01, không phải thông báo của sàn: đã báo, người dùng chọn "Không thêm". Từ nay không đưa lên và không hỏi lại loại bài này.
