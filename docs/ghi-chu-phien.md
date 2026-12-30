@@ -1568,4 +1568,4 @@
 
 ## 30/12/2026 — SOC: agent tìm mỗi sáng (không sửa code, không đưa gì lên web)
 - 29/12 và 30/12: chưa có thông báo vận chuyển mới của Shopee, TikTok Shop. Lịch Tết Nguyên đán 2027 chưa sàn nào công bố.
-- Thấy bài BigSeller tổng hợp lịch các hãng cho TikTok Shop dịp 01/01, không phải thông báo của sàn: đã báo người dùng, chưa đưa lên.
+- Thấy bài BigSeller tổng hợp lịch các hãng cho TikTok Shop dịp 01/01, không phải thông báo của sàn: đã báo, người dùng chọn "Không thêm". Từ nay không đưa lên và không hỏi lại loại bài này.
