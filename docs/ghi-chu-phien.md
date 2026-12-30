@@ -1569,3 +1569,11 @@
 ## 30/12/2026 — SOC: agent tìm mỗi sáng (không sửa code, không đưa gì lên web)
 - 29/12 và 30/12: chưa có thông báo vận chuyển mới của Shopee, TikTok Shop. Lịch Tết Nguyên đán 2027 chưa sàn nào công bố.
 - Thấy bài BigSeller tổng hợp lịch các hãng cho TikTok Shop dịp 01/01, không phải thông báo của sàn: đã báo, người dùng chọn "Không thêm". Từ nay không đưa lên và không hỏi lại loại bài này.
+
+## 30/12/2026 11:57 — `11679cb` Tab Sơ đồ kho (người dùng cho: "Đẩy sơ đồ kho")
+- Commit `11679cb` (gộp nhánh `b29257e`): `lib/sodo.js`, `public/sodo.js`, đường `/api/nx/sodo`, tab trong `public/app/index.html`. Chỉ quản lý mở được.
+- Đăng lại functions: bản đang chạy `013afe5d-f28a-4b61-a767-b613ecea809b`, bản trước để quay lại `13395ab6-1f43-4b51-89b7-129d341fb579`.
+- D1: thêm một dòng `docs` (site nx, col `sodo`, id `khung`) là bản vẽ tầng 1 và màu khách. Bản vẽ và số tồn không ghi vào repo vì repo để công khai.
+- Số tồn CHƯA ghi vào web: file quá lớn để gửi qua kết nối Cloudflare. Quản lý bấm "Cập nhật file tồn" trong tab rồi chọn file Location_Stock_Export. Web chỉ nhận hàng tốt, tự bỏ dòng "Hàng hư hỏng".
+- 11 file REDUCE giảm hàng hỏng (852 dòng, 4.007 cái) đã đưa người dùng tự nhập lên BEST, chưa kiểm lại sau khi nhập. 275 kệ chỉ có hàng hỏng, trên sơ đồ hiện ô trống.
+- Còn dở: kiện 405 chưa có xe; kiện 3 (xe 4) chưa có kích thước; ngày hẹn lô SG261215019 trên lịch Hàng đến; sơ đồ còn thiếu vị trí dãy 223, 305, 306, LS, B2, C24 đến C42 và cách chia ô 300, 301.
