@@ -1620,3 +1620,11 @@
 - Bỏ "Bắt đầu", "Số kệ mỗi ngày", tự né ngày sale/nhiều hàng và quy tắc 16 giờ. Web chỉ nhắc. Dãy quá ngày chưa giao thì hiện ở hôm nay.
 - Lịch dãy lưu trong `thu` của đợt kiểm, dạng "dãy@ngày"; máy chủ không đổi, không đăng lại functions. Không sửa D1: đợt đang mở giữ nguyên, các dãy của nó ở trạng thái chưa xếp ngày.
 - Còn dở: file tồn đang dùng trong đợt kiểm có vẻ đã lọc (chỉ vài kệ), người dùng cần xuất file không lọc nếu muốn kiểm trọn dãy.
+
+## 30/12/2026 16:29 · 40daa4b · Tab Thẻ nhân viên, gộp Đóng thùng với in tem
+- Người dùng: "vậy để riêng tab thẻ nvien đi", "đóng thùng, in tem để chung?", xem hình rồi "ok đẩy". Đã đẩy `public/`, không đổi máy chủ, không sửa dữ liệu.
+- Tab mới **Thẻ nhân viên** (`data-tab="the"`, `#theView`, mã ở `public/dongthung.js`): danh sách người, tìm tên, lọc Nhân viên / Quản lý / Chưa có thẻ, xem, tạo, in thẻ, đổi PIN, thêm, xóa, cập nhật theo lịch hôm nay. Dùng được cả khi chưa có đợt xuất. Thẻ và PIN cũ giữ nguyên.
+- Tab **Đóng thùng và in tem**: hai nút `#dtNav`. Tab `tem` vẫn còn nhưng ẩn khỏi thanh tab, mở bằng nút In tem; vẫn không cần PIN. Cửa sổ trạm in (`?tram=1`) không có hai nút này.
+- Đóng thùng, Cài đặt: "Nhân viên và thẻ QR" đổi thành "Ai đang làm" (chỉ xem trạng thái) và nút mở tab thẻ.
+- Sửa theo: Kiểm tồn có nút "N người chưa có thẻ, mở Thẻ nhân viên"; PDA đổi câu chỉ chỗ thêm người.
+- Thử: tab mới 41/41, Kiểm tồn, Hàng đến, in tem đều đạt. Năm bài thử cũ (the, card, n1, n4, n5) dừng giữa chừng ở đúng chỗ như bản trước, do bài thử đã cũ so với PDA hiện tại.
