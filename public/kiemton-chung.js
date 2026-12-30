@@ -1,9 +1,9 @@
-/* Kiểm kê: đọc file tồn, chia lịch theo dãy kệ, cộng số đếm, tìm chỗ bất thường. Chỉ tính toán, không đụng trang hay máy chủ (thử được bằng Node).
-   dot { id, start, per: số kệ mỗi ngày, thu: [dãy làm theo thứ tự], bo: [dãy không kiểm], ng: ngưỡng, lan, file, at }
+/* Kiểm kê: đọc file tồn, xếp lịch theo dãy kệ do quản lý chọn, cộng số đếm, tìm chỗ bất thường. Chỉ tính toán, không đụng trang hay máy chủ (thử được bằng Node).
+   dot { id, start, thu: ["110@2026-12-31"] = dãy và ngày kiểm, theo thứ tự làm; start, per, bo: của cách chia cũ, không còn dùng, ng: ngưỡng, lan, file, at }
    ton [[khách, kệ, SKU, tên hàng, tình trạng, số hệ thống, mã vạch]]
    khu [{ id, day, who, ke: [kệ], lines: [[kệ, SKU, số hệ thống, mã vạch, tên hàng, khách, vì sao]], hong: { kệ: số cái hàng hỏng }, lai: kiểm lại, at }]
    dem [{ khu, loc, who, day, at, lai, lines: [[SKU, số hệ thống, số đếm, [các lần gõ]]], them: [[mã, số đếm]] }] = một kệ đã bấm "Xong kệ"
-   Lịch không lưu lại mà tính mỗi lần mở: có lô hàng lớn mới báo là phần chưa giao tự dời. */
+   Mỗi dãy nằm trọn trong ngày quản lý chọn, web không tự xếp hay tự dời. Quá ngày mà chưa giao thì hiện ở hôm nay. */
 (() => {
 const cmp = new Intl.Collator("en", { numeric:true }).compare, S = "\u0001", cong = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10), NG = { c:10, p:20, m:3 };
 const up = s => String(s ?? "").trim().toUpperCase(), chu = s => String(s ?? "").trim().replace(/\s+/g, " "), flat = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
@@ -69,28 +69,21 @@ function batThuong(dong, ng, dangLai){
   return dong.filter(x => x.vi);
 }
 
-/* ---------- Chia phần chưa giao vào các ngày kiểm được ---------- */
-function chia(pool, per, from, used, ne){
-  const days = new Map(); let d = from, i = 0; for (let n = 0; i < pool.length && n < 800; n++, d = cong(d, 1)){ if (ne(d)) continue; const c = Math.max(0, per - (used.get(d) || 0)); if (!c) continue; days.set(d, pool.slice(i, i + c)); i += c; }
-  return days;
-}
-/* today, tre: đã muộn, phần chưa giao của hôm nay để sang ngày sau. ne(ngày) → lý do né hoặc null */
-function tinh({ dot, ton, khu, dem }, today, ne, tre = false){
-  const T = theoKe(ton), { dong, xong } = gopDem(dem, T), ng = dot.ng || NG, demOf = new Map(dem.map(f => [f.khu + S + f.loc, f])), giu = new Map(), used = new Map(), N = new Map(), ngay = d => N.get(d) || N.set(d, { khu:[], du:[] }).get(d), dangLai = new Map();
+/* ---------- Tính cả đợt ---------- */
+const tach = thu => new Map(thu.map(x => x.split("@")).filter(x => /^\d{4}-\d\d-\d\d$/.test(x[1] || "")));   // dãy → ngày
+function tinh({ dot, ton, khu, dem }, today){
+  const hen = tach(dot.thu), T = theoKe(ton), { dong, xong } = gopDem(dem, T), ng = dot.ng || NG, demOf = new Map(dem.map(f => [f.khu + S + f.loc, f])), giu = new Map(), N = new Map(), ngay = d => N.get(d) || N.set(d, { khu:[], du:[] }).get(d), dangLai = new Map();
   const G = khu.filter(g => g.ke.length).map(g => { const da = g.ke.filter(l => g.lai ? demOf.has(g.id + S + l) : xong.has(l)), D = new Set(da); let sys = 0, n = 0, lech = 0; for (const l of g.lines) sys += l[2];
     for (const l of da){ const f = g.lai ? demOf.get(g.id + S + l) : xong.get(l); for (const x of f.lines){ n += x[2]; if (x[2] !== x[1]) lech++; } for (const x of f.them){ n += x[1]; lech++; } }
-    if (g.lai){ for (const l of g.lines) if (!D.has(l[0])) dangLai.set(l[0] + S + l[1], g.who); } else { used.set(g.day, (used.get(g.day) || 0) + g.ke.length); for (const l of g.ke) if (!D.has(l)) giu.set(l, g); }
+    if (g.lai){ for (const l of g.lines) if (!D.has(l[0])) dangLai.set(l[0] + S + l[1], g.who); } else { for (const l of g.ke) if (!D.has(l)) giu.set(l, g); }
     return { ...g, ten:g.lai ? `Kiểm lại ${g.lines.length} dòng` : tenKhu(g.ke), da:da.length, con:g.ke.filter(l => !D.has(l)), sys, n, lech, xong:da.length === g.ke.length }; });
-  G.sort((a, b) => !!a.lai - !!b.lai || cmp(a.ke[0], b.ke[0])); for (const g of G) ngay(g.day).khu.push(g);
-  const DAY = new Map(), ofD = d => DAY.get(d) || DAY.set(d, { day:d, ke:new Set(), xong:0, dong:0, lech:0, ngay:null, bo:dot.bo.includes(d) }).get(d); for (const [l, x] of T.KE){ const d = ofD(day(l)); d.ke.add(l); d.dong += x.length; } for (const l of xong.keys()){ const d = ofD(day(l)); d.ke.add(l); d.xong++; } for (const [l, g] of giu){ const d = ofD(day(l)); d.ke.add(l); if (!d.ngay || g.day > d.ngay) d.ngay = g.day; } for (const x of dong) if (x.lech) ofD(day(x.loc)).lech++;
-  const vt = new Map(dot.thu.map((k, i) => [k, i])), dayKe = [...DAY.values()].sort((a, b) => (vt.get(a.day) ?? 1e6) - (vt.get(b.day) ?? 1e6) || (a.day === "Khác") - (b.day === "Khác") || cmp(a.day, b.day));
-  const pool = []; for (const d of dayKe) if (!d.bo) for (const l of [...d.ke].sort(cmp)) if (T.KE.has(l) && !xong.has(l) && !giu.has(l)) pool.push(l);
-  let from = dot.start > today ? dot.start : today; if (tre && from === today) from = cong(today, 1);
-  const L = chia(pool, dot.per, from, used, ne); let cuoi = null; for (const g of G) if (!g.lai && !g.xong && (!cuoi || g.day > cuoi)) cuoi = g.day; for (const [d, ls] of L){ ngay(d).du = ls; for (const l of ls){ const x = DAY.get(day(l)); if (!x.ngay || d > x.ngay) x.ngay = d; } if (!cuoi || d > cuoi) cuoi = d; }
-  /* Ngày nhiều hàng: nếu không né thì hôm đó có bao nhiêu kệ, giờ dời sang ngày nào */
-  const doi = new Map(); if (cuoi) for (let d = from; d <= cuoi; d = cong(d, 1)) if (ne(d) === "nhiều hàng"){ const n = chia(pool, dot.per, from, used, x => x === d ? null : ne(x)).get(d)?.length; if (n){ let z = cong(d, 1); while (ne(z)) z = cong(z, 1); doi.set(d, { n, sang:z }); } }
-  let tong = 0; for (const d of dayKe) tong += d.bo ? d.xong : d.ke.size;
-  return { T, day:dayKe, ngay:N, khu:G, dong, xong, doi, tong, xongKe:xong.size, dangGiao:giu.size, cuoi:pool.length || giu.size ? cuoi : null, lech:dong.filter(x => x.lech), lai:batThuong(dong, ng, dangLai), conLai:pool.length };
+  const tt = [...hen.keys()], hang = g => { const i = tt.indexOf(day(g.ke[0])); return i < 0 ? 1e6 : i; }; G.sort((a, b) => !!a.lai - !!b.lai || hang(a) - hang(b) || cmp(a.ke[0], b.ke[0])); for (const g of G) ngay(g.day).khu.push(g);
+  const DAY = new Map(), ofD = d => DAY.get(d) || DAY.set(d, { day:d, ke:new Set(), xong:0, dong:0, lech:0, ngay:null, hen:hen.get(d) || null, con:0 }).get(d); for (const [l, x] of T.KE){ const d = ofD(day(l)); d.ke.add(l); d.dong += x.length; } for (const l of xong.keys()){ const d = ofD(day(l)); d.ke.add(l); d.xong++; } for (const [l, g] of giu){ const d = ofD(day(l)); d.ke.add(l); if (!d.ngay || g.day > d.ngay) d.ngay = g.day; } for (const x of dong) if (x.lech) ofD(day(x.loc)).lech++;
+  const vt = new Map([...hen.keys()].map((k, i) => [k, i])), dayKe = [...DAY.values()].sort((a, b) => (vt.get(a.day) ?? 1e6) - (vt.get(b.day) ?? 1e6) || (a.day === "Khác") - (b.day === "Khác") || cmp(a.day, b.day));
+  let tong = 0, conLai = 0, cuoi = null; const xa = d => { if (!cuoi || d > cuoi) cuoi = d; }; for (const g of G) if (!g.lai && !g.xong) xa(g.day);
+  for (const x of dayKe){ const L = [...x.ke].filter(l => T.KE.has(l) && !xong.has(l) && !giu.has(l)).sort(cmp); x.con = L.length; x.lam = !!(x.hen || x.xong || x.ngay); if (x.lam) tong += x.ke.size;
+    if (!L.length) continue; if (!x.hen){ conLai++; continue; } const d = x.hen < today ? today : x.hen, n = ngay(d); n.du.push(...L); if (d !== x.hen) (n.tu ||= []).push([x.day, x.hen]); x.ngay = d; xa(d); }
+  return { T, day:dayKe, ngay:N, khu:G, dong, xong, tong, xongKe:xong.size, dangGiao:giu.size, cuoi, lech:dong.filter(x => x.lech), lai:batThuong(dong, ng, dangLai), conLai };
 }
-globalThis.KTL = { TON, TENCOT, NG, duTon, tot, docTon, day, o, tenKhu, chiaKhu, muc, theoKe, goiKhu, gopDem, tinh, cong, cmp, up };
+globalThis.KTL = { TON, TENCOT, NG, duTon, tot, docTon, day, o, tenKhu, chiaKhu, muc, theoKe, goiKhu, gopDem, tinh, tach, cong, cmp, up };
 })();
