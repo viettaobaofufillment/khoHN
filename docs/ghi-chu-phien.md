@@ -1614,3 +1614,9 @@
 
 ## 30/12/2026 15:55 — `4030020` Hàng đến: lô đã về không còn dòng "chưa về" (người dùng cho: "Đẩy phần này")
 - Ghi chú "đã báo … lần, chưa về" và "ngày về đã qua" lưu lúc đọc sheet; giờ lô đã về thì không hiện nữa, bỏ dấu thì hiện lại. Chỉ đổi cách hiện trong `public/hangden.js`, không sửa D1.
+
+## 30/12/2026 16:17 — `02341db` Kiểm tồn theo dãy (người dùng cho: "Làm nháp theo dãy", "đẩy web luôn")
+- Người dùng dặn: kiểm là kiểm theo dãy; tạo kiểm tồn thì phải cho chọn ngày. Quy trình mới: đưa file tồn → chọn ngày → bấm các dãy theo thứ tự → "Xếp vào" → giao mỗi dãy một người. Dãy nằm trọn một ngày; tách đôi, đổi ngày, bỏ khỏi lịch được từng dãy.
+- Bỏ "Bắt đầu", "Số kệ mỗi ngày", tự né ngày sale/nhiều hàng và quy tắc 16 giờ. Web chỉ nhắc. Dãy quá ngày chưa giao thì hiện ở hôm nay.
+- Lịch dãy lưu trong `thu` của đợt kiểm, dạng "dãy@ngày"; máy chủ không đổi, không đăng lại functions. Không sửa D1: đợt đang mở giữ nguyên, các dãy của nó ở trạng thái chưa xếp ngày.
+- Còn dở: file tồn đang dùng trong đợt kiểm có vẻ đã lọc (chỉ vài kệ), người dùng cần xuất file không lọc nếu muốn kiểm trọn dãy.
