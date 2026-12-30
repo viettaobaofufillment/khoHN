@@ -1645,3 +1645,10 @@
 - Thử trên trình duyệt máy tính: đi hết quét thẻ, Kiểm kê, Đóng thùng, Xếp xe 142/142, kèm vuốt, bấm số nhanh, gõ tay 11/11. CHƯA thử trên PDA thật. Nếu quét không vào thì trả lại pda.js của bản trước (6f3dcaf).
 - Không đăng lại máy chủ, không sửa dữ liệu. Mỗi PDA tải lại trang một lần, màn quét thẻ ghi "Bản 14.2".
 - Còn dở: file kiểm tồn cho khách (tiếng Trung, mỗi khách một file, cộng theo SKU, không tên nhân viên và vị trí kệ) mới vẽ mẫu, chờ người dùng bảo làm.
+
+## 30/12/2026 17:29 · 661a4a1 · Kiểm tồn: nút File cho khách (tiếng Trung)
+- Người dùng hỏi "file kiểm có file cho khách không?", "file của khách đâu?", xem file và hình nháp rồi cho phép: "Đẩy nút file khách".
+- Tab Kiểm tồn có thêm nút "File cho khách (tiếng Trung)": bấm, chọn khách, xem rồi tải. Mỗi khách một file, cộng theo SKU: số hệ thống, số thực đếm, chênh lệch, kết quả, ngày đếm. Không có tên nhân viên, mã kệ, số đếm lần 1 và đếm lại, hàng của khách khác. "Xem kết quả Excel" vẫn là bản nội bộ, đừng gửi khách.
+- Ở tên khách có số kệ đã đếm trên tổng số kệ (tính theo file tồn đã đưa lên) và số dòng cần kiểm lại. Dòng không chắc của một khách (kệ để chung cùng SKU của nhiều khách, hàng lạ, trùng mã giữa hai khách) thì không vào file nào, web liệt kê cho quản lý.
+- Chỉ đổi public/kiemton.js, không đăng lại máy chủ, không sửa dữ liệu. Thử: file khách 12/12, kiểm kê 41/41, 24/24, 14/14.
+- Còn dở: chờ người dùng báo PDA thật chạy bản 14.2 có quét được và hết bật bàn phím chưa.
