@@ -1611,3 +1611,6 @@
 - D1, sửa trực tiếp (người dùng cho): tách hai lô bị gộp nhầm trên lịch Hàng đến, gồm sửa một lô và thêm một lô. Mã nằm trong D1, không ghi ở đây.
 - D1, sửa trực tiếp: một lô ghi nhầm về 30/12, người dùng báo nhận đủ ngày 26/12, đã sửa dấu "đã về" sang 26/12.
 - Nhắc: repo công khai, ghi chú không ghi mã khách, mã lô.
+
+## 30/12/2026 15:55 — `4030020` Hàng đến: lô đã về không còn dòng "chưa về" (người dùng cho: "Đẩy phần này")
+- Ghi chú "đã báo … lần, chưa về" và "ngày về đã qua" lưu lúc đọc sheet; giờ lô đã về thì không hiện nữa, bỏ dấu thì hiện lại. Chỉ đổi cách hiện trong `public/hangden.js`, không sửa D1.
