@@ -42,12 +42,12 @@ async function tien(){
 
 /* ---------- Khung trang ---------- */
 function shell(){
-  V.innerHTML = `<div class="card"><div class="row"><h2>Kiểm kê tồn kho</h2><span class="muted" id="tkF" style="overflow-wrap:anywhere"></span><span class="spacer"></span><button class="btn" id="tkE">Xem kết quả Excel</button><label class="btn" id="tkTL"><span></span><input type="file" id="tkT" accept=".xlsx,.xls,.csv" hidden></label></div>
-      <div class="status" id="tkS" role="status"></div><div id="tkP"></div>
+  V.innerHTML = `<div class="card"><div class="row"><h2>Kiểm kê tồn kho</h2><span class="muted" id="tkF" style="overflow-wrap:anywhere"></span><span class="spacer"></span><button class="btn" id="tkE">Xem kết quả Excel</button><button class="btn" id="tkEk">File cho khách (tiếng Trung)</button><label class="btn" id="tkTL"><span></span><input type="file" id="tkT" accept=".xlsx,.xls,.csv" hidden></label></div>
+      <div class="status" id="tkS" role="status"></div><div id="tkEc"></div><div id="tkP"></div>
       <div id="tkL"><div class="nxstat" id="tkN" style="margin:10px 0"></div><div id="tkA"></div>
       <div class="hdc" id="tkC"></div><div class="muted" id="tkG" style="font-size:13px;margin-top:10px"></div></div></div>
     <div class="card" id="tkD"></div><div class="tk2" id="tk2"><div class="card" id="tkR"></div><div class="card" id="tkU"></div></div><div class="card" id="tkK"></div>`;
-  $("tkT").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) moTon(f); }; $("tkE").onclick = excel;
+  $("tkT").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) moTon(f); }; $("tkE").onclick = excel; $("tkEk").onclick = chonKhach; $("tkEc").onclick = e => { const b = e.target.closest("[data-kh]"); if (b) khachExcel(b.dataset.kh); };
   $("tkA").onclick = chonBam; $("tkA").onchange = e => { if (e.target.id !== "tkNg") return; const d = e.target.value; if (!d || d < K.S.today){ e.target.value = ngayChon(); return st("tkAs", "Chọn từ hôm nay trở đi.", "err"); } K.day = d; K.mo = null; chon(); cal(); ngay(); };
   $("tkC").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; K.day = b.dataset.d; K.mo = null; chon(); cal(); ngay(); $("tkD").scrollIntoView({ behavior:"smooth", block:"nearest" }); };
   $("tkD").onclick = bam; $("tkD").onchange = doiNguoi; $("tkR").onclick = laiBam; $("tkR").onchange = e => { const k = e.target.dataset.lk; if (k == null) return; e.target.checked ? K.bo.delete(k) : K.bo.add(k); laiNut(); };
@@ -57,9 +57,9 @@ function shell(){
 /* Đổi cách chia, đổi ngưỡng: tính lại ngay trên máy, máy chủ không nhận thì trả về như cũ */
 async function dat(o, noi = "tkS", xong = "Đã lưu."){ const cu = K.S.dot; K.S.dot = { ...cu, ...o }; tinh(); paint(); try { await gui("dat", o); st(noi, xong, "ok"); } catch(e){ K.S.dot = cu; tinh(); paint(); st(noi, "Không lưu được: " + e.message, "err"); } }
 function paint(){
-  if (!$("tkC")) return; const { dot } = K.S, T = K.T; $("tkTL").firstElementChild.textContent = dot ? "Đưa file tồn mới" : "Chọn file tồn"; $("tkTL").classList.toggle("primary", !dot); for (const i of ["tkL", "tkD", "tk2", "tkK", "tkE"]) $(i).hidden = !dot;
+  if (!$("tkC")) return; const { dot } = K.S, T = K.T; $("tkTL").firstElementChild.textContent = dot ? "Đưa file tồn mới" : "Chọn file tồn"; $("tkTL").classList.toggle("primary", !dot); for (const i of ["tkL", "tkD", "tk2", "tkK", "tkE", "tkEk"]) $(i).hidden = !dot;
   $("tkF").textContent = dot ? `File tồn đưa lên lúc ${gio(dot.at)}` : ""; if (!dot) return st("tkS", "Xuất tồn theo vị trí trên hệ thống (Location_Stock_Export) rồi đưa file lên đây. Web lấy mã kệ, SKU, số tồn của hàng tốt, sau đó bạn chọn ngày và dãy cần kiểm.");
-  $("tkE").disabled = !T.dong.length;
+  $("tkE").disabled = $("tkEk").disabled = !T.dong.length; if ($("tkEc").innerHTML) veKhach();
   $("tkN").innerHTML = [[`${nf(T.xongKe)}/${nf(T.tong)}`, "kệ đã đếm"], [nf(T.dangGiao), "kệ đã giao, chưa đếm"], [nf(T.lech.length), "dòng lệch", T.lech.length], [T.cuoi ? dm(T.cuoi) : T.tong ? "Đã xong" : "–", T.cuoi ? "dự kiến xong" : "đợt này"]].map(x => `<div><b${x[2] ? ' style="color:var(--danger)"' : ""}>${x[0]}</b><span>${x[1]}</span></div>`).join("");
   $("tkG").textContent = `Web chỉ nhắc ngày sale đơn đôi, hôm sau sale, Chủ nhật và ngày hàng đến trên ${H.NHIEU} khối. Kiểm dãy nào, ngày nào là do bạn chọn.${K.X ? "" : " Chưa đọc được lịch Hàng đến nên chưa nhắc được ngày nhiều hàng, hãy tải lại trang."}`;
   chon(); cal(); ngay(); lai(); nguong(); dayKe();
@@ -180,6 +180,28 @@ function nguong(){
 function dayKe(){
   const L = K.T.day.filter(k => k.lam); $("tkK").hidden = !L.length; $("tkK").innerHTML = `<div class="row"><h2>Tiến độ từng dãy</h2><span class="muted">${nf(L.length)} dãy đã xếp${K.T.conLai ? `, ${nf(K.T.conLai)} dãy chưa xếp` : ""}</span></div><div class="tblwrap"><table class="tkt"><thead><tr><th>Dãy</th><th class="r">Kệ</th><th class="r m9">Dòng</th><th>Đã đếm</th><th class="r">Lệch</th><th>Ngày kiểm</th></tr></thead><tbody>${L.map(k => { const xong = k.xong >= k.ke.size, cho = K.T.khu.filter(g => !g.lai).reduce((s, g) => s + g.con.filter(l => Q.day(l) === k.day).length, 0);
     return `<tr><td><b>${esc(tenDay(k.day))}</b></td><td class="r num">${nf(k.ke.size)}</td><td class="r num m9">${nf(k.dong)}</td><td>${xong ? `<b class="tkx">đủ ${nf(k.xong)}</b>` : `${nf(k.xong)}${cho ? `, đã giao ${nf(cho)}` : ""}`}</td><td class="r num">${k.lech ? `<b class="tkr">${nf(k.lech)}</b>` : k.xong ? "0" : ""}</td><td>${k.ngay ? dm(k.ngay) : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
+/* ---------- File tiếng Trung gửi khách ----------
+   Mỗi khách một file, chỉ có hàng của khách đó, cộng theo SKU. Không đưa tên nhân viên, mã kệ, số đếm lần 1 và đếm lại.
+   Dòng không chắc của một khách (kệ để chung cùng SKU của nhiều khách, hàng thừa không có trong file tồn hoặc trùng mã với khách khác) thì không đưa vào file nào, chỉ báo cho quản lý. */
+function theoKhach(){
+  const M = new Map(), chu = new Map(), lai = new Set(K.T.lai.map(x => x.k)), la = [];
+  for (const [kh, loc, sku, , tt] of K.S.ton){ if (kh) (chu.get(sku) || chu.set(sku, new Set()).get(sku)).add(kh); if (kh && Q.tot(tt)) (M.get(kh) || M.set(kh, { ke:new Set(), sku:new Map(), lai:0 }).get(kh)).ke.add(loc); }
+  for (const o of K.T.dong){ const x = M.get(o.kh), co = K.T.T.KE.get(o.loc)?.some(y => y.sku === o.sku); if (!x || (!co && chu.get(o.sku)?.size > 1)){ la.push(o); continue; }
+    const y = x.sku.get(o.sku) || x.sku.set(o.sku, { sku:o.sku, ten:o.ten, sys:0, n:0, day:o.day }).get(o.sku); y.sys += o.sys; y.n += o.n; if (o.day > y.day) y.day = o.day; if (lai.has(o.k) || o.dang) x.lai++; }
+  return { la, khach:[...M].filter(([, x]) => x.sku.size).map(([kh, x]) => ({ kh, sku:[...x.sku.values()].sort((a, b) => Q.cmp(a.sku, b.sku)), ke:x.ke.size, da:[...x.ke].filter(l => K.T.xong.has(l)).length, lai:x.lai })).sort((a, b) => Q.cmp(a.kh, b.kh)) };
+}
+function veKhach(){
+  const { khach, la } = theoKhach(); $("tkEc").innerHTML = `<div style="margin:8px 0"><b>Chọn khách để tải file</b><div class="chips" style="margin:8px 0;max-height:230px;overflow-y:auto">${khach.map(x => `<button type="button" class="nxchip" data-kh="${esc(x.kh)}" style="text-align:left">${esc(x.kh)}<br><span style="font-weight:400;font-size:13px">${nf(x.sku.length)} SKU, đã đếm ${nf(x.da)}/${nf(x.ke)} kệ${x.lai ? `, <b style="color:var(--danger)">${nf(x.lai)} dòng cần kiểm lại</b>` : ""}</span></button>`).join("") || "Chưa có dòng nào rõ là của khách nào."}</div>${la.length ? `<p class="tkr">${nf(la.length)} dòng không rõ của khách nào nên không đưa vào file: ${esc(la.slice(0, 5).map(o => `${o.sku} ở ${o.loc}`).join(", "))}${la.length > 5 ? "…" : ""}. Xem ở “Xem kết quả Excel”.</p>` : ""}</div>`;
+}
+function chonKhach(){ if ($("tkEc").innerHTML){ $("tkEc").innerHTML = ""; return; } veKhach(); const { khach } = theoKhach(); if (khach.length === 1) khachExcel(khach[0].kh); }
+function khachExcel(kh){
+  const x = theoKhach().khach.find(y => y.kh === kh); if (!x) return; const n0 = v => v.toLocaleString("en-US"), d = x.sku.map(y => y.day).sort(), a = d[0], b = d[d.length - 1], cong = k => x.sku.reduce((t, y) => t + y[k], 0), sys = cong("sys"), n = cong("n"), dau = v => (v > 0 ? "+" : "") + n0(v);
+  const A = [["库存盘点结果"], [`客户 ${kh} · 盘点日期 ${a === b ? a : a + " 至 " + b}`], [`已盘货位 ${x.da} / ${x.ke} · SKU ${x.sku.length} 个 · 系统 ${n0(sys)} 件 · 实盘 ${n0(n)} 件 · 差异 ${dau(n - sys)} 件 · 仅盘点良品`], ["序号", "SKU", "商品名称", "系统数量", "实盘数量", "差异", "结果", "盘点日期"],
+    ...x.sku.map((y, i) => [i + 1, y.sku, y.ten, y.sys, y.n, y.n - y.sys, y.n === y.sys ? "一致" : y.n < y.sys ? "短少" : "多出", y.day]), ["合计", "", "", sys, n, n - sys, "", ""]];
+  const f = kh.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_").replace(/^_+|_+$/g, "") || "khach";
+  window.XEM(`KK_${f}_${b}.xlsx`, [{ name:"盘点结果", rows:A, print:true, foot:"第 &amp;P / &amp;N 页", cols:[7, 24, 40, 11, 11, 9, 9, 13], layout:{ title:[0], sub:[1, 2], head:[3], total:[A.length - 1], filter:true, rowH:21, wrap:[1, 2] } }], $("tkS"));
 }
 
 /* ---------- Kết quả ra Excel ---------- */
