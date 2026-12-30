@@ -1609,5 +1609,5 @@
 - Bỏ tách tab Lịch / Danh sách. Trang đi theo việc: 1. lô quá hẹn và chưa rõ ngày (một lần bấm), 2. hàng của ngày đang xem theo xe (nút Cả xe đã về), 3. phân người. Lịch thu nhỏ bên cạnh; điện thoại chỉ hiện một tuần. Ô tìm và "Danh sách cả tháng" thay chỗ trang chính khi dùng. Ghi xong có Hoàn tác. Chỉ đổi `public/`, functions giữ nguyên.
 - Bài thử cũ của Hàng đến dùng `#hdTab` không còn chạy được, vì không còn ba tab.
 - D1, sửa trực tiếp (người dùng cho): tách hai lô bị gộp nhầm trên lịch Hàng đến, gồm sửa một lô và thêm một lô. Mã nằm trong D1, không ghi ở đây.
-- Còn dở: một lô có thể đang ghi nhầm "đã về", đã báo người dùng, chờ trả lời.
+- D1, sửa trực tiếp: một lô ghi nhầm về 30/12, người dùng báo nhận đủ ngày 26/12, đã sửa dấu "đã về" sang 26/12.
 - Nhắc: repo công khai, ghi chú không ghi mã khách, mã lô.
