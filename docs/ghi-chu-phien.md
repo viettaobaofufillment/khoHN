@@ -1602,5 +1602,12 @@
 - Trước đây "Đánh dấu đã về" luôn ghi ngày bấm. Giờ lô đã quá hẹn thì hỏi Đúng hẹn / Hôm nay / Ngày khác; hẹn hôm nay hoặc về sớm vẫn một lần bấm; lô đã đánh dấu có nút Đổi ngày. `POST hang/dau` nhận thêm `d`, không nhận ngày sau hôm nay.
 - Đăng lại functions: bản đang chạy `83f0dfea-e4e0-4ad2-b4fa-e589a80e62b5`, bản trước để quay lại `013afe5d-f28a-4b61-a767-b613ecea809b`.
 - Cách đăng mới, khỏi chép gói bằng tay: nạp gói vào `docs` (nx, tamgoi) bằng D1 `/import`, đọc ra trong công cụ Cloudflare, kiểm hash, đăng rồi xoá phần tạm. Cột data phải là JSON vì có index json_extract.
-- D1, sửa trực tiếp: 12 dấu "đã về" (hangve) đổi về đúng ngày hẹn. Lô SG261215019 giữ 30/12 vì về cùng lô SG261224025.
+- D1, sửa trực tiếp: 12 dấu "đã về" (hangve) đổi về đúng ngày hẹn. Một lô khác giữ 30/12 theo lời người dùng.
 - Người dùng nhắn tiếp: giao diện chưa thân thiện, xem và thao tác còn bất tiện, bố trí lại theo luồng. Đang làm hình, chưa đẩy.
+
+## 30/12/2026 15:48 — `68c7283` Hàng đến: bố cục mới một trang (người dùng cho đẩy)
+- Bỏ tách tab Lịch / Danh sách. Trang đi theo việc: 1. lô quá hẹn và chưa rõ ngày (một lần bấm), 2. hàng của ngày đang xem theo xe (nút Cả xe đã về), 3. phân người. Lịch thu nhỏ bên cạnh; điện thoại chỉ hiện một tuần. Ô tìm và "Danh sách cả tháng" thay chỗ trang chính khi dùng. Ghi xong có Hoàn tác. Chỉ đổi `public/`, functions giữ nguyên.
+- Bài thử cũ của Hàng đến dùng `#hdTab` không còn chạy được, vì không còn ba tab.
+- D1, sửa trực tiếp (người dùng cho): tách hai lô bị gộp nhầm trên lịch Hàng đến, gồm sửa một lô và thêm một lô. Mã nằm trong D1, không ghi ở đây.
+- Còn dở: một lô có thể đang ghi nhầm "đã về", đã báo người dùng, chờ trả lời.
+- Nhắc: repo công khai, ghi chú không ghi mã khách, mã lô.
