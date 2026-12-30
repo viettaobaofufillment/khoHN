@@ -1628,3 +1628,11 @@
 - Đóng thùng, Cài đặt: "Nhân viên và thẻ QR" đổi thành "Ai đang làm" (chỉ xem trạng thái) và nút mở tab thẻ.
 - Sửa theo: Kiểm tồn có nút "N người chưa có thẻ, mở Thẻ nhân viên"; PDA đổi câu chỉ chỗ thêm người.
 - Thử: tab mới 41/41, Kiểm tồn, Hàng đến, in tem đều đạt. Năm bài thử cũ (the, card, n1, n4, n5) dừng giữa chừng ở đúng chỗ như bản trước, do bài thử đã cũ so với PDA hiện tại.
+
+## 30/12/2026 17:09 · 6f3dcaf · PDA quét được ngay, bỏ nút bàn phím (bản 14.1)
+- Người dùng gửi video lúc 16:54: quét tem kệ ở Kiểm kê, máy bíp và đèn quét tắt (đầu quét đọc được) mà ô Mã kệ trống. Dặn: "BỎ NGAY CÁI BÀN PHÍM ĐI, PDA LÀ QUÉT MÃ KHÔNG CẦN ẤN BÀN PHÍM ẢO", "TOÀN BỘ CÁC THAO TÁC LIÊN QUAN ĐẾN VIỆC QUÉT MÃ BẰNG PDA PHẢI CHẮC CHẮN LÀ QUÉT MÃ ĐƯỢC" (trả lời câu hỏi sửa và đẩy luôn).
+- Nguyên nhân: bản 12.1 (26/12) vẫn chặn bàn phím (inputmode="url" + virtualkeyboardpolicy="manual", Chrome cũ thì "none"). PDA đẩy mã qua bộ gõ nên bị chặn theo. Trên máy thật chỉ chạy khi bật nút bàn phím, tức inputmode="text" và không có policy.
+- QUY TẮC: ô nhận mã phải luôn là inputmode="text", không đặt "none", "url" hay virtualkeyboardpolicy ở bất kỳ màn nào. Nay là mặc định cho quét thẻ, Kiểm kê, Đóng thùng, Xếp xe. Bỏ hẳn nút bàn phím; mã rách thì chạm vào ô để gõ.
+- Chỉ đổi public/dong-thung/, không đăng lại máy chủ, không sửa dữ liệu. PDA đang mở phải tải lại trang một lần. Màn quét thẻ ghi "Bản 14.1".
+- Thử 98/98: đủ các chỗ quét × 4 cách đầu quét đẩy mã, kể cả trang cũ còn trong bộ nhớ đệm. Thử bằng trình duyệt trên máy tính, CHƯA thử trên PDA thật.
+- Còn dở: nếu bàn phím ảo tự hiện che nút trên PDA thật thì tắt bàn phím ảo trong cài đặt máy, không quay lại cách chặn cũ.
