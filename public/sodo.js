@@ -21,7 +21,10 @@ async function vLogin(msg){
 }
 
 /* ---------- Xếp hàng tồn vào dãy, ô, tầng ---------- */
-const khach = s => K.S.khung.ten?.[s] || (/(?<!\d)\d{4}(?!\d)/.exec(s) || [s || "Không rõ"])[0], NGOAI = "Mã khác";
+/* Có hai hệ thống tồn: BEST và file stock của tầng 2, 3 (cột grid, Customer name, Stock Qty). Dòng của file stock có dấu # trước tên khách, đưa file bên nào chỉ thay hàng của bên đó */
+const STOCK = { ma:[/^customer id$/, null], kh:[/^customer name$/, null], loc:[/^grid$/, null], sku:[/^sku$/, null], q:[/^stock qty$/, null] }, ben = chu => chu[0] === "#" ? 1 : 0, BEN = ["BEST", "tầng 2, 3"];
+const gio = () => { const n = K.S.nay; if (!n) return [null, null]; try { const a = JSON.parse(n.file); if (Array.isArray(a)) return a; } catch(_){} return [n.at, null]; };   // giờ cập nhật của từng bên, để trong tên file
+const khach = s => ben(s) ? K.S.khung.ten?.[s.slice(1)] || (/^#(\d{4,})(?=-|$)/.exec(s) || [])[1] || s.slice(1) || "Không rõ" : K.S.khung.ten?.[s] || (/(?<!\d)\d{4}(?!\d)/.exec(s) || [s || "Không rõ"])[0], NGOAI = "Mã khác";
 let MAU = new Map(); const mau = k => { if (!MAU.has(k)) MAU.set(k, K.S.khung.mau?.[k] || `hsl(${Math.round((MAU.size * 137.5 + 20) % 360)} 38% 62%)`); return MAU.get(k); };   // khách mới chưa có màu: tự lấy một màu dịu
 function xep(ton){
   const A = new Map(), C = new Map(), lay = (m, k, f) => m.get(k) || m.set(k, f()).get(k);
@@ -30,7 +33,7 @@ function xep(ton){
     lay(lay(lay(A, d, () => new Map()), m ? +m[2] : loc, () => new Map()), m ? +m[3] : 0, () => []).push([k, sku, ten, sl]); C.set(k, (C.get(k) || 0) + 1);
   }
   K.A = A; K.C = C; MAU = new Map(Object.entries(K.S.khung.mau || {}).filter(([k]) => C.has(k)));
-  K.ve = new Map(); K.S.khung.tang.forEach((t, i) => t.ve.forEach(x => { if (x[0] === "d") K.ve.set(x[1], { tang:i, per:x[5], tong:x[6] * 2 * x[5] + x[9] * 5 }); else if (x[0] === "p") K.ve.set(x[1], { tang:i, per:x[5], tong:x[5], pallet:true }); else if (x[0] === "k") K.ve.set(x[1], { tang:i, per:5, tong:0, khu:true }); }));
+  K.ve = new Map(); K.S.khung.tang.forEach((t, i) => t.ve.forEach(x => { if (x[0] === "d") K.ve.set(x[1], { tang:i, per:x[5], tong:x[6] * 2 * x[5] + x[9] * 5 }); else if (x[0] === "p") K.ve.set(x[1], { tang:i, per:x[5], tong:x[5], pallet:true }); else if (x[0] === "h") K.ve.set(x[1], { tang:i, per:5, tong:x[4].length, pallet:true }); else if (x[0] === "k") K.ve.set(x[1], { tang:i, per:5, tong:0, khu:true }); }));
 }
 const tenDay = d => (K.S.khung.rieng || []).find(x => x.ma === d)?.ten || d, cuaDay = d => (K.S.khung.rieng || []).find(x => x.ma === d)?.khach, goi = d => d === NGOAI ? NGOAI : "Dãy " + tenDay(d) + (cuaDay(d) ? " của " + cuaDay(d) : ""), maO = (d, o, t) => d === NGOAI ? o : [tenDay(d), h2(o), ...(t == null ? [] : [h2(t)])].join("-");
 const dem = l => { const m = new Map(); for (const [k, n] of l) m.set(k, (m.get(k) || 0) + n); return [...m].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])); };
@@ -50,6 +53,7 @@ const HINH = {
   r:([, ...a]) => R(...a), t:([, ...a]) => T(...a), x:([, x, y, z, c, s]) => `<text transform="translate(${+x} ${+y}) rotate(-90)" font-size="${+z}" font-weight="600" fill="${esc(c)}" text-anchor="middle">${esc(s)}</text>`,
   l:([, d, f, s, w, da]) => `<path d="${esc(d)}" fill="${esc(f)}" stroke="${esc(s)}" stroke-width="${+w}"${da ? ` stroke-dasharray="${esc(da)}"` : ""}/>`, v:([, x, y, k, z]) => `<g data-kh="${esc(k)}">${R(x, y, z, z, mau(k), "#3a3450", .8, 3)}</g>`,
   p([, d, x, y, cw, n, lx]){ let h = `<g data-d="${esc(d)}">` + R(lx - 6, y - 4, x - lx + n * cw + 8, 50, "transparent", "none", 0, 8).replace("<rect", '<rect class="nen"') + T(lx, y + 30, tenDay(d), 26, 700); for (let o = 1; o <= n; o++) h += veO(d, o, x + (n - o) * cw, y, 41, 42, true); return h + "</g>"; },
+  h:([, d, lx, ly, L, D = []]) => `<g data-d="${esc(d)}">` + (([a, b, c, e]) => R(a - 6, b - 4, c - a + 12, e - b + 8, "transparent", "none", 0, 8).replace("<rect", '<rect class="nen"'))(L.reduce((m, [, x, y, w, h]) => [Math.min(m[0], x), Math.min(m[1], y), Math.max(m[2], x + w), Math.max(m[3], y + h)], [lx, ly - 24, lx, ly])) + T(lx, ly, tenDay(d), 26, 700) + D.map(([x, y, w, h]) => R(x, y, w, h, "#edf6ef", "none", 1, 3) + T(x + w / 2, y + h / 2 + 6, "lối đi " + tenDay(d), 17, 400, "#24603a", "middle")).join("") + L.map(([o, x, y, w, h]) => { const c = K.A.get(d)?.has(o); return veO(d, o, x, y, w, h, true) + T(c ? x + 5 : x + w / 2, c ? y + 14 : y + h / 2 + 5, o, c ? 13 : 17, 600, c ? "#241d3d" : "#5d5775", c ? "start" : "middle"); }).join("") + "</g>",   // pallet để sàn, mỗi ô: [số ô, x, y, rộng, cao], D: các đoạn lối đi của dãy
   k([, d, x, y, w, h]){ const L = khachDay(d), a = Math.min(24, (w - 12) / (L.length || 1)); return `<g data-d="${esc(d)}">` + R(x, y, w, h, "#fff", "#8b90a0", 1.5, 4).replace("<rect", '<rect class="nen"') + T(x + w / 2, y + 28, tenDay(d), 24, 700, "#241d3d", "middle") + T(x + w / 2, y + 52, `${nf(viTri(d))} vị trí`, 17, 400, "#5d5775", "middle") + L.map(([k], i) => R(v2(x + 6 + i * a), y + 6, v2(a - 3), 14, mau(k), "#3a3450", .8, 3)).join("") + "</g>"; },
   /* per: số ô một ngăn · n: số ngăn mỗi bên · trai: ô 1 ở đầu trái · phai: kệ ngang nằm bên phải · c: số ngăn của kệ ngang ở cuối dãy */
   d([, d, x0, y, w, per, n, trai, phai, c, lx]){
@@ -57,28 +61,30 @@ const HINH = {
     let h = `<g data-d="${esc(d)}">` + R(Math.min(lx, x0) - 6, y - 5, x0 + w - Math.min(lx, x0) + (phai && c ? 36 : 8), H + 10, "transparent", "none", 0, 8).replace("<rect", '<rect class="nen"') + T(lx, y + H / 2 + 9, tenDay(d), 26, 700) + R(x0, y + hh + 1, w - 2, lo - 2, "#edf6ef");
     for (let o = 1; o <= cap; o++){ const k = Math.floor((o - 1) / per), q = (k >> 1) * cw + (o - 1) % per * (cw - 5) / per; h += veO(d, o, trai ? x0 + q : x0 + w - 5 - q - a, y + k % 2 * (hh + lo), a, hh); }
     for (let i = 0, b = H / (c * 5 || 1); i < c * 5; i++) h += veO(d, cap + 1 + i, phai ? x0 + w + 3 : x0 - 30, y + i * b, 24, b - .8);
-    const so = G ? `${G.size} ô` : "trống", het = x0 + w - 74; let xx = x0 + 6; for (const [k, s] of khachDay(d)){ const t = `${k}: ${s}`, dai = 21 + t.length * 8.6 + 12; if (xx + dai > het){ h += T(xx, y + hh + lo / 2 + 6, "…", 16, 600); break; } h += R(xx, y + hh + 4, 17, 17, mau(k), "#3a3450", .8, 3) + T(xx + 21, y + hh + lo / 2 + 6, t, 16, 600); xx += dai; }
+    const so = G ? `${G.size} ô` : coHang() ? "trống" : "", het = x0 + w - 74; let xx = x0 + 6; for (const [k, s] of khachDay(d)){ const t = `${k}: ${s}`, dai = 21 + t.length * 8.6 + 12; if (xx + dai > het){ h += T(xx, y + hh + lo / 2 + 6, "…", 16, 600); break; } h += R(xx, y + hh + 4, 17, 17, mau(k), "#3a3450", .8, 3) + T(xx + 21, y + hh + lo / 2 + 6, t, 16, 600); xx += dai; }
     return h + T(x0 + w - 10, y + hh + lo / 2 + 6, so, 16, 400, "#5d5775", "end") + "</g>";
   },
 };
+const coHang = () => [...K.ve].some(([d, x]) => x.tang === K.tang && K.A.has(d));   // tầng đang xem có hàng trong file tồn không
 function veMap(){
   const t = K.S.khung.tang[K.tang]; $("sdM").innerHTML = `<svg viewBox="${t.vb.map(Number).join(" ")}" font-family="Arial,sans-serif" role="img" aria-label="Sơ đồ ${esc(t.ten)}">${t.ve.map(x => HINH[x[0]] ? HINH[x[0]](x) : "").join("")}</svg>`;
-  $("sdG").innerHTML = [...K.C.keys()].sort(cmp).map(k => `<button data-kh="${esc(k)}" aria-pressed="false"><b style="background:${mau(k)}"></b>${esc(k)}</button>`).join("");
+  const co = new Set(), khac = new Set(); for (const [d, G] of K.A){ const v = K.ve.get(d); for (const x of G.values()) for (const k of khachO(x)) (v?.tang === K.tang ? co : v ? khac : new Set()).add(k); }   // chú thích màu: khách của tầng đang xem, và khách chưa có chỗ trên sơ đồ
+  $("sdG").innerHTML = [...K.C.keys()].filter(k => co.has(k) || !khac.has(k)).sort(cmp).map(k => `<button data-kh="${esc(k)}" aria-pressed="false"><b style="background:${mau(k)}"></b>${esc(k)}</button>`).join("");
   const L = [...K.A.keys()].filter(d => !K.ve.has(d)).sort(cmp), du = [...K.ve].map(([d, x]) => [d, [...(K.A.get(d) || new Map()).keys()].filter(o => !x.khu && o > x.tong).length]).filter(x => x[1]);
-  $("sdX").innerHTML = (L.length ? `<span class="muted">Có hàng nhưng chưa có trên sơ đồ:</span> ${L.map(d => `<button class="nxchip" data-d="${esc(d)}">${esc(tenDay(d))}: ${nf(viTri(d))}</button>`).join(" ")}` : "") + (du.length ? `<div class="muted">Số ô lớn hơn sơ đồ: ${du.map(([d, n]) => `${esc(goi(d))} (${n} ô)`).join(", ")}.</div>` : "");
-  $("sdL").innerHTML = [...new Set([...K.ve.keys(), ...L])].map(d => { const k = khachDay(d); return `<button data-d="${esc(d)}"><span>${esc(tenDay(d))}</span><i>${k.map(([x, n]) => `<b style="flex:${n};background:${mau(x)}"></b>`).join("")}</i></button>`; }).join("");
+  $("sdX").innerHTML = (K.A.size && !coHang() ? `<div class="muted">File tồn đang dùng không có hàng của ${esc(t.ten)}.</div>` : "") + (L.length ? `<span class="muted">Có hàng nhưng chưa có trên sơ đồ:</span> ${L.map(d => `<button class="nxchip" data-d="${esc(d)}">${esc(tenDay(d))}: ${nf(viTri(d))}</button>`).join(" ")}` : "") + (du.length ? `<div class="muted">Số ô lớn hơn sơ đồ: ${du.map(([d, n]) => `${esc(goi(d))} (${n} ô)`).join(", ")}.</div>` : "");
+  $("sdL").innerHTML = [...[...K.ve].filter(x => x[1].tang === K.tang).map(x => x[0]), ...L].map(d => { const k = khachDay(d); return `<button data-d="${esc(d)}"><span>${esc(tenDay(d))}</span><i>${k.map(([x, n]) => `<b style="flex:${n};background:${mau(x)}"></b>`).join("")}</i></button>`; }).join("");
 }
 
 /* ---------- Khung trang ---------- */
 function shell(){
   const { khung, nay } = K.S;
-  V.innerHTML = `<div class="sdb"><input type="search" id="sdQ" placeholder="Tìm mã kệ, SKU, mã khách" aria-label="Tìm mã kệ, SKU, mã khách" autocomplete="off">${khung.tang.map((t, i) => `<button class="btn sdt" data-t="${i}" aria-pressed="${i === K.tang}">${esc(t.ten)}</button>`).join("")}<label class="btn primary" id="sdU" title="Cập nhật file tồn"><b aria-hidden="true">⬆</b> <span>Cập nhật file tồn</span><input type="file" id="sdF" accept=".xlsx,.xls,.csv" hidden aria-label="Cập nhật file tồn"></label></div>
+  V.innerHTML = `<div class="sdb"><input type="search" id="sdQ" placeholder="Tìm mã kệ, SKU, mã khách" aria-label="Tìm mã kệ, SKU, mã khách" autocomplete="off">${khung.tang.map((t, i) => `<button class="btn sdt" data-t="${i}" aria-pressed="${i === K.tang}">${esc(t.ten)}</button>`).join("")}<label class="btn primary" id="sdU" title="Cập nhật file tồn"><b aria-hidden="true">⬆</b> <span>Cập nhật file tồn</span><input type="file" id="sdF" accept=".xlsx,.xls,.csv" multiple hidden aria-label="Cập nhật file tồn"></label></div>
     <div class="status" id="sdS" role="status"></div><div id="sdP"></div>
     <div class="sdg"><div class="card" id="sdMap"><div class="muted" id="sdN" style="font-size:13px"></div><div class="sdk" id="sdG"></div><div id="sdM"></div><div id="sdX" style="font-size:13px"></div></div>
     <div class="sdr"><div class="card" id="sdT" hidden></div><details class="card" id="sdC" open><summary><h2>Chọn dãy</h2></summary><div id="sdL"></div></details><div class="card" id="sdD"></div></div></div>`;
-  $("sdN").textContent = nay ? `Hàng tốt theo file tồn đưa lên lúc ${luc(nay.at)}. Ô viền đen, chia màu là nhiều khách để chung.` : "Chưa có file tồn. Xuất tồn theo vị trí trên BEST (Location_Stock_Export) rồi bấm Cập nhật file tồn.";
-  $("sdF").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) moFile(f); }; let cho; $("sdQ").oninput = () => { clearTimeout(cho); cho = setTimeout(() => tim($("sdQ").value), 150); };
-  V.querySelectorAll(".sdt").forEach(b => b.onclick = () => { K.tang = +b.dataset.t; V.querySelectorAll(".sdt").forEach(x => x.setAttribute("aria-pressed", x === b)); veMap(); danhDau(); });
+  const [ga, gb] = gio(); $("sdN").textContent = nay ? `${ga ? `Hàng tốt trên BEST: file lúc ${luc(ga)}. ` : ""}${gb ? `Tầng 2, 3: file stock lúc ${luc(gb)}, file này không ghi hàng tốt hay hỏng. ` : ""}Ô viền đen, chia màu là nhiều khách để chung.` : "Chưa có file tồn. Xuất tồn theo vị trí trên BEST (Location_Stock_Export) rồi bấm Cập nhật file tồn.";
+  $("sdF").onchange = e => { const L = [...e.target.files]; e.target.value = ""; if (L.length) moFile(L); }; let cho; $("sdQ").oninput = () => { clearTimeout(cho); cho = setTimeout(() => tim($("sdQ").value), 150); };
+  V.querySelectorAll(".sdt").forEach(b => b.onclick = () => { const i = +b.dataset.t, D = [...K.ve].filter(x => x[1].tang === i).map(x => x[0]); if (i !== K.tang) mo({ d:D.find(d => K.hit && [...K.hit].some(h => h.startsWith(d + "|"))) || D.find(d => K.A.has(d)) || D[0] }, false); });
   $("sdMap").onclick = $("sdL").onclick = $("sdT").onclick = $("sdD").onclick = bam; veMap(); tim(K.q); $("sdQ").value = K.q; mo(K.chon || { d:[...K.ve.keys()].find(d => K.A.has(d)) || [...K.A.keys()][0] }, false);
 }
 function bam(e){
@@ -91,10 +97,11 @@ function bam(e){
 
 /* ---------- Chi tiết một dãy ---------- */
 function mo(c, cuon = true){
-  if (!c.d){ $("sdD").hidden = true; $("sdC").hidden = true; return; } $("sdD").hidden = false;
-  K.chon = c; const { d } = c, G = K.A.get(d) || new Map(), v = K.ve.get(d), per = v?.per || 5, KH = khachDay(d); let h = `<div class="row"><h2>${esc(goi(d))}</h2><span class="muted">${nf(viTri(d))} vị trí có hàng</span></div>${KH.length ? `<div class="sdk">${KH.map(([k]) => `<button data-kh="${esc(k)}" aria-pressed="${k === K.q}"><b style="background:${mau(k)}"></b>${esc(k)}</button>`).join("")}</div>` : ""}`;
+  if (!c.d){ $("sdD").hidden = true; $("sdC").hidden = true; return; } $("sdD").hidden = $("sdC").hidden = false;
+  K.chon = c; const tg0 = K.ve.get(c.d)?.tang; if (tg0 != null && tg0 !== K.tang){ K.tang = tg0; V.querySelectorAll(".sdt").forEach(x => x.setAttribute("aria-pressed", +x.dataset.t === tg0)); veMap(); }   // dãy ở tầng khác thì đổi sang tầng đó
+  const { d } = c, G = K.A.get(d) || new Map(), v = K.ve.get(d), per = v?.per || 5, KH = khachDay(d); let h = `<div class="row"><h2>${esc(goi(d))}</h2><span class="muted">${nf(viTri(d))} vị trí có hàng</span></div>${KH.length ? `<div class="sdk">${KH.map(([k]) => `<button data-kh="${esc(k)}" aria-pressed="${k === K.q}"><b style="background:${mau(k)}"></b>${esc(k)}</button>`).join("")}</div>` : ""}`;
   if (d !== NGOAI){
-    const os = [...G.keys()], cuoi = Math.max(v?.tong || 0, ...os), tg = Math.max(v?.pallet ? 1 : 4, ...[...G.values()].flatMap(x => [...x.keys()])), moi = v?.pallet ? hep.matches ? 9 : 18 : Math.floor((hep.matches ? 15 : 30) / per) * per, nh = v?.pallet ? moi : per;
+    const os = [...G.keys()], cuoi = Math.max(v?.tong || 0, ...os), tg = Math.max(v?.pallet ? 1 : 4, ...[...G.values()].flatMap(x => [...x.keys()])), moi = v?.pallet ? v.tong > 18 ? 10 : hep.matches ? 9 : 18 : Math.floor((hep.matches ? 15 : 30) / per) * per, nh = v?.pallet ? moi : per;
     for (let a = 1; a <= cuoi; a += moi){
       const z = Math.min(a + moi - 1, cuoi), cot = [], so = []; for (let o = a; o < a + moi; o += nh){ if (cot.length) cot.push("5px"); cot.push(`repeat(${nh},minmax(0,1fr))`); }
       let g = ""; for (let t = tg; t >= 1; t--){ g += `<small>T${t}</small>`; for (let o = a; o < a + moi; o++){ if (o > a && (o - a) % nh === 0) g += "<s></s>"; const x = o <= z && G.get(o)?.get(t); if (!x){ g += o <= z ? "<i></i>" : "<s></s>"; continue; } const L = dem(x.map(r => [r[0], 1])).map(y => y[0]); g += `<button data-v="${esc(JSON.stringify([d, o, t]))}" style="background:${nen(L)}" aria-label="${esc(maO(d, o, t) + ", khách " + L.join(", "))}" title="${esc(maO(d, o, t))}"></button>`; } }
@@ -114,7 +121,7 @@ function oNao(){
 }
 
 /* ---------- Tìm ---------- */
-const theo = L => { if (K.chon && !L.includes(K.chon.d)) mo({ d:L[0] }, false); };   // dãy đang mở không có thứ đang tìm thì mở dãy có
+const theo = L => { if (K.chon && !L.includes(K.chon.d)) mo({ d:L.find(d => K.ve.get(d)?.tang === K.tang) || L[0] }, false); };   // dãy đang mở không có thứ đang tìm thì mở dãy có
 function* moiDong(){ for (const [d, G] of K.A) for (const [o, x] of G) for (const [t, l] of x) for (const r of l) yield [d, o, t, r]; }
 function tim(s){
   const cu = K.q, flat = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toUpperCase().replace(/\s+/g, " ").trim(), q = flat(s); K.q = q; K.hit = K.hitV = null; const E = $("sdT"); E.hidden = !q; if (!q){ E.innerHTML = ""; danhDau(); return; }
@@ -140,14 +147,25 @@ function danhDau(){   // làm mờ ô không khớp, viền dãy đang mở
 }
 
 /* ---------- Đưa file tồn mới ---------- */
-async function moFile(f){
-  let D, thieu; st("sdS", "Đang đọc file…"); $("sdP").innerHTML = "";
-  try { const sh = (await N.readBook(f)).filter(s => !s.hidden && s.rows.length), h = N.findHeader(sh, Q.TON, m => m.sku != null && m.loc != null && m.q != null ? 5 + (m.kh != null) : 0); if (!h) thieu = "mã kệ, SKU và số lượng"; else if (h.m.kh == null) thieu = "khách (Owner)"; else D = Q.docTon(h.sh.rows.slice(h.r + 1), h.m, N.num, h.r + 2 + (h.sh.r0 || 0)); } catch(e){ return st("sdS", "Không đọc được file: " + e.message, "err"); }
-  if (thieu) return st("sdS", `File không có cột ${thieu}. Dùng file Location_Stock_Export của BEST.`, "err");
-  const M = new Map(); for (const [k, l, s, ten, tt, q] of D.rows) if (Q.tot(tt)){ const i = [k, l, s].join("\u0001"), o = M.get(i); if (o) o[4] += q; else M.set(i, [k, l, s, ten, q]); } const rows = [...M.values()]; if (!rows.length) return st("sdS", "File không có dòng hàng tốt nào.", "err"); st("sdS", "");
-  const KH = new Set(rows.map(r => khach(r[0]))), mat = [...K.C.keys()].filter(k => !KH.has(k)).sort(cmp), hong = D.bo.reduce((s, x) => s + x[1], 0);
-  $("sdP").innerHTML = `<div class="card"><b style="overflow-wrap:anywhere">${esc(f.name)}</b><p style="margin:6px 0">${nf(new Set(rows.map(r => r[1])).size)} vị trí, ${nf(KH.size)} khách, ${nf(rows.length)} dòng hàng tốt, ${nf(rows.reduce((s, r) => s + r[4], 0))} cái.${hong ? ` Bỏ ra ${nf(hong)} dòng không phải hàng tốt: ${esc(D.bo.map(x => x[0]).join(", "))}.` : ""}${D.bad.length ? ` Bỏ ${nf(D.bad.length)} dòng thiếu kệ, SKU hoặc số lượng.` : ""}</p>${mat.length ? `<p style="margin:6px 0;color:var(--danger)">File này không có hàng của ${nf(mat.length)} khách đang có trên sơ đồ: ${esc(mat.slice(0, 12).join(", "))}${mat.length > 12 ? "…" : ""}. Lưu thì các khách đó không còn trên sơ đồ.</p>` : ""}<div class="row" style="margin:12px 0 0"><button class="btn primary" id="sdOk">Lưu, đổi sang file này</button><button class="btn" id="sdHuy">Đóng</button></div></div>`;
-  $("sdHuy").onclick = () => { $("sdP").innerHTML = ""; }; $("sdOk").onclick = async () => { const b = $("sdOk"); b.disabled = true; try { const lan = uid(), n = Math.ceil(rows.length / 1500); for (let i = 0; i < n; i++){ st("sdS", `Đang lưu… ${i + 1}/${n}`); await call("ton", { lan, i, rows:rows.slice(i * 1500, (i + 1) * 1500) }); } await call("chot", { lan, n, file:f.name.slice(0, 200) }); await load(); shell(); st("sdS", "Đã đổi sang file tồn mới.", "ok"); } catch(e){ st("sdS", "Chưa lưu được: " + e.message, "err"); b.disabled = false; } };
+async function moFile(L){
+  st("sdS", "Đang đọc file…"); $("sdP").innerHTML = ""; const F = [], ten = new Map();   // ten: mã khách của file stock → tên, vì có dòng bỏ trống tên
+  for (const f of L){
+    const loi = t => st("sdS", `${L.length > 1 ? f.name + ": " : ""}${t}`, "err"); let sh, h; try { sh = (await N.readBook(f)).filter(s => !s.hidden && s.rows.length); } catch(e){ return loi("Không đọc được file: " + e.message); }
+    const du = m => m.sku != null && m.loc != null && m.q != null; h = N.findHeader(sh, STOCK, m => du(m) && m.kh != null ? 5 : 0); const b = h ? 1 : 0; if (!h) h = N.findHeader(sh, Q.TON, m => du(m) ? 5 + (m.kh != null) : 0);
+    if (!h || h.m.kh == null) return loi(`File không có cột ${h ? "khách (Owner)" : "mã kệ, SKU và số lượng"}. Dùng file Location_Stock_Export của BEST, hoặc file stock của tầng 2, 3.`);
+    const rows = h.sh.rows.slice(h.r + 1); if (b && h.m.ma != null) for (const r of rows) if (String(r[h.m.kh]).trim()) ten.set(String(r[h.m.ma]).trim(), String(r[h.m.kh]).trim()); F.push({ f, b, h, rows });
+  }
+  const M = new Map(), so = [0, 0], cai = [0, 0]; let trung = 0, thieu = 0; const hong = new Map();
+  for (const { b, h, rows } of F){
+    const D = Q.docTon(b ? rows.map(r => { const x = [...r]; x[h.m.kh] = "#" + (String(r[h.m.kh]).trim() || ten.get(String(r[h.m.ma] ?? "").trim()) || ""); return x; }) : rows, h.m, N.num, h.r + 2 + (h.sh.r0 || 0)), T = new Map(); thieu += D.bad.length; D.bo.forEach(([t, n]) => hong.set(t, (hong.get(t) || 0) + n));
+    for (const [k, l, s, t, tt, q] of D.rows) if (Q.tot(tt)){ const i = [k, l, s].join("\u0001"), o = T.get(i); if (o) o[4] += q; else T.set(i, [k, l, s, t, q]); } for (const [i, r] of T) if (M.has(i)) trung++; else { M.set(i, r); so[b]++; cai[b] += r[4]; }   // cùng dòng ở hai file là chọn trùng, chỉ lấy một
+  }
+  const rows = [...M.values()], co = [0, 1].filter(b => so[b]); if (!rows.length) return st("sdS", "File không có dòng hàng tốt nào.", "err"); st("sdS", "");
+  const KH = new Set(rows.map(r => khach(r[0]))), mat = [...new Set(K.S.ton.filter(r => co.includes(ben(r[0]))).map(r => khach(r[0])))].filter(k => !KH.has(k)).sort(cmp), hn = [...hong.values()].reduce((a, b) => a + b, 0), S2 = F.filter(x => x.b), ghet = S2.length && S2.every(x => x.rows.length >= 2000), giu = [0, 1].filter(b => !so[b] && K.S.ton.some(r => ben(r[0]) === b));
+  $("sdP").innerHTML = `<div class="card">${F.map(x => `<b style="display:block;overflow-wrap:anywhere">${esc(x.f.name)}</b>`).join("")}${co.map(b => `<p style="margin:6px 0">${b ? "Tầng 2, 3" : "BEST"}: ${nf(new Set(rows.filter(r => ben(r[0]) === b).map(r => r[1])).size)} vị trí, ${nf(new Set(rows.filter(r => ben(r[0]) === b).map(r => khach(r[0]))).size)} khách, ${nf(so[b])} dòng${b ? "" : " hàng tốt"}, ${nf(cai[b])} cái.</p>`).join("")}<p class="muted" style="margin:6px 0">${giu.map(b => `Hàng ${BEN[b]} đang có trên sơ đồ được giữ nguyên. `).join("")}${hn ? `Bỏ ra ${nf(hn)} dòng không phải hàng tốt: ${esc([...hong.keys()].join(", "))}. ` : ""}${thieu ? `Bỏ ${nf(thieu)} dòng thiếu kệ, SKU hoặc số lượng. ` : ""}${trung ? `Bỏ ${nf(trung)} dòng trùng giữa các file.` : ""}</p>${ghet ? `<p style="margin:6px 0;color:var(--danger)">File stock đủ 2.000 dòng, có thể còn phần sau. Chọn tất cả các phần cùng một lúc, thiếu phần nào thì hàng phần đó mất khỏi sơ đồ.</p>` : ""}${mat.length ? `<p style="margin:6px 0;color:var(--danger)">File này không có hàng của ${nf(mat.length)} khách đang có trên sơ đồ: ${esc(mat.slice(0, 12).join(", "))}${mat.length > 12 ? "…" : ""}. Lưu thì các khách đó không còn trên sơ đồ.</p>` : ""}<div class="row" style="margin:12px 0 0"><button class="btn primary" id="sdOk">Lưu, đổi sang file này</button><button class="btn" id="sdHuy">Đóng</button></div></div>`;
+  $("sdHuy").onclick = () => { $("sdP").innerHTML = ""; }; $("sdOk").onclick = async () => { const b = $("sdOk"); b.disabled = true; try {
+    st("sdS", "Đang lưu…"); await load(); const all = [...K.S.ton.filter(r => !co.includes(ben(r[0]))), ...rows], g = gio(), nay = new Date().toISOString(); for (const x of co) g[x] = nay;   // lấy bản mới nhất trước khi ghép phần của bên kia
+    const lan = uid(), n = Math.ceil(all.length / 1500); for (let i = 0; i < n; i++){ st("sdS", `Đang lưu… ${i + 1}/${n}`); await call("ton", { lan, i, rows:all.slice(i * 1500, (i + 1) * 1500) }); } await call("chot", { lan, n, file:JSON.stringify(g) }); await load(); shell(); st("sdS", "Đã đổi sang file tồn mới.", "ok"); } catch(e){ st("sdS", "Chưa lưu được: " + e.message, "err"); b.disabled = false; } };
 }
 
 /* ---------- Mở tab ---------- */
