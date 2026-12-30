@@ -1636,3 +1636,12 @@
 - Chỉ đổi public/dong-thung/, không đăng lại máy chủ, không sửa dữ liệu. PDA đang mở phải tải lại trang một lần. Màn quét thẻ ghi "Bản 14.1".
 - Thử 98/98: đủ các chỗ quét × 4 cách đầu quét đẩy mã, kể cả trang cũ còn trong bộ nhớ đệm. Thử bằng trình duyệt trên máy tính, CHƯA thử trên PDA thật.
 - Còn dở: nếu bàn phím ảo tự hiện che nút trên PDA thật thì tắt bàn phím ảo trong cài đặt máy, không quay lại cách chặn cũ.
+
+## 30/12/2026 17:26 · acf4b5a · PDA không tự bật bàn phím (bản 14.2)
+- Người dùng gửi video 17:16: bản 14.1 quét đã vào mã nhưng bàn phím liên tục bật lên che màn hình. Cho phép: "Đẩy sửa bàn phím".
+- Nguyên nhân: con trỏ rời ô rồi vào lại, hoặc chuyển từ ô Mã kệ sang ô SKU, hoặc Android nhận cú chạm lúc con trỏ đang trong ô, là bàn phím bật. Trong video, khi con trỏ đứng yên và bàn phím ẩn thì quét kệ, SKU vẫn vào.
+- Cách sửa, chỉ ở public/dong-thung/pda.js: một ô chữ thật duy nhất (#scan), đặt con trỏ một lần rồi không rời; hai hàng trên màn là hình vẽ. Trang tự bấm nút khi chạm, không chuyển cú chạm cho Android. Vẫn giữ inputmode="text", không policy.
+- QUY TẮC: đừng thêm lại ô nhận mã thứ hai, đừng blur() rồi focus() lại, đừng bỏ phần chặn touchend. Tem rách phải gõ tay: giữ ngón tay trên ô gần 1 giây.
+- Thử trên trình duyệt máy tính: đi hết quét thẻ, Kiểm kê, Đóng thùng, Xếp xe 142/142, kèm vuốt, bấm số nhanh, gõ tay 11/11. CHƯA thử trên PDA thật. Nếu quét không vào thì trả lại pda.js của bản trước (6f3dcaf).
+- Không đăng lại máy chủ, không sửa dữ liệu. Mỗi PDA tải lại trang một lần, màn quét thẻ ghi "Bản 14.2".
+- Còn dở: file kiểm tồn cho khách (tiếng Trung, mỗi khách một file, cộng theo SKU, không tên nhân viên và vị trí kệ) mới vẽ mẫu, chờ người dùng bảo làm.
