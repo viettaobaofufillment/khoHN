@@ -1585,3 +1585,7 @@
 - Số tồn CHƯA có trên web: quản lý tự đưa file BEST và 3 file stock lên trong tab.
 - Người dùng chốt khu pallet tầng 3: ô 1-4 và 5-9 một phía lối chính, phần còn lại chia đôi hai bên lối ở phía kia; riêng dãy đầu tiên có ô 10-14 nằm một hàng sát đầu kệ. Thang vẽ nhỏ, không có ô "lối thang".
 - Còn dở: vị trí 3 ô 9-11 của một dãy pallet cạnh thang giữa; số ngăn các dãy kệ suy từ ô lớn nhất trong file stock, dãy ít hàng có thể thiếu ngăn.
+
+## 30/12/2026 13:51 — Sơ đồ kho: thêm 3 ô cạnh thang hàng (sửa trực tiếp D1, người dùng cho: "Đẩy dãy 901")
+- Chỉ ghi lại `docs` (nx, sodo, khung): thêm ô 9, 10, 11 của dãy 901 cạnh thang hàng tầng 3, kiểm hash khớp, các phần khác không đổi. Không sửa code.
+- Lúc ghi, web vẫn chưa có số tồn: chờ quản lý đưa file BEST và 3 file stock lên trong tab.
