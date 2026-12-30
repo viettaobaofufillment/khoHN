@@ -91,7 +91,7 @@ var wire = window.KhoTin ? KhoTin("nx/pack/live", function () { return token ? K
 var ahead = [], gapT = 0, soonT = 0, touched = 0;
 ["pointerdown", "touchstart", "keydown", "input"].forEach(function (k) { document.addEventListener(k, function () { touched = Date.now(); }, true); });
 function soon() {   // gom nhiều tin thành một lần vẽ, và chờ tay rời màn hình: vẽ lại đúng lúc đang bấm thì mất lần bấm đó
-  if (soonT) return; var go = function () { var w = (inp.value || inb.value ? 1800 : 700) - (Date.now() - touched); if (w > 0) { soonT = setTimeout(go, w); return; } soonT = 0; if (!token || !job || !S) return; refold(); if (KIEM.on()) return; still(); draw(); };
+  if (soonT) return; var go = function () { var w = (inp.value ? 1800 : 700) - (Date.now() - touched); if (w > 0) { soonT = setTimeout(go, w); return; } soonT = 0; if (!token || !job || !S) return; refold(); if (KIEM.on()) return; still(); draw(); };
   soonT = setTimeout(go, tr ? 300 : 1500);
 }
 function catchUp() { clearTimeout(gapT); gapT = setTimeout(poll, 500 + Math.random() * 1500); }   // thiếu tin: hỏi lại, mỗi máy lệch nhau một chút
@@ -110,67 +110,83 @@ setInterval(function () { if (Date.now() - asked >= (wire.on ? 118000 : 28000)) 
 setInterval(function () { if (tr && !queue.length && !wire.on) poll(); }, 8000);   // đang xếp xe: cập nhật số các máy khác vừa quét
 setInterval(function () { if (queue.length || KIEM.pending() || !net) poll(); }, 4000);
 setInterval(function () { var b = summary && S && S.boxes.get(summary); if (b && !b.printed && !queue.length && net && !wire.on && Date.now() - sumAt < 180000) poll(); }, 3000);   // chờ xem máy in đã nhận tem chưa
-document.addEventListener("visibilitychange", function () { if (!document.hidden) { poll(); relink(); } });
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { poll(); focus(); } });
 window.addEventListener("online", poll);
 
 /* ---------- Âm báo ---------- */
 var ac = null; function sound(ok) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); (ok ? [[1200, 0, .09]] : [[220, 0, .22], [180, .27, .3]]).forEach(function (n) { var o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "sine" : "square"; o.frequency.value = n[0]; g.gain.value = ok ? .25 : .35; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + n[1]); o.stop(ac.currentTime + n[1] + n[2]); }); } catch (_) {} if (!ok && navigator.vibrate) navigator.vibrate([150, 80, 150]); }
 
-/* ---------- Ô nhận mã ---------- */
-var inp = $("scan"), inb = $("scanb"), bars = $("bars"), tm = 0, inAt = 0, slow = false, cur = inp, later = [], hitT = 0, hitE = null, now1 = "", now2 = "";   // now1: mã đang làm, hiện sẵn trong ô trên
+/* ---------- Ô nhận mã ----------
+   Trang chỉ có MỘT ô chữ thật (#scan), đặt con trỏ một lần lúc mở trang rồi không rời nữa. Hai hàng trên màn hình là hình vẽ, ô thật nằm đè lên hàng đang chờ quét.
+   Hai điều đã gặp trên PDA của kho, đừng làm ngược:
+   - Chặn bàn phím bằng inputmode="none" hay virtualkeyboardpolicy là chặn luôn mã quét, vì máy đẩy mã qua bộ gõ (máy bíp mà ô trống, 26/12 và 30/12).
+   - Cho con trỏ rời ô rồi vào lại, chuyển sang ô khác, hoặc để Android nhận cú chạm lúc con trỏ đang trong ô, là bàn phím bật lên che màn hình (30/12). */
+var inp = $("scan"), bars = $("bars"), tm = 0, inAt = 0, slow = false, cur = 1, pick2 = false, later = [], hitT = 0, hitE = 0, now1 = "", now2 = "";   // cur: hàng đang chờ quét, 1 trên 2 dưới; now1: mã đang làm, hiện sẵn ở hàng trên
+var rows = [0, { f: $("f1"), g: $("g1") }, { f: $("f2"), g: $("g2") }];
+(function () {
+  if ($("kb")) $("kb").remove(); LS.set("dt-kb", null); if ($("scanb")) $("scanb").remove();
+  [1, 2].forEach(function (n) { var t = document.createElement("i"); rows[n].f.insertBefore(t, rows[n].g); rows[n].t = t; }); bars.appendChild(inp);
+  inp.setAttribute("inputmode", "text"); inp.removeAttribute("virtualkeyboardpolicy"); inp.setAttribute("aria-label", "Ô quét mã");
+  var c = document.createElement("style"); c.textContent = "#bars{position:relative;-webkit-user-select:none;user-select:none}#bars.mini{position:absolute;left:0;top:0;right:0;width:auto;height:70px;opacity:.01;overflow:hidden;padding:10px 12px 0;pointer-events:none}" +
+    "#scan{position:absolute;left:106px;right:84px;top:12px;height:46px;border:0;outline:0;margin:0;padding:0 10px;min-width:0;width:calc(100% - 190px);background:none;font:inherit;font-size:19px;font-weight:700;color:#2d2942;caret-color:#7b61d9;pointer-events:none}#bars.r2 #scan{top:70px}" +
+    ".sf i{flex:1;min-width:0;display:flex;align-items:center;font-style:normal;font-size:19px;color:#8a84a0;padding:0 10px;white-space:nowrap;overflow:hidden}.sf.hit i{color:#1f6b50;font-weight:700}";
+  document.head.appendChild(c);
+})();
 var typing = function () { return token && KIEM.on() ? KIEM.typing() : !token || work !== "chon" && (size || !mg && (line || num || ent && ent.line > 0 || ent && ent.line < 0)); };   // đang gõ số: từng phím vào ngay
-var mine2 = function (a) { return a === inp || a === inb; };
-var holdF = 0, relT = 0;   // đang nhả ô để nối lại thì chưa vào lại vội
-function focus() { if (Date.now() < holdF) return; var a = document.activeElement; if (a !== cur && !(a && !mine2(a) && /INPUT|TEXTAREA/.test(a.tagName))) try { cur.focus({ preventScroll: true }); } catch (_) { cur.focus(); } lamp(); }
-/* Nối lại với đầu quét: rời ô rồi vào lại để máy mở kết nối mới */
-function relink() { var a = document.activeElement; if (a && mine2(a)) a.blur(); holdF = Date.now() + 150; clearTimeout(relT); relT = setTimeout(function () { holdF = 0; focus(); }, 160); }   // vào lại ngay trong cùng nhịp thì Android coi như chưa rời ô
+function focus() { if (document.activeElement !== inp) try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } lamp(); }   // đang ở trong ô thì không làm gì
 function lamp() {
-  var live = document.activeElement === cur && (!document.hasFocus || document.hasFocus()), hit = Date.now() < hitT;
-  [[$("f1"), inp, $("g1")], [$("f2"), inb, $("g2")]].forEach(function (f) { var me = f[1] === cur; if (f[1] === hitE && hit) return;
-    var has = f[1] === inp ? now1 : now2; f[0].className = "sf" + (me ? live ? has ? " hit" : " on" : " off" : has && KIEM.on() ? " hit" : ""); f[1].placeholder = me && !live ? "Chạm vào đây rồi quét" : has ? has : me ? "Sẵn sàng quét" : ""; f[2].hidden = !(slow && f[1].value); });
+  var live = document.activeElement === inp && (!document.hasFocus || document.hasFocus()), hit = Date.now() < hitT; bars.classList.toggle("r2", cur === 2);
+  [1, 2].forEach(function (n) { var x = rows[n], me = n === cur, has = n === 1 ? now1 : now2; x.g.hidden = !(slow && me && inp.value); if (n === hitE && hit && !(me && inp.value)) return;
+    x.f.className = "sf" + (me ? live ? has ? " hit" : " on" : " off" : has && KIEM.on() ? " hit" : ""); x.t.textContent = me && inp.value ? "" : me && !live ? "Chạm vào đây rồi quét" : has ? has : me ? "Sẵn sàng quét" : ""; });
 }
 /* Mã vừa vào thì hiện luôn trong ô, để biết trang đã đọc được */
-function shown(el, x) { hitT = 0; lamp(); hitE = el; hitT = Date.now() + 1500; el.placeholder = x; el.parentNode.className = "sf hit"; setTimeout(lamp, 1550); }
+function shown(n, x) { hitT = 0; lamp(); hitE = n; hitT = Date.now() + 1500; rows[n].t.textContent = x; rows[n].f.className = "sf hit"; setTimeout(lamp, 1550); }
 function fire(enter) {
-  clearTimeout(tm); var el = inb.value ? inb : inp, v = el.value; inp.value = inb.value = ""; slow = false; inAt = 0;
-  var xs = v.split(/[\r\n\t]+/).filter(function (x) { return x.trim(); }); if (xs.length && !bx) cur = inp;
+  clearTimeout(tm); var v = inp.value; inp.value = ""; slow = false; inAt = 0; lamp();
+  var xs = v.split(/[\r\n\t]+/).filter(function (x) { return x.trim(); }); if (xs.length && !bx) { cur = 1; pick2 = false; }
   if (xs.length && !typing() || xs.length && xs[0].length > 4) shown(cur, D.cardOf(xs[0]) ? "Thẻ nhân viên" : xs[xs.length - 1].trim());
   xs.forEach(got); if (enter && !xs.length) got("");
 }
 /* Đầu quét đẩy cả mã vào trong chớp mắt, người gõ thì chậm: gõ tay chờ bấm "Nhận" hoặc Enter, hoặc đã thành một mã đúng */
 function typed() {
-  var el = this, now = Date.now(); clearTimeout(tm); if (el.value.length > 1 && inAt && now - inAt > 120) slow = true; if (!el.value) slow = false; inAt = now; hitT = 0; lamp();
+  var el = inp, now = Date.now(); clearTimeout(tm); if (el.value.length > 1 && inAt && now - inAt > 120) slow = true; if (!el.value) slow = false; inAt = now; hitT = 0; lamp();
   if (/[\r\n\t]/.test(el.value)) return fire(false);
   tm = setTimeout(function () { if (typing() || !slow && el.value.length > 3) return fire(false); if (!el.value) return; slow = true; lamp();
     tm = setTimeout(function () { if (token && (KIEM.on() ? KIEM.read(el.value).kind !== "unknown" : read && read(el.value).kind !== "unknown")) fire(false); }, 1500); }, 180);
 }
-[inp, inb].forEach(function (el) {
-  el.addEventListener("input", typed); el.addEventListener("focus", lamp); el.addEventListener("blur", function () { setTimeout(lamp, 60); });
-  el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !el.value && typing() && token) KIEM.on() ? KIEM.press("⌫") : key("⌫"); });
-});
-/* Chạm nút không làm con trỏ rời ô nhận mã, nên đầu quét không bị mất kết nối */
-document.addEventListener("mousedown", function (e) { if (!mine2(e.target)) e.preventDefault(); }, true);
+inp.addEventListener("input", typed); inp.addEventListener("focus", lamp); inp.addEventListener("blur", function () { setTimeout(lamp, 60); });
+inp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); fire(true); } else if (e.key === "Backspace" && !inp.value && typing() && token) KIEM.on() ? KIEM.press("⌫") : key("⌫"); });
+/* Chạm nút: trang tự bấm nút đó và không chuyển cú chạm cho Android, vì con trỏ đang trong ô mà Android nhận cú chạm là nó bật bàn phím. Vuốt cuộn vẫn để máy làm như thường. */
+var taps = {}, rolled = 0, held1 = 0;
+document.addEventListener("scroll", function () { rolled = Date.now(); }, true);
+document.addEventListener("mousedown", function (e) { e.preventDefault(); }, true);
+document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+document.addEventListener("touchstart", function (e) {
+  var stop = Date.now() - rolled < 90; [].forEach.call(e.changedTouches, function (t) { taps[t.identifier] = { x: t.clientX, y: t.clientY, no: stop }; });
+  clearTimeout(held1); if (e.touches.length === 1 && bars.contains(e.target) && !(e.target.closest && e.target.closest("button"))) { var me = taps[e.changedTouches[0].identifier]; held1 = setTimeout(function () { if (!me.no) { me.no = true; me.eat = true; byHand(); } }, 700); }
+}, { capture: true, passive: true });
+document.addEventListener("touchmove", function (e) { [].forEach.call(e.changedTouches, function (t) { var p = taps[t.identifier]; if (p && Math.abs(t.clientX - p.x) + Math.abs(t.clientY - p.y) > 14) { p.no = true; clearTimeout(held1); } }); }, { capture: true, passive: true });
+document.addEventListener("touchcancel", function () { taps = {}; clearTimeout(held1); }, true);
+document.addEventListener("touchend", function (e) {
+  clearTimeout(held1); var go = []; [].forEach.call(e.changedTouches, function (t) { var p = taps[t.identifier]; delete taps[t.identifier]; if (!p) return; if (p.no) { if (p.eat && e.cancelable) e.preventDefault(); return; } go.push(t); });
+  if (!go.length || !e.cancelable) return; e.preventDefault(); go.forEach(function (t) { var x = document.elementFromPoint(t.clientX, t.clientY); x = x && x.closest && x.closest("button") || x; if (x && x.click) x.click(); });
+}, { capture: true, passive: false });
+/* Giữ tay trên ô: rời ô rồi vào lại để Android bật bàn phím, dành cho tem rách phải gõ tay. Cũng là cách nối lại đầu quét. */
+function byHand() { inp.blur(); setTimeout(function () { focus(); }, 160); }
 /* Con trỏ lỡ nằm ngoài ô mà mã vẫn tới trang thì đưa vào ô */
-document.addEventListener("keydown", function (e) { if (mine2(e.target) || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (inp.value || inb.value) fire(true); } else if (e.key && e.key.length === 1) { e.preventDefault(); cur.value += e.key; focus(); typed.call(cur); } });
-document.addEventListener("paste", function (e) { if (mine2(e.target)) return; var t = e.clipboardData && e.clipboardData.getData("text"); if (t) { e.preventDefault(); cur.value = t; fire(false); } });
-$("f1").onclick = function (e) { if (e.target.id === "g1") return; if (KIEM.on() && now1) { if (e.target !== inp) relink(); return; } cur = inp; if (bx) { bx = false; saved = null; draw(); } if (e.target !== inp) relink(); };
-$("f2").onclick = function (e) { if (e.target.id === "g2") return; if (KIEM.on()) { cur = inb; if (e.target !== inb) relink(); return; } if (opening || !job || !S) return; var b = mybox(); cur = inb;
-  if (!bx && !size && !mg && !num && !line && !odd && !(b && (b.free || b.reopened || showBox))) { bx = true; sku = null; seek = false; saved = null; taken = null; summary = null; draw(); } if (e.target !== inb) relink(); };   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
+document.addEventListener("keydown", function (e) { if (e.target === inp || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (inp.value) fire(true); } else if (e.key && e.key.length === 1) { e.preventDefault(); inp.value += e.key; focus(); typed(); } });
+document.addEventListener("paste", function (e) { if (e.target === inp) return; var t = e.clipboardData && e.clipboardData.getData("text"); if (t) { e.preventDefault(); inp.value = t; fire(false); } });
+$("f1").onclick = function (e) { if (e.target.id === "g1" || KIEM.on() && now1) return; cur = 1; pick2 = false; if (bx) { bx = false; saved = null; draw(); } focus(); };
+$("f2").onclick = function (e) { if (e.target.id === "g2") return; if (KIEM.on()) { cur = 2; return focus(); } if (opening || !job || !S) return; var b = mybox(); cur = 2; pick2 = true;
+  if (!bx && !size && !mg && !num && !line && !odd && !(b && (b.free || b.reopened || showBox))) { bx = true; sku = null; seek = false; saved = null; taken = null; summary = null; draw(); } focus(); };   // mã đang nhặt vẫn giữ, nằm ở “Mã của bạn”
 $("g1").onclick = $("g2").onclick = function () { fire(true); };
-/* Ô nhận mã luôn là ô chữ bình thường ở mọi màn hình. Đừng đặt inputmode="none" hay virtualkeyboardpolicy: PDA của kho đẩy mã qua bộ gõ, chặn bàn phím là chặn luôn mã
-   (máy bíp mà ô trống, đã gặp trên máy thật 26/12 và 30/12). Quét được là trên hết, bàn phím có hiện cũng không được chặn kiểu đó. */
-[inp, inb].forEach(function (el) { el.setAttribute("inputmode", "text"); el.removeAttribute("virtualkeyboardpolicy"); });
-if ($("kb")) $("kb").remove(); LS.set("dt-kb", null);   // nút bàn phím đã bỏ; trang cũ còn trong bộ nhớ đệm thì gỡ ở đây
-document.addEventListener("click", function (e) {   // màn quét thẻ: chạm đâu cũng nối lại đầu quét
-  if (!token && L.mode === "card" && !(e.target.closest && e.target.closest("button")) && !mine2(e.target)) return relink(); focus(); setTimeout(focus, 0); });
-setInterval(focus, 1000); window.addEventListener("focus", relink);
-/* Chạm thẳng vào ô: nhả ô ra trước để cú chạm mở kết nối mới với đầu quét, không chỉ đặt lại con trỏ */
-document.addEventListener("touchstart", function (e) { if (mine2(e.target) && e.target === document.activeElement && !e.target.value) { holdF = Date.now() + 600; e.target.blur(); } }, true);
+document.addEventListener("click", function () { focus(); setTimeout(focus, 0); });
+setInterval(focus, 1000); window.addEventListener("focus", focus);
 /* Ô nào hiện, đang chờ quét gì. n = 0 giấu ô (vẫn nhận mã), 1 chỉ ô trên, 2 cả hai ô */
-function showBars(n, label) { var hid = bars.className === "mini"; bars.className = n ? "" : "mini"; if (n && hid) relink();   // con trỏ đặt lúc ô còn giấu thì đầu quét không thấy ô: hiện ra là nối lại
-  $("f2").hidden = n < 2; label = label || "SKU"; if ($("l1").textContent !== label) { $("l1").textContent = label; hitT = 0; } if (n < 2 || !bx && !inb.value && cur === inb && document.activeElement !== inb) cur = inp; if (bx && n > 1) cur = inb; }
+function showBars(n, label) { bars.className = n ? "" : "mini";
+  $("f2").hidden = n < 2; label = label || "SKU"; if ($("l1").textContent !== label) { $("l1").textContent = label; hitT = 0; } if (n < 2) pick2 = false; if (!bx && !pick2) cur = 1; if (bx && n > 1) cur = 2; bars.classList.toggle("r2", cur === 2); }
 /* Kiểm kê: ô trên là kệ, ô dưới là SKU. Quét ở ô nào cũng nhận đủ cả hai loại mã */
-function kkBars(loc, s, hien) { now1 = loc; now2 = s; showBars(hien ? loc ? 2 : 1 : 0, "Mã kệ"); $("bx").textContent = "SKU"; cur = loc && hien ? inb : inp; hitT = 0; lamp(); }
+function kkBars(loc, s, hien) { now1 = loc; now2 = s; showBars(hien ? loc ? 2 : 1 : 0, "Mã kệ"); $("bx").textContent = "SKU"; pick2 = false; cur = loc && hien ? 2 : 1; hitT = 0; lamp(); }
 function setBars(b) {
   now2 = ""; $("bx").textContent = "Mã thùng";
   var add = b && (b.free || b.reopened); now1 = size || num || mg || summary ? "" : add ? ent && ent.line ? ent.sku : "" : line || odd ? sku || "" : "";
@@ -515,7 +531,7 @@ var tt = 0; function toast(m, bad) { var e = $("toast"); e.textContent = m; e.st
 
 /* ---------- Đăng nhập ---------- */
 var L = { users: null, mode: "card", setup: false, pick: null, pin: "", msg: "", wait: false };
-function expired() { token = null; LS.set("dt-token", null); wire.kick(); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; KIEM.drop(); closeLayer(); who(); relink(); }
+function expired() { token = null; LS.set("dt-token", null); wire.kick(); L.msg = "Hết phiên, quét lại thẻ"; L.mode = "card"; L.pick = null; job = null; S = null; KIEM.drop(); closeLayer(); who(); focus(); }
 function who() { drawLogin(); return call("who").then(function (j) { L.users = j.users; if (!token) drawLogin(); }).catch(function () { if (token) return; L.msg = "Không có mạng, đang thử lại…"; drawLogin(); setTimeout(function () { if (!token) who(); }, 4000); }); }
 function pinType(raw) { var c = D.clean(raw); if (L.mode === "card") { if (c) { sound(false); L.msg = "Đây không phải thẻ nhân viên"; drawLogin(); } return; } if (!L.pick || !/^\d+$/.test(c)) return; L.pin = (L.pin + c).slice(0, 6); L.pin.length >= 4 ? doLogin() : drawLogin(); }
 function doLogin() {
@@ -544,14 +560,14 @@ function card(code) {
     L.pick = null; L.pin = ""; L.msg = ""; L.mode = "card"; job = null; S = null; reset(); KIEM.drop(); setWork("chon"); return start();
   }).catch(function (e) { fail("Chưa vào được", e.offline ? "Không có mạng, tới chỗ có wifi rồi quét lại thẻ." : e.message); });
 }
-function logout() { if (held()) return err("Còn " + held() + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; KIEM.drop(); who(); relink(); out.catch(function () {}); }); }
+function logout() { if (held()) return err("Còn " + held() + " thao tác chưa gửi", "Chờ có mạng để gửi xong rồi mới đổi người."); ask("Đổi người?", me.name + " sẽ thoát khỏi máy này." + (mybox() ? "\nThùng " + mybox().no + " vẫn mở, đăng nhập lại là làm tiếp." : ""), "Đổi người", function () { var out = call("logout", {}); closeLayer(); token = null; LS.set("dt-token", null); L.pick = null; L.msg = ""; L.mode = "card"; job = null; S = null; KIEM.drop(); who(); focus(); out.catch(function () {}); }); }
 /* Dòng nhỏ ở màn quét thẻ: số bản và trang đã nhận được gì từ đầu quét, chụp lại là biết hỏng ở đâu */
-var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + ".1" + (/Chrome\/(\d+)/.test(navigator.userAgent) ? " · Chrome " + RegExp.$1 : "") + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
+var gotN = 0, gotK = ""; function seen(k) { if (k) { gotN++; gotK = k; } if ($("bn")) $("bn").textContent = "Bản " + UI + ".2" + (/Chrome\/(\d+)/.test(navigator.userAgent) ? " · Chrome " + RegExp.$1 : "") + (gotN ? " · đã nhận " + gotN + " tín hiệu (" + gotK + ")" : " · chưa nhận tín hiệu quét"); }
 ["keydown", "input", "paste"].forEach(function (t) { document.addEventListener(t, function (e) { if (!token) seen(t === "keydown" ? "phím " + (e.key && e.key.length > 1 ? e.key : "chữ") : t === "input" ? "vào ô" : "dán"); }, true); });
 function drawLogin() {
-  if (token) return; bx = false; cur = inp; now1 = ""; L.mode === "card" ? showBars(1, "Thẻ") : showBars(0); setTimeout(focus, 0); if (later.length) setTimeout(runLater, 0);
+  if (token) return; bx = false; cur = 1; pick2 = false; now1 = ""; L.mode === "card" ? showBars(1, "Thẻ") : showBars(0); setTimeout(focus, 0); if (later.length) setTimeout(runLater, 0);
   if (L.mode === "card") {
-    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p><p class='c' style='margin-top:14px'><b>Quét mà không vào?</b> Chạm vào ô Thẻ rồi quét lại.</p><p class='mu c' id='bn' style='margin-top:10px;font-size:14px'></p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
+    $("view").innerHTML = "<div class='body'><h1>Đóng thùng</h1><div class='wait' style='margin-top:18px;font-size:26px'>" + (L.wait ? "Đang vào…" : "Quét thẻ của bạn") + "</div><p class='mu c' style='margin-top:14px'>Quét là vào luôn. Dùng điện thoại thì mở camera lên quét thẻ.</p><p class='c' style='margin-top:14px'><b>Quét mà không vào?</b> Tải lại trang rồi quét lại.</p><p class='mu c' id='bn' style='margin-top:10px;font-size:14px'></p>" + (L.msg ? "<p class='c' style='color:#b3261e;font-weight:700;margin-top:14px'>" + esc(L.msg) + "</p>" : "") + "</div><div class='foot'><button class='btn' id='pn'>Quên thẻ? Dùng mã PIN</button></div>";
     seen(); $("pn").onclick = function () { L.mode = "pin"; L.msg = ""; drawLogin(); }; return;
   }
   var h = "<div class='body'><h1>Đóng thùng</h1>";
