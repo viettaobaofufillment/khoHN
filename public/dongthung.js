@@ -1,14 +1,14 @@
-/* Tab "Đóng thùng" ở /nx/ (quản lý): tạo đợt xuất từ file, xem ai đang làm mã nào, theo dõi ai đóng thùng nào, in tem, xuất Excel.
+/* Tab "Đóng thùng" và tab "Thẻ nhân viên" ở /nx/ (quản lý): tạo đợt xuất từ file, xem ai đang làm mã nào, theo dõi ai đóng thùng nào, in tem, xuất Excel.
    Nhân viên dùng trang /dong-thung/ trên PDA. Máy chủ: lib/dongthung.js. Cách cộng dồn: /dongthung-chung.js. */
 (() => {
 if (location.pathname.split("/")[1] !== "nx" || !document.getElementById("dtView") || !window.NX || window.TRAM) return;
-const $ = id => document.getElementById(id), N = window.NX, D = window.DT, T = window.TRAMIN, V = $("dtView");
+const $ = id => document.getElementById(id), N = window.NX, D = window.DT, T = window.TRAMIN, V = $("dtView"), TV = $("theView");   // TV: tab Thẻ nhân viên
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const nf = n => (Number(n) || 0).toLocaleString("vi-VN"), cmp = (a, b) => a.localeCompare(b, "en", { numeric:true });
 const hm = t => new Date(t).toLocaleTimeString("vi-VN", { hour:"2-digit", minute:"2-digit" }), dhm = t => hm(t) + " " + new Date(t).toLocaleDateString("vi-VN", { day:"2-digit", month:"2-digit" });
 const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
 const st = (id, t, c) => { const e = $(id); if (e){ e.textContent = t || ""; e.className = "status" + (c ? " " + c : ""); } };
-const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], cards:[], view:"td", q:"", tmp:uid(), open:new Set(), ros:null, staffOpen:null, pick:new Set(), known:new Set(), wide:new Set(), tick:new Set(), rm:new Set(), to:new Set(), split:null, aq:"", af:"", nf:"", nv:null, hov:false };
+const Q = { token:null, me:null, jobs:[], job:null, lines:[], users:[], evs:[], seq:0, S:null, src:null, pins:[], cards:[], view:"td", q:"", tmp:uid(), open:new Set(), ros:null, staffOpen:null, pick:new Set(), known:new Set(), wide:new Set(), tick:new Set(), rm:new Set(), to:new Set(), split:null, aq:"", af:"", nf:"", tf:"" };
 try { Q.token = localStorage.getItem("dt-ql"); } catch(_){}
 const keep = t => { Q.token = t; try { t ? localStorage.setItem("dt-ql", t) : localStorage.removeItem("dt-ql"); } catch(_){} wire.kick(); };
 
@@ -16,7 +16,7 @@ async function call(act, body){
   let r; try { r = await fetch("/api/nx/pack/" + act, { method: body ? "POST" : "GET", cache:"no-store", headers:{ "content-type":"application/json", "x-pack-token":Q.token || "" }, body: body ? JSON.stringify(body) : undefined }); }
   catch(_){ throw new Error("không có mạng"); }
   const j = await r.json().catch(() => null);
-  if (!r.ok || !j){ const e = new Error(j?.error?.message || "máy chủ báo lỗi " + r.status); e.status = r.status; e.code = j?.error?.code; if (r.status === 401 && Q.token){ keep(null); Q.job = null; vLogin("Hết phiên, đăng nhập lại."); } throw e; }
+  if (!r.ok || !j){ const e = new Error(j?.error?.message || "máy chủ báo lỗi " + r.status); e.status = r.status; e.code = j?.error?.code; if (r.status === 401 && Q.token){ keep(null); Q.job = null; vLogin("Hết phiên, đăng nhập lại."); if (TV.innerHTML) vThe("Hết phiên, đăng nhập lại."); } throw e; }
   return j;
 }
 const name = id => id ? Q.users.find(u => u.id === id)?.name || "?" : "Chưa rõ (file cũ)";
@@ -75,22 +75,25 @@ function drawStaff(all){
   const us = all.filter(u => u.role === "nv" || u.role === "ql").sort((a, b) => (a.role === "ql") - (b.role === "ql")), nvs = us.filter(u => u.role === "nv"), sel = () => free.filter(p => Q.pick.has(key(p.name))), go = () => { const c = sel().length; $("dGo").disabled = !c; $("dGo").textContent = c ? `Thêm ${c} người đã chọn` : "Thêm người đã chọn"; };
   for (const x of [...Q.rm]) if (!nvs.some(u => u.id === x)) Q.rm.delete(x);
   const no = us.filter(u => !u.card), lost = us.filter(u => u.card && !u.see), see = us.filter(u => u.see).length;
-  const live = !!(Q.job && Q.S && Q.job.status === "mo");   // đang mở một đợt thì thay cột Thẻ QR bằng trạng thái làm việc
-  $("dHas").innerHTML = us.length ? `${no.length || lost.length ? `<div class="row" style="flex-wrap:wrap;margin-bottom:8px">${no.length ? `<button class="btn primary" id="dCa">Tạo thẻ cho ${no.length} người chưa có thẻ</button>` : ""}${lost.length ? `<button class="btn primary" id="dLo">Tạo lại ${lost.length} thẻ cũ</button><span class="muted" style="font-size:13px">Thẻ tạo trước đây không mở lại được, tạo lại một lần là xem được mãi.</span>` : ""}</div>` : ""}<div class="row" style="margin-bottom:8px" id="dRmW" ${Q.rm.size ? "" : "hidden"}><button class="btn danger" id="dRm"></button></div>${live ? `<div class="dtseg" id="dNf" style="margin-bottom:8px">${[["a", "Đang làm"], ["b", "Lâu chưa quét"], ["c", "Chưa vào làm"], ["", "Tất cả"]].map(([k, t]) => `<button class="btn sm" data-nf="${k}">${t} <span></span></button>`).join("")}</div>` : ""}<div class="tblwrap" id="dNv"><table><thead><tr><th style="width:30px"><input type="checkbox" id="dRmA" aria-label="Chọn hết nhân viên" style="width:18px;height:18px"></th><th>Người</th>${live ? "<th>Trạng thái</th><th>Đang đóng</th><th>Quét lần cuối</th>" : "<th>Thẻ QR</th>"}<th></th></tr></thead><tbody>${us.map(u => `<tr data-nv="${esc(u.id)}"><td>${u.role === "ql" ? "" : `<input type="checkbox" data-rm="${esc(u.id)}" aria-label="Chọn ${esc(u.name)}" ${Q.rm.has(u.id) ? "checked" : ""} style="width:18px;height:18px">`}</td><td><b>${esc(u.name)}</b>${u.role === "ql" ? `<div style="font-size:12px;color:var(--lav-ink);font-weight:700">quản lý</div>` : okAll && !inRos.has(key(u.name)) ? `<div style="font-size:12px;color:var(--danger)">không có trong lịch tuần</div>` : ""}</td>${live ? `<td class="nv1"></td><td class="nv2" style="white-space:nowrap"></td><td class="nv3" style="white-space:nowrap"></td>` : `<td>${u.see ? "Đã có" : `<span class="muted">${u.card ? "Thẻ cũ" : "Chưa có"}</span>`}</td>`}<td class="r"><div class="dtact" style="--w:104px 88px 62px">${u.see ? `<button class="btn sm dtsee" data-see="${esc(u.id)}">Xem thẻ</button>` : `<button class="btn sm" data-card="${esc(u.id)}">${u.card ? "Tạo lại thẻ" : "Tạo thẻ"}</button>`}<button class="btn sm" data-pin="${esc(u.id)}">Đổi PIN</button>${u.role === "ql" ? "<span></span>" : `<button class="btn sm danger" data-off="${esc(u.id)}" aria-label="Xóa ${esc(u.name)}">Xóa</button>`}</div></td></tr>`).join("")}</tbody></table>${live ? `<div class="muted" id="dNo" style="padding:12px" hidden>Không có ai.</div>` : ""}</div>` : "";
-  const shown = () => nvs.filter(u => !live || !$("dHas").querySelector(`[data-nv="${CSS.escape(u.id)}"]`)?.hidden);   // tick hết chỉ tính những người đang hiện
+  $("dHas").innerHTML = us.length ? `${no.length || lost.length ? `<div class="row" style="flex-wrap:wrap;margin-bottom:8px">${no.length ? `<button class="btn primary" id="dCa">Tạo thẻ cho ${no.length} người chưa có thẻ</button>` : ""}${lost.length ? `<button class="btn primary" id="dLo">Tạo lại ${lost.length} thẻ cũ</button><span class="muted" style="font-size:13px">Thẻ tạo trước đây không mở lại được, tạo lại một lần là xem được mãi.</span>` : ""}</div>` : ""}<div class="row" style="margin-bottom:8px" id="dRmW" ${Q.rm.size ? "" : "hidden"}><button class="btn danger" id="dRm"></button></div>
+    <div class="tblwrap" id="thB"><table><thead><tr><th style="width:30px"><input type="checkbox" id="dRmA" aria-label="Chọn hết nhân viên" style="width:18px;height:18px"></th><th>Người</th><th>Vai trò</th><th>Thẻ</th><th></th></tr></thead><tbody>${us.map(u => `<tr data-nv="${esc(u.id)}" data-t="${esc(N.norm(u.name))}" data-r="${u.role}" data-c="${u.card ? 1 : 0}"><td>${u.role === "ql" ? "" : `<input type="checkbox" data-rm="${esc(u.id)}" aria-label="Chọn ${esc(u.name)}" ${Q.rm.has(u.id) ? "checked" : ""} style="width:18px;height:18px">`}</td><td><b>${esc(u.name)}</b>${u.role === "nv" && okAll && !inRos.has(key(u.name)) ? `<div style="font-size:12px;color:var(--danger)">không có trong lịch tuần</div>` : ""}</td><td class="muted">${u.role === "ql" ? "Quản lý" : "Nhân viên"}</td><td><span class="the${u.see ? "" : " no"}">${u.see ? "Đã có thẻ" : u.card ? "Thẻ cũ" : "Chưa có thẻ"}</span></td><td class="r"><div class="dtact" style="--w:104px 88px 62px">${u.see ? `<button class="btn sm dtsee" data-see="${esc(u.id)}">Xem thẻ</button>` : `<button class="btn sm" data-card="${esc(u.id)}">${u.card ? "Tạo lại thẻ" : "Tạo thẻ"}</button>`}<button class="btn sm" data-pin="${esc(u.id)}">Đổi PIN</button>${u.role === "ql" ? "<span></span>" : `<button class="btn sm danger" data-off="${esc(u.id)}" aria-label="Xóa ${esc(u.name)}">Xóa</button>`}</div></td></tr>`).join("")}</tbody></table><div class="muted" id="thK" style="padding:12px" hidden>Không có ai.</div></div>` : "";
+  const shown = () => nvs.filter(u => !$("dHas").querySelector(`[data-nv="${CSS.escape(u.id)}"]`)?.hidden);   // tick hết chỉ tính những người đang hiện
   const rmN = () => { $("dRmW").hidden = !Q.rm.size; $("dRm").textContent = `Xóa ${Q.rm.size} người đã chọn`; $("dRmA").checked = shown().length > 0 && Q.rm.size === shown().length; };
-  if (us.length && live){ const h = $("dHas"); h.onpointerenter = e => { Q.hov = e.pointerType === "mouse"; }; h.onpointerleave = () => { Q.hov = false; pNow(); }; for (const b of $("dNf").children) b.onclick = () => { Q.nf = b.dataset.nf; Q.nv = null; pNow(); }; pNow(); }
   if (us.length){ rmN(); run("dRm", "dUs", () => dropUsers(nvs.filter(u => Q.rm.has(u.id)))); $("dRmA").onchange = () => { Q.rm = new Set($("dRmA").checked ? shown().map(u => u.id) : []); for (const c of $("dHas").querySelectorAll("[data-rm]")) c.checked = Q.rm.has(c.dataset.rm); rmN(); };
     for (const c of $("dHas").querySelectorAll("[data-rm]")) c.onchange = () => { Q.rm[c.checked ? "add" : "delete"](c.dataset.rm); rmN(); }; }
+  /* Tìm tên và lọc: dòng bị ẩn thì bỏ tích, để không xóa nhầm người không nhìn thấy */
+  const loc = () => { const q = N.norm($("thQ").value), n = { "":0, nv:0, ql:0, no:0 }; let c = 0; for (const r of $("dHas").querySelectorAll("[data-nv]")){ const nh = ["", r.dataset.r, ...(r.dataset.c === "0" ? ["no"] : [])]; for (const k of nh) n[k]++; r.hidden = !(nh.includes(Q.tf) && r.dataset.t.includes(q)); if (r.hidden){ if (Q.rm.delete(r.dataset.nv)) r.querySelector("[data-rm]").checked = false; } else c++; }
+    for (const b of $("thF").children){ b.setAttribute("aria-pressed", String(b.dataset.f === Q.tf)); b.lastElementChild.textContent = n[b.dataset.f]; } if (us.length){ $("thK").hidden = c > 0; rmN(); } };
+  $("thQ").oninput = loc; for (const b of $("thF").children) b.onclick = () => { Q.tf = b.dataset.f; loc(); }; loc();
   run("dCa", "dUs", () => makeCards(no.map(u => u.id)));
   run("dLo", "dUs", async () => { if (confirm(`Tạo lại thẻ cho ${lost.length} người? Thẻ cũ đã in hết dùng và máy đang đăng nhập sẽ thoát.`)) await makeCards(lost.map(u => u.id)); });
-  $("jAll").hidden = !see; $("jAll").textContent = `In ${see} thẻ`; run("jAll", "dUs", async () => { const [w, h] = sizeOf(); await T.print(cardPages((await call("cards")).cards, w, h)); st("dUs", "Đã gửi máy in.", "ok"); });
+  $("jAll").hidden = !see; $("jAll").textContent = `In tất cả ${see} thẻ`; run("jAll", "dUs", async () => { const [w, h] = sizeOf(); await T.print(cardPages((await call("cards")).cards, w, h)); st("dUs", "Đã gửi máy in.", "ok"); });
   go();
   for (const c of $("dRos").querySelectorAll("[data-k]")) c.onchange = () => { Q.pick[c.checked ? "add" : "delete"](c.dataset.k); go(); };
   for (const b of $("dRos").querySelectorAll("[data-wide]")) b.onclick = () => { Q.wide.add(b.dataset.wide); drawStaff(all); };
   for (const b of $("dRos").querySelectorAll("[data-all]")) b.onclick = () => { for (const p of ros.find(a => a.site === b.dataset.all).list) if (p.off !== "full") Q.pick.add(key(p.name)); Q.wide.add(b.dataset.all); drawStaff(all); };
   run("dGo", "dUs", () => addUsers(sel().map(p => p.name), "nv"));
-  bindUsers(all);
+  bindUsers(all); showStaff();
 }
 const PICKER = `<div id="dRos"></div>
       <div class="row" style="flex-wrap:wrap;margin-top:14px"><button class="btn primary" id="dGo" disabled>Thêm người đã chọn</button><button class="btn sm" id="dMore" aria-expanded="false" aria-controls="dForm">Thêm người ngoài danh sách</button></div>
@@ -128,10 +131,10 @@ async function dropUsers(l){
   st("dUs", [j.off ? `Đã xóa ${j.off} người.` : "", j.kept.length ? `Chưa xóa được ${j.kept.map(k => `${k.name} (đang mở thùng ${k.no})`).join(", ")}: đóng xong thùng đó đã.` : ""].filter(Boolean).join(" ") || "Người này đã được xóa rồi.", j.kept.length ? "err" : "ok");
 }
 function bindUsers(all){
-  for (const b of V.querySelectorAll("[data-card]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.card); if (u.card && !confirm(`Tạo thẻ mới cho ${u.name}? Thẻ cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; b.disabled = true; try { await oneCard(u); } catch(e){ st("dUs", "Chưa tạo được thẻ: " + e.message, "err"); b.disabled = false; } };
-  for (const b of V.querySelectorAll("[data-see]")) b.onclick = async () => { b.disabled = true; try { const c = (await call("cards")).cards.find(x => x.id === b.dataset.see); if (c) showCard(c); else { await reload(); st("dUs", "Thẻ này vừa bị đổi hoặc người này đã bị xóa.", "err"); } } catch(e){ st("dUs", "Chưa mở được thẻ: " + e.message, "err"); } b.disabled = false; };
-  for (const b of V.querySelectorAll("[data-pin]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.pin); if (!confirm(`Cấp mã PIN mới cho ${u.name}? Mã cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; try { Q.pins = mix(Q.pins, [{ id:u.id, name:u.name, pin:(await call("pin", { user:u.id })).pin }]); fresh(); $("jNew").scrollIntoView({ block:"center" }); } catch(e){ st("dUs", e.message, "err"); } };
-  for (const b of V.querySelectorAll("[data-off]")) b.onclick = async e => { e.preventDefault(); b.disabled = true; try { await dropUsers(all.filter(x => x.id === b.dataset.off)); } catch(e){ st("dUs", e.message, "err"); } b.disabled = false; };
+  for (const b of TV.querySelectorAll("[data-card]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.card); if (u.card && !confirm(`Tạo thẻ mới cho ${u.name}? Thẻ cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; b.disabled = true; try { await oneCard(u); } catch(e){ st("dUs", "Chưa tạo được thẻ: " + e.message, "err"); b.disabled = false; } };
+  for (const b of TV.querySelectorAll("[data-see]")) b.onclick = async () => { b.disabled = true; try { const c = (await call("cards")).cards.find(x => x.id === b.dataset.see); if (c) showCard(c); else { await reload(); st("dUs", "Thẻ này vừa bị đổi hoặc người này đã bị xóa.", "err"); } } catch(e){ st("dUs", "Chưa mở được thẻ: " + e.message, "err"); } b.disabled = false; };
+  for (const b of TV.querySelectorAll("[data-pin]")) b.onclick = async () => { const u = all.find(x => x.id === b.dataset.pin); if (!confirm(`Cấp mã PIN mới cho ${u.name}? Mã cũ hết dùng và máy đang đăng nhập sẽ thoát. Thùng đang đóng dở vẫn giữ nguyên.`)) return; try { Q.pins = mix(Q.pins, [{ id:u.id, name:u.name, pin:(await call("pin", { user:u.id })).pin }]); fresh(); $("jNew").scrollIntoView({ block:"center" }); } catch(e){ st("dUs", e.message, "err"); } };
+  for (const b of TV.querySelectorAll("[data-off]")) b.onclick = async e => { e.preventDefault(); b.disabled = true; try { await dropUsers(all.filter(x => x.id === b.dataset.off)); } catch(e){ st("dUs", e.message, "err"); } b.disabled = false; };
 }
 /* ---------- Thẻ QR ----------
    Mã trên thẻ là địa chỉ trang PDA kèm mã riêng của người đó: camera quét thì mở trang và vào luôn, máy quét trong trang thì đăng nhập. */
@@ -183,8 +186,34 @@ function bindPicker(all){
 /* Chưa có ai thì mở sẵn phần chọn người, có rồi thì thu lại sau nút "Thêm người" */
 function showStaff(){
   const nv = active().filter(u => u.role === "nv"), n = nv.length, on = Q.staffOpen ?? !n, ql = active().filter(u => u.role === "ql"); $("jStaff").hidden = !on; $("jAdd").hidden = !n; $("jAdd").textContent = on ? "Đóng phần thêm người" : "Thêm người"; $("jAdd").setAttribute("aria-expanded", String(on));
-  $("sNvT").textContent = n ? `${n} nhân viên, ${ql.length} quản lý, ${[...nv, ...ql].filter(u => u.card).length} người đã có thẻ. Thêm người, xem và in thẻ.` : "Chưa có ai. Chọn người đi đóng thùng rồi in thẻ.";
+  $("thN").textContent = n ? "Một thẻ dùng cho cả Đóng thùng, Xếp xe và Kiểm kê." : "Chưa có ai. Chọn người rồi in thẻ.";
   $("dQl").innerHTML = (ql.length < 2 ? `<div class="muted" style="font-size:13px;width:100%">Nên có ít nhất 2 quản lý, để một người quên mã PIN thì người kia đổi giúp. Bấm “Thêm người”, “Thêm người ngoài danh sách”, chọn vai trò Quản lý.</div>` : "");
+}
+
+/* ---------- Tab Thẻ nhân viên: dùng được cả khi chưa có đợt xuất nào ---------- */
+const moThe = () => document.querySelector('.tab[data-tab="the"]').click();
+/* Danh sách người đi kèm đợt xuất. Chưa có đợt nào thì ghép từ danh sách đăng nhập và danh sách thẻ */
+async function layNguoi(){
+  const id = Q.job?.id || (await call("jobs")).jobs[0]?.id; if (id) return void (Q.users = (await call("job?id=" + encodeURIComponent(id))).users);
+  const [w, c] = await Promise.all([call("who"), call("cards")]), S = new Set(c.cards.map(x => x.id)); Q.users = w.users.map(u => ({ ...u, active:1, card:S.has(u.id), see:S.has(u.id) }));
+}
+async function vThe(msg){
+  TV.innerHTML = `<div class="card"><h2>Thẻ nhân viên</h2><div class="status" id="tnS">Đang tải…</div></div>`; let w; try { w = await call("who"); } catch(e){ return st("tnS", "Chưa dùng được: " + e.message, "err"); }
+  TV.innerHTML = `<div class="card"><h2>Thẻ nhân viên</h2><div class="muted" style="font-size:13px">${w.setup ? "Vào tab Đóng thùng tạo quản lý trước." : "Phần này dành cho quản lý, dùng chung mã PIN với tab Đóng thùng."}</div>${w.setup ? "" : `<form class="nxopts" id="tnF"><label>Quản lý<select id="tnU">${w.users.filter(u => u.role === "ql").map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label><label>Mã PIN (4–6 số)<input type="password" id="tnP" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="off"></label><button class="btn primary">Vào</button></form>`}<div class="status" id="tnS" role="status"></div></div>`;
+  if (msg) st("tnS", msg); if (!w.setup) $("tnF").onsubmit = async e => { e.preventDefault(); try { const j = await call("login", { user:$("tnU").value, pin:$("tnP").value }); keep(j.token); Q.me = j.me; await vaoThe(); } catch(x){ st("tnS", x.message, "err"); } };
+}
+async function vaoThe(){
+  await layNguoi(); TV.innerHTML = `<div class="card" id="jNew" hidden><h2>Thẻ và mã PIN vừa tạo</h2><div class="muted" style="font-size:13px">Mã PIN chỉ hiện <b>một lần</b>, chép lại rồi mới bấm “Xong”; dùng khi quên thẻ. Thẻ QR thì mở lại lúc nào cũng được ở nút “Xem thẻ”.</div><div class="tblwrap" style="max-width:520px"><table style="min-width:0;width:100%"><thead><tr><th>Tên</th><th>Thẻ QR</th><th>Mã PIN</th></tr></thead><tbody id="jNewT"></tbody></table></div><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="jCaP"></button><button class="btn" id="jCaD"></button><button class="btn" id="jNewOk">Xong</button><span class="status" id="jCaS" role="status"></span></div></div>
+    <div class="card"><div class="row" style="flex-wrap:wrap"><h2>Thẻ nhân viên</h2><span class="spacer"></span><button class="btn" id="jRos">Cập nhật theo lịch hôm nay</button><button class="btn" id="jAdd" aria-controls="jStaff"></button><button class="btn primary" id="jAll" hidden></button></div>
+      <div class="muted" id="thN" style="font-size:13px"></div><div class="status" id="dUs" role="status"></div>
+      <div id="jStaff" class="thA" hidden><div class="row"><div class="muted" style="font-size:13px;flex:1">Danh sách lấy từ Xếp lịch tuần này. Đánh dấu người cần thẻ rồi bấm thêm, thẻ và mã PIN được tạo luôn.</div><button class="btn sm" id="dRe">Đọc lại danh sách</button></div>${PICKER}</div>
+      <div class="row thL"><input type="search" id="thQ" class="dtin" placeholder="Tìm tên" aria-label="Tìm tên"><div class="dtseg" id="thF">${[["", "Tất cả"], ["nv", "Nhân viên"], ["ql", "Quản lý"], ["no", "Chưa có thẻ"]].map(([k, t]) => `<button class="btn sm" data-f="${k}">${t} <span></span></button>`).join("")}</div></div>
+      <div id="dHas"></div><div class="row" id="dQl" style="flex-wrap:wrap"></div></div>`;
+  run("jCaP", "jCaS", async () => { const [w, h] = sizeOf(); await T.print(cardPages(Q.cards, w, h)); st("jCaS", "Đã gửi máy in.", "ok"); });
+  run("jCaD", "jCaS", async () => { const [w, h] = sizeOf(); st("jCaS", "Đang tạo PDF…"); N.download(await N.makePdf(cardPages(Q.cards, w, h), 12, "The nhan vien"), "The_nhan_vien.pdf"); st("jCaS", "Đã tải PDF thẻ.", "ok"); });
+  $("jNewOk").onclick = () => { Q.cards = []; Q.pins = []; st("jCaS", ""); fresh(); };
+  run("jRos", "dUs", rosterToday); $("jAdd").onclick = () => { Q.staffOpen = $("jStaff").hidden; showStaff(); };
+  fresh(); bindPicker(active);
 }
 
 /* ---------- Danh sách đợt, nhân viên ---------- */
@@ -254,9 +283,9 @@ async function loadFile(f){
 async function openJob(id){
   const j = await call("job?id=" + encodeURIComponent(id)); Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.evs = []; Q.seq = 0; Q.q = ""; Q.staffOpen = null; Q.view = "td"; Q.open.clear();
   for (;;){ const x = await call(`ev?job=${id}&after=${Q.seq}`); take(x); if (x.ev.length < 20000) break; }
-  frame(); paint(); fresh(); bindPicker(active);
+  frame(); paint(); if ($("dRos")){ fresh(); drawStaff(active()); }
 }
-async function reload(){ const j = await call("job?id=" + encodeURIComponent(Q.job.id)), had = Q.job.rev; Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.S = D.fold(Q.lines, Q.evs); if (Q.job.rev < had) asked = 0; paint(); fresh(); drawStaff(active()); }
+async function reload(){ if (!Q.job){ await layNguoi(); fresh(); return drawStaff(active()); } const j = await call("job?id=" + encodeURIComponent(Q.job.id)), had = Q.job.rev; Q.job = j.job; Q.lines = j.lines; Q.users = j.users; Q.S = D.fold(Q.lines, Q.evs); if (Q.job.rev < had) asked = 0; paint(); fresh(); drawStaff(active()); }
 /* Máy chủ tự báo khi PDA ghi gì (/tin.js), kèm luôn dòng mới. Rớt đường dây thì 8 giây hỏi một lần như cũ, đang nối thì 2 phút hỏi lại một lần cho chắc */
 let ticking = false, asked = 0, stale = false, ahead = [], paintT = 0;
 const showing = () => !document.hidden && document.getElementById("app").dataset.tab === "dong";
@@ -287,9 +316,8 @@ function frame(){
   V.innerHTML = `<div class="card"><div class="row" style="flex-wrap:wrap"><h2>${esc(J.name)}</h2><span class="muted">${esc(J.cust)}${J.custN ? "-" + esc(J.custN) : ""} · ${esc(J.ord)}</span><span class="nxchip" id="jDone" hidden>Đã kết thúc</span><span class="nxchip" id="jOn" hidden></span><span class="spacer"></span><span class="status" id="jNet"></span><button class="btn sm" id="jX">Xem Excel</button><button class="btn sm" id="jXn">Excel nội bộ</button><button class="btn sm" id="jBk">Đổi đợt</button></div>
       <div class="dtseg" role="tablist">${VIEWS.map(([k, t]) => `<button class="btn sm" role="tab" data-v="${k}">${t}</button>`).join("")}</div>
       <div class="status err" id="jInE" role="alert" hidden></div><div class="row" id="jHo" hidden style="flex-wrap:wrap"><b id="jHoT"></b><button class="btn primary" id="jHoG"></button></div><div class="status" id="jSt" role="status"></div></div>
-    <div class="card" id="jNew" hidden><h2>Thẻ và mã PIN vừa tạo</h2><div class="muted" style="font-size:13px">Mã PIN chỉ hiện <b>một lần</b>, chép lại rồi mới bấm “Xong”; dùng khi quên thẻ. Thẻ QR thì mở lại lúc nào cũng được ở nút “Xem thẻ” trong Cài đặt.</div><div class="tblwrap" style="max-width:520px"><table style="min-width:0;width:100%"><thead><tr><th>Tên</th><th>Thẻ QR</th><th>Mã PIN</th></tr></thead><tbody id="jNewT"></tbody></table></div><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="jCaP"></button><button class="btn" id="jCaD"></button><button class="btn" id="jNewOk">Xong</button><span class="status" id="jCaS" role="status"></span></div></div>
     <div id="v_td"><div class="card"><div class="nxstat" id="jStat"></div><div class="dtbar"><i id="jBar"></i></div>
-        <div class="row" id="jNo" hidden style="flex-wrap:wrap"><b>Chưa ai bắt đầu đóng thùng.</b><button class="btn primary" id="jNoG">Chọn nhân viên</button></div>
+        <div class="row" id="jNo" hidden style="flex-wrap:wrap"><b>Chưa ai bắt đầu đóng thùng.</b><button class="btn primary" id="jNoG">Thêm nhân viên và in thẻ</button></div>
         <div class="tblwrap" id="jWhoW"><table><thead><tr><th>Người</th><th class="r">Mã xong / được giao</th><th>Đang đóng</th><th class="r">Thùng xong</th><th class="r">Số cái</th><th class="r">TB một thùng</th><th class="r">Cái mỗi giờ</th></tr></thead><tbody id="jWho"></tbody></table></div>
         <div class="muted" style="font-size:12px">Giờ tính từ lúc mở thùng tới lúc đóng xong, đã trừ giờ nghỉ 9:45–10:00, 12:00–13:00, 15:00–15:15. Giờ bắt đầu và giờ chờ giữa các thùng có trong file Excel.</div></div>
       <div class="card" id="jIsC"><h2>Hàng để sai kệ</h2><div class="tblwrap"><table><thead><tr><th>Kệ</th><th>Mã quét được</th><th>Người báo</th><th></th></tr></thead><tbody id="jIs"></tbody></table></div></div>
@@ -302,8 +330,7 @@ function frame(){
         <div class="tblwrap" style="max-height:560px;overflow:auto"><table><thead style="position:sticky;top:0;z-index:1"><tr><th><input type="checkbox" id="xAll" aria-label="Tích hết các kiện đang hiện" style="width:18px;height:18px"></th><th>Kiện</th><th>Trong kiện có</th><th class="r">Số cái</th><th>Kích thước (cm)</th><th class="r">Số khối</th><th>Xe</th><th></th></tr></thead><tbody id="xB"></tbody></table></div></div>
       <div id="xT" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px"></div><div class="card" id="xLg" style="margin-bottom:14px" hidden></div><div class="row" id="xDl" style="flex-wrap:wrap"><button class="btn primary" id="xX"></button><button class="btn" id="xK">File cho khách (tiếng Trung)</button></div></div>
     <div id="v_cd"><div class="card dtsets">
-      ${setRow("sNv", "Nhân viên và thẻ QR", more("sNv", "Mở"), `<div id="dHas"></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="jRos">Cập nhật theo lịch hôm nay</button><button class="btn" id="jAdd" aria-controls="jStaff"></button><button class="btn" id="jAll" hidden></button></div>
-        <div id="jStaff" hidden><div class="row" style="margin-top:12px"><div class="muted" style="font-size:13px;flex:1">Danh sách lấy từ Xếp lịch tuần này. Đánh dấu người đi đóng thùng rồi bấm thêm, thẻ và mã PIN được tạo luôn.</div><button class="btn sm" id="dRe">Đọc lại danh sách</button></div>${PICKER}</div><div class="status" id="dUs" role="status"></div><div class="row" id="dQl" style="flex-wrap:wrap;margin-top:8px"></div>`)}
+      ${setRow("sNv", "Ai đang làm", more("sNv", "Xem") + `<button class="btn sm" id="jThe">Mở Thẻ nhân viên</button>`, `<div id="dNow"></div>`)}
       ${setRow("sZo", "Ai đang làm mã nào", more("sZo", "Xem"), `<div class="muted" style="font-size:13px">Nhân viên quét SKU là tự nhận mã, mỗi người một mã một lúc, người khác quét vào sẽ bị chặn. Mã nhiều hàng thì bấm “Thêm người” để 2 người trở lên cùng làm.</div>
         <details id="aPre" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Muốn chia sẵn mã cho từng người (không bắt buộc)</summary><div class="row" style="flex-wrap:wrap;margin-top:10px"><b style="font-size:13px">Chia cho</b><div class="row" id="aWho" style="flex-wrap:wrap;gap:6px"></div></div><button class="btn" id="aSplit" style="margin-top:10px">Chia đều theo thứ tự SKU</button></details>
         <div class="row" style="flex-wrap:wrap;margin-top:10px"><input type="search" id="aQ" placeholder="Tìm SKU, mã kệ" aria-label="Tìm SKU" class="dtin"><select id="aF" aria-label="Lọc theo người" class="dtin"></select></div>
@@ -319,19 +346,14 @@ function frame(){
       ${setRow("sEn", "Kết thúc đợt", `<button class="btn sm" id="jEnd"></button>`, "")}</div></div>`;
   for (const b of V.querySelectorAll("[data-v]")) b.onclick = () => { Q.view = b.dataset.v; show(); };
   for (const b of V.querySelectorAll("[data-set]")) b.onclick = () => { const k = b.dataset.set; Q.open.has(k) ? Q.open.delete(k) : Q.open.add(k); show(); };
-  $("jNoG").onclick = () => goSet("sNv"); show();
+  $("jNoG").onclick = $("jThe").onclick = moThe; show();
   $("aQ").oninput = () => { Q.aq = $("aQ").value; pOwn(); }; $("aF").onchange = () => { Q.af = $("aF").value; pOwn(); }; $("aClr").onclick = () => { Q.tick.clear(); pOwn(); };
   run("aGo", "aS", giveTick); run("aSplit", "aS", splitAll); $("aAll").onchange = () => { for (const k of ownRows()) Q.tick[$("aAll").checked ? "add" : "delete"](k.sku); if ($("aAll").checked) Q.to.clear(); pOwn(); };
   const size = $("jSize"); size.value = T.R.size; size.onchange = () => { T.size(size.value); drawPrint(); };
-  run("jCaP", "jCaS", async () => { const [w, h] = sizeOf(); await T.print(cardPages(Q.cards, w, h)); st("jCaS", "Đã gửi máy in.", "ok"); });
-  run("jCaD", "jCaS", async () => { const [w, h] = sizeOf(); st("jCaS", "Đang tạo PDF…"); N.download(await N.makePdf(cardPages(Q.cards, w, h), 12, "The nhan vien"), "The_nhan_vien.pdf"); st("jCaS", "Đã tải PDF thẻ.", "ok"); });
-  $("jNewOk").onclick = () => { Q.cards = []; Q.pins = []; st("jCaS", ""); fresh(); };
   $("jHoG").onclick = () => T.go();
   run("jInB", "jSt", async () => { if (T.R.on) T.stop(); else { await T.start(); st("jSt", ""); } });
   run("jInT", "jInS", async () => { await T.test(); st("jInS", "Đã gửi tem thử tới máy in.", "ok"); });
   $("jBat").onclick = () => T.bat();
-  run("jRos", "dUs", rosterToday);
-  $("jAdd").onclick = () => { Q.staffOpen = $("jStaff").hidden; showStaff(); };
   $("jBk").onclick = () => home().catch(e => st("jSt", e.message, "err")); $("jQ").oninput = () => { Q.q = $("jQ").value; pBox(); };
   $("jS").value = J.start; drawPrint();
   run("jSv", "jP", async () => { const n = Math.round(+$("jS").value); if (!(n >= 1 && n <= 99999)) return st("jP", "Số thùng chưa hợp lệ.", "err"); await call("jobset", { id:Q.job.id, start:n }); await reload(); $("jS").value = Q.job.start; st("jP", "Đã lưu. Thùng đã mở giữ nguyên số, thùng mới lấy số trống nhỏ nhất từ số này trở lên.", "ok"); });
@@ -379,20 +401,17 @@ function people(T){
     return { user:u, name:name(u), from:w.from, wait:w.wait, n:dn.length, pcs, ms, avg: dn.length ? ms / dn.length : null, rate: ms >= MIN ? Math.round(pcs / ms * 36e5) : null, open:o ? { no:o.no, ms:T.box.get(o.no).ms } : null }; }).sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric:true }));
 }
 const took = x => !x ? "—" : `<b>${dur(x.ms)}</b>${x.off >= MIN ? `<div class="muted" style="font-size:12px">đã trừ ${dur(x.off)} nghỉ</div>` : ""}`;
-/* Ai đang làm trong đợt này, theo lần quét cuối. Trong 10 phút (đã trừ giờ nghỉ) là đang làm. Chuột đang ở trên bảng thì giữ nguyên chỗ các dòng để không bấm nhầm người. */
+/* Ai đang làm trong đợt này, theo lần quét cuối. Trong 10 phút (đã trừ giờ nghỉ) là đang làm */
 const LAU = 10 * MIN, NV = { a:"Đang làm", b:"Lâu chưa quét", c:"Chưa vào làm" };
 function pNow(){
-  const box = $("dNv"); if (!box || !$("dNf")) return; const now = Date.now(), day = t => Math.floor((t + VN) / DAY), last = new Map(), lastE = new Map(), open = new Map(), us = new Map(), rows = new Map([...box.querySelectorAll("[data-nv]")].map(r => [r.dataset.nv, r]));
-  for (const e of Q.evs) if (e.user && e.note !== "gop" && e.note !== "sua"){ last.set(e.user, Date.parse(e.at)); lastE.set(e.user, e); } for (const b of Q.S.boxes.values()) if (b.status === "open") open.set(b.user, b);
-  for (const id of rows.keys()){ const t = last.get(id); us.set(id, { t, k: t == null ? "c" : day(t) === day(now) && span(t, now).ms < LAU ? "a" : "b" }); }
-  if (!Q.nv || !Q.hov) Q.nv = [...us.keys()].sort((a, b) => us.get(a).k.localeCompare(us.get(b).k) || name(a).localeCompare(name(b), "vi", { numeric:true })).map(id => ({ id, hide: !!Q.nf && us.get(id).k !== Q.nf }));
-  const body = box.querySelector("tbody"); let n = 0, nR = 0, off = false;
-  Q.nv.forEach(({ id, hide }, i) => { const r = rows.get(id); if (!r) return; if (body.children[i] !== r) body.insertBefore(r, body.children[i] || null); r.hidden = hide; if (!hide) n++; else if (Q.rm.delete(id)){ off = true; r.querySelector("[data-rm]").checked = false; } if (!hide && r.querySelector("[data-rm]")) nR++; });
-  for (const [id, r] of rows){ const x = us.get(id), o = open.get(id), m = x.t == null ? 0 : Math.max(0, Math.floor((now - x.t) / MIN));
-    r.querySelector(".nv1").innerHTML = `<span class="dtnv ${x.k}">${NV[x.k]}</span>`; r.querySelector(".nv2").textContent = ["load", "unload"].includes(lastE.get(id)?.type) ? `Đang xếp xe ${lastE.get(id).ref}` : o ? `Thùng ${o.no} · ${nf(o.total)} cái` : "—";
-    r.querySelector(".nv3").innerHTML = x.t == null ? `<span class="muted">chưa quét</span>` : `<span title="${dhm(x.t)}">${m < 1 ? "vừa quét" : m < 60 ? m + " phút trước" : today(x.t)}</span>`; }
-  for (const b of $("dNf").children){ const k = b.dataset.nf; b.setAttribute("aria-pressed", String(k === Q.nf)); b.lastElementChild.textContent = k ? [...us.values()].filter(x => x.k === k).length : us.size; }
-  $("dNo").hidden = n > 0; const a = $("dRmA"); if (off){ $("dRmW").hidden = !Q.rm.size; $("dRm").textContent = `Xóa ${Q.rm.size} người đã chọn`; } a.checked = nR > 0 && Q.rm.size === nR;
+  const box = $("dNow"); if (!box) return; const giu = box.contains(document.activeElement) ? document.activeElement.dataset.nf : null, now = Date.now(), day = t => Math.floor((t + VN) / DAY), last = new Map(), open = new Map(), us = staff();
+  $("sNvT").textContent = us.length ? `${us.length} người. Thêm người, xem và in thẻ ở tab Thẻ nhân viên.` : "Chưa có ai. Thêm người và in thẻ ở tab Thẻ nhân viên."; if (Q.job.status !== "mo") return void (box.innerHTML = `<div class="muted">Đợt đã kết thúc.</div>`);
+  for (const e of Q.evs) if (e.user && e.note !== "gop" && e.note !== "sua") last.set(e.user, e); for (const b of Q.S.boxes.values()) if (b.status === "open") open.set(b.user, b);
+  const L = us.map(u => { const e = last.get(u.id), t = e && Date.parse(e.at); return { u, e, t, o:open.get(u.id), k: t == null ? "c" : day(t) === day(now) && span(t, now).ms < LAU ? "a" : "b" }; }).sort((a, b) => a.k.localeCompare(b.k) || a.u.name.localeCompare(b.u.name, "vi", { numeric:true })), xem = L.filter(x => !Q.nf || x.k === Q.nf);
+  const luc = t => { const m = Math.max(0, Math.floor((now - t) / MIN)); return `<span title="${dhm(t)}">${m < 1 ? "vừa quét" : m < 60 ? m + " phút trước" : today(t)}</span>`; };
+  box.innerHTML = `<div class="dtseg" id="dNf" style="margin-bottom:8px">${[["a", "Đang làm"], ["b", "Lâu chưa quét"], ["c", "Chưa vào làm"], ["", "Tất cả"]].map(([k, t]) => `<button class="btn sm" data-nf="${k}" aria-pressed="${k === Q.nf}">${t} <span>${k ? L.filter(x => x.k === k).length : L.length}</span></button>`).join("")}</div>
+    ${xem.length ? `<div class="tblwrap" id="dNv"><table><thead><tr><th>Người</th><th>Trạng thái</th><th>Đang đóng</th><th>Quét lần cuối</th></tr></thead><tbody>${xem.map(({ u, e, t, o, k }) => `<tr><td><b>${esc(u.name)}</b></td><td><span class="dtnv ${k}">${NV[k]}</span></td><td style="white-space:nowrap">${["load", "unload"].includes(e?.type) ? `Đang xếp xe ${esc(e.ref)}` : o ? `Thùng ${o.no} · ${nf(o.total)} cái` : "—"}</td><td style="white-space:nowrap">${t == null ? `<span class="muted">chưa quét</span>` : luc(t)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Không có ai.</div>`}`;
+  for (const b of $("dNf").children) b.onclick = () => { Q.nf = b.dataset.nf; pNow(); }; if (giu != null) $("dNf").querySelector(`[data-nf="${giu}"]`).focus();   // vẽ lại vẫn giữ chỗ đang đứng
 }
 function pTime(){
   if (!$("jBox")) return; const tm = times();
@@ -455,7 +474,7 @@ function paint(){
   const ps = new Map(people(times()).map(p => [p.user, p])), nv = Q.users.filter(u => ps.has(u.id) || bs.some(b => b.user === u.id) || u.active && ks.some(k => D.owners(J, k.sku).includes(u.id)));   // chỉ người đã nhận mã hoặc đã đóng thùng
   $("jNo").hidden = !!nv.length; $("jNoG").hidden = Q.users.some(u => u.active && u.role === "nv"); $("jWhoW").hidden = !nv.length;
   $("jWho").innerHTML = nv.map(u => { const p = ps.get(u.id), o = bs.find(x => x.user === u.id && x.status === "open"), my = ks.filter(k => D.owners(J, k.sku).includes(u.id)); return `<tr${last.has(u.id) ? ` title="Quét lần cuối ${hm(last.get(u.id))}"` : ""}><td><b>${esc(u.name)}</b>${u.active ? "" : ` <span class="muted">đã xóa</span>`}</td><td class="r">${my.length ? `${my.filter(k => k.done).length} / ${my.length}` : "—"}</td><td>${o ? `Thùng ${o.no} · ${nf(o.total)} cái` : "—"}</td><td class="r">${p ? p.n : 0}</td><td class="r"><b>${nf(p?.pcs)}</b></td><td class="r">${p?.avg == null ? "—" : dur(p.avg)}</td><td class="r">${p?.rate == null ? "—" : nf(p.rate)}</td></tr>`; }).join("");
-  showStaff(); bindUsers(active()); pOwn(); pNow();
+  pOwn(); pNow();
   const iss = [...S.issues.values()].filter(i => !i.settled); $("jIsC").hidden = !iss.length;
   $("jIs").innerHTML = iss.map(i => `<tr><td><b>${esc(i.loc)}</b></td><td>${esc(i.code)}</td><td>${esc(name(i.user))} · ${hm(i.at)}</td><td class="r"><button class="btn sm" data-ok="${i.uid}">Cho lấy ở kệ này</button> <button class="btn sm" data-no="${i.uid}">Đã trả về kệ đúng</button></td></tr>`).join("");
   for (const b of $("jIs").querySelectorAll("button")) b.onclick = async () => { const i = S.issues.get(b.dataset.ok || b.dataset.no); b.disabled = true; try { if (b.dataset.ok){ const near = ls.find(l => D.shelves(l.loc).includes(i.loc)); await call("line", { job:J.id, loc:i.loc, sku:i.code, zone: near ? near.zone : i.loc.split("-")[0] }); } await op({ type:"settle", ref:i.uid, note: b.dataset.ok ? "cho lấy" : "trả kệ" }); await reload(); } catch(e){ st("jSt", e.message, "err"); b.disabled = false; } };
@@ -641,6 +660,11 @@ async function excelNb(){
   window.XEM(`Noi_bo_${J.ord}.xlsx`, [{ name:"Theo kiện", rows:A, merges:joinRows(A, [0, 1, 4, 5, 6, 8, 9, 10, 11, 12, 13], note.length ? 3 : 2), cols:[12, 16, 20, 11, 16, 17, 18, 30, 26, 17, 11, 12, 11, 15], layout:t(A, { group:true, filter:true, dec3:13 }) }, { name:"Chưa nhặt", rows:B, cols:[20, 32, 12, 12, 12, 26], layout:t(B) }, { name:"Thiếu thừa", rows:C, cols:[20, 32, 12, 13, 11, 21, 21, 26], layout:t(C) }, { name:"Thời gian", rows:G, cols:[26, 15, 12, 10, 22, 20, 12, 26, 14], layout:t(G) }], $("jSt"));
 }
 
-let begun = false; const begin = async () => { if (begun || document.getElementById("app").dataset.tab !== "dong") return; begun = true; try { Q.token = Q.token || localStorage.getItem("dt-ql"); } catch(_){} if (!Q.token) return vLogin(); wire.kick(); try { await enter(); } catch(e){ if (e.status !== 401){ V.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; begun = false; } } };
+/* Mở tab Thẻ nhân viên: lần đầu thì vẽ, lần sau lấy lại danh sách mới nhất */
+let theOn = false; async function beginThe(){
+  try { Q.token = Q.token || localStorage.getItem("dt-ql"); } catch(_){} if (!Q.token) return $("tnF") ? undefined : vThe(); if (theOn) return; theOn = true;
+  try { if ($("dHas")){ await layNguoi(); drawStaff(active()); } else { TV.innerHTML = `<div class="card"><div class="status">Đang tải…</div></div>`; await vaoThe(); } } catch(e){ if (e.status !== 401 && !$("dHas")) TV.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; } theOn = false;
+}
+let begun = false; const begin = async () => { const tab = document.getElementById("app").dataset.tab; if (tab === "the") return beginThe(); if (tab !== "dong" || begun && !$("dlF")) return; begun = true; try { Q.token = Q.token || localStorage.getItem("dt-ql"); } catch(_){} if (!Q.token) return vLogin(); wire.kick(); try { await enter(); } catch(e){ if (e.status !== 401){ V.innerHTML = `<div class="card"><div class="status err">Không tải được: ${esc(e.message)}. Bấm lại tab để thử.</div></div>`; begun = false; } } };
 new MutationObserver(begin).observe(document.getElementById("app"), { attributes:true, attributeFilter:["data-tab"] }); begin();
 })();

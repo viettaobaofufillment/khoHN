@@ -13,7 +13,7 @@ const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; }
 const SIZES = [["100x150", "100 × 150 mm"], ["150x100", "150 × 100 mm (ngang)"], ["100x100", "100 × 100 mm"], ["100x80", "100 × 80 mm"], ["80x80", "80 × 80 mm"]];
 const R = { token:get("tram-token", null), uid:get("tram-uid", null) || uid(), log:get("tram-log", []), size:get("tram-size", "100x150"), paused:false, hold:0, waiting:0, last:0, act:Date.now(), err:"", busy:false, now:null, first:true, on:!SOLO && !!get("tram-on", false), run:SOLO, other:false };
 put("tram-uid", R.uid);
-if (SOLO) document.title = "Trạm in tem · Kho HN", document.querySelector('.tab[data-tab="dong"]').click();
+if (SOLO) document.title = "Trạm in tem · Kho HN", document.querySelector('.tab[data-tab="dong"]').click(), $("dtNav")?.remove();
 
 async function call(act, body, token){
   let r; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);

@@ -561,7 +561,7 @@ function drawLogin() {
   }
   var h = "<div class='body'><h1>Đóng thùng</h1>";
   if (!L.users) h += "<p class='mu'>" + (L.msg || "Đang tải…") + "</p>";
-  else if (!L.users.length) h += "<p style='margin-top:12px'>Chưa có nhân viên nào. Quản lý thêm người ở trang Nhập xuất, tab Đóng thùng.</p>";
+  else if (!L.users.length) h += "<p style='margin-top:12px'>Chưa có nhân viên nào. Quản lý thêm người ở trang Nhập xuất, tab Thẻ nhân viên.</p>";
   else { h += "<p class='mu'>Chọn tên mình, rồi nhập mã PIN</p><div class='names'>" + L.users.map(function (u) { return L.pick && L.pick !== u.id ? "" : "<button data-u='" + esc(u.id) + "' class='" + (L.pick === u.id ? "on" : "") + "'>" + esc(u.name) + "</button>"; }).join("") + (L.pick ? "<button data-u=''>Chọn lại</button>" : "") + "</div>";
     if (L.pick) h += "<div class='inp" + (L.pin ? "" : " e") + "'>" + (L.pin ? L.pin.replace(/./g, "●") : "Mã PIN") + "</div>" + keys(); }
   if (L.msg && L.users) h += "<p style='color:#b3261e;font-weight:700;margin-top:10px'>" + esc(L.msg) + "</p>";

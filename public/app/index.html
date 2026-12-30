@@ -480,15 +480,15 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .pdbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #app:not([data-tab="cong"]) #dbCard{display:none!important}
 /* ---------- Nhập xuất: tem thùng, kiểm tồn ---------- */
-#app:is([data-tab="tem"],[data-tab="kiemton"],[data-tab="dong"],[data-tab="hang"],[data-tab="ton"],[data-tab="sodo"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
-#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView,#app:not([data-tab="dong"]) #dtView,#app:not([data-tab="hang"]) #hdView,#app:not([data-tab="ton"]) #tkView,#app:not([data-tab="sodo"]) #sdView{display:none!important}
-#temView,#ktView,#dtView,#hdView,#tkView,#sdView,.nxform{display:flex;flex-direction:column;gap:18px}
-.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden],#dtView [hidden],#hdView [hidden],#tkView [hidden],#sdView [hidden]{display:none!important}
+#app:is([data-tab="tem"],[data-tab="kiemton"],[data-tab="dong"],[data-tab="hang"],[data-tab="ton"],[data-tab="sodo"],[data-tab="the"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
+#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView,#app:not([data-tab="dong"]) #dtView,#app:not([data-tab="hang"]) #hdView,#app:not([data-tab="ton"]) #tkView,#app:not([data-tab="sodo"]) #sdView,#app:not([data-tab="the"]) #theView,#app:not([data-tab="dong"],[data-tab="tem"]) #dtNav,.tab[hidden]{display:none!important}
+#temView,#ktView,#dtView,#theView,#hdView,#tkView,#sdView,.nxform{display:flex;flex-direction:column;gap:18px}
+.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden],#dtView [hidden],#theView [hidden],#hdView [hidden],#tkView [hidden],#sdView [hidden]{display:none!important}
 .nxopts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .nxopts label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
 .nxopts label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;padding-bottom:7px}
 .nxopts select,.nxopts input:not([type=checkbox]){border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;font-size:14px;max-width:100%}
-.dtseg{display:flex;flex-wrap:wrap;gap:8px}.dtseg [aria-pressed=true]{background:var(--lav-ink);color:var(--on-strong)}#dNv td:nth-child(2){min-width:140px}.dtseg [aria-selected=true]{background:var(--lav-ink);color:#fff}
+.dtseg{display:flex;flex-wrap:wrap;gap:8px}.dtseg [aria-pressed=true]{background:var(--lav-ink);color:var(--on-strong)}.the{display:inline-block;background:var(--mint);color:var(--mint-ink);border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;white-space:nowrap}.the.no{background:var(--pink-soft);color:var(--pink-ink)}#thB{max-width:100%}#thQ{width:220px}.thL{flex-wrap:wrap;margin:4px 0 12px}.thA{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}@media (max-width:760px){#thB table{min-width:0;display:block}#thB thead{display:none}#thB tbody{display:block}#thB tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}#thB td{border:0;padding:0;text-align:left}#thB td:nth-child(3){grid-column:2;font-size:13px}#thB td:nth-child(4){grid-column:3;grid-row:1}#thB td:nth-child(5){grid-column:1/-1;margin-top:6px}#thQ{width:100%}}.dtseg [aria-selected=true]{background:var(--lav-ink);color:#fff}
 .dtbar{height:10px;border-radius:9px;background:var(--lav);overflow:hidden}.dtbar i{display:block;height:100%;background:var(--lav-ink)}
 .dtnv{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--k-other);color:var(--k-other-i)}.dtnv::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}.dtnv.a{background:var(--mint);color:var(--mint-ink)}.dtnv.b{background:var(--k-phat);color:var(--k-phat-i)}
 .dtact{display:inline-grid;grid-template-columns:var(--w);gap:4px;vertical-align:middle}.dtact .btn{padding-left:4px;padding-right:4px;justify-content:center;text-align:center;white-space:nowrap}.dtflat{padding:0 12px;white-space:nowrap}#jWho td.r{font-variant-numeric:tabular-nums}
@@ -576,10 +576,11 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="com" aria-selected="false">Báo cơm</button>
     <span class="tnhom" role="presentation">Kho hàng</span>
     <button class="tab" role="tab" data-tab="hang" data-floor="nx" aria-selected="false">Hàng đến</button>
-    <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng</button>
-    <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
+    <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng và in tem</button>
+    <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false" hidden>In tem</button><!-- nằm chung tab Đóng thùng, mở bằng nút ở #dtNav -->
     <button class="tab" role="tab" data-tab="ton" data-floor="nx" aria-selected="false">Kiểm tồn</button>
     <button class="tab" role="tab" data-tab="sodo" data-floor="nx" aria-selected="false">Sơ đồ kho</button>
+    <button class="tab" role="tab" data-tab="the" data-floor="nx" aria-selected="false">Thẻ nhân viên</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
     <!-- Kiểm tồn: tạm ẩn, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú ở dòng này và ở #ktView, rồi đăng lại functions (bảng kiemton)
     <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button> -->
@@ -1094,9 +1095,11 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     </div>
   </section>
   <!-- ===== Nhập xuất: tem thùng, kiểm tồn (nội dung và xử lý ở /nhapxuat.js) ===== -->
+  <div class="dtseg" id="dtNav" data-floor="nx" role="group" aria-label="Đóng thùng hoặc in tem"><button class="btn" data-goto="dong">Đóng thùng</button><button class="btn" data-goto="tem">In tem</button></div>
   <section id="temView" data-floor="nx" aria-label="Tem thùng"></section>
   <section id="dtView" data-floor="nx" aria-label="Đóng thùng"></section>
   <section id="hdView" data-floor="nx" aria-label="Hàng đến"></section>
+  <section id="theView" data-floor="nx" aria-label="Thẻ nhân viên"></section>
   <section id="tkView" data-floor="nx" aria-label="Kiểm tồn"></section>
   <section id="sdView" data-floor="nx" aria-label="Sơ đồ kho"></section>
   <!-- <section id="ktView" data-floor="nx" aria-label="Kiểm tồn"></section> -->
@@ -2946,10 +2949,12 @@ $("wPvAdd").onclick = () => {
   saveWeek(0); syncRoster(); renderStaff(); renderSched(); wReset(); wSt(`Đã thêm ${n} nhân viên, cập nhật ${u} nhân viên trong tuần này.`,"ok");
 };
 
-function setTab(t){ if (t==="pos") t = "week"; if (!document.querySelector(`.tab[data-tab="${t}"]`)) t = "cong"; app.dataset.tab = t; for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab===t));
+function setTab(t){ if (t==="pos") t = "week"; if (!document.querySelector(`.tab[data-tab="${t}"]`)) t = "cong"; app.dataset.tab = t; for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab===(t==="tem" ? "dong" : t)));
+  for (const b of document.querySelectorAll("[data-goto]")) b.setAttribute("aria-pressed", String(b.dataset.goto===t));
   document.querySelector("#tabBtn span").textContent = document.querySelector(`.tab[data-tab="${t}"]`).textContent;
   try { localStorage.setItem("khohn.tab", t); } catch(_){} if (t==="week") renderAll(); }
 for (const b of document.querySelectorAll(".tab")) b.onclick = () => { setTab(b.dataset.tab); tabMenu(false); };
+for (const b of document.querySelectorAll("[data-goto]")) b.onclick = () => setTab(b.dataset.goto);
 /* Bảng chọn tab trên điện thoại */
 const tabBtn = document.getElementById("tabBtn"), tabNav = document.getElementById("tabNav");
 function tabMenu(on){ tabNav.classList.toggle("open", on); tabBtn.setAttribute("aria-expanded", String(on)); }
