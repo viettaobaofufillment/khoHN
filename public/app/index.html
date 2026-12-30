@@ -396,8 +396,8 @@ input[type=date]{color-scheme:inherit}
 .themebtn span{display:none}.themebtn svg{width:19px;height:19px;flex:none}.themebtn:not([data-t=light]) .i1,.themebtn:not([data-t=dark]) .i2,.themebtn:is([data-t=light],[data-t=dark]) .i0{display:none}
 body .kho-fl{margin:0 8px 0 0;order:-1}body .kho-fl .b{min-width:0;min-height:36px;gap:8px;padding:0 12px;background:var(--lav);border-color:transparent;color:var(--lav-ink);white-space:nowrap}body .kho-fl .b svg{color:inherit}body .kho-fl ul{right:auto;left:0}
 @media (min-width:641px){html{scroll-padding-top:68px!important}.tbar:not(:has(.kho-fl))::before{content:"";order:-1;width:var(--flw,115px);margin-right:8px}}   /* chừa chỗ sẵn cho ô chọn khu, tab không nhảy lúc mở trang */
-@media (min-width:641px) and (max-width:1350px){.tabsoc span{display:none}}
-@media (min-width:641px) and (max-width:1250px){.tbar.dai{padding-top:7px;padding-left:max(8px,env(safe-area-inset-left,0px))}.tbar.dai .kho-fl{margin-left:8px}.tbar.dai::after{content:"";order:1;flex:0 0 100%}.tbar.dai :is(.tab,.tnhom){order:2}.tbar.dai .tab{padding:0 10px;min-height:44px}.tbar.dai .tnhom{margin:0 5px}}
+@media (min-width:641px) and (max-width:1350px){.tabsoc span{display:none}}@media (min-width:641px) and (max-width:1450px){.tbar.dai .tabsoc span{display:none}}
+@media (min-width:641px) and (max-width:1355px){.tbar.dai{padding-top:7px;padding-left:max(8px,env(safe-area-inset-left,0px))}.tbar.dai .kho-fl{margin-left:8px}.tbar.dai::after{content:"";order:1;flex:0 0 100%}.tbar.dai :is(.tab,.tnhom){order:2}.tbar.dai .tab{padding:0 10px;min-height:44px}.tbar.dai .tnhom{margin:0 5px}}@media (min-width:991px) and (max-width:1100px){.tbar.dai .tab{padding:0 7px;font-size:13.8px}.tbar.dai .tnhom{margin:0 3px}}
 @media (min-width:641px) and (max-width:990px){.tbar{padding-top:7px;padding-left:max(8px,env(safe-area-inset-left,0px));position:relative}.tbar .kho-fl{margin-left:8px}.tbar::after{content:"";order:1;flex:0 0 100%}.tbar :is(.tab,.tnhom){order:2}.tbar .tab{padding:0 10px;min-height:44px}}
 @media (max-width:640px){   /* điện thoại: một hàng hai nút, nút tab bên trái mở bảng chọn, nút chọn khu bên phải */
   .tbar{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 18px;padding:0;height:40px;background:none;box-shadow:none;position:relative;top:auto;z-index:45}
@@ -480,10 +480,10 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .pdbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #app:not([data-tab="cong"]) #dbCard{display:none!important}
 /* ---------- Nhập xuất: tem thùng, kiểm tồn ---------- */
-#app:is([data-tab="tem"],[data-tab="kiemton"],[data-tab="dong"],[data-tab="hang"],[data-tab="ton"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
-#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView,#app:not([data-tab="dong"]) #dtView,#app:not([data-tab="hang"]) #hdView,#app:not([data-tab="ton"]) #tkView{display:none!important}
-#temView,#ktView,#dtView,#hdView,#tkView,.nxform{display:flex;flex-direction:column;gap:18px}
-.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden],#dtView [hidden],#hdView [hidden],#tkView [hidden]{display:none!important}
+#app:is([data-tab="tem"],[data-tab="kiemton"],[data-tab="dong"],[data-tab="hang"],[data-tab="ton"],[data-tab="sodo"]) :is(#calView,#monthCard,#dayView,#wkScan){display:none!important}
+#app:not([data-tab="tem"]) #temView,#app:not([data-tab="kiemton"]) #ktView,#app:not([data-tab="dong"]) #dtView,#app:not([data-tab="hang"]) #hdView,#app:not([data-tab="ton"]) #tkView,#app:not([data-tab="sodo"]) #sdView{display:none!important}
+#temView,#ktView,#dtView,#hdView,#tkView,#sdView,.nxform{display:flex;flex-direction:column;gap:18px}
+.nxform{gap:12px}.nxform[hidden],#temView [hidden],#ktView [hidden],#dtView [hidden],#hdView [hidden],#tkView [hidden],#sdView [hidden]{display:none!important}
 .nxopts{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .nxopts label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
 .nxopts label.ck{flex-direction:row;align-items:center;gap:6px;font-size:13px;padding-bottom:7px}
@@ -540,6 +540,18 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 @media (max-width:640px){.xemx{padding:6px}.xemx>.card{padding:12px}}
 #tmMapBox summary{cursor:pointer;font-size:13px;color:var(--lav-ink);font-weight:700}
 .dbdet td{background:var(--paper2,#faf7ff);font-size:12px}.dbdet .tg{margin:2px 4px 2px 0}
+/* Sơ đồ kho: bên trái mặt bằng, bên phải dãy đang mở. Màn hẹp: chọn dãy ở danh sách thay cho mặt bằng */
+#app[data-tab="sodo"]{max-width:1360px}#sdView{gap:12px}#sdView .status:empty,#sdP:empty,#sdX:empty{display:none}
+.sdb{display:flex;gap:10px;align-items:center}.sdb input[type=search]{flex:1 1 0;min-width:0;height:44px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}.sdb .btn{min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap}.sdt[aria-pressed=true]{background:var(--lav);color:var(--lav-ink)}
+.sdg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:16px;align-items:start}.sdr{display:grid;gap:12px;position:sticky;top:66px;max-height:calc(100vh - 78px);overflow:auto;border-radius:20px}.sdr>*{min-width:0}#sdC{display:none}@media (max-width:1355px){.sdr{top:112px;max-height:calc(100vh - 124px)}}
+#sdMap,#sdT,#sdD,#sdC{margin:0}#sdM{background:#fff;border-radius:12px;margin:12px 0;padding:6px}#sdM svg{display:block;width:100%;height:auto}#sdM [data-o],#sdM [data-d],#sdM [data-kh]{cursor:pointer}#sdM .mo{opacity:.13}.sdo .mo{opacity:.2}#sdM .on>.nen{stroke:#5b49a8;stroke-width:3;fill:#efe9fb}#sdM .chon rect:last-child{stroke:#c0392b;stroke-width:4}
+.sdk{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.sdk button{border:1px solid transparent;background:none;color:var(--ink);border-radius:99px;padding:3px 8px 3px 5px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}.sdk button:hover{background:var(--lav)}.sdk button[aria-pressed=true]{background:var(--lav);border-color:var(--lav-ink)}
+.sdk b,#sdView td>b{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(40,30,70,.35);flex:none}#sdView td>b{margin-right:6px;vertical-align:-2px}
+.sdo{display:grid;gap:3px 2px;margin-top:14px;align-items:center}.sdo i,.sdo button{height:24px;min-width:0;border-radius:4px;border:1px solid var(--line);background:var(--paper-2);padding:0}.sdo button{border-color:rgba(40,30,70,.35);cursor:pointer}.sdo button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;position:relative;z-index:1}.sdo small,.sdo em{font-size:11px;color:var(--muted);font-style:normal;white-space:nowrap}
+#sdI{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}#sdI h3{font-size:19px;margin:0 0 8px}#sdI p{margin:0}#sdView table{width:100%;min-width:0}#sdView td{overflow-wrap:anywhere;vertical-align:top}#sdView td:first-child,#sdView td:has(>b),#sdView .r{white-space:nowrap;overflow-wrap:normal}#sdView .r{text-align:right}#sdView td small{display:block;color:var(--muted);font-size:12px}#sdView tfoot td{font-weight:800}.sdq{max-height:320px;overflow:auto}.sdq .link{border:0;background:none;padding:0;color:var(--lav-ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+@media (max-width:900px){.sdg{grid-template-columns:minmax(0,1fr)}.sdr{position:static;max-height:none;overflow:visible}#sdMap{display:none}#sdC{display:block}#sdC summary{cursor:pointer}#sdC h2{display:inline}
+  #sdL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:10px}#sdL button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:5px;border-radius:10px;color:var(--ink);font:inherit;font-size:14px;font-weight:800;min-height:34px;min-width:0}#sdL span{width:36px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sdL i{flex:1;display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--paper-2)}#sdL button[aria-pressed=true]{background:var(--lav);color:var(--lav-ink)}.sdo i,.sdo button{height:30px}}
+@media (max-width:640px){#sdU{padding:0 15px}#sdU span,.sdt:only-of-type{display:none}#sdU b{font-size:17px}}
 </style>
 
 <header class="tbar" id="tbar">
@@ -559,6 +571,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
     <button class="tab" role="tab" data-tab="dong" data-floor="nx" aria-selected="false">Đóng thùng</button>
     <button class="tab" role="tab" data-tab="tem" data-floor="nx" aria-selected="false">Tem thùng</button>
     <button class="tab" role="tab" data-tab="ton" data-floor="nx" aria-selected="false">Kiểm tồn</button>
+    <button class="tab" role="tab" data-tab="sodo" data-floor="nx" aria-selected="false">Sơ đồ kho</button>
     <button class="tab" role="tab" data-tab="vattu" aria-selected="false">Vật tư tiêu hao</button>
     <!-- Kiểm tồn: tạm ẩn, chờ người dùng duyệt. Bật lại: bỏ dấu ghi chú ở dòng này và ở #ktView, rồi đăng lại functions (bảng kiemton)
     <button class="tab" role="tab" data-tab="kiemton" data-floor="nx" aria-selected="false">Kiểm tồn</button> -->
@@ -1077,6 +1090,7 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
   <section id="dtView" data-floor="nx" aria-label="Đóng thùng"></section>
   <section id="hdView" data-floor="nx" aria-label="Hàng đến"></section>
   <section id="tkView" data-floor="nx" aria-label="Kiểm tồn"></section>
+  <section id="sdView" data-floor="nx" aria-label="Sơ đồ kho"></section>
   <!-- <section id="ktView" data-floor="nx" aria-label="Kiểm tồn"></section> -->
 </div>
 
@@ -4382,5 +4396,5 @@ monthRange(...calMonth()); render();
 if (window.claude?.use) claude.use("db").then(db => { if (!db) return; D.db = db; subscribe(); });
 })();
 </script>
-<script>if (location.pathname.split("/")[1] === "nx"){ for (const f of ["/dongthung-chung.js", "/qr.js", "/nhapxuat.js", "/temnhan.js", "/tramin.js", "/dongthung.js", "/xem-excel.js", "/hangden-chung.js", "/hangden.js", "/kiemton-chung.js", "/kiemton.js"]){ const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s); } }</script>
+<script>if (location.pathname.split("/")[1] === "nx"){ for (const f of ["/dongthung-chung.js", "/qr.js", "/nhapxuat.js", "/temnhan.js", "/tramin.js", "/dongthung.js", "/xem-excel.js", "/hangden-chung.js", "/hangden.js", "/kiemton-chung.js", "/kiemton.js", "/sodo.js"]){ const s = document.createElement("script"); s.src = f; s.async = false; document.body.appendChild(s); } }</script>
 </body></html>

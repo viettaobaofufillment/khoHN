@@ -9,6 +9,7 @@
 //   GET|POST /api/nx/pack/:việc            → đóng thùng bằng PDA (lib/dongthung.js)
 //   GET|POST /api/nx/hang/:việc            → lịch hàng đến (lib/hangden.js)
 //   GET|POST /api/nx/kiem/:việc            → kiểm kê tồn kho, cả PDA (lib/kiemton.js)
+//   GET|POST /api/nx/sodo/:việc            → sơ đồ kho theo file tồn, chỉ quản lý (lib/sodo.js)
 // Mỗi tầng (hn1, hn2, ...) có dữ liệu riêng, không đọc/ghi lẫn nhau.
 // Biến môi trường: DB (D1), TEAM_PASSWORD (tuỳ chọn),
 //   ANTHROPIC_API_KEY (tuỳ chọn: có thì đọc ảnh bằng Claude, tính phí theo tài khoản Anthropic),
@@ -21,6 +22,7 @@ import { handlePack } from "../../lib/dongthung.js";
 import { join, secret, tell } from "../../lib/tin.js";
 import { handleHang } from "../../lib/hangden.js";
 import { handleKiem } from "../../lib/kiemton.js";
+import { handleSodo } from "../../lib/sodo.js";
 
 const SITES = new Set(["hn1", "hn2", "nx"]);   // thêm tầng mới vào đây; "nx" = bộ phận Nhập xuất (trang riêng như một tầng)
 // Mọi tầng dùng chung các bảng này (dữ liệu vẫn tách theo tầng); "posdays" là vị trí đứng theo ngày của tầng 1;
@@ -199,6 +201,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (area === "pack" && site === "nx") return await handlePack(request, env, col, later);
     if (area === "hang" && site === "nx") return await handleHang(request, env, col);
     if (area === "kiem" && site === "nx") return await handleKiem(request, env, col);
+    if (area === "sodo" && site === "nx") return await handleSodo(request, env, col);
     if (area === "db") return await handleDb(request, env, later, site, col, parts.length > 3 ? parts.slice(3).join("/") : undefined);
     if (area === "ai" && request.method === "POST") return await handleAi(request, env);
     return fail(404, "not_found", "Không có đường dẫn này");
