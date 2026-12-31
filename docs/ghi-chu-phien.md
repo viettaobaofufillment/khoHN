@@ -1652,3 +1652,10 @@
 - Ở tên khách có số kệ đã đếm trên tổng số kệ (tính theo file tồn đã đưa lên) và số dòng cần kiểm lại. Dòng không chắc của một khách (kệ để chung cùng SKU của nhiều khách, hàng lạ, trùng mã giữa hai khách) thì không vào file nào, web liệt kê cho quản lý.
 - Chỉ đổi public/kiemton.js, không đăng lại máy chủ, không sửa dữ liệu. Thử: file khách 12/12, kiểm kê 41/41, 24/24, 14/14.
 - Còn dở: chờ người dùng báo PDA thật chạy bản 14.2 có quét được và hết bật bàn phím chưa.
+
+## 31/12/2026 09:34 · eb22a00 · Hàng đến: chọn tên khách khi dán tin, thấy ngay lô vừa ghi ngày về
+- Người dùng hỏi: một lô ghi "Ngày khác" xong không thấy đâu; dán tin bên vận chuyển không chọn được tên khách, phải lưu rồi bấm Sửa mới chọn được. Cho phép: "Đẩy sửa Hàng đến".
+- Lô vẫn còn, đã ghi về ngày 31/12 nên rời phần quá hẹn sang ngày 31/12. Không sửa dữ liệu lô nào.
+- Lỗi chọn tên: bấm Sửa một lô thì khung nhập dựng lại, danh sách khách (#hdKh) trống mà khach() thấy đã tải rồi nên không đổ lại. Nay lần nào cũng đổ lại nếu trống.
+- Ghi ngày về ở trang chính: lịch mở luôn ngày vừa ghi, dòng của lô tô xanh 6 giây. Thông báo cuối màn có nút "Xem ngày …". Hoàn tác thì lịch về ngày đang xem trước đó. Đang tìm hoặc xem danh sách cả tháng thì giữ nguyên danh sách.
+- Chỉ đổi public/hangden.js, không đăng lại máy chủ. Thử: bố cục 49/49, ghi chú 6/6, đọc bảng 9/9, các bước dán tin và ghi ngày đều đúng.
