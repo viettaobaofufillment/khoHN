@@ -118,9 +118,11 @@ function detail(){
   if (T){ $("hdIn").onclick = () => phieu(d, T).catch(e => st("hdDs", "Không in được: " + e.message, "err")); $("hdX").onclick = () => excel(d, T); } if (K.pick && $("hdPk")) people(d, K.pick);
 }
 /* Báo kết quả ở mép dưới màn hình, kèm nút Hoàn tác. cu: [[id, dấu cũ]] để trả lại đúng như trước khi bấm */
-let hTb = 0; function bao(t, cu, loi){ const D = $("hdTb"); if (!D) return; clearTimeout(hTb); K.cu = cu || null; D.className = "hdtb" + (loi ? " loi" : ""); D.innerHTML = `<span>${esc(t)}</span>${cu ? nut("Hoàn tác", 'data-ht="1"') : ""}`; D.hidden = false; hTb = setTimeout(() => { D.hidden = true; K.cu = null; }, cu ? 12000 : 7000); }
+let hTb = 0; function bao(t, cu, loi, d){ const D = $("hdTb"); if (!D) return; clearTimeout(hTb); K.cu = cu || null; K.ve0 = null; D.className = "hdtb" + (loi ? " loi" : ""); D.innerHTML = `<span>${esc(t)}</span>${d ? nut("Xem ngày " + dm(d), `data-xn="${d}"`) : ""}${cu ? nut("Hoàn tác", 'data-ht="1"') : ""}`; D.hidden = false; hTb = setTimeout(() => { D.hidden = true; K.cu = null; }, cu ? 12000 : 7000); }
 const dauCu = l => [l.id, l.m ? { dau:"ve", d:l.m[0].d } : l.bo ? { dau:"bo" } : { dau:"xoa" }], loiGhi = x => { if (x.status !== 401) bao("Không ghi được: " + x.message, null, 1); };
-async function hoan(e){ const b = e.target.closest("[data-ht]"), cu = K.cu; if (!b || !cu) return; b.disabled = true; K.cu = null; try { for (const [id, x] of cu) await call("dau", { id, ...x }); await load(); paint(); bao("Đã trả lại như trước khi bấm."); } catch(x){ await load().then(paint, () => {}); loiGhi(x); } }
+async function hoan(e){ const n = e.target.closest("[data-xn]"); if (n){ xem(n.dataset.xn); $("hdTb").hidden = true; return $("hdB").scrollIntoView({ block:"start" }); } const b = e.target.closest("[data-ht]"), cu = K.cu; if (!b || !cu) return; b.disabled = true; K.cu = null; const ve0 = K.ve0; try { for (const [id, x] of cu) await call("dau", { id, ...x }); await load(); if (ve0 && ve0 !== K.day && !K.ds && !K.tim.trim()) await xem(ve0); else paint(); bao("Đã trả lại như trước khi bấm."); } catch(x){ await load().then(paint, () => {}); loiGhi(x); } }
+/* Lô vừa ghi ngày về: lịch mở luôn ngày đó, dòng của lô tô xanh vài giây để thấy lô nằm ở đâu */
+function sang(id){ const x = $("hdD").querySelector(`[data-l="${id}"]`); if (!x) return; x.style.cssText = "background:#d6f1e6;color:#1f3d33;border-radius:10px"; setTimeout(() => { x.style.cssText = ""; }, 6000); }
 async function click(e){
   const b = e.target.closest("button"); if (!b) return; const s = b.dataset;
   if (s.ve0){ K.ds = false; K.tim = $("hdF").value = ""; return hien(); } if (s.mq){ K.moQ = !K.moQ; return canXem(); } if (s.oq){ K.moQ = true; canXem(); return $("hdQ").scrollIntoView({ block:"start" }); } if (s.ng){ xem(s.ng); return scrollTo(0, 0); }
@@ -131,7 +133,7 @@ async function click(e){
     for (const l of ls) try { await call("dau", { id:l.id, dau:"ve", d:K.today }); cu.push(dauCu(l)); } catch(x){ loi = x; break; }
     await load().then(paint, () => {}); return loi ? (loi.status === 401 ? 0 : bao(`Mới ghi được ${cu.length}/${ls.length} lô: ${loi.message}`, cu.length ? cu : null, 1)) : bao(`Đã ghi cả ${ls.length} lô về hôm nay ${dm(K.today)}.`, cu); }
   const id = s.ve || s.bo || s.xoa; if (!id) return; const d = s.d === "o" ? b.parentNode.querySelector("input").value : s.d || K.today; if (s.ve && (!d || d > K.today)) return bao("Chọn ngày về từ hôm nay trở về trước.", null, 1); b.disabled = true; const l = K.lots.find(x => x.id === id), cu = [dauCu(l)];
-  try { await call("dau", { id, dau: s.ve ? "ve" : s.bo ? "bo" : "xoa", ...(s.ve ? { d } : {}) }); K.chonVe = null; await load(); paint(); bao(s.ve ? `Đã ghi lô ${l.kh} về ${d === K.today ? "hôm nay" : "ngày"} ${dm(d)}.` : s.bo ? `Đã bỏ lô ${l.kh} khỏi danh sách chờ. Sheet báo lại thì lô hiện lại.` : `Đã bỏ dấu lô ${l.kh}.`, cu); } catch(x){ loiGhi(x); if (b.isConnected) b.disabled = false; }
+  try { await call("dau", { id, dau: s.ve ? "ve" : s.bo ? "bo" : "xoa", ...(s.ve ? { d } : {}) }); K.chonVe = null; await load(); const ve0 = K.day; if (s.ve && !K.ds && !K.tim.trim()) await xem(d); else paint(); if (s.ve) sang(id); bao(s.ve ? `Đã ghi lô ${l.kh} về ${d === K.today ? "hôm nay" : "ngày"} ${dm(d)}.` : s.bo ? `Đã bỏ lô ${l.kh} khỏi danh sách chờ. Sheet báo lại thì lô hiện lại.` : `Đã bỏ dấu lô ${l.kh}.`, cu, 0, s.ve ? d : ""); K.ve0 = ve0; } catch(x){ loiGhi(x); if (b.isConnected) b.disabled = false; }
 }
 
 /* ---------- Chọn người: đọc từ Xếp lịch tuần của ngày đó, người nghỉ thì không hiện ---------- */
@@ -158,7 +160,8 @@ function form(){
   $("hdN").ondragover = e => { if ([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); sang(hop(e) || K.o); } }; $("hdN").ondragleave = e => { if (!$("hdN").contains(e.relatedTarget)) sang(); }; $("hdN").ondrop = e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); sang(); themAnh(e.dataTransfer.files, hop(e) || K.o); };
   $("hdTy").onclick = () => { boSua(); if (K.src){ K.src = null; for (const [o] of O2) oT(o).value = ""; } K.vao.push(vao(H.moi(K.today, "kh"), "tay")); gom(); the(); [...$("hdV").querySelectorAll("[name=kh]")].pop()?.focus(); };
 }
-async function khach(){ if (K.Q) return K.Q; try { K.Q = await call("khach"); if ($("hdKh")) $("hdKh").innerHTML = K.Q.ten.slice(0, 200).map(n => `<option>${esc(n)}</option>`).join(""); } catch(_){} return K.Q || { ten:[], ma:{} }; }
+/* Danh sách khách để chọn. Khung nhập dựng lại (bấm Sửa, lưu xong) thì danh sách trống, nên lần nào cũng đổ lại dù đã tải rồi */
+async function khach(){ if (!K.Q) try { K.Q = await call("khach"); } catch(_){} const D = $("hdKh"); if (K.Q && D && !D.options.length) D.innerHTML = K.Q.ten.slice(0, 200).map(n => `<option>${esc(n)}</option>`).join(""); return K.Q || { ten:[], ma:{} }; }
 /* K.vao: các lô vừa nhập, tu = từ đâu ("t-kh", "t-vc" ô chữ, "a5" ảnh số 5, "tay"). K.G: các nhóm sau khi khớp */
 let maV = 0; const vao = (l, tu, ng) => ({ ...l, ...(ng ? { ng } : {}), uid:"v" + ++maV, tu }), boSua = () => { if (K.sua){ K.sua = null; K.G = []; } };
 /* ---------- Ảnh phiếu: đọc ngay trên máy (doc-anh.js), ra thẻ để xem lại, ảnh không lưu ---------- */
