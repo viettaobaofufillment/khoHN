@@ -1667,3 +1667,12 @@
 - Lô lấy từ sheet mà dán lại sheet có ngày cũ thì ngày treo theo sheet.
 - Sửa theo: lô đã về bấm "Đổi ngày" ra 4 nút; tìm khách thấy cả lô "Không về nữa", có nút "Vẫn chờ lô này"; "Cả xe về hôm nay". Bỏ nút "Về đúng hẹn" vì không có trong 4 nút.
 - Đổi public/hangden.js, public/app/index.html; không đăng lại máy chủ, không sửa dữ liệu. Thử: 4 nút 32/32, bố cục 49/49, ghi chú 6/6.
+
+## 31/12/2026 13:53 · e81e00e · Chia xe: hàng ngoài file
+- Người dùng hỏi hàng xuất kèm mà không có trong file sản phẩm (thùng bìa, phụ kiện, thanh lý) ghi và tính khối thế nào. Đã duyệt hình, cho phép: "Đẩy hàng ngoài file".
+- Nút "Hộp bìa" ở thẻ xe đổi thành "Hàng ngoài file": loại, tên, số lượng, đơn vị, số kiện hoặc bó, cỡ một kiện. Khối = cỡ × số kiện. Để chung thùng với hàng của phiếu thì bỏ trống số kiện và cỡ.
+- Số kiện, số khối cộng vào "Cả xe"; số lượng không cộng vào số cái của phiếu. Hiện ở thẻ xe, phiếu bàn giao, file từng xe, file tổng, file tiếng Trung. File theo ngày cố ý không có.
+- Lưu ở data.bia[số xe].i, dòng mới = [loại, tên, số lượng, đơn vị, số kiện, cỡ hoặc null]. Dòng hộp bìa cũ [dài, rộng, cao, số cái] giữ nguyên, hiện "không tính khối" vì là cỡ hộp dựng lên. Không sửa dữ liệu nào.
+- Đã đăng lại máy chủ: bản đang chạy `71a7d4a0-ce94-404c-b8ac-ac28b13ba5ed`, bản trước để quay lại `83f0dfea-e4e0-4ad2-b4fa-e589a80e62b5`.
+- Còn dở: xe chỉ chở hàng ngoài file (không có kiện nào của phiếu) chưa ghi được. Tên hàng trong file khách hiện đúng như người dùng gõ, không tự dịch.
+- Thử: hàng ngoài file 53/53, chia xe 8/8, bản xem Excel 23/23, file khách 12/12, Hàng đến 32/32, PDA quét mã 142/142.
