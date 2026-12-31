@@ -501,6 +501,9 @@ dialog#posDialog h3{font-size:18px;margin-bottom:8px}
 .tmprev{display:flex;flex-direction:column;gap:8px}.tmprev canvas{width:100%;height:auto;border:1px solid var(--line);background:#fff}
 .tngrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start;margin-top:12px}.tnside{display:flex;flex-direction:column;gap:12px;min-width:0}.tnside canvas{width:100%;height:auto;border:1px solid var(--line);background:#fff}.tnside select,.tnside input{height:36px;box-sizing:border-box}.tnno{border:1.5px dashed var(--line);border-radius:12px;padding:40px 12px;text-align:center;font-size:13px}.tntb{max-height:560px;overflow:auto}.tntb table{min-width:0}.tn1{width:52px}.tn2{width:112px}.tn3{width:124px}.tntb input{width:100%;height:36px;box-sizing:border-box;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;font-size:15px}.card.over{outline:2px dashed var(--lav-ink)}.tnl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.tnl textarea{flex:1;font:15px/1.6 ui-monospace,Consolas,monospace;color:var(--ink);tab-size:26;white-space:pre;overflow:auto}
 @media (max-width:760px){.tmgrid,.tngrid{grid-template-columns:1fr}.tntb th,.tntb td{padding-left:6px;padding-right:6px}.tn1{width:30px}.tn2{width:68px}.tn3{width:100px}.tntb .dtact{--w:30px 50px!important}.tntb input{padding:6px;font-size:14px}}
+.ngL{display:grid;gap:8px}.ngR{display:grid;grid-template-columns:118px minmax(0,1fr) 84px 88px 82px repeat(3,64px) 66px auto;gap:6px;align-items:end}.ngR label,.ngV{display:grid;gap:3px;min-width:0;font-size:13px}.ngR label>span,.ngV>span{color:var(--muted);font-weight:700;white-space:nowrap}.ngR input,.ngR select{width:100%;font-size:15px!important}.ngR .r{text-align:right}.ngV{text-align:right}.ngV b{font-size:15px;padding:9px 0;color:var(--lav-ink)}.ngR .btn{margin-bottom:6px}.ngH{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+@media (min-width:1001px){.ngR:not(:first-child) label>span,.ngR:not(:first-child) .ngV>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:1000px){.ngR{grid-template-columns:repeat(12,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;padding:10px}.ngR>:nth-child(1){grid-column:span 5}.ngR>:nth-child(2){grid-column:span 7}.ngR>:nth-child(-n+5):nth-child(n+3){grid-column:span 4}.ngR>:nth-child(-n+8):nth-child(n+6){grid-column:span 4}.ngR>.ngV{grid-column:span 9;text-align:left;display:flex;gap:8px;align-items:center}.ngR>.btn{grid-column:span 3}}
 .nxchip{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:99px;padding:4px 12px;font-size:13px}
 .nxchip[aria-pressed="true"]{background:var(--mint);color:var(--mint-ink);border-color:var(--mint-line);font-weight:700}
 .nxchip button{border:0;background:none;color:var(--danger);font-weight:700;padding:0 2px}
@@ -1180,7 +1183,7 @@ window.KhoExport = (() => {
     const merges = (ws["!merges"] ??= []);
     const mergeRow = r => { if (!merges.some(m=>m.s.r<=r && m.e.r>=r && m.s.c===0)) merges.push({ s:{r, c:0}, e:{r, c:width-1} }); };
     const rowsH = (ws["!rows"] ??= []);
-    if (Lt.slip){   // phiếu hai bản cạnh nhau: tên phiếu, ai giữ, tiêu đề, số liệu, (hộp bìa: bia = số dòng chữ), dòng ghi tay, hai ô ký; giữa là đường cắt nét đứt
+    if (Lt.slip){   // phiếu hai bản cạnh nhau: tên phiếu, ai giữ, tiêu đề, số liệu, (hàng ngoài file: bia = số dòng chữ), dòng ghi tay, hai ô ký; giữa là đường cắt nét đứt
       const { at, cut, bia } = Lt.slip, w = bia ? 5 : 4, bk = { style:"thin", color:{ rgb:"000000" } }, box = { top:bk, bottom:bk, left:bk, right:bk }, al = (h, v) => ({ horizontal:h, vertical:v, wrapText:true });
       [34, 24, 40, 50, ...(bia ? [bia * 16 + 10] : []), 112, bia ? 150 : 190].forEach((h, r) => rowsH[r] = { hpt:h });
       for (const c of at){ for (const r of [0, 1, 4, ...(bia ? [5] : [])]) merges.push({ s:{ r, c }, e:{ r, c:c + 3 } }); for (const x of [c, c + 2]) merges.push({ s:{ r:w + 1, c:x }, e:{ r:w + 1, c:x + 1 } });
@@ -1198,23 +1201,23 @@ window.KhoExport = (() => {
     for (const r of Lt.write||[]){ rowsH[r] = { hpt: 34 }; put(r, 0, { font:F({ sz:13, color:{rgb:"000000"} }), alignment:{ horizontal:"left", vertical:"center" } }); }   // dòng để viết tay sau khi in
     const head = Lt.head||[], tot = Lt.total||[], wrap = Lt.wrap||[];
     if (!head.length) return;
-    const start = Math.min(...head), sm = Lt.small?.at ?? Infinity;   // small: bảng phụ ở cuối trang, từ dòng at (dòng trống), rồi tên bảng, tiêu đề cột, số liệu, dòng cộng; chỉ rộng w cột
-    if (sm <= last){ merges.push({ s:{ r:sm + 1, c:0 }, e:{ r:sm + 1, c:Lt.small.w - 1 } }, { s:{ r:last, c:0 }, e:{ r:last, c:Lt.small.w - 2 } }); }
+    const start = Math.min(...head), sm = Lt.small?.at ?? Infinity;   // small: bảng phụ ở cuối trang, từ dòng at (dòng trống), rồi tên bảng, tiêu đề cột, số liệu (tên chiếm cột 2 và 3), hai dòng cộng; rộng w cột
+    if (sm <= last){ merges.push({ s:{ r:sm + 1, c:0 }, e:{ r:sm + 1, c:Lt.small.w - 1 } }, ...[last - 1, last].map(r => ({ s:{ r, c:0 }, e:{ r, c:3 } }))); for (let r = sm + 2; r < last - 1; r++) merges.push({ s:{ r, c:1 }, e:{ r, c:2 } }); }
     for (const r of head) rowsH[r] = { hpt: Lt.headH || 30 };
     let band = 0;
     for (let r=start; r<=last; r++){
-      if (r === sm) continue; const isH = head.includes(r) || r === sm + 2, isT = tot.includes(r) || (r > sm && (r === last || r === sm + 1)), wide = r > sm ? Lt.small.w : width; if (isH) rowsH[r] = { hpt: Lt.headH || 30 };
-      if (Lt.rowH && !isH) rowsH[r] = { hpt: Lt.rowH };
+      if (r === sm) continue; const isH = head.includes(r) || r === sm + 2, isT = tot.includes(r) || (r > sm && (r >= last - 1 || r === sm + 1)), wide = r > sm ? Lt.small.w : width; if (isH) rowsH[r] = { hpt: Lt.headH || 30 };
+      if (Lt.rowH && !isH) rowsH[r] = { hpt: r > sm + 2 && r < last - 1 ? Math.max(32, 15 * Math.ceil(String(sh.rows[r][1]).length / 32) + 4) : Lt.rowH };
       if (!isH && !isT && !(Lt.group && r < sm && r > start && sh.rows[r][0] === sh.rows[r-1][0])) band++;   // group: các dòng cùng ô đầu chung một màu
       for (let c=0; c<wide; c++){
         const s = { font:F({ bold: isH || isT || !!Lt.bold, sz: isH ? 11 : 10.5, color:{ rgb: P ? "000000" : "1F2D3D" } }),
-          alignment:{ horizontal: P && !isH && (Lt.left||[]).includes(c) ? "left" : "center", vertical:"center", wrapText: isH || wrap.includes(c) }, border };
+          alignment:{ horizontal: P && !isH && (Lt.left||[]).includes(c) ? "left" : "center", vertical:"center", wrapText: isH || wrap.includes(c) || (r > sm && r < last - 1) }, border };
         if (P){ if (isH && Lt.headFill) s.fill = { fgColor:{rgb:Lt.headFill} }; }
         else if (isH) s.fill = { fgColor:{rgb:"FFE699"} };          // tiêu đề cột: vàng nhạt
         else if (isT) s.fill = { fgColor:{rgb:"F8CBAD"} };     // dòng tổng: cam nhạt
         else if (band % 2 === 0) s.fill = { fgColor:{rgb:"FFF6E0"} };   // dòng xen kẽ: kem
         const a = X.utils.encode_cell({r, c});
-        if (ws[a] && ws[a].t==="n" && !isH) ws[a].z = Lt.thousands?.includes(c) ? "#,##0" : Lt.dec3 === c ? "0.000" : Number.isInteger(ws[a].v) ? "0" : "0.##";
+        if (ws[a] && ws[a].t==="n" && !isH) ws[a].z = Lt.thousands?.includes(c) ? "#,##0" : [].concat(Lt.dec3).includes(c) ? "0.000" : Number.isInteger(ws[a].v) ? "0" : "0.##";
         put(r, c, s);
       }
     }
