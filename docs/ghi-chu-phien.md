@@ -1659,3 +1659,11 @@
 - Lỗi chọn tên: bấm Sửa một lô thì khung nhập dựng lại, danh sách khách (#hdKh) trống mà khach() thấy đã tải rồi nên không đổ lại. Nay lần nào cũng đổ lại nếu trống.
 - Ghi ngày về ở trang chính: lịch mở luôn ngày vừa ghi, dòng của lô tô xanh 6 giây. Thông báo cuối màn có nút "Xem ngày …". Hoàn tác thì lịch về ngày đang xem trước đó. Đang tìm hoặc xem danh sách cả tháng thì giữ nguyên danh sách.
 - Chỉ đổi public/hangden.js, không đăng lại máy chủ. Thử: bố cục 49/49, ghi chú 6/6, đọc bảng 9/9, các bước dán tin và ghi ngày đều đúng.
+
+## 31/12/2026 10:26 · 37e70cc · Hàng đến: 4 nút cho mỗi lô
+- Người dùng yêu cầu đúng 4 nút: "về hôm nay", "về ngày khác" (mở lịch chọn), "chưa về", "không về nữa"; "chưa về thì lịch treo tiếp sang hôm sau". Cho phép: "Đẩy 4 nút Hàng đến".
+- Về ngày khác: lịch ba tuần mở dưới lô, bấm một ngày là ghi luôn, không chọn được ngày sau hôm nay.
+- Chưa về: ghi ngày hẹn (h) = ngày liền sau ngày đang hẹn, không sớm hơn hôm nay; lô chưa rõ ngày thì sang mai. Ngày dự kiến (e) giữ nguyên, giờ hẹn cũ bỏ. Lô ghi nhầm đã về thì bỏ luôn dấu. Lô không bấm thì vẫn ở phần quá hẹn, web không tự dời.
+- Lô lấy từ sheet mà dán lại sheet có ngày cũ thì ngày treo theo sheet.
+- Sửa theo: lô đã về bấm "Đổi ngày" ra 4 nút; tìm khách thấy cả lô "Không về nữa", có nút "Vẫn chờ lô này"; "Cả xe về hôm nay". Bỏ nút "Về đúng hẹn" vì không có trong 4 nút.
+- Đổi public/hangden.js, public/app/index.html; không đăng lại máy chủ, không sửa dữ liệu. Thử: 4 nút 32/32, bố cục 49/49, ghi chú 6/6.
