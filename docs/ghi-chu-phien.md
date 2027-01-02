@@ -1676,3 +1676,9 @@
 - Đã đăng lại máy chủ: bản đang chạy `71a7d4a0-ce94-404c-b8ac-ac28b13ba5ed`, bản trước để quay lại `83f0dfea-e4e0-4ad2-b4fa-e589a80e62b5`.
 - Còn dở: xe chỉ chở hàng ngoài file (không có kiện nào của phiếu) chưa ghi được. Tên hàng trong file khách hiện đúng như người dùng gõ, không tự dịch.
 - Thử: hàng ngoài file 53/53, chia xe 8/8, bản xem Excel 23/23, file khách 12/12, Hàng đến 32/32, PDA quét mã 142/142.
+
+## 02/01/2027 09:16 · Nhập xuất: Dung nghỉ, Báo cơm bớt một dòng Văn Hồng trùng (sửa trực tiếp trên web, không đổi code)
+- Người dùng cho: "Ghi Dung nghỉ", "Dung nhập xuất". Ngô Thị Thanh Dung (không phải Ngô Thị Dung ở Tầng 2), 02/01 và 03/01: nx `chamcong` 8 giờ → 0 giờ, giữ dòng; `lichtuan/w20261228` ghi nghỉ hai ngày, bỏ khỏi Bàn hàng hoàn MB 2. Không ghi vào Lỗi. Bàn MB 2 đang trống, chưa xếp ai.
+- Người dùng: "văn hồng chỉ có 1 ng thôi nếu trùng thì xóa 1 đi". Tạo nx `cauhinh/baocom` (danh sách ăn mọi ngày): Nguyễn Văn Hồng, Bùi Thu Giang, Phạm Xuân Tiến 2 suất. Từ nay danh sách này thay cho `FIX0` trong code (trong code vẫn còn hai dòng Văn Hồng nhưng không dùng tới nữa).
+- `baocom_20270103`: gỡ dấu "không ăn" của Văn Hồng vì dấu đó đặt ở dòng trùng; giữ một suất như người dùng đã để. Hoài Nam, Thanh Dung không ăn cả hai ngày là do quản lý tự bấm trên web. Tổng: 02/01 là 9 suất (chưa tích Ngọc Anh làm buổi sáng), 03/01 là 11 suất.
+- Các ngày trước 02/01 mở lại sẽ thấy một Văn Hồng thay vì hai.
